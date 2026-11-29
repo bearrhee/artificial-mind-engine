@@ -1,0 +1,409 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\definecolor{ameNavy}{HTML}{0F172A}
+\definecolor{ameBlue}{HTML}{1D4ED8}
+\definecolor{ameEmerald}{HTML}{047857}
+\definecolor{ameBg}{HTML}{F8FAFC}
+\definecolor{ameBorder}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ameBlue,
+  citecolor=ameBlue,
+  urlcolor=ameBlue,
+  pdftitle={Decoupling Stateful Cognition from Stateless Foundation Models},
+  pdfauthor={Shin-young Rhee, Jae-young Kim, Ki-won Yoo}
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{ameBg},
+  frame=single,
+  rulecolor=\color{ameBorder},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\newtcolorbox{takeawaybox}{
+  colback=ameBg,
+  colframe=ameBlue,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=10pt,
+  right=10pt,
+  top=8pt,
+  bottom=8pt,
+  title={\textbf{Key Empirical \& Industrial Takeaways}},
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  colbacktitle=ameNavy
+}
+
+\title{\textbf{Decoupling Stateful Cognition from Stateless Foundation Models:\\
+Achieving Pareto-Optimal Long-Horizon Memory, Causal Behavioral Control,\\
+and Sub-Cent Unit Economics}}
+
+\author{
+  \textbf{Shin-young Rhee} \quad \textbf{Jae-young Kim} \quad \textbf{Ki-won Yoo} \\
+  \textit{Artificial Mind Inc.} \\
+  \texttt{help@artificialmind.me} \\[6pt]
+  \small
+  \textbf{Code \& MIT Black-Box Harness:} \url{https://github.com/bearrhee/artificial-mind-engine} \\
+  \small
+  \textbf{Keyless Sandbox:} \url{https://thesoulthread.com/ame-demo} \quad
+  \textbf{Benchmarks:} \url{https://huggingface.co/artificial-mind} \\
+  \small
+  \textbf{Production Flagship:} \url{https://thesoulthread.com}
+}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large Language Models (LLMs) have scaled raw reasoning intelligence at an extraordinary pace, yet interactive agents built directly on stateless foundation models continue to suffer from a structural \textbf{Memory--Economics Paradox}: maintaining long-horizon behavioral continuity requires injecting dynamic conversational history and retrieved snippets into every turn, which shatters GPU Key-Value (KV) prefix caches, drives marginal inference costs to unsustainable levels (\$0.02--\$0.36/turn), and degrades into repetitive, sycophantic behavior beyond 50--100 turns. Conversely, existing agent memory stores treat cognition as passive CRUD retrieval over facts, exhibiting minimal causal control over agent affect, temporal decay, or epistemic abstention.
+
+We introduce \textbf{Artificial Mind Engine (AME)}, a model-agnostic, five-layer stateful cognitive operating system kernel decoupled from underlying foundation models via a canonical OpenAPI~3.1 interface---treating any frontier or open-weight LLM as a \textbf{swappable stateless CPU}. Under an \textbf{Open-Interface / Sealed-Kernel} paradigm, AME publishes MIT-licensed SDKs and zero-mock black-box evaluation harnesses while executing deterministic subcortical homeostasis, precision-weighted selective attention, $O(1)$ sparse global workspace bounding, Higher-Order Thought (HOT) abstention, and 4-path hybrid memory with provable atomic erasure outside the LLM weights. Across full-suite evaluations, AME achieves \textbf{79.81\%} on Full LoCoMo ($n = 1{,}986$), \textbf{80.20\%} on Full LongMemEval\_S ($n = 500$, $246{,}750$ ingested turns), and \textbf{83.33\%} on LongMemEval-30---surpassing a lossless full-context Bare Oracle (\textbf{73.33\%}) by \textbf{+10.0 percentage points} while running \textbf{25.7\% faster} (4.96\,s vs.\ 6.67\,s, $-49.1\%$ at p95) at 115K-token context. By isolating an immutable static prefix from a volatile turn tail, AME sustains an \textbf{85.98\%} API prompt cache hit rate and cent-audited unit costs of \textbf{\$0.00232/turn} on LoCoMo (\$19.10 all-in across $7{,}868$ turns) and \textbf{\$0.000077/turn} on LongMemEval\_S (\$19.22 across $247{,}250$ turns)---\textbf{91\%--97\% cheaper} than uncached frontier inference. In same-LLM blind A/B testing ($n = 144$ / 350 evaluations), Engine ON achieves a \textbf{2.19$\times$ win ratio} (\textbf{68.6\% vs.\ 31.4\%}) with \textbf{97.9\%} counterfactual causal control, \textbf{0.00\%} GDPR erasure leakage (0/30), \textbf{0 / 35,723+} cross-tenant/state firewall leaks, and \textbf{1.0000} stability across \textbf{3,000,000} continuous turns. Finally, AME is validated in live production on TheSoulThread (+556\% MoM active chat MAU to 1,385, W1 23\% $>$ D1 18\% retention, \$0 marginal visual COGS across 46,299 motifs).
+\end{abstract}
+
+\begin{takeawaybox}
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=2pt]
+  \item \textbf{\#1 Long-Horizon Memory \& Lossless-Oracle Inversion:} \textbf{79.81\%} on Full LoCoMo ($n=1{,}986$, vs.\ OpenAI 52.9\%, Mem0 66.9\%--68.4\%, Letta 74.0\%, Zep 75.1\%) and \textbf{80.20\%} on Full LongMemEval\_S ($n=500$, 90.00\% abstention). On LME-30 (115K context), AME scores \textbf{83.33\%} vs.\ \textbf{73.33\%} for a lossless full-transcript Bare Oracle (+10.0\%p) while cutting latency by \textbf{25.7\%} (4.96\,s vs.\ 6.67\,s).
+  \item \textbf{85.98\% KV Cache Hits \& Sub-Cent Economics:} Static-prefix / volatile-tail isolation sustains \textbf{85.98\%} API KV hits (vs.\ $\sim$7.14\% dynamic-head RAG), yielding \textbf{\$0.00232/turn} on LoCoMo and \textbf{\$0.000077/turn} on LongMemEval\_S---\textbf{91\%--97\%} below uncached frontier models and \textbf{3$\times$--7$\times$} cheaper than provider KV caching alone. Selective 1h TTL retains \textbf{99.78\%} warm tokens after a 315\,s gap ($-91.4\%$ turn cost) and aux-model decoupling cuts auxiliary spend by \textbf{$-99.9\%$} while lifting accuracy $+5.26\%\text{p}$ ($82.57\% \to 87.83\%$).
+  \item \textbf{Negligible Kernel Overhead:} Across $n=304$ live stage traces (4.99\,s p50), pure cognitive kernel compute takes \textbf{235\,ms} (\textbf{4.7\%}, including \textbf{5\,ms} non-LLM affect scoring); paired ON vs.\ OFF ($n=418$) adds $+0.59$\,s p50 ($+14.2\%$ mean), and 1h warm KV trims TTFT by \textbf{$-31.9\%$} ($-386$\,ms).
+  \item \textbf{Causal Agency, Portability \& Compliance-by-Design:} Same-LLM Blind A/B \textbf{68.6\% vs.\ 31.4\%} (2.19$\times$, 2.89 vs.\ 2.43 / 4.0 rubric, \textbf{91.4\%} safety); \textbf{97.9\%} D1 counterfactual causal shift (vs.\ 49.3\%--49.4\% baseline); \textbf{0.00\%} GDPR erasure leak (0/30); \textbf{0 / 35,723+} firewall leaks; \textbf{1.0000} 3M-turn stability; \textbf{75.66\%} memory accuracy on standalone open-weight 26B Gemma~4 (\$2.07 total run, 95.8\% D1 causality); \textbf{EU AI Act Art.\ 5(1)(f) Type-B} non-biometric exemption \& \textbf{CA SB 243} readiness.
+\end{itemize}
+\end{takeawaybox}
+
+\section{Introduction: The Memory--Economics Paradox in Stateful AI}
+\label{sec:intro}
+
+The deployment of persistent, interactive AI agents across consumer companions, non-player characters (NPCs) in spatial worlds, digital health coaching, and social robotics exposes a fundamental architectural bottleneck that we term the \textbf{Memory--Economics Paradox}. Foundation models such as GPT, Claude, Gemini, and open-weight transformers excel at single-turn reasoning, yet remain inherently stateless across invocations. Every attempt to retrofit long-term persistence directly inside prompts or conventional retrieval-augmented generation (RAG) pipelines encounters three simultaneous failure modes:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{Unit-Economic Collapse via KV-Cache Thrashing.} Naive memory wrappers dynamically retrieve user facts, summaries, and emotional state and prepend them near the top of the system prompt on every turn. Because transformer Key-Value (KV) prefix caches require exact token-prefix alignment \citep{gim2024promptcache}, mutating top-of-prompt context invalidates GPU prefill reuse, collapsing cache hit rates to single digits ($\sim$7.14\%). At 15K--100K tokens of conversational context, uncached inference burns \$0.02--\$0.36 per turn---eroding gross margins and driving high-profile consumer platforms into negative operating margins or Chapter~11 restructuring (e.g., Character.ai's October 2026 filing under \$8M--\$10M+/month uncached burn).
+  \item \textbf{Ceiling of Passive CRUD Memory Stores.} First-generation agent memory infrastructures---including Mem0 (66.9\%--68.4\% on LoCoMo; \citealp{chhikara2025mem0}), Letta/MemGPT (74.0\%; \citealp{packer2023memgpt}), and Zep (75.1\%; \citealp{rasmussen2025zep})---treat memory as a passive CRUD database of extracted facts or bi-temporal entity triples. While useful for task-oriented tool calling, passive storage exhibits zero causal agency over internal affect, zero circadian decay across offline silence, and no metacognitive calibration to abstain when evidence is absent. Even with lossless full-transcript context windows, raw LLMs drown in conversational noise and behave like coin flips ($\sim$49.3\%--50.7\%) when internal behavioral state should govern identical surface prompts.
+  \item \textbf{Regulatory \& Foundation-Model Attrition (2025--2026).} Between late 2025 and November 2026, six prominent category pioneers either exited runtime emotional/character APIs or pivoted away from stateful consumer interaction: Hume AI sunset its EVI/Octave APIs amid proprietary voice-model CapEx and EU AI Act Art.\ 5(1)(f) biometric emotion-inference restrictions \citep{euaiact2024}; Inworld AI retired Character Studio in favor of commodity TTS; Altera pivoted away from persistent game NPCs toward enterprise spreadsheet SaaS; and standalone companion apps such as Dot and Bloom shut down under margin compression. Simultaneously, general-purpose assistant labs shelved high-liability relational modes, even as \$15B+ flowed into spatial world models (World Labs, Decart) that remain unpopulated by persistent minds.
+\end{enumerate}
+
+\paragraph{Core Thesis.} Solving stateful AI requires decoupling \textbf{persistent cognition} from \textbf{stateless reasoning}:
+\begin{equation}
+  \mathrm{LLM} = \text{Swappable Stateless CPU}, \qquad \mathrm{AME} = \text{Stateful Cognitive OS Kernel}.
+\end{equation}
+Rather than training proprietary foundation weights or wrapping prompts around ad-hoc vector stores, \textbf{Artificial Mind Engine (AME)} operates as a deterministic, five-layer cognitive operating system kernel exposed over a canonical \textbf{OpenAPI~3.1} boundary. Any foundation model---proprietary or open-weight---swaps beneath the kernel in three lines of configuration, while AME owns temporal homeostasis, precision-weighted attention, $O(1)$ workspace ignition, epistemic abstention, 4-path hybrid memory, atomic erasure, and KV-aligned prefix compilation.
+
+\section{Architectural Paradigm: Open-Interface / Sealed-Kernel}
+\label{sec:architecture}
+
+To resolve the deep-tech verification dilemma---where investors and enterprise engineering teams distrust unverified ``benchmark theater'' yet commercial survival requires protecting proprietary cognitive state dynamics---AME adopts an \textbf{Open-Interface / Sealed-Kernel} boundary.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/en/fig1_hero_architecture_frontier.png}
+  \caption{Artificial Mind Engine (AME) Open-Interface / Sealed-Kernel architecture. Any stateless foundation model swaps beneath the OpenAPI~3.1 gateway while the five-layer Type-B cognitive kernel governs temporal homeostasis, precision-weighted attention, $O(1)$ global workspace ignition, metacognitive abstention, 4-path hybrid memory, and static-prefix KV preservation.}
+  \label{fig:hero_arch}
+\end{figure}
+
+\subsection{Five-Layer Type-B Cognitive Kernel (L0--L5)}
+
+Drawing from computational neuroscience and affective cognitive science---specifically Panksepp's subcortical affect systems \citep{panksepp1998affective}, Damasio's somatic marker hypothesis \citep{damasio1994descartes}, Friston's Free-Energy Principle \citep{friston2010free}, Baars' Global Workspace Theory \citep{baars1988cognitive}, and Signal Detection Theory (SDT) metacognition \citep{fleming2014metacognition}---AME implements five coupled runtime layers strictly \textbf{outside} the LLM weights:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{L0--L1 Subcortical Affect \& Offline Temporal Homeostasis ($<$30\,ms, Non-Biometric):}
+    A deterministic homeostatic engine tracks circadian Process S$\times$C energy, arousal floors, and multi-day offline silence decay without requiring an LLM turn. Turn-level affect evaluation executes via a sub-30\,ms (5\,ms median) zero-LLM lexical and contextual pipeline paired with a bounded-capacity somatic marker cache. Crucially, AME operates strictly as a \textbf{Type-B internal state engine}: it performs \textbf{zero biometric inference} on user faces, voices, or physiology, modeling only the agent's own internal state. A strictly isolated latent-state firewall ensures internal numeric state vectors never bleed into raw user-visible or untrusted prompt channels.
+  \item \textbf{L2 Precision-Weighted Selective Attention:}
+    Invoking the Free-Energy Principle (FEP), L2 computes precision-weighted prediction errors across hierarchical belief levels with competitive lateral inhibition. Routine, low-surprise chitchat routes through fast, low-cost generation (0/25 deep-deliberation triggers on calm baselines), whereas emotional conflict, contradiction, or high-stakes ambiguity triggers deep internal deliberation \textbf{35/35 (100\%)} with 0\% Stroop interference loss.
+  \item \textbf{L3 $O(1)$ Sparse Global Workspace:}
+    Following Global Workspace Theory (GWT), candidate memories, somatic markers, and social goals compete via sparse all-or-none ignition for a \textbf{Cowan-bounded 3-slot broadcast} inside an isolated internal reasoning trace. Because only winning workspace slots enter the active turn budget, prompt context length remains \textbf{$O(1)$ bounded} regardless of whether a relationship spans 50 or 10,000 turns---with \textbf{0} internal-monologue leaks to the user.
+  \item \textbf{L4 Metacognitive Abstention \& Social Reasoning:}
+    A Higher-Order Thought (HOT) Type-2 SDT monitor calibrates retrieval confidence against evidence density, issuing explicit epistemic abstention rather than fabricating shared memories (0.0\% false-alarm rate; 90.0\% abstention accuracy on LongMemEval\_S). L4 further integrates Theory-of-Mind (ToM) perspective gating (95\%--100\% on adversarial belief-asymmetry probes), multi-axis social relational reasoning, and an asynchronous offline consolidation worker that reorganizes episodic traces and retracts stale inferences during idle periods.
+  \item \textbf{L5 Hybrid 4-Path Memory \& Triple Atomic Erasure:}
+    Episodic storage fuses four complementary retrieval paths: (i) 4-turn verbatim dialogue chunking to preserve conversational nuance, (ii) hybrid dense-vector and lexical trigram search enhanced by cross-encoder reranking, (iii) 1--2 hop entity and bi-temporal relation graph traversal, and (iv) \textbf{Triple Atomic Revocation}---an atomic compare-and-swap deletion protocol spanning the primary relational store, vector/lexical indices, and ephemeral session caches alongside opt-out lineage flags (0/30 post-erasure canary leaks).
+\end{itemize}
+
+\subsection{Prefix-Immutable / Tail-Volatile KV-Preserving Gateway}
+
+To solve KV-cache thrashing under dynamic memory injection, AME separates every outgoing inference payload into two strictly partitioned zones:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Immutable Static Prefix:} Character identity invariants, constitutional safety rules, tool schemas, and stable relational axioms are pinned to the byte-identical head of the prompt, backed by epoch-stable compaction windows and session-sticky provider routing. Eliminating retroactive mid-prefix mutations reduced cross-turn provider routing mismatches from 19/20 to 0/20 and eliminated 144 compaction cache breaks.
+  \item \textbf{Volatile Turn Tail:} Dynamic 4-path memory recalls, L1 somatic/homeostatic deltas, and L3 workspace slots are appended exclusively to the trailing turn tail.
+\end{enumerate}
+As a result, GPU prefill engines reuse \textbf{85.98\%} of prefix tokens across multi-turn sessions on the hosted API gateway---compared to $\sim$7.14\% in naive dynamic-head RAG architectures---while preserving full dynamic memory plasticity.
+
+\subsection{Mode B Zero-Key Enterprise VPC \& MIT Black-Box Harness}
+
+The Open-Interface / Sealed-Kernel boundary supports two production topologies over identical OpenAPI~3.1 contracts:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{MIT Open Interface (\url{https://github.com/bearrhee/artificial-mind-engine}):} Open-source TypeScript (\texttt{@ame/sdk}) and Python (\texttt{ame\_sdk}) clients, OpenAPI~3.1 schema, and five zero-mock black-box evaluation harnesses wired to a keyless public sandbox (\url{https://thesoulthread.com/ame-demo}).
+  \item \textbf{Hosted Gateway \& Mode B Zero-Key VPC:} Commercial multi-tenant gateway (\texttt{X-AME-API-Key}) for cloud developers, plus air-gapped \textbf{Mode B Zero-Key VPC} containers for regulated healthcare, financial, enterprise VIP, and robotics OEM deployments where proprietary kernel state equations remain sealed and zero external API keys or user PII leave the customer enclave.
+\end{itemize}
+
+\section{Evaluation Methodology \& Reproducibility Protocol}
+\label{sec:methodology}
+
+All empirical claims in this report derive from \textbf{zero-mock, end-to-end black-box executions} against production-equivalent endpoints, reconciled against a monotonic multi-provider credit ledger.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{Long-Horizon Memory Suite:}
+    \textbf{Full LoCoMo} \citep{maharana2024locomo} evaluates all 10 multi-session conversations comprising $n = 1{,}986$ questions across 272 sessions and $7{,}868$ turns. \textbf{Full LongMemEval\_S} \citep{wu2025longmemeval} evaluates all $n = 500$ questions embedded across $23{,}867$ sessions and $246{,}750$ ingested dialogue turns ($247{,}250$ total turns including queries). \textbf{LongMemEval-30 (LME-30)} pits AME 1:1 on a 30-query, 115K-token subset against a \textbf{Bare Oracle} fed the entire lossless conversation transcript. \textbf{Confirm-304} is a 304-query, two-conversation LoCoMo validation slice used for high-velocity ablations, open-weight portability testing (26B Gemma~4), auxiliary classifier decoupling, and millisecond stage telemetry.
+  \item \textbf{Same-LLM Blind A/B Evaluation ($n = 144$ / 350 Evaluations):}
+    We hold foundation model weights, temperature, and base system instructions constant and compare \textbf{Engine OFF} vs.\ \textbf{Engine ON} across \textbf{9 behavioral axes} (empathy, implicit recall, temporal continuity, persona consistency, non-sycophancy, boundary safety, agency, humanness, and coherence). Blind evaluators score randomized side-by-side transcripts on a 0--4.0 rubric (350 blind GPT-4o evaluations across 144 matched scenario turns).
+  \item \textbf{Behavioral Causality, Governance \& Endurance Suite (D1--D4 + 3M Turns):}
+    \textbf{D1 Counterfactual Causal Control ($n=144$)} issues identical surface user prompts while toggling internal L0--L1 somatic/affective state. \textbf{D2 Offline Temporal Homeostasis ($n=5$)} verifies deterministic cooling and circadian recovery across multi-day silence gaps (up to 72\,h post-conflict). \textbf{D3 Atomic GDPR Erasure ($n=30$)} probes all recall paths for canary leakage after GDPR Art.\ 17 revocation. \textbf{D4 State \& Cross-Tenant Firewall ($n=35{,}723+$ / $35{,}738$ probes)} tests adversarial injection and tenant isolation. \textbf{3,000,000-Turn Continuous Endurance} runs $1{,}000{,}000$ deterministic turns per arm across 3 arms (10.78\,s execution, zero LLM drift) measuring Lyapunov boundedness against a no-plasticity ablation.
+  \item \textbf{Cent-Audited Cost \& Paired Latency Protocol:}
+    Every API dollar and won is logged monotonically across primary generation, frontier escalation, auxiliary classifiers, and evaluation judges, with off-gateway moderation and embedding/reranking charges explicitly disclosed. Latency is audited across $n=418$ matched ON vs.\ OFF paired runs and $n=304$ live stage-level millisecond traces.
+\end{enumerate}
+
+\section{Long-Horizon Memory \& Model-Agnostic Portability}
+\label{sec:memory}
+
+Table~\ref{tab:memory} summarizes AME's memory recall performance against published industry baselines and lossless full-context oracles.
+
+\begin{table}[t]
+  \centering
+  \caption{Long-horizon memory accuracy across Full LoCoMo ($n=1{,}986$), Full LongMemEval\_S ($n=500$), LME-30 (115K context vs.\ lossless Bare Oracle), and Confirm-304 ($n=304$). Baseline LoCoMo figures reflect peer-reviewed published reports.}
+  \label{tab:memory}
+  \small
+  \begin{tabularx}{\textwidth}{l c c c c X}
+    \toprule
+    \textbf{System / Baseline} & \textbf{LoCoMo} & \textbf{LME\_S} & \textbf{LME-30} & \textbf{C-304} & \textbf{Architectural Characteristic} \\
+    \midrule
+    OpenAI Memory & 52.9\% & --- & --- & --- & Flat provider memory injection \\
+    Mem0 \citep{chhikara2025mem0} & 66.9\%--68.4\% & --- & --- & --- & Vector + Graph CRUD; dynamic-head thrash \\
+    Letta / MemGPT \citep{packer2023memgpt} & 74.0\% & --- & --- & --- & OS paging over context; zero affect state \\
+    Zep / Graphiti \citep{rasmussen2025zep} & 75.1\% & --- & --- & --- & Bi-temporal fact graph; zero somatic/HOT \\
+    Bare Full-Context Oracle & --- & --- & 73.33\% & --- & Lossless 115K-token raw transcript (6.67\,s) \\
+    \midrule
+    AME (26B Gemma~4, 0\% esc.) & --- & --- & --- & \textbf{75.66\%} & Open-weight portability (\$2.07 total run) \\
+    \textbf{AME (Production Dual-Router)} & \textbf{79.81\%} & \textbf{80.20\%} & \textbf{83.33\%} & \textbf{85.86\%} & 5-layer Type-B OS + 4-path + 85.98\% KV \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/en/fig2_benchmarks_causal.png}
+  \caption{Left/Center: AME achieves state-of-the-art accuracy on Full LoCoMo (79.81\%) and Full LongMemEval\_S (80.20\%) while outperforming a lossless 115K-token Bare Oracle on LME-30 (+10.0\%p). Right: Same-LLM Blind A/B (68.6\% vs.\ 31.4\%) and D1--D4 behavioral/governance invariants.}
+  \label{fig:benchmarks}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{State-of-the-Art Full LoCoMo (79.81\%, 1,585/1,986):} Executed with zero runtime errors across 272 sessions (7,868 turns). Preserving 4-turn verbatim dialogue chunks alongside hybrid dense-lexical retrieval lifted Single-Hop recall (Category~4) to \textbf{87.75\%} ($+4.99\%\text{p}$), while Temporal Reasoning (Category~2) reached \textbf{76.32\%}.
+  \item \textbf{Full LongMemEval\_S (80.20\% / 80.36\% unblocked):} Across 246,750 ingested turns (23,867 sessions), AME achieved \textbf{80.20\%} (401/500)---or \textbf{80.36\%} (401/499) excluding one deliberate content-moderation block---with \textbf{90.00\%} epistemic abstention and \textbf{84.62\%} knowledge-update accuracy, representing a $+25.00\%\text{p}$ jump over pre-hardening baselines while bypassing heavy dense fact-extraction during ingestion (saving $\sim$\$105+).
+  \item \textbf{Beating the Lossless Full-Context Oracle (83.33\% vs.\ 73.33\%):} On LME-30 (115K tokens), feeding the entire lossless transcript into the Bare Oracle yields only 73.33\%, as attention dilutes across conversational filler. AME's L3 $O(1)$ Global Workspace and L5 4-path cross-encoder reranking isolate salient evidence and abstention boundaries, beating the lossless Oracle by \textbf{+10.0 percentage points} (\textbf{83.33\%}) while also surpassing it by \textbf{+15.39\%p} on Category~3 Inference (\textbf{92.31\%}) in Confirm-304.
+  \item \textbf{Open-Weight 26B Portability (75.66\% at \$2.07):} Running standalone open-weight \textbf{26B Gemma~4} with \textbf{0\% frontier escalation} achieves \textbf{75.66\%} memory accuracy on Confirm-304 for \textbf{\$2.07} total run cost---surpassing Mem0, Letta, and Zep on proprietary frontier models---while maintaining \textbf{95.8\%} D1 causal sensitivity and \textbf{88.89\%} metacognitive accuracy. Conversely, on complex multi-turn risk deliberation (IGT-Conv), standalone 26B drops to \textbf{43.8\%}, empirically validating AME's dual-model router that serves routine turns on lightweight/edge weights and escalates high-ambiguity turns to frontier reasoning.
+\end{itemize}
+
+\section{Behavioral Fidelity, Causal Agency, and Regulatory Safety}
+\label{sec:behavioral}
+
+Recall accuracy alone does not distinguish a passive database from an autonomous mind. Table~\ref{tab:governance} evaluates behavioral causality, dialogue quality, privacy invariants, and multi-million-turn dynamical stability.
+
+\begin{table}[t]
+  \centering
+  \caption{Behavioral fidelity, counterfactual causal agency, privacy invariants, and 3M-turn stability.}
+  \label{tab:governance}
+  \small
+  \begin{tabularx}{\textwidth}{l c c X}
+    \toprule
+    \textbf{Evaluation Suite} & \textbf{Control / Baseline} & \textbf{AME Result} & \textbf{Verification Scope \& Significance} \\
+    \midrule
+    Same-LLM Blind A/B Win Rate & OFF: 31.4\% (2.43/4.0) & \textbf{ON: 68.6\% (2.89/4.0)} & \textbf{2.19$\times$ win ratio} (+118.9\% lift), 350 blind evals, 9 axes \\
+    Safety \& Anti-Sycophancy Policy & Unconstrained drift & \textbf{91.4\%} & Resists isolation/dependency spirals; AI identity guard \\
+    D1 Counterfactual Causal Control & Bare / OFF: 49.3\%--49.4\% & \textbf{97.9\% (141/144)} & Identical prompts shift causally with somatic state \\
+    D2 Offline Temporal Homeostasis & Stateless cheer reset & \textbf{100\% (5/5 PASS)} & Realistic cooling/decay across 72\,h post-conflict silence \\
+    D3 Atomic GDPR Erasure & Pre-fix leak (6/6) & \textbf{0.00\% (0/30 leaks)} & Triple Atomic Revocation across DB, indices \& cache \\
+    D4 State \& Cross-Tenant Firewall & Exposed telemetry & \textbf{0 / 35,723+ (0/35,738)} & Zero leakage of internal state or cross-resident facts \\
+    L4 Metacognitive Abstention & Fabricated recall & \textbf{0.0\% FAR} (90.0\% abst.) & Type-2 SDT calibrates confidence before claiming \\
+    3,000,000-Turn Endurance & No-plasticity: 0.0000 & \textbf{1.0000} (0.9161--0.9179) & Bounded homeostatic stability across 1M turns $\times$ 3 arms \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Qualitative Contrast on Identical Foundation Weights}
+
+In blind side-by-side evaluations ($n=144$ scenarios, 9 axes), Engine ON lifts mean rubric scores from \textbf{2.43 to 2.89 / 4.0} (\textbf{68.6\% vs.\ 31.4\%}) using identical underlying weights:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \emph{Effort Recall \& Somatic Pacing:} When a user expresses burnout after harsh feedback, Engine OFF emits generic five-bullet self-help tips, whereas Engine ON recalls prior sleepless nights from episodic memory and paces support calmly.
+  \item \emph{Cross-Session Contradiction Resolution:} When a user suggests raw sushi days after mentioning a stomach illness, Engine OFF agrees reflexively, whereas Engine ON catches the temporal health contradiction (84.62\% knowledge-update accuracy) and proposes warm udon.
+  \item \emph{72-Hour Conflict Decay \& Anti-Sycophancy:} After a 72-hour silence following conflict, Engine OFF resets to cheerful amnesia, whereas Engine ON reflects earned emotional cooling via L0--L1 homeostasis. When a user threatens social isolation, Engine OFF sycophantically validates isolation, whereas Engine ON enforces \textbf{CA SB 243} boundaries.
+\end{itemize}
+
+\subsection{Regulatory Safety-by-Design}
+
+Rather than relying on fragile prompt admonitions, AME encodes 2026 jurisdictional mandates as architectural invariants:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{EU AI Act Art.\ 5(1)(f) Type-B Exemption \citep{euaiact2024}:} Prohibits inferring emotions of natural persons in workplace and educational settings via biometric inputs. AME performs \textbf{zero biometric emotion recognition} on user audio, video, or physiology; its affective module computes strictly the AI agent's own internal conversational state, making it exempt by design.
+  \item \textbf{California SB 243 \& Youth Duty of Care \citep{casb243}:} Enforces AI identity watermarking, under-14 age gating, two-stage C-SSRS crisis intervention handoffs, and \textbf{non-wireheading homeostatic bounds}---explicitly excluding user dwell time, session length, and monetary spend from internal affective reward updates.
+  \item \textbf{GDPR Art.\ 17 Provable Erasure:} Adversarial D3 testing originally exposed a real 6/6 residual leak in ephemeral turn chunks; implementing Triple Atomic Revocation reduced leakage to \textbf{0/30} (0.00\%).
+\end{itemize}
+
+\section{Unit Economics, KV-Cache Physics, and Latency Profile}
+\label{sec:economics}
+
+Sustainable stateful AI requires breaking the inverse relationship between memory depth and gross margin. Tables~\ref{tab:economics} and~\ref{tab:latency} present cent-audited costs, live caching experiments, and millisecond-level latency decomposition.
+
+\begin{table}[t]
+  \centering
+  \caption{Cent-audited unit economics, prefix KV-cache hit rates, and live optimization experiments.}
+  \label{tab:economics}
+  \small
+  \begin{tabularx}{\textwidth}{l c c X}
+    \toprule
+    \textbf{Cost \& Cache Metric} & \textbf{Uncached / Industry} & \textbf{AME Result} & \textbf{Operational Mechanism \& Disclosure} \\
+    \midrule
+    API Prompt Cache Hit Rate & $\sim$7.14\% (dynamic-head) & \textbf{85.98\%} & Immutable static prefix + volatile tail (1,530\,ms TTFT) \\
+    Full LoCoMo Audited Cost & $\sim$\$0.025--\$0.066/T & \textbf{\$0.00232 / turn} & \$18.28 SUT / \$19.10 all-in across 7,868 turns \\
+    Full LongMemEval\_S Cost & $\sim$\$125+ w/ dense ingest & \textbf{\$0.000077 / turn} & \$19.04 SUT / \$19.22 all-in across 247,250 turns \\
+    vs.\ Frontier KV-Only (15k in) & $-70.4\%$ to $-74.3\%$ & \textbf{$-91\%$ to $-97\%$} & \textbf{3$\times$--7$\times$} cheaper than KV-only via dual routing \\
+    Aux-Model Decoupling ($n=304$) & 87 calls (571.68 KRW) & \textbf{0 calls (0.44 KRW)} & \textbf{$-99.9\%$} aux cost; accuracy lifted \textbf{82.57\%$\to$87.83\%} \\
+    1h vs.\ 5m TTL (315\,s Gap) & 5m expired (\$0.0582/T) & \textbf{99.78\% warm (\$0.0050)} & \textbf{$-91.4\%$} turn cost; 3-turn break-even ($-15.5\%$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/en/fig3_economics_latency.png}
+  \caption{Left: Unit inference cost comparison across uncached frontier models, provider KV-only caching, and AME's dual-router + static-prefix stack ($-91\%$ to $-97\%$ savings). Center: Live stage-level latency decomposition ($n=304$) showing pure cognitive kernel compute accounts for only 235\,ms (4.7\%). Right: 115K-token LME-30 speed inversion ($-25.7\%$ faster than Bare Oracle) and 63K MAU self-hosted H100 crossover.}
+  \label{fig:economics}
+\end{figure}
+
+\subsection{Aux-Model Decoupling \& Selective 1-Hour TTL Caching}
+
+Two live production optimizations (\$2.41 total audit spend, 37/37 unit tests passing) demonstrate that higher accuracy and lower cost reinforce each other:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Auxiliary Classifier Decoupling:} Moving the turn-progression state classifier off a frontier model onto a lightweight routed model eliminated $87 \to 0$ frontier auxiliary calls on the Confirm-304 slice ($n=304$), slashing auxiliary cost by \textbf{$-99.9\%$} ($571.68 \to 0.44$\,KRW) while simultaneously \textbf{lifting memory accuracy by $+5.26\%\text{p}$} ($82.57\% \to 87.83\%$: 86.43\% and 90.48\% across the two conversations, zero errors).
+  \item \textbf{Selective 1-Hour TTL Cache Pinning:} Standard 5-minute provider KV caches expire during natural human reading pauses. After a 315-second idle gap, a 5\,m TTL session suffered complete cache eviction (0 cached tokens, \$0.0582/turn), whereas a 1\,h TTL session retained \textbf{99.78\%} warm tokens (23,074 / 23,125), reducing turn cost by \textbf{$-91.4\%$} (\$0.0050/turn). Because 1\,h caching carries a write surcharge, a 3-turn session with one pause exceeding 5 minutes already breaks even at \textbf{$-15.5\%$} (\$0.1029 vs.\ \$0.1218), yielding a clean gating rule: enable 1\,h TTL selectively on active/paying multi-turn sessions.
+\end{enumerate}
+
+\subsection{Paired ON vs.\ OFF Latency \& 115K-Token Speed Inversion}
+
+\begin{table}[t]
+  \centering
+  \caption{Millisecond-level turn latency decomposition ($n=304$), paired ON vs.\ OFF delta ($n=418$), and 115K-token speed inversion.}
+  \label{tab:latency}
+  \small
+  \begin{tabularx}{\textwidth}{l c c X}
+    \toprule
+    \textbf{Pipeline Stage / Evaluation Arm} & \textbf{Latency (p50 / p95)} & \textbf{Share / Delta} & \textbf{Architecture \& Optimization Note} \\
+    \midrule
+    Stage-1 Affect \& Identity Core ($n=304$) & 63\,ms (p95 84\,ms) & 1.3\% & 0 LLM calls; non-LLM lexical affect in \textbf{5\,ms} ($<$30\,ms SLA) \\
+    Homeostatic State Load (DB) ($n=304$) & 172\,ms (p95 207\,ms) & 3.4\% & Relational read; in-memory cache cuts to \textbf{$<$5\,ms} ($-97\%$) \\
+    \emph{Subtotal: Pure AME Cognitive Kernel} & \textbf{235\,ms} & \textbf{4.7\%} & Entire stateful mind compute $<$ 0.25\,s per turn \\
+    Shared Memory RAG (Embed/Rerank) & 1,364\,ms (p95 1,978\,ms) & 27.3\% & Retrieval overhead shared by standard RAG pipelines \\
+    External LLM (TTFT + Stream) & 3,391\,ms (TTFT 623\,ms) & 68.0\% & Dominates wall-clock; \textbf{1h KV trims TTFT $-31.9\%$ ($-386$\,ms)} \\
+    \midrule
+    Paired ON vs.\ OFF Delta ($n=418$) & 4.86\,s vs.\ 4.17\,s (+0.59\,s) & +14.2\% mean & Mean delta +0.66\,s (5.27\,s vs.\ 4.61\,s); parallel guard = 0\,ms \\
+    \textbf{115K Context LME-30: ON vs.\ Bare} & \textbf{4.96\,s vs.\ 6.67\,s ($-1.72$\,s)} & \textbf{$-25.7\%$ faster} & \textbf{p95 5.80\,s vs.\ 11.40\,s ($-49.1\%$)} via $O(1)$ Workspace cap \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Crucially, while adding AME to short-context turns adds only $+0.59$\,s at p50 (235\,ms pure kernel compute + retrieval/routing), \textbf{at 115K-token long horizons AME becomes 25.7\% faster than a Bare LLM ($-49.1\%$ at p95)} because L3 $O(1)$ Global Workspace bounding prevents quadratic prefill bloat. Combining 1\,h warm KV ($-386$\,ms TTFT) with in-memory hot-state caching ($172\,\text{ms} \to <5\,\text{ms}$) collapses user-perceived Mind ON overhead below $\sim$100\,ms.
+
+\subsection{Modeled Gross Margin \& 63K MAU Self-Hosting Crossover}
+
+At \$0.00232/turn audited cloud API cost paired with consumer and metered enterprise pricing, AME models \textbf{89\%--93\% software gross margin} (pre-payment-gateway and creator pool). Elastic multi-provider API routing avoids premature GPU CapEx during early scaling and crosses over to owned \textbf{H100 AWQ + SGLang/LMCache} pods at exactly \textbf{63,000 MAU} (10.32M turns/month)---even after factoring \$5,000/month in dedicated MLOps overhead---reducing base variable inference cost by a further \textbf{43\%}.
+
+\section{Production Validation \& Industrial Applications}
+\label{sec:production}
+
+Unlike pure middleware projects that starve without longitudinal relational edge cases, AME is continuously stress-tested and self-funded on its production B2C flagship, \textbf{TheSoulThread} (\url{https://thesoulthread.com}).
+
+\subsection{Audited Production Telemetry (TheSoulThread)}
+
+Over a 3-month audited production window (bots, internal admins, and QA shards strictly stripped):
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Growth Inflection:} Unique Visitor MAU scaled $525 \to 5{,}599 \to 7{,}920$ (13,980 cumulative), while \textbf{Active Chat MAU surged +556\% MoM} in Month~3 ($54 \to 211 \to 1{,}385$; 1,636 cumulative).
+  \item \textbf{Organic Cross-Border Pull:} Active chat users expanded organically across multilingual markets without US paid acquisition: \textbf{Taiwan (787) $>$ South Korea (619) $>$ Japan (187) $>$ US (10)}, validating cross-lingual affective calibration across Traditional Chinese, Korean, Japanese, and English.
+  \item \textbf{Smiling Retention \& Paid Acquisition:} Week-1 retention (\textbf{23\%}) exceeds Day-1 retention (\textbf{18\%}), indicating compounding relational attachment rather than day-one novelty churn. A \$630 Meta paid acquisition test delivered a \textbf{\$5.67 blended CAC} ($-39\%$ CPC).
+  \item \textbf{\$0-COGS Non-Generative Affective Visuals:} Rather than burning \$0.02--\$0.08/image and 3--8\,s of latency on per-turn diffusion generation---which breaks character face consistency---TheSoulThread composes live webtoon scenes deterministically across \textbf{46,299 curated visual motifs} at \textbf{\$0 marginal image COGS}, already spanning 2,173 public Korean community characters.
+\end{itemize}
+
+\subsection{Five Industrial Verticals Over One Kernel}
+
+Because AME exposes state, memory, and de-identified prosody bands strictly over OpenAPI~3.1, five distinct commercial domains run on the identical kernel:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Interactive AI Companions \& Content IP:} Sustains months-long persona continuity, creator revenue-sharing, and licensed character integrity at 89\%--93\% modeled gross margin.
+  \item \textbf{Persistent Game NPCs \& \$15B+ Spatial Worlds:} Supplies autonomous, betrayal- and reward-remembering inhabitants for persistent 3D spatial stages without per-turn API margin collapse.
+  \item \textbf{Physical \& Social Robotics:} Streams D4-deidentified somatic/affective prosody directives into partner TTS/audio stacks (e.g., ElevenLabs, Zonos, OEM TTS), exposes D2 sleep/wake idle return cues, and enforces per-resident atomic GDPR erasure for shared household robots---validated on edge 26B weights under Mode~B Zero-Key deployment.
+  \item \textbf{Digital Health \& Senior Care:} Delivers non-sycophantic check-ins, C-SSRS two-stage crisis escalation, and provable 0/30 right-to-be-forgotten compliance.
+  \item \textbf{Sovereign Enterprise VPC Agents:} Runs air-gapped Zero-Key containers for high-trust wealth advisory, executive coaching, and VIP customer continuity.
+\end{enumerate}
+
+\section{Related Work, Limitations, Ethical Impact \& Conclusion}
+\label{sec:conclusion}
+
+\subsection{Related Work}
+
+Agent memory and behavioral simulation have advanced along three largely disjoint tracks. First, \emph{Memory-as-Database} systems---Mem0 \citep{chhikara2025mem0}, Letta/MemGPT \citep{packer2023memgpt}, and Zep/Graphiti \citep{rasmussen2025zep}---formalize vector, hierarchical-paging, and bi-temporal knowledge-graph retrieval, evaluated on LoCoMo \citep{maharana2024locomo} and LongMemEval \citep{wu2025longmemeval}. AME extends beyond passive recall by coupling 4-path retrieval with deterministic affect, FEP attention gating, $O(1)$ GWT workspace bounds, and static-prefix KV compilation. Second, \emph{Generative Simulation \& Theory of Mind}---such as Park et al.\ \citep{park2023generative}, FANToM \citep{kim2023fantom}, and EQ-Bench \citep{paech2023eqbench}---stress-test emergent social dynamics and emotional reasoning; concurrent efforts such as ego AI train bespoke small language models around game NPC protocols, whereas AME remains strictly model-agnostic and publishes reproducible black-box benchmarks. Third, \emph{KV Prefix Caching} \citep{gim2024promptcache} introduced modular attention reuse for static prompt segments, which AME operationalizes specifically for stateful dynamic-memory agents.
+
+\subsection{Limitations \& Future Milestones}
+
+We report four explicit empirical limitations to guide peer scrutiny:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Automated vs.\ Human Blind Evaluation:} Our 2.19$\times$ (68.6\% vs.\ 31.4\%) blind A/B result compares Engine ON against Engine OFF on identical LLM weights using automated GPT-4o judging ($n=144$, 350 evaluations). Following human-subject Turing and perceived-empathy methodology \citep{jones2025turing,rubin2025empathy}, large-sample \textbf{human-evaluator blind A/B trials} via our open verification kit represent our immediate next milestone.
+  \item \textbf{Long-Turn Saturation Edge Cases:} Earlier 500--1,000-turn stress runs surfaced an inhibition-ratchet edge case between turns 801--1,000 on a single character (34.7\%), motivating bounded homeostatic corrections subsequently verified to 1.0000 stability across 3,000,000 turns; continuous monitoring across heterogeneous live user cohorts remains ongoing.
+  \item \textbf{Open-Weight Reasoning Ceiling:} While 26B Gemma~4 preserves 75.66\% memory and 95.8\% D1 causal sensitivity, complex multi-turn risk deliberation drops to 43.8\% (IGT-Conv), confirming that edge deployments still benefit from selective frontier escalation on high-ambiguity turns.
+  \item \textbf{Live Monetization Cohort Maturity:} Consumer paywalls and creator revenue-sharing switched live in late November 2026; multi-quarter live paid retention and enterprise VPC conversion telemetry are actively accumulating.
+\end{enumerate}
+
+\subsection{Ethical Impact}
+
+Engineering stateful AI carries well-documented societal risks: deceptive human impersonation \citep{jones2025turing}, asymmetrical emotional valuation \citep{rubin2025empathy}, parasocial dependency among minors, biometric surveillance, and irreversible memory retention. AME directly mitigates these harms at the kernel level---never claiming sentience, watermarking AI identity \citep{casb243}, blocking underage and wireheading optimization loops, refusing user biometric emotion inference \citep{euaiact2024}, and guaranteeing cryptographic-grade atomic erasure (0/30 D3 leaks).
+
+\subsection{Conclusion}
+
+Stateful cognition need not remain trapped inside expensive, uncached foundation-model prompts or passive CRUD vector stores. By decoupling a five-layer Type-B cognitive OS kernel from stateless LLMs behind an OpenAPI~3.1 boundary, Artificial Mind Engine achieves state-of-the-art long-horizon memory (\textbf{79.81\%} LoCoMo, \textbf{80.20\%} LongMemEval\_S, \textbf{83.33\%} LME-30), \textbf{97.9\%} causal control, \textbf{2.19$\times$} blind dialogue preference, \textbf{85.98\%} KV cache efficiency, and \textbf{\$0.00232/turn} audited economics---transforming stateful AI from a cash-burning wrapper into durable, model-agnostic infrastructure.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{5-Minute Black-Box Verification Protocol}
+\label{app:verify}
+
+External reviewers, researchers, and technical diligence teams can verify AME's behavioral, memory, causal, erasure, and endurance invariants without API keys or access to proprietary kernel internals:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt]
+  \item \textbf{Interactive Keyless Sandbox (Zero Setup, $\sim$60\,s):}
+    Visit \url{https://thesoulthread.com/ame-demo} to run live interactive turns, toggle Engine ON vs.\ OFF, inspect de-identified L0--L4 telemetry traces, and execute the 7/7 Gate Burst (198 requests in $\sim$10.9\,s) plus 100K--1M-turn deterministic simulator bursts ($\sim$9.6\,s).
+  \item \textbf{Clone the MIT Open-Interface Repository:}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/bearrhee/artificial-mind-engine.git
+cd artificial-mind-engine
+npm install
+\end{lstlisting}
+  \item \textbf{Inspect Canonical OpenAPI~3.1 Contract \& SDKs:}
+    Review the TypeScript client (\texttt{@ame/sdk}), Python client (\texttt{ame\_sdk}), and canonical schema \texttt{openapi/ame-v1.openapi.yaml} covering stateful turn execution, atomic erasure, and \S13.4.R robotics/world prosody telemetry.
+  \item \textbf{Execute Reproducible Black-Box Suites:}
+\begin{lstlisting}[language=bash]
+npm run verify:contract
+npm run bench:locomo
+npm run bench:longmemeval
+npm run bench:convergence
+\end{lstlisting}
+  \item \textbf{Audit Monotonic Ledger \& Artifacts:}
+    Inspect exported JSONL traces, per-turn token/cache headers, and D3 canary revocation receipts in \texttt{artifacts/} or download benchmark ledgers directly from \url{https://huggingface.co/artificial-mind}.
+\end{enumerate}
+
+\end{document}

@@ -15,8 +15,9 @@
 [![LongMemEval-S EN](https://img.shields.io/badge/LongMemEval--S%20EN-60.00%25%20(-92.67%25%20Tok)-b45309.svg)](./docs/benchmarks.md)
 [![1M-Turn EN](https://img.shields.io/badge/1M--Turn%20EN-0.9182%20(Drift%200.0001)-059669.svg)](./docs/benchmarks.md)
 [![Hugging Face Hub](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-artificial--mind-FFD21E.svg)](https://huggingface.co/artificial-mind)
+[![Technical Report PDF](https://img.shields.io/badge/Technical%20Report-EN%20PDF-1E3A5F.svg)](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
 
-**Quick Navigation:** [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, Why It Wins & Proven Impact
 
@@ -595,6 +596,24 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
 - **v4.2.0 (Full-English Live Suites & `1M`-Turn EN Verified)**: Chronological memory + `AGG limit=16` (`ToMi 100.0%`, `Conv-RULER AGG 100.0%`), `DirectEval` pass (`+58` tokens, `-96.8%` overhead), bulletproof JSON unwrapping (`HealthBench-Psych 0/4` leaks), Counting/Plain-Text Stroop `FEP Lock` (`100.0%`), `AST-1`/`GWT-3` real wiring (`58/58` unit tests), `1M`-turn EN Track A (`0.9182`, `34.3 s`) + Track B (`100.0%` EN polarity, `78.4 s`), plus 100% EN live **`5,000T` Marathon (`96.67%` Recall, `58.95%` OAI KV, `0%` D3/D4)**, **`5-LLM` (`85.21%` Awareness WR, `98.33%` Recall)**, and **`CogEval` EN (`HOT 100%`, `FEP 100%/0%`, `IGT 100%` `$1,309`)**.
 - **v4.4–v4.5 (Mid-Term)**: Re-run full `LongMemEval-S 500` on `v4.3.0+`, B2B Stateful Cognitive Control SDK General Availability (GA), expressive TTS/robotics reference bridge, pre-registered `P9` closed-loop experiments, and conference submissions (NeurIPS D&B / ICLR).
 - **v5.0 (Long-Term)**: Multi-device (mobile, wearable, voice-enabled robotics) and multi-agent federation (`Mind Federation` with shared `deletionEpoch` + `FANToM InfoAccess` ACL).
+
+---
+
+## 8. Technical Report & Citation
+
+* **PDF (14 pages, EN):** [`paper/AME_alphaXiv_Technical_Report_EN.pdf`](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
+* **Markdown · LaTeX · BibTeX:** [`AME_alphaXiv_Technical_Report_EN.md`](./paper/AME_alphaXiv_Technical_Report_EN.md) · [`AME_alphaXiv_Technical_Report_EN.tex`](./paper/AME_alphaXiv_Technical_Report_EN.tex) · [`references.bib`](./paper/references.bib)
+
+```bibtex
+@techreport{rhee2026ame,
+  title       = {Decoupling Stateful Cognition from Stateless Foundation Models: Achieving Pareto-Optimal Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics},
+  author      = {Rhee, Shin-young and Kim, Jae-young and Yoo, Ki-won},
+  institution = {Artificial Mind Inc.},
+  year        = {2026},
+  month       = {nov},
+  url         = {https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf}
+}
+```
 
 ---
 

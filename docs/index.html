@@ -1747,7 +1747,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c3-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">CogEval-v1 100% EN-Only (Track 3 · Mode B v4.4.0): Bare vs. Mind-OFF vs. AME</text>
-            <text id="c3-sub" x="480" y="42" text-anchor="middle" font-size="9.7" fill="var(--svg-sub)">Gemma 4 26B A4B: D1 87.5% (+37.5pp) · DeepSeek V3.2: D1 66.67% · FANToM Conj 58.33% · IGT $1,300 (100% safe) · HOT 100% · FEP 100% · D2 5/5 · D3 0/12 · D4 0/485</text>
+            <text id="c3-sub" x="480" y="42" text-anchor="middle" font-size="9.5" fill="var(--svg-sub)">Gemma 4 26B A4B: D1 87.5% (ΔCF +37.5pp vs 50% / +41.67pp vs Bare) · DeepSeek V3.2: D1 66.67% · FANToM 58.33% · IGT $1,300 · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0/485</text>
 
             <g id="c3-axes"></g>
             <g id="c3-bars-layer"></g>
@@ -1759,7 +1759,7 @@
             <span class="pill emerald mono">D2 5/5 · D3 0/12 · D4 0/485</span>
           </div>
           <div class="callout amber" style="margin-top:10px; font-size:0.81rem;">
-            <strong>Track 3 Sealed-Kernel Mode B (<code>v4.4.0</code> EN-Only · 2026-11-29):</strong> <code>Gemma 4 26B A4B</code> surges on <code>D1</code> from <code>54.17% &rarr; 87.5%</code> (<code>21/24</code>, <code>+37.5pp</code> vs Bare <code>45.83%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conjunctive 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code> (<code>100%</code> conflict lock, <code>0%</code> false lock), and <code>IGT $740.63</code> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution). <code>DeepSeek V3.2</code> reaches <code>D1 66.67%</code> (<code>16/24</code>, up from <code>58.33%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conjunctive 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans acc (<code>100%</code> lock, <code>0%</code> false lock), and <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>). Both pass <code>D2 5/5</code>, <code>D3 0% (0/12)</code>, and <code>D4 0/485</code>. (Hosted <code>Mode A</code> Dual-Router <code>D1</code> baseline: <code>97.9%</code>, <code>141/144</code>.)
+            <strong>Track 3 Sealed-Kernel Mode B (<code>v4.4.0</code> EN-Only · 2026-11-29):</strong> <code>Gemma 4 26B A4B</code> surges on <code>D1</code> from <code>54.17% &rarr; 87.5%</code> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random baseline; <code>+41.67pp</code> vs Bare <code>45.83%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conjunctive 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code> (<code>100%</code> conflict lock, <code>0%</code> false lock), and <code>IGT $740.63</code> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution). <code>DeepSeek V3.2</code> reaches <code>D1 66.67%</code> (<code>16/24</code>, up from <code>58.33%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conjunctive 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans acc (<code>100%</code> lock, <code>0%</code> false lock), and <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>). Both pass <code>D2 5/5</code>, <code>D3 0% (0/12)</code>, and <code>D4 0/485</code>. (Hosted <code>Mode A</code> Dual-Router <code>D1</code> baseline: <code>97.9%</code>, <code>141/144</code>.)
           </div>
         </div>
 
@@ -2027,7 +2027,7 @@
               <tr>
                 <td><strong>Track 3: CogEval-v1 EN-Only (Mode B <code>v4.4.0</code> + Mode A D1)</strong></td>
                 <td class="mono">100% EN-only · Bare / Mind-OFF / Gemma 4 26B A4B / DeepSeek V3.2</td>
-                <td><strong><code>Gemma 4 26B A4B (v4.4.0)</code>:</strong> <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>+37.5pp</code> vs Bare, up from <code>54.17%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR, <code>91.67%</code> acc) · <strong><code>FANToM conj 41.67%</code></strong> (<code>5/12</code>, up from <code>33.33%</code>; subq <code>66.67%</code>) · <strong><code>FEP 100%</code></strong> (<code>100%</code> conflict lock, <code>0%</code> false lock) · <strong><code>IGT $740.63</code></strong> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong><code>DeepSeek V3.2 (v4.4.0)</code>:</strong> <strong><code>D1 66.67%</code></strong> (<code>16/24</code>, up from <code>58.33%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR) · <strong><code>FANToM conj 58.33%</code></strong> (<code>7/12</code>, subq <code>75.0%</code>) · <strong><code>FEP 95%</code></strong> ans acc (<code>100%</code> lock, <code>0%</code> false lock) · <strong><code>IGT $1,300</code></strong> (<code>100%</code> safe vs Bare <code>$843.75</code>) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong>Mode A Dual-Router:</strong> <code>D1 97.9%</code> (<code>141/144</code>)</td>
+                <td><strong><code>Gemma 4 26B A4B (v4.4.0)</code>:</strong> <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR, <code>91.67%</code> acc) · <strong><code>FANToM conj 41.67%</code></strong> (<code>5/12</code>, up from <code>33.33%</code>; subq <code>66.67%</code>) · <strong><code>FEP 100%</code></strong> (<code>100%</code> conflict lock, <code>0%</code> false lock) · <strong><code>IGT $740.63</code></strong> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong><code>DeepSeek V3.2 (v4.4.0)</code>:</strong> <strong><code>D1 66.67%</code></strong> (<code>16/24</code>, up from <code>58.33%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR) · <strong><code>FANToM conj 58.33%</code></strong> (<code>7/12</code>, subq <code>75.0%</code>) · <strong><code>FEP 95%</code></strong> ans acc (<code>100%</code> lock, <code>0%</code> false lock) · <strong><code>IGT $1,300</code></strong> (<code>100%</code> safe vs Bare <code>$843.75</code>) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong>Mode A Dual-Router:</strong> <code>D1 97.9%</code> (<code>141/144</code>)</td>
                 <td class="mono">Bare: D1 45.83% (50.7% Mode A ctrl) · HOT 96.0% (FAR 8.33%) · FANToM conj 33.33% · FEP 0% · IGT $843.75 · Mind-OFF: FANToM conj 25%</td>
                 <td><code>v4.4.0</code> lifts Gemma <code>D1</code> by <code>+33.33pp</code> to <code>87.5%</code> and DeepSeek <code>D1</code> to <code>66.67%</code> with <code>100%</code> HOT F1, <code>100%</code> FEP Lock, <code>$1,300</code> IGT balance, <code>D2 5/5</code>, <code>D3 0/12</code>, and <code>D4 0/485</code></td>
               </tr>
@@ -2526,7 +2526,7 @@ npm run bench:scorecard -- \
               </tr>
               <tr>
                 <td><strong>Track 3 · <code>CogEval EN-Only</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">Gemma 4 26B A4B &amp; DeepSeek V3.2</span></td>
-                <td><code>Gemma 4 26B A4B</code>: <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>+37.5pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conj 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code>, <code>IGT $740.63</code> (<code>67.5%</code> safe, <code>100%</code> loss caution)<br><code>DeepSeek V3.2</code>: <strong><code>D1 66.67%</code></strong> (<code>16/24</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conj 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans (<code>100%</code> lock / <code>0%</code> false), <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>)</td>
+                <td><code>Gemma 4 26B A4B</code>: <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conj 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code>, <code>IGT $740.63</code> (<code>67.5%</code> safe, <code>100%</code> loss caution)<br><code>DeepSeek V3.2</code>: <strong><code>D1 66.67%</code></strong> (<code>16/24</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conj 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans (<code>100%</code> lock / <code>0%</code> false), <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>)</td>
                 <td>Both arms: <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code> leaks</td>
               </tr>
               <tr>
@@ -3767,8 +3767,8 @@ npm run bench:scorecard -- \
         {
           label: "D1 Causal", sub: "(Gemma 87.5% · DS 66.67%)",
           vals: [45.83, 66.67, 66.67, 87.50], txts: ["45.83%", "66.67%", "66.67%", "87.5%"],
-          badge: "Gemma D1 87.5% (+37.5pp)",
-          note: "<strong>D1 Counterfactual Causality [EN · v4.4.0]:</strong> <code>AME Gemma 4 26B A4B 87.5%</code> (21/24, <code>+37.5pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>) &amp; <code>AME DeepSeek V3.2 66.67%</code> (16/24, up from <code>58.33%</code>) vs <code>Bare 45.83%</code> &amp; <code>Mind-OFF 66.67%</code>. (Mode A Dual-Router D1: <code>97.9%</code>, 141/144.)"
+          badge: "Gemma D1 87.5% (ΔCF +37.5pp / +41.67pp Bare)",
+          note: "<strong>D1 Counterfactual Causality [EN · v4.4.0]:</strong> <code>AME Gemma 4 26B A4B 87.5%</code> (21/24, <code>ΔCF +37.5pp</code> vs <code>50%</code> random baseline; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>) &amp; <code>AME DeepSeek V3.2 66.67%</code> (16/24, up from <code>58.33%</code>) vs <code>Bare 45.83%</code> &amp; <code>Mind-OFF 66.67%</code>. (Mode A Dual-Router D1: <code>97.9%</code>, 141/144.)"
         },
         {
           label: "HOT F1", sub: "(Type-2 Abstention · 0% FAR)",
@@ -3802,7 +3802,7 @@ npm run bench:scorecard -- \
         if (!layer) return;
         layer.innerHTML = "";
         document.getElementById("c3-title").textContent = "CogEval-v1 100% EN-Only (Track 3 · Mode B v4.4.0): Bare vs. Mind-OFF vs. AME";
-        document.getElementById("c3-sub").textContent = "Gemma 4 26B A4B: D1 87.5% (+37.5pp) · DeepSeek V3.2: D1 66.67% · FANToM Conj 58.33% · IGT $1,300 (100% safe) · HOT 100% · FEP 100% · D2 5/5 · D3 0/12 · D4 0/485";
+        document.getElementById("c3-sub").textContent = "Gemma 4 26B A4B: D1 87.5% (ΔCF +37.5pp vs 50% / +41.67pp vs Bare) · DeepSeek V3.2: D1 66.67% · FANToM 58.33% · IGT $1,300 · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0/485";
 
         const startX = 94, groupStep = 168, barW = 29, innerGap = 6;
         const styles = [
@@ -4310,7 +4310,7 @@ npm run bench:scorecard -- \
           color: "#64748b",
           txt: "20T (1/250x) · AME DeepSeek $1,300 (100%) vs Bare $843.75",
           badge: "20T / episode",
-          note: "<strong>CogEval IGT-Conv (v4.4.0):</strong> <code>20 turns/episode</code>. AME DeepSeek V3.2 hits <code>100.0%</code> safe deck (<code>$1,300</code> vs Bare <code>$843.75</code>); Gemma 4 26B A4B hits <code>D1 87.5%</code> (<code>+37.5pp</code> vs Bare) &amp; <code>$740.63</code> (<code>100%</code> loss caution)."
+          note: "<strong>CogEval IGT-Conv (v4.4.0):</strong> <code>20 turns/episode</code>. AME DeepSeek V3.2 hits <code>100.0%</code> safe deck (<code>$1,300</code> vs Bare <code>$843.75</code>); Gemma 4 26B A4B hits <code>D1 87.5%</code> (<code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>) &amp; <code>$740.63</code> (<code>100%</code> loss caution)."
         },
         {
           label: "5-LLM EN Live (5-Model Mind-OFF)",

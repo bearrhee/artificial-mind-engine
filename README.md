@@ -18,10 +18,10 @@
 [![1M-Turn EN](https://img.shields.io/badge/1M--Turn%20EN-0.9182%20(Drift%200.0001)-059669.svg)](./docs/benchmarks.md)
 [![Hugging Face Hub](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-artificial--mind-FFD21E.svg)](https://huggingface.co/artificial-mind)
 [![Technical Report PDF](https://img.shields.io/badge/Technical%20Report-22p%20EN%20PDF-1E3A5F.svg)](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
-[![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24652171-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24652171)
+[![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24667873-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24667873)
 [![alphaXiv Preprint](https://img.shields.io/badge/alphaXiv-2611.stateful--cognition-0f766e.svg)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 
-**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24652171)](https://doi.org/10.5281/zenodo.24652171) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24667873)](https://doi.org/10.5281/zenodo.24667873) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, Why It Wins & Proven Impact
 
@@ -629,7 +629,7 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
 ## 8. Technical Report & Citation
 
 * **PDF (22 pages, EN):** [`paper/AME_alphaXiv_Technical_Report_EN.pdf`](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
-* **Permanent DOI (Zenodo, CC BY 4.0):** [https://doi.org/10.5281/zenodo.24652171](https://doi.org/10.5281/zenodo.24652171) (Concept DOI: `10.5281/zenodo.24652170`)
+* **Permanent DOI (Zenodo, CC BY 4.0):** [https://doi.org/10.5281/zenodo.24667873](https://doi.org/10.5281/zenodo.24667873) (Concept DOI: `10.5281/zenodo.24652170`)
 * **alphaXiv Preprint:** [https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 * **Markdown · LaTeX · BibTeX:** [`AME_alphaXiv_Technical_Report_EN.md`](./paper/AME_alphaXiv_Technical_Report_EN.md) · [`AME_alphaXiv_Technical_Report_EN.tex`](./paper/AME_alphaXiv_Technical_Report_EN.tex) · [`references.bib`](./paper/references.bib)
 
@@ -640,8 +640,8 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
   institution = {Artificial Mind Inc.},
   year        = {2026},
   month       = {nov},
-  doi         = {10.5281/zenodo.24652171},
-  url         = {https://doi.org/10.5281/zenodo.24652171},
+  doi         = {10.5281/zenodo.24667873},
+  url         = {https://doi.org/10.5281/zenodo.24667873},
   note        = {22 pages. alphaXiv preprint: https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}
 }
 ```

@@ -75,3 +75,9 @@ for row in ds:
 - All rows in this dataset are **100% self-authored EN probes** released under `MIT`.
 - External third-party benchmarks evaluated alongside CogEval-v1 in our publications (`FANToM`, `LoCoMo`, `LongMemEval-S`, `EQ-Bench 3`) are **not redistributed** here and must be fetched from their upstream repositories.
 - Per **AACIM v2.5.2 (Ledger Rev 4)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
+
+## Technical Report & Archival Citations
+
+- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24667873](https://doi.org/10.5281/zenodo.24667873) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
+- **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)

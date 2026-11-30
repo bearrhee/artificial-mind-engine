@@ -64,3 +64,9 @@ print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_
 - **Strict `D4` Redaction**: Automated scan verified **`0` forbidden internal state keys** across all Parquet columns and values.
 - **No Copyright Redistribution**: `longmemeval_s_n70_v43_metrics` stores question IDs, slice types, token counts, latencies, D4 audits, and judge verdicts only (upstream source: `xiaowu0162/longmemeval-cleaned`).
 - **Evidence Discipline (`AACIM v2.5.2`)**: All empirical metrics reflect specific harness runs (`[관측·E3]`) and engineering contract telemetry (`[공학·E4]`), distinct from clinical or human cognitive claims.
+
+## Technical Report & Archival Citations
+
+- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24667873](https://doi.org/10.5281/zenodo.24667873) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
+- **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)

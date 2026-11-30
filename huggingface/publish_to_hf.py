@@ -161,6 +161,25 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
     src = HF_ROOT / "datasets" / name
     shutil.copy2(src / "README.md", dest / "README.md")
     shutil.copytree(src / "data", dest / "data")
+    if name == "ame-eval-traces":
+        paper_src = REPO_ROOT / "paper"
+        paper_dst = dest / "paper"
+        paper_dst.mkdir(parents=True, exist_ok=True)
+        for fname in (
+            "AME_alphaXiv_Technical_Report_EN.md",
+            "AME_alphaXiv_Technical_Report_EN.pdf",
+            "AME_alphaXiv_Technical_Report_EN.tex",
+            "references.bib",
+        ):
+            fpath = paper_src / fname
+            if not fpath.exists():
+                raise FileNotFoundError(f"Missing paper artifact for HF dataset staging: {fpath}")
+            shutil.copy2(fpath, paper_dst / fname)
+        fig_src = paper_src / "figures" / "en"
+        fig_dst = paper_dst / "figures" / "en"
+        fig_dst.mkdir(parents=True, exist_ok=True)
+        for fig in fig_src.glob("*.png"):
+            shutil.copy2(fig, fig_dst / fig.name)
     meta = parse_frontmatter(dest / "README.md")
     if not meta.get("license"):
         raise ValueError(f"Dataset YAML missing license in {dest / 'README.md'}")
@@ -170,7 +189,8 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
     description = (
-        "Official AME v4.3.0 stack: live sandbox, benchmark explorer, CogEval-v1 probes & D4-redacted evaluation traces."
+        "Official AME v4.5.0 stack: live sandbox, benchmark explorer (5-LLM 68.58% Sonnet / 68.23% DeepSeek), "
+        "CogEval-v1 probes & D4-redacted evaluation traces."
     )
     existing_slug = None
     try:
@@ -184,24 +204,45 @@ def ensure_collection(api: HfApi, org: str) -> None:
     if existing_slug is None:
         col = api.create_collection(title=title, namespace=org, description=description, private=False)
         existing_slug = col.slug
+    else:
+        try:
+            api.update_collection_metadata(collection_slug=existing_slug, description=description)
+        except Exception as exc:
+            print(f"[WARN] collection metadata update skipped: {exc}", file=sys.stderr)
+
+    existing_items: dict[str, str] = {}
+    try:
+        col_obj = api.get_collection(existing_slug)
+        for it in getattr(col_obj, "items", []) or []:
+            if getattr(it, "item_id", None) and getattr(it, "item_object_id", None):
+                existing_items[it.item_id] = it.item_object_id
+    except Exception:
+        pass
 
     desired_items = [
         (f"{org}/ame-sandbox-live", "space", "Interactive OpenAPI 3.1 contract sandbox (D2/D3/D4, HOT, FEP Lock — zero API key)"),
-        (f"{org}/ame-benchmarks", "space", "Interactive charts: LongMemEval-S v4.3.0 (60.00%, -92.67% tok), 5,000T EN Marathon, LoCoMo, EQ-Bench 3"),
+        (f"{org}/ame-benchmarks", "space", "Interactive charts: AME v4.5.0 5-LLM (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00%), LongMemEval-S & EQ-Bench 3"),
         (f"{org}/cogeval-v1", "dataset", "Self-authored EN probes: D1 counterfactual, HOT abstention, FEP Lock, IGT-Conv, D2/D3/D4"),
-        (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 evaluation trajectories (5,000T EN, 5-LLM EN, CogEval-v1 4 arms, LongMemEval-S n=70)"),
-        ("google/gemma-4-26b-a4b-it", "model", "26B open-weight backbone reaching 75.66% standalone LoCoMo Confirm-304 & 77.77 EQ-Bench 3 with AME"),
+        (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 traces + v4.5.0 22p paper (5-LLM 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00%, CogEval & LongMemEval-S)"),
+        ("google/gemma-4-26b-a4b-it", "model", "26B open-weight backbone reaching 100% Track 3 D1, 78.26% Track 2 Humanness, 95.00% 5,000T Recall & 75.66% Confirm-304 with AME"),
         ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70 Stratified EN)"),
     ]
     for item_id, item_type, note in desired_items:
         try:
-            api.add_collection_item(
-                collection_slug=existing_slug,
-                item_id=item_id,
-                item_type=item_type,
-                note=note,
-                exists_ok=True,
-            )
+            if item_id in existing_items:
+                api.update_collection_item(
+                    collection_slug=existing_slug,
+                    item_object_id=existing_items[item_id],
+                    note=note,
+                )
+            else:
+                api.add_collection_item(
+                    collection_slug=existing_slug,
+                    item_id=item_id,
+                    item_type=item_type,
+                    note=note,
+                    exists_ok=True,
+                )
         except Exception as exc:
             print(f"[WARN] collection item {item_id} skipped: {exc}", file=sys.stderr)
     print(f"[COLLECTION READY] https://huggingface.co/collections/{existing_slug}")
@@ -283,7 +324,7 @@ def main() -> int:
                 repo_id=repo_id,
                 repo_type=repo_type,
                 delete_patterns=["index.html", "style.css"] if repo_id == f"{args.org}/README" else None,
-                commit_message="Sync Artificial Mind Engine (AME v4.3.0 / AACIM v2.5.2)",
+                commit_message="Sync Artificial Mind Engine (AME v4.5.0: 5-LLM 68.58% Sonnet / 68.23% DeepSeek)",
             )
             print(f"[PUBLISHED] https://huggingface.co/{'datasets/' if repo_type == 'dataset' else 'spaces/'}{repo_id}")
 

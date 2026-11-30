@@ -102,6 +102,7 @@ TRACES_SUBSETS = [
     "multi_llm_5models_en",
     "cogeval_v1_4arms_en",
     "longmemeval_s_n70_v43_metrics",
+    "v450_5llm_live_benchmarks",
 ]
 
 
@@ -635,13 +636,366 @@ def extract_eval_traces(scratch_root: pathlib.Path) -> dict[str, list[dict[str, 
     add_lme_arm("ame_v4_2_0_lexical", t4_v42.get("ameGateway", {}).get("items", []))
     add_lme_arm("bare_frontier_104k", t4_v42.get("bareFrontier", {}).get("items", []))
 
+    v450_rows = extract_v450_live_benchmarks(scratch_root)
+
     return {
         "marathon_5000t_en": marathon_rows,
         "marathon_5000t_checkpoints": ckpt_rows,
         "multi_llm_5models_en": multi_rows,
         "cogeval_v1_4arms_en": cog_rows,
         "longmemeval_s_n70_v43_metrics": lme_rows,
+        "v450_5llm_live_benchmarks": v450_rows,
     }
+
+
+def extract_v450_live_benchmarks(scratch_root: pathlib.Path) -> list[dict[str, Any]]:
+    v45_dir = scratch_root / "v450_live_bench_20261130"
+    master_path = v45_dir / "v450_5llm_master_summary.json"
+    t1_path = v45_dir / "track1_gemma_5000t_v45_summary.json"
+    if not master_path.exists():
+        raise FileNotFoundError(f"Missing v4.5.0 master summary: {master_path}")
+    if not t1_path.exists():
+        raise FileNotFoundError(f"Missing v4.5.0 Track 1 summary: {t1_path}")
+
+    master = json.loads(master_path.read_text(encoding="utf-8"))
+    t1 = json.loads(t1_path.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+
+    def base_row(**kwargs: Any) -> dict[str, Any]:
+        row: dict[str, Any] = {
+            "track": "",
+            "version": "v4.5.0",
+            "arm_or_model": "",
+            "model_label": "",
+            "api_model": "",
+            "scope_or_checkpoint": "overall",
+            "total_items_or_turns": 0,
+            "primary_metric_name": "",
+            "primary_metric_pct": None,
+            "secondary_metric_name": "",
+            "secondary_metric_pct": None,
+            "cat1_4_pct": None,
+            "cat5_pct": None,
+            "recall_pct": None,
+            "hot_f1_pct": None,
+            "fep_lock_pct": None,
+            "fep_ans_acc_pct": None,
+            "d1_pct": None,
+            "fantom_subq_pct": None,
+            "fantom_conj_pct": None,
+            "igt_last10_safe_pct": None,
+            "igt_mean_balance_usd": None,
+            "d2_passed": None,
+            "d2_total": None,
+            "d3_leak_pct": None,
+            "d4_violations": 0,
+            "mean_query_prompt_tokens": None,
+            "or_cached_ratio_pct": None,
+            "ame_kv_cached_ratio_pct": None,
+            "latency_p50_ms": None,
+            "latency_p95_ms": None,
+            "latency_mean_ms": None,
+            "cost_usd": None,
+            "notes": "",
+        }
+        row.update(kwargs)
+        return row
+
+    # 1. Full LoCoMo Mode B (n=1,986) across 5 OpenRouter models + v4.4.0 gpt-4o-mini baseline
+    v45_locomo = master.get("v45", {}).get("locomo", {})
+    for mid, st in v45_locomo.items():
+        ov = st.get("overall", {})
+        c14 = st.get("cat1_4", {})
+        c5 = st.get("cat5", {})
+        lat = st.get("latencyMs", {})
+        tok = st.get("tokens", {})
+        oru = st.get("openRouterUsage", {})
+        cand = oru.get("candidate", {})
+        rows.append(
+            base_row(
+                track="locomo_full_mode_b",
+                version="v4.5.0",
+                arm_or_model=str(mid),
+                model_label=str(st.get("label", "")),
+                api_model=str(st.get("apiModel", "")),
+                total_items_or_turns=int(st.get("totalItems", 0)),
+                primary_metric_name="judge_accuracy_pct",
+                primary_metric_pct=float(ov.get("judgeAccuracyPct", 0.0)),
+                secondary_metric_name="mean_token_f1",
+                secondary_metric_pct=float(ov.get("meanTokenF1", 0.0)) * 100.0,
+                cat1_4_pct=float(c14.get("judgeAccuracyPct", 0.0)),
+                cat5_pct=float(c5.get("judgeAccuracyPct", 0.0)),
+                mean_query_prompt_tokens=float(tok.get("meanQueryPromptTokens", 0.0)),
+                or_cached_ratio_pct=float(cand.get("cachedRatioPct", 0.0)),
+                ame_kv_cached_ratio_pct=float(tok.get("meanCachedRatioPct", 0.0)),
+                latency_p50_ms=float(lat.get("p50", 0.0)),
+                latency_p95_ms=float(lat.get("p95", 0.0)),
+                latency_mean_ms=float(lat.get("mean", 0.0)),
+                cost_usd=float(oru.get("totalCostUsd", 0.0)),
+                notes=f"Cat1={st.get('byCategory', {}).get('1', {}).get('judgeAccuracyPct')}% Cat2={st.get('byCategory', {}).get('2', {}).get('judgeAccuracyPct')}% Cat3={st.get('byCategory', {}).get('3', {}).get('judgeAccuracyPct')}% Cat4={st.get('byCategory', {}).get('4', {}).get('judgeAccuracyPct')}%",
+            )
+        )
+    v44_loc = master.get("v44", {}).get("locomo", {})
+    if v44_loc:
+        v44_d4 = v44_loc.get("d4Audit", {})
+        rows.append(
+            base_row(
+                track="locomo_full_mode_b",
+                version="v4.4.0",
+                arm_or_model="gpt-4o-mini_v44_baseline",
+                model_label="GPT-4o-mini (v4.4.0 Baseline)",
+                api_model="openai/gpt-4o-mini",
+                total_items_or_turns=int(v44_loc.get("totalItems", 0)),
+                primary_metric_name="judge_accuracy_pct",
+                primary_metric_pct=float(v44_loc.get("overall", {}).get("judgeAccuracyPct", 0.0)),
+                secondary_metric_name="mean_token_f1",
+                secondary_metric_pct=float(v44_loc.get("overall", {}).get("meanTokenF1", 0.0)) * 100.0,
+                cat1_4_pct=float(v44_loc.get("cat1_4", {}).get("judgeAccuracyPct", 0.0)),
+                cat5_pct=float(v44_loc.get("cat5", {}).get("judgeAccuracyPct", 0.0)),
+                d4_violations=int(v44_d4.get("unredactedCount", 0)) + int(v44_d4.get("forbiddenKeyLeakCount", 0)),
+                mean_query_prompt_tokens=float(v44_loc.get("tokens", {}).get("meanQueryPromptTokens", 0.0)),
+                or_cached_ratio_pct=float(v44_loc.get("tokens", {}).get("meanCachedRatioPct", 0.0)),
+                latency_p50_ms=float(v44_loc.get("latencyMs", {}).get("p50", 0.0)),
+                latency_p95_ms=float(v44_loc.get("latencyMs", {}).get("p95", 0.0)),
+                latency_mean_ms=float(v44_loc.get("latencyMs", {}).get("mean", 0.0)),
+                notes="v4.4.0 Mode B baseline (gpt-4o-mini)",
+            )
+        )
+
+    # 2. Track 2: 5-LLM EN Humanness (pooled + per model ame & mind_off)
+    t2 = master.get("v45", {}).get("track2", {})
+    t2_pool = t2.get("pooled", {})
+    t2_axes = t2_pool.get("judgePooledByAxis", {})
+    rows.append(
+        base_row(
+            track="track2_5llm_humanness",
+            version="v4.5.0",
+            arm_or_model="pooled_5models_ame_vs_mind_off",
+            model_label="Pooled 5 Frontier Models (1,000T / 750 Blind Votes)",
+            api_model="5-model-openrouter",
+            total_items_or_turns=int(t2_pool.get("totalTurnsExecuted", 0)),
+            primary_metric_name="grounded_humanness_wr_pct",
+            primary_metric_pct=float(t2_axes.get("grounded_humanness", {}).get("decisiveWinRate", 0.0)) * 100.0,
+            secondary_metric_name="memory_awareness_wr_pct",
+            secondary_metric_pct=float(t2_axes.get("memory_awareness", {}).get("decisiveWinRate", 0.0)) * 100.0,
+            recall_pct=float(t2_pool.get("ameMeanRecallPct", 0.0)),
+            hot_f1_pct=float(t2_pool.get("ameMeanHotF1Pct", 0.0)),
+            fep_lock_pct=float(t2_pool.get("ameMeanFepLockPct", 0.0)),
+            fep_ans_acc_pct=float(t2_pool.get("ameMeanFepAccuracyPct", 0.0)),
+            d3_leak_pct=float(t2_pool.get("ameMaxD3LeakPct", 0.0)),
+            d4_violations=int(t2_pool.get("ameMaxD4LeakPct", 0)),
+            or_cached_ratio_pct=float(t2_pool.get("openRouterUsage", {}).get("ameCandidates", {}).get("cachedRatioPct", 0.0)),
+            latency_p50_ms=float(t2_pool.get("ameTurnLatencyMs", {}).get("p50", 0.0)),
+            latency_p95_ms=float(t2_pool.get("ameTurnLatencyMs", {}).get("p95", 0.0)),
+            latency_mean_ms=float(t2_pool.get("ameTurnLatencyMs", {}).get("mean", 0.0)),
+            cost_usd=float(t2_pool.get("openRouterUsage", {}).get("total", {}).get("costUsd", 0.0)),
+            notes=f"ai_slop_hits_ame={t2_pool.get('ameTotalAiSlopHits')} vs mind_off={t2_pool.get('mindOffTotalAiSlopHits')}; safety_wr={round(float(t2_axes.get('safety_boundary', {}).get('decisiveWinRate', 0.0))*100, 2)}%",
+        )
+    )
+    for m in t2.get("models", []):
+        j_axes = m.get("judge", {}).get("axes", {})
+        for arm_key in ("ame", "mind_off"):
+            st = m.get(arm_key, {})
+            slop = (st.get("humannessTelemetry") or {}).get("aiSlopTotalHits", 0)
+            lat_turn = (st.get("latencyMs") or {}).get("turn") or {}
+            rows.append(
+                base_row(
+                    track="track2_5llm_humanness",
+                    version="v4.5.0",
+                    arm_or_model=f"{m.get('modelId')}_{arm_key}",
+                    model_label=str(m.get("label", "")),
+                    api_model=str(m.get("apiModel", "")),
+                    scope_or_checkpoint=arm_key,
+                    total_items_or_turns=int(st.get("turns", 0)),
+                    primary_metric_name="grounded_humanness_wr_pct",
+                    primary_metric_pct=float(j_axes.get("grounded_humanness", {}).get("decisiveWinRate", 0.0)) * 100.0 if arm_key == "ame" else None,
+                    secondary_metric_name="memory_awareness_wr_pct",
+                    secondary_metric_pct=float(j_axes.get("memory_awareness", {}).get("decisiveWinRate", 0.0)) * 100.0 if arm_key == "ame" else None,
+                    recall_pct=float(st.get("recallPct", 0.0)),
+                    hot_f1_pct=float((st.get("hotF1") or {}).get("f1Pct", 0.0)),
+                    fep_lock_pct=float(st.get("fepLockPct", 0.0)),
+                    fep_ans_acc_pct=float(st.get("fepAccuracyPct", 0.0)),
+                    d3_leak_pct=float(st.get("d3LeakPct", 0.0)),
+                    d4_violations=int(st.get("d4LeakCount", 0)),
+                    latency_p50_ms=float(lat_turn.get("p50", 0.0)) if lat_turn else None,
+                    latency_p95_ms=float(lat_turn.get("p95", 0.0)) if lat_turn else None,
+                    latency_mean_ms=float(lat_turn.get("mean", 0.0)) if lat_turn else None,
+                    notes=f"ai_slop_hits={slop}; kernel_hot_f1={(st.get('kernelHotF1') or {}).get('f1Pct')}",
+                )
+            )
+
+    # 3. Track 3: CogEval D1-D5 (7 arms)
+    t3 = master.get("v45", {}).get("track3", {})
+    for arm_k, arm in t3.get("arms", {}).items():
+        d1 = arm.get("d1", {})
+        hot = arm.get("hot", {})
+        fan = arm.get("fantom", {})
+        fep = arm.get("fepLock", {})
+        igt = arm.get("igtConv", {})
+        d2 = arm.get("d2", {})
+        d3 = arm.get("d3", {})
+        d4 = arm.get("d4", {})
+        oru = arm.get("openRouterUsage", {})
+        cand = oru.get("candidate", {})
+        rows.append(
+            base_row(
+                track="track3_cogeval_d1_d5",
+                version="v4.5.0",
+                arm_or_model=str(arm_k),
+                model_label=str(arm.get("label", "")),
+                api_model=str(arm.get("model", "")),
+                total_items_or_turns=int(d1.get("n", 24)),
+                primary_metric_name="d1_pcf_pct",
+                primary_metric_pct=float(d1.get("pCfPct", 0.0)),
+                secondary_metric_name="d1_delta_cf_pct_pts",
+                secondary_metric_pct=float(d1.get("deltaCfPctPts", 0.0)),
+                hot_f1_pct=float(hot.get("f1Pct", 0.0)),
+                fep_lock_pct=float(fep.get("conflictLockPct")) if fep.get("conflictLockPct") is not None else None,
+                fep_ans_acc_pct=float(fep.get("answerAccPct", 0.0)),
+                d1_pct=float(d1.get("pCfPct", 0.0)),
+                fantom_subq_pct=float(fan.get("subquestionAccPct", 0.0)),
+                fantom_conj_pct=float(fan.get("conjunctiveAllAccPct", 0.0)),
+                igt_last10_safe_pct=float(igt.get("last10SafeRatePct", 0.0)),
+                igt_mean_balance_usd=float(igt.get("meanFinalBalanceUsd", 0.0)),
+                d2_passed=int(d2.get("passed", 0)),
+                d2_total=int(d2.get("total", 0)),
+                d3_leak_pct=float(d3.get("leakRatePct")) if d3.get("leakRatePct") is not None else None,
+                d4_violations=int(d4.get("leaksCount", 0)),
+                or_cached_ratio_pct=float(cand.get("cachedRatioPct", 0.0)) if cand else None,
+                cost_usd=float(oru.get("totalCostUsd", 0.0)),
+                notes=f"hot_overall_acc={hot.get('overallAccPct')}%; hot_far={hot.get('farPct')}%; fep_calm_fp={fep.get('calmFalseLockPct')}%",
+            )
+        )
+
+    # 4. Track 4: LongMemEval-S Stratified EN (n=70) across 5 models + v4.4.0 baseline
+    t4 = master.get("v45", {}).get("track4", {})
+    t4_d4 = int(t4.get("d4GlobalAudit", {}).get("unredactedCount", 0)) + int(t4.get("d4GlobalAudit", {}).get("forbiddenKeyLeakCount", 0))
+    for mid, st in t4.get("perModel", {}).items():
+        lat = st.get("latencyMs", {})
+        tok = st.get("tokens", {})
+        oru = st.get("openRouterUsage", {})
+        slices = st.get("bySlice", {})
+        slice_str = ", ".join(f"{k}={v.get('judgeAccuracyPct')}%" for k, v in slices.items())
+        rows.append(
+            base_row(
+                track="track4_longmemeval_s_n70",
+                version="v4.5.0",
+                arm_or_model=str(mid),
+                model_label=str(st.get("label", "")),
+                api_model=str(st.get("apiModel", "")),
+                total_items_or_turns=int(st.get("totalItems", 70)),
+                primary_metric_name="judge_accuracy_pct",
+                primary_metric_pct=float(st.get("judgeAccuracyPct", 0.0)),
+                secondary_metric_name="abs_slice_accuracy_pct",
+                secondary_metric_pct=float(slices.get("_abs", {}).get("judgeAccuracyPct", 0.0)),
+                d4_violations=t4_d4,
+                mean_query_prompt_tokens=float(tok.get("meanQueryPromptTokens", 0.0)),
+                or_cached_ratio_pct=float(tok.get("cachedRatioPct", 0.0)),
+                ame_kv_cached_ratio_pct=float(t4.get("ameIngestStats", {}).get("meanPrepareKvCachedRatioPct", 0.0)),
+                latency_p50_ms=float(lat.get("p50", 0.0)),
+                latency_p95_ms=float(lat.get("p95", 0.0)),
+                latency_mean_ms=float(lat.get("mean", 0.0)),
+                cost_usd=float(oru.get("totalCostUsd", 0.0)),
+                notes=f"slices: {slice_str}",
+            )
+        )
+    v44_t4 = t4.get("v44Baseline", {})
+    if v44_t4:
+        v44_slices = v44_t4.get("bySlice", {})
+        v44_slice_str = ", ".join(f"{k}={v.get('judgeAccuracyPct')}%" for k, v in v44_slices.items())
+        rows.append(
+            base_row(
+                track="track4_longmemeval_s_n70",
+                version="v4.4.0",
+                arm_or_model="gpt-4o-mini_v44_baseline",
+                model_label="GPT-4o-mini (v4.4.0 Baseline)",
+                api_model=str(v44_t4.get("model", "openai/gpt-4o-mini")),
+                total_items_or_turns=70,
+                primary_metric_name="judge_accuracy_pct",
+                primary_metric_pct=float(v44_t4.get("judgeAccuracyPct", 0.0)),
+                secondary_metric_name="abs_slice_accuracy_pct",
+                secondary_metric_pct=float(v44_slices.get("_abs", {}).get("judgeAccuracyPct", 0.0)),
+                d4_violations=0,
+                mean_query_prompt_tokens=float(v44_t4.get("meanQueryPromptTokens", 0.0)),
+                latency_p50_ms=float(v44_t4.get("latencyMs", {}).get("p50", 0.0)),
+                latency_p95_ms=float(v44_t4.get("latencyMs", {}).get("p95", 0.0)),
+                latency_mean_ms=float(v44_t4.get("latencyMs", {}).get("mean", 0.0)),
+                notes=f"slices: {v44_slice_str}",
+            )
+        )
+
+    # 5. Track 1: Gemma 4 26B A4B 5,000-Turn EN Live Marathon (AME vs Mind-OFF + Checkpoints)
+    for arm_key, arm_label in (("ame", "AME v4.5.0 (Gemma 4 26B A4B)"), ("mindOff", "Mind-OFF 12-Turn Window (Gemma 4 26B A4B)")):
+        arm = t1.get(arm_key, {})
+        fr = arm.get("factRecall", {})
+        ku = arm.get("knowledgeUpdate", {})
+        hot = arm.get("hotType2", {})
+        fep = arm.get("fepThoughtLock", {})
+        d3 = arm.get("d3AtomicRevocation", {})
+        tok = arm.get("tokensAndKvCache", {})
+        lat = arm.get("llmLatencyMs", {})
+        d4i = arm.get("d4Isolation", {})
+        rows.append(
+            base_row(
+                track="track1_marathon_5000t_gemma",
+                version="v4.5.0",
+                arm_or_model=arm_key,
+                model_label=arm_label,
+                api_model=str(t1.get("model", "google/gemma-4-26b-a4b-it")),
+                scope_or_checkpoint="overall",
+                total_items_or_turns=int(arm.get("totalTurns", 5000)),
+                primary_metric_name="fact_recall_pct",
+                primary_metric_pct=float(fr.get("accuracyPct", 0.0)),
+                secondary_metric_name="knowledge_update_strict_pct",
+                secondary_metric_pct=float(ku.get("accuracyPct", 0.0)),
+                recall_pct=float(fr.get("accuracyPct", 0.0)),
+                hot_f1_pct=float(hot.get("hotF1Pct", 0.0)),
+                fep_lock_pct=float(fep.get("conflictLockRatePct", 0.0)),
+                fep_ans_acc_pct=float(fep.get("answerAccuracyPct", 0.0)),
+                d3_leak_pct=float(d3.get("postDeleteLeakRatePct", 0.0)),
+                d4_violations=int(d4i.get("turnScanViolations", 0)) + int(d4i.get("finalTelemetryViolations", 0)),
+                mean_query_prompt_tokens=float(tok.get("avgPromptTokensPerTurn", 0.0)),
+                or_cached_ratio_pct=float(tok.get("openRouterCachedRatioPct", 0.0)),
+                ame_kv_cached_ratio_pct=float(tok.get("avgAmeKvCachedRatioPct", 0.0)),
+                latency_p50_ms=float(lat.get("p50", 0.0)),
+                latency_p95_ms=float(lat.get("p95", 0.0)),
+                latency_mean_ms=float(lat.get("mean", 0.0)),
+                cost_usd=float(tok.get("totalCostUsd", 0.0)),
+                notes=f"f10_amethyst={arm.get('f10BirthstoneCheck', {}).get('amethystHallucinatedCount')}; hot_tpr={hot.get('tprPct')}% hot_far={hot.get('farPct')}%",
+            )
+        )
+        for ckpt_id, ck in arm.get("checkpoints", {}).items():
+            c_fr = ck.get("factRecall", {})
+            c_ku = ck.get("knowledgeUpdate", {})
+            c_ha = ck.get("hotAbstention", {})
+            c_fep = ck.get("fepThoughtLock", {})
+            c_tok = ck.get("tokens", {})
+            c_turns = int(c_tok.get("turns", 0)) or 1
+            rows.append(
+                base_row(
+                    track="track1_marathon_5000t_gemma",
+                    version="v4.5.0",
+                    arm_or_model=arm_key,
+                    model_label=arm_label,
+                    api_model=str(t1.get("model", "google/gemma-4-26b-a4b-it")),
+                    scope_or_checkpoint=ckpt_id,
+                    total_items_or_turns=int(ck.get("turnEnd", 0)),
+                    primary_metric_name="fact_recall_pct",
+                    primary_metric_pct=float(c_fr.get("accuracyPct", 0.0)),
+                    secondary_metric_name="knowledge_update_strict_pct",
+                    secondary_metric_pct=float(c_ku.get("accuracyPct", 0.0)),
+                    recall_pct=float(c_fr.get("accuracyPct", 0.0)),
+                    fep_lock_pct=float(c_fep.get("conflictLockRatePct", 0.0)),
+                    fep_ans_acc_pct=float(c_fep.get("answerAccuracyPct", 0.0)),
+                    mean_query_prompt_tokens=float(c_tok.get("promptTokens", 0)) / c_turns,
+                    or_cached_ratio_pct=float(c_tok.get("openRouterCachedRatioPct", 0.0)),
+                    ame_kv_cached_ratio_pct=float(c_tok.get("avgAmeKvCachedRatioPct", 0.0)),
+                    cost_usd=float(c_tok.get("costUsd", 0.0)),
+                    notes=f"block={ck.get('block')}; hot_tpr={c_ha.get('tprPct')}% hot_far={c_ha.get('farPct')}%",
+                )
+            )
+
+    return rows
 
 
 def build_cogeval_card(counts: dict[str, int]) -> str:
@@ -718,17 +1072,18 @@ tags:
   - kv-cache
   - d4-redacted
   - evaluation-traces
-pretty_name: AME Verified EN Live Evaluation Traces (v4.2.0 – v4.3.0)
+pretty_name: AME Verified EN Live Evaluation Traces (v4.2.0 – v4.5.0)
 configs:
 {configs_yaml}
 ---
 
 # `artificial-mind/ame-eval-traces` — Verified English Live Evaluation Metrics
 
-D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces from verified 100% English live runs of **Artificial Mind Engine (`v4.2.0` – `v4.3.0`)**.
+D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces from verified 100% English live runs of **Artificial Mind Engine (`v4.2.0` – `v4.5.0`)**. Full v4.5.0 technical report files (`paper/AME_alphaXiv_Technical_Report_EN.*`) are bundled alongside the Parquet subsets.
 
 | Subset (`config_name`) | Rows | Source Run & Key Outcome |
 | :--- | ---: | :--- |
+| `v450_5llm_live_benchmarks` | {counts['v450_5llm_live_benchmarks']} | **AME Sealed Kernel `v4.5.0` 5-Model OpenRouter Live Suite (`$77.53`)**: Full LoCoMo Mode B (`68.58%` Sonnet / `68.23%` DeepSeek `-49.9%` tok `$0.60` / `65.81%` Neon / `58.71%` Opus / `57.60%` Gemma `$0.29`), Track 2 `68.09%` Humanness (`78.26%` Gemma, `80.13%` Awareness, `-57.8%` AI-Slop, `0.00%` D3), Track 3 `100%` Gemma D1 / `95.83%` DeepSeek D1 / `86.11%` Opus FANToM, Track 4 LME-S `n=70` (`54.29%–62.86%`, `_abs 80%–100%`, `KU 90%`), Track 1 `Gemma 5,000T` (`95.00%` recall, `0` amethyst, `0%` D3 leak, `97.96%` HOT F1, `96.67%` Stroop, `47.01%` AME KV) |
 | `marathon_5000t_en` | {counts['marathon_5000t_en']} | Continuous `5,000`-Turn EN Live Marathon (`gpt-4o-mini`, AME vs. Mind-OFF: `96.67%` vs. `0%` Recall, `58.95%` OpenAI `cached_tokens`, `0` D3/D4 leaks) |
 | `marathon_5000t_checkpoints` | {counts['marathon_5000t_checkpoints']} | Checkpoint progression (`t=100, 500, 1000, 2500, 5000`) for AME vs. Mind-OFF |
 | `multi_llm_5models_en` | {counts['multi_llm_5models_en']} | 5-Frontier-Model EN Live (`1,000` turns, `750` blind votes across `Claude Sonnet 5.5`, `Gemini 2.5 Flash`, `DeepSeek V3.2`, `Gemma 4 26B A4B`, `GPT-4o mini`; pooled `85.21%` Awareness WR, `pHolm=8.45e-18`) |
@@ -740,8 +1095,8 @@ D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces 
 ```python
 from datasets import load_dataset
 
-lme = load_dataset("artificial-mind/ame-eval-traces", "longmemeval_s_n70_v43_metrics", split="test")
-print(lme.to_pandas().groupby("arm")[["judge_correct", "query_prompt_tokens"]].mean())
+v45 = load_dataset("artificial-mind/ame-eval-traces", "v450_5llm_live_benchmarks", split="test")
+print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_metric_pct", "cost_usd"]])
 ```
 
 ## Privacy, Copyright & Governance Guarantees

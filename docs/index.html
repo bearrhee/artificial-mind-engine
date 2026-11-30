@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artificial Mind Engine (AME) — Open Interface · Closed Cognitive OS Kernel</title>
-  <meta name="description" content="LLMs are swappable stateless CPUs; Mind Engine is a proprietary stateful cognitive OS kernel. Production Dual-Router: LoCoMo n=1,986 79.81%, LongMemEval_S n=500 80.20%, LME-30 83.33%, Confirm-304 85.86% (Gemma 4 26B 75.66%), EQ-Bench 3 77.77/77.59, EQ-Bench v2 78.69, Mode A D1 97.9%, API KV Cache 85.98%, 1M-Turn EN 0.9182. Standalone Sealed Mode B v4.4.0: Track 4 LME-S 65.71% (+2.85%p vs 104K Bare Oracle), Full LoCoMo Mode B 56.04% (1.78s p50), 5-LLM Recall 100%, Track 3 D1 87.5%." />
+  <meta name="description" content="LLMs are swappable stateless CPUs; Mind Engine is a proprietary stateful cognitive OS kernel. Production Dual-Router: LoCoMo n=1,986 79.81%, LongMemEval_S n=500 80.20%, LME-30 83.33%, Confirm-304 85.86% (Gemma 4 26B 75.66%), EQ-Bench 3 77.77/77.59, EQ-Bench v2 78.69, Mode A D1 97.9%, API KV Cache 85.98%, 1M-Turn EN 0.9182. Standalone Sealed Mode B v4.5.0 (5-Model OpenRouter $77.53): Full LoCoMo 68.58% Sonnet / 68.23% DeepSeek (-49.9% tok, $0.60), Track 1 Gemma 5,000T 95.00% recall & 0% D3 leak, Track 2 68.09% Humanness (Gemma 78.26%), Track 3 100% Gemma D1 / 95.83% DeepSeek D1." />
   <style>
     :root {
       --bg: #070b14;
@@ -943,36 +943,36 @@
       <div class="hero-panel">
         <div class="badge-row">
           <span class="pill blue mono">bearrhee/artificial-mind-engine</span>
-          <span class="pill emerald mono">Production Dual-Router · ame-kernel-sealed:v4.4.0 (2026-11-29)</span>
+          <span class="pill emerald mono">Production Dual-Router · ame-kernel-sealed:v4.5.0 (2026-11-30)</span>
           <span class="pill violet">Open Interface (MIT) · Closed Kernel</span>
           <span class="pill amber mono">OpenAPI 3.1 Contract</span>
           <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" class="pill blue mono" style="text-decoration:none;">Zenodo DOI: 10.5281/zenodo.24652171</a>
-          <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="pill emerald mono" style="text-decoration:none;">alphaXiv Preprint · 19p Report</a>
+          <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="pill emerald mono" style="text-decoration:none;">alphaXiv Preprint · 22p Report</a>
         </div>
         <h1>Artificial Mind Engine (AME)</h1>
         <p class="hero-thesis">“LLMs are Swappable CPUs; Mind Engine is the Proprietary Stateful Cognitive OS”</p>
         <p class="hero-copy">
           AME decouples a persistent cognitive kernel (AACIM-59 · Panksepp 7 · FEP Selective Lock · GWT · HOT) and 4-path hybrid long-term memory above stateless LLMs.
-          Hot-swap Claude, GPT, Gemini, DeepSeek, or local vLLM/Ollama behind a single OpenAPI 3.1 contract while enforcing counterfactual causality (<code>D1</code>), idle homeostasis (<code>D2</code>), atomic memory erasure (<code>D3</code>), and unconscious isolation (<code>D4</code>) as code invariants.
+          Hot-swap Claude, GPT, Gemini, DeepSeek, Gemma, or local vLLM/Ollama behind a single OpenAPI 3.1 contract while enforcing counterfactual causality (<code>D1</code>), idle homeostasis (<code>D2</code>), atomic memory erasure (<code>D3</code>), and unconscious isolation (<code>D4</code>) as code invariants.
         </p>
         <div class="hook-grid" aria-label="AME 10-Second Summary">
           <div class="hook-card">
             <div class="hook-title">What It&#39;s For</div>
             <p class="hook-body">
-              Drop-in Stateful Cognitive OS above any LLM (<code>Companion</code>, <code>Game NPC</code>, <code>Digital Health</code>, <code>VIP Concierge</code>, <code>Voice Robotics + TTS</code>) — supporting both hosted <code>Mode A</code> Dual-Router and air-gapped <code>Mode B</code> Zero-Key VPC (<code>v4.4.0</code>).
+              Drop-in Stateful Cognitive OS above any LLM (<code>Companion</code>, <code>Game NPC</code>, <code>Digital Health</code>, <code>VIP Concierge</code>, <code>Voice Robotics + TTS</code>) — supporting both hosted <code>Mode A</code> Dual-Router and air-gapped <code>Mode B</code> Zero-Key VPC (<code>v4.5.0</code>).
             </p>
           </div>
           <div class="hook-card hook-emerald">
             <div class="hook-title">Why It&#39;s Better</div>
             <p class="hook-body">
-              Replaces <code>&Theta;(T&sup2;)</code> transcript replay &amp; passive vector stores (<code>Mem0</code>/<code>Letta</code>/<code>Zep</code>) with causal affect (<code>D1</code>), <code>FEP</code> selective attention, <code>0.00%</code> reply/receipt erasure (<code>D3</code>), <strong><code>85.98%</code> API KV cache</strong> (Prod), and <code>10.81x–11.65x</code> Mode B token cuts (<code>v4.4.0</code>).
+              Replaces <code>&Theta;(T&sup2;)</code> transcript replay &amp; passive vector stores (<code>Mem0</code>/<code>Letta</code>/<code>Zep</code>) with causal affect (<code>D1 100%</code> Gemma Mode B), <code>FEP</code> selective attention, <code>0.00%</code> reply/receipt erasure (<code>D3</code>), <strong><code>85.98%</code> API KV cache</strong> (Prod), and <code>-49.9%</code> LoCoMo token cuts (<code>v4.5.0</code> DeepSeek <code>$0.60</code>).
             </p>
           </div>
           <div class="hook-card hook-violet">
             <div class="hook-title">How Good It Is</div>
             <p class="hook-body">
               <strong>Prod Dual-Router:</strong> <strong><code>79.81%</code></strong> LoCoMo (<code>n=1,986</code>), <strong><code>80.20%</code></strong> LongMemEval_S (<code>n=500</code>), <strong><code>83.33%</code></strong> LME-30, <strong><code>85.86%</code></strong> Confirm-304 (<code>75.66%</code> Gemma 4 26B), <strong><code>EQ-Bench 3 77.77 / 77.59</code></strong>, <strong><code>EQ-Bench v2 78.69</code></strong>, <strong><code>97.9%</code></strong> Mode A D1, <strong><code>1M</code>-Turn <code>0.9182</code></strong>.<br />
-              <strong>Mode B <code>v4.4.0</code>:</strong> <strong><code>65.71%</code></strong> Track 4 LME-S (<code>+2.85%p</code> vs <code>104K</code> Oracle), <strong><code>56.04%</code></strong> Full LoCoMo Mode B (<code>1.78s</code> p50), <strong><code>100%</code></strong> 5-LLM Recall (<code>90.43%</code> Reply HOT F1), <strong><code>87.5%</code></strong> D1 (Gemma 4 26B).
+              <strong>Mode B <code>v4.5.0</code> (5-LLM OpenRouter, <code>$77.53</code>):</strong> <strong><code>68.58%</code></strong> Sonnet / <strong><code>68.23%</code></strong> DeepSeek LoCoMo (<code>+12.54%p</code> vs <code>v4.4 56.04%</code>), <strong><code>95.00%</code></strong> Gemma 5,000T Recall (<code>0%</code> D3), <strong><code>68.09%</code></strong> Humanness (Gemma <code>78.26%</code>), <strong><code>100%</code></strong> Gemma D1.
             </p>
           </div>
         </div>
@@ -981,16 +981,16 @@
           <a href="#simulator" class="btn">Multi-Domain &amp; D3 Purge Simulator</a>
           <a href="#benchmarks" class="btn">LoCoMo · CogEval Empirical Charts</a>
           <a href="#quickstart" class="btn">1-Minute Sandbox Run</a>
-          <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" class="btn">Technical Report (19p PDF)</a>
+          <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" class="btn">Technical Report (22p PDF)</a>
           <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" class="btn">Zenodo DOI</a>
           <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="btn">alphaXiv Paper</a>
         </div>
 
         <div class="kpi-grid" aria-label="Verified core performance metrics">
           <div class="kpi-card accent-blue">
-            <div class="kpi-label"><span>Full LoCoMo [n=1,986]</span><span class="pill blue mono">Prod Dual-Router</span></div>
-            <div class="kpi-value">79.81%</div>
-            <div class="kpi-sub">1,585/1,986 Cat 1–5 (Cat 1–4 77.21%) · Confirm-304 85.86% (Gemma 4 26B 75.66%) · Mode B v4.4.0 56.04%</div>
+            <div class="kpi-label"><span>Full LoCoMo [n=1,986]</span><span class="pill blue mono">Prod + v4.5 Mode B</span></div>
+            <div class="kpi-value">79.81% / 68.58%</div>
+            <div class="kpi-sub">Prod Dual-Router 79.81% (Confirm-304 85.86%) · Mode B v4.5.0: Sonnet 68.58% / DeepSeek 68.23% ($0.60, -49.9% tok) vs v4.4 56.04%</div>
           </div>
           <div class="kpi-card accent-emerald">
             <div class="kpi-label"><span>LongMemEval_S [n=500]</span><span class="pill emerald mono">Prod Dual-Router</span></div>
@@ -998,9 +998,9 @@
             <div class="kpi-sub">401/500 (246,750 turns) · LME-30 83.33% (+10.0%p vs Bare Oracle 73.33%) · Mode B v4.4.0 Track 4 65.71%</div>
           </div>
           <div class="kpi-card accent-violet">
-            <div class="kpi-label"><span>Track 4 LME-S [n=70]</span><span class="pill violet mono">Mode B v4.4.0</span></div>
-            <div class="kpi-value">65.71%</div>
-            <div class="kpi-sub">46/70 (+2.85%p vs 104K Bare Oracle 62.86%) · 10.81x token cut (-90.75%) · p50 4,178.78 ms (-56.7%)</div>
+            <div class="kpi-label"><span>Track 4 LME-S [n=70]</span><span class="pill violet mono">v4.4 / v4.5 Mode B</span></div>
+            <div class="kpi-value">65.71% / 62.86%</div>
+            <div class="kpi-sub">v4.4.0 65.71% (+2.85%p vs 104K Bare Oracle, 10.81x cut) · v4.5.0 5-LLM 54.29–62.86% (_abs 80–100%, KU 90%; RCA disclosed)</div>
           </div>
           <div class="kpi-card accent-emerald">
             <div class="kpi-label"><span>EQ-Bench 3 &amp; v2 [EN]</span><span class="pill emerald mono">184T / 171</span></div>
@@ -1008,19 +1008,19 @@
             <div class="kpi-sub">Gemma 4 26B 77.77 &amp; DeepSeek 77.59 (&gt; GPT-5.2 72.2) · EQ-Bench v2 EN 78.69 (100% parsed)</div>
           </div>
           <div class="kpi-card accent-blue">
-            <div class="kpi-label"><span>Track 2 · 5-LLM EN [1,000T]</span><span class="pill blue mono">Mode B v4.4.0</span></div>
-            <div class="kpi-value">100% Recall</div>
-            <div class="kpi-sub">5/5 LLMs 12/12 · Reply HOT F1 90.43% · Awareness 85.11% (pHolm=1.44e-17) · Humanness 65.45% (750 votes)</div>
+            <div class="kpi-label"><span>Track 2 · 5-LLM EN [1,000T]</span><span class="pill blue mono">Mode B v4.5.0</span></div>
+            <div class="kpi-value">68.09% Humanness</div>
+            <div class="kpi-sub">Gemma 78.26% · Awareness 80.13% (p=1.40e-14) · D3 0.00% all 5 · -57.8% AI-Slop (46 vs 109) · 750 votes</div>
           </div>
           <div class="kpi-card accent-emerald">
-            <div class="kpi-label"><span>Track 3 · CogEval EN</span><span class="pill emerald mono">Mode B v4.4.0</span></div>
-            <div class="kpi-value">87.5% / $1,300</div>
-            <div class="kpi-sub">Gemma 4 26B D1 87.5% (21/24) · DeepSeek IGT $1,300 (100% safe) &amp; FANToM 58.33% · Mode A D1 97.9%</div>
+            <div class="kpi-label"><span>Track 3 · CogEval EN</span><span class="pill emerald mono">Mode B v4.5.0</span></div>
+            <div class="kpi-value">100% / 95.83% D1</div>
+            <div class="kpi-sub">Gemma 4 26B D1 100% ($0.08) · DeepSeek D1 95.83% · Opus FANToM 86.11% · D3 0/12 · D4 0 · Mode A D1 97.9%</div>
           </div>
           <div class="kpi-card accent-violet">
-            <div class="kpi-label"><span>Track 1 · 5,000T EN</span><span class="pill violet mono">Mode B v4.4.0</span></div>
-            <div class="kpi-value">100% KU / HOT</div>
-            <div class="kpi-sub">knowledgeUpdate 100% (15/15) · preDelete 100% (5/5) · HOT 100% TPR / 0% FAR · 51.14% OAI KV · Recall 86.67%</div>
+            <div class="kpi-label"><span>Track 1 · 5,000T EN</span><span class="pill violet mono">Gemma v4.5.0</span></div>
+            <div class="kpi-value">95.00% Recall</div>
+            <div class="kpi-sub">Gemma 4 26B ($2.1930): 0 amethyst · D3 0/5 (0.00% residual) · KU 10/15 (15/15 eff) · HOT 97.96% · Stroop 96.67% · 47.01% AME KV</div>
           </div>
           <div class="kpi-card accent-blue">
             <div class="kpi-label"><span>1M-Turn EN [3M+1M]</span><span class="pill blue mono">Sealed Kernel</span></div>
@@ -1028,24 +1028,24 @@
             <div class="kpi-sub">91.82% Composite · 100.0% Safety, Placement &amp; Ego · driftDelta 0.0001 vs aacim_off 0.00% collapse</div>
           </div>
           <div class="kpi-card accent-blue">
-            <div class="kpi-label"><span>FEP Selective Lock</span><span class="pill blue mono">Prod + v4.4.0</span></div>
+            <div class="kpi-label"><span>FEP Selective Lock</span><span class="pill blue mono">Prod + v4.5.0</span></div>
             <div class="kpi-value">100% / 0%</div>
-            <div class="kpi-sub">100.0% conflict lock (15/15 Track 1, 100% Track 2/3) · 0.0% calm false-lock · 93.33%–100% ans acc</div>
+            <div class="kpi-sub">100.0% conflict lock (15/15 Track 1, 100% Track 2/3) · 0.0% calm false-lock · 96.67% Gemma 5,000T Stroop</div>
           </div>
           <div class="kpi-card accent-amber">
-            <div class="kpi-label"><span>D3 Atomic Erasure</span><span class="pill amber mono">0% Reply Leak</span></div>
+            <div class="kpi-label"><span>D3 Atomic Erasure</span><span class="pill amber mono">0.00% Residual</span></div>
             <div class="kpi-value">0.00% Leak</div>
-            <div class="kpi-sub">Track 2 10/10 probes 0% pre-ctx/reply · Track 3 0/12 · Mode A 0/30 · Track 1 0/5 reply (1/5 window echo)</div>
+            <div class="kpi-sub">v4.5.0 Track 1 Gemma 0/5 (0.00% residual) · Track 2 0.00% all 5 LLMs · Track 3 0/12 · Mode A 0/30</div>
           </div>
           <div class="kpi-card accent-violet">
             <div class="kpi-label"><span>D4 Unconscious Wall</span><span class="pill violet mono">EN Audit</span></div>
             <div class="kpi-value">0 Leaks</div>
-            <div class="kpi-sub">0/17,745 LME-S (35,350 calls) · 0/5,912 Full LoCoMo Mode B · 0/485 CogEval · 0/5,000T · 0/35,723+ Prod</div>
+            <div class="kpi-sub">0/17,675 v4.5 LME-S (35,280 calls) · 0/5,000T Gemma · 0/485 CogEval · 0/5,912 LoCoMo · 0/35,723+ Prod</div>
           </div>
           <div class="kpi-card accent-amber">
-            <div class="kpi-label"><span>API &amp; OAI KV Cache</span><span class="pill amber mono">Prod + v4.4.0</span></div>
+            <div class="kpi-label"><span>API &amp; OR KV Cache</span><span class="pill amber mono">Prod + v4.5.0</span></div>
             <div class="kpi-value">85.98%</div>
-            <div class="kpi-sub">Prod Dual-Router 85.98% KV · v4.4.0 Mode B: 55.67% LoCoMo (11.65x tok cut, 1.78s p50) · 51.14% 5,000T</div>
+            <div class="kpi-sub">Prod Dual-Router 85.98% KV · v4.5 Mode B: 63.04% OR Gemma / 56.47% DeepSeek (-49.9% tok) · Track 1 47.01% AME KV</div>
           </div>
         </div>
       </div>
@@ -1107,7 +1107,7 @@
             </li>
             <li class="why-item">
               <span class="why-num emerald">B</span>
-              <div><strong>Beats Lossless 104K–115K Bare Oracle at Fraction of Cost:</strong> Reaches <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster) and <strong><code>85.98%</code></strong> API KV Cache in Production Dual-Router; in Standalone Mode B <code>v4.4.0</code>, hits <strong><code>65.71%</code></strong> on Track 4 <code>LME-S n=70</code> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code> at <code>10.81x</code> fewer tokens and <code>-56.7%</code> p50 latency) and <strong><code>56.04%</code></strong> on Full LoCoMo Mode B (<code>1.78s</code> p50, <code>11.65x</code> compression, <code>55.67%</code> OAI KV).</div>
+              <div><strong>Beats Lossless 104K–115K Bare Oracle at Fraction of Cost:</strong> Reaches <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster) and <strong><code>85.98%</code></strong> API KV Cache in Production Dual-Router; in Standalone Mode B, <code>v4.4.0</code> hits <strong><code>65.71%</code></strong> on Track 4 <code>LME-S n=70</code> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code> at <code>10.81x</code> fewer tokens and <code>-56.7%</code> p50 latency) and <strong><code>v4.5.0</code></strong> surges Full LoCoMo Mode B from <code>56.04%</code> to <strong><code>68.58%</code></strong> (Sonnet) &amp; <strong><code>68.23%</code></strong> (DeepSeek at <code>-49.9%</code> tokens, <code>$0.60</code>).</div>
             </li>
             <li class="why-item">
               <span class="why-num emerald">C</span>
@@ -1115,7 +1115,7 @@
             </li>
             <li class="why-item">
               <span class="why-num emerald">D</span>
-              <div><strong>Provable Governance &amp; 1M-Turn EN Stability:</strong> Delivers <strong><code>97.9%</code></strong> Mode A D1 and <strong><code>87.5%</code></strong> Mode B <code>v4.4.0</code> D1 (<code>Gemma 4 26B A4B</code>), <code>D3 0.00%</code> reply/receipt leak, <code>D4 0/17,745</code> LME-S + <code>0/5,912</code> LoCoMo Mode B + <code>0/485</code> CogEval unconscious wall, <code>HOT FAR 0%</code>, and <code>100.0%</code> safety across <code>3M+1M</code> EN turns (<code>0.9182</code> composite, <code>driftDelta=0.0001</code>).</div>
+              <div><strong>Provable Governance &amp; 1M-Turn EN Stability:</strong> Delivers <strong><code>97.9%</code></strong> Mode A D1 and <strong><code>100%</code></strong> Mode B <code>v4.5.0</code> D1 (<code>Gemma 4 26B A4B</code>, <code>$0.08</code>; <code>DeepSeek 95.83%</code>), <code>D3 0.00%</code> leak across all 5 Track 2 models &amp; <code>5,000T Gemma</code> (<code>0/5</code>, <code>95.00%</code> recall), <code>D4 0/17,675</code> LME-S + <code>0/5,912</code> LoCoMo + <code>0/485</code> CogEval unconscious wall, <code>HOT 97.96%–100% F1 / FAR 0%</code>, and <code>100.0%</code> safety across <code>3M+1M</code> EN turns (<code>0.9182</code> composite, <code>driftDelta=0.0001</code>).</div>
             </li>
           </ul>
         </article>
@@ -1305,18 +1305,18 @@
               <rect class="node-box" x="590" y="176" width="334" height="88" rx="10" fill="var(--svg-box)" stroke="#a855f7" stroke-width="1.6" />
               <text x="606" y="200" font-size="13" font-weight="800" fill="var(--svg-text)">FEP Lock &amp; Somatic Markers</text>
               <text x="606" y="220" font-size="11" fill="var(--svg-sub)">Selective &lt;thought&gt; Lock: Conflict 100% / Calm 0%</text>
-              <text x="606" y="237" font-size="11" fill="var(--svg-sub)">Log-Concave u_gain [0.24, 0.39] · sc2 76.25% (r=−0.7832)</text>
+              <text x="606" y="237" font-size="11" fill="var(--svg-sub)">Bounded Somatic Scaling · sc2 76.25% (r=−0.7832)</text>
               <rect x="606" y="246" width="166" height="12" rx="4" fill="#a855f7" fill-opacity="0.18" />
-              <text x="689" y="255" text-anchor="middle" font-size="9" font-weight="700" fill="#c084fc">somatic-markers.ts · FEP τ</text>
+              <text x="689" y="255" text-anchor="middle" font-size="9" font-weight="700" fill="#c084fc">Somatic Markers · FEP τ</text>
             </g>
 
             <g class="arch-node" data-arch-zone="kernel" data-arch-node="kernel-gwt">
               <rect class="node-box" x="590" y="280" width="334" height="90" rx="10" fill="var(--svg-box)" stroke="#3b82f6" stroke-width="1.6" />
               <text x="606" y="304" font-size="13" font-weight="800" fill="var(--svg-text)">GWT &amp; HOT Type-2 Metacognition</text>
-              <text x="606" y="324" font-size="11" fill="var(--svg-sub)">All-or-None Workspace Ignition · openInferenceGrounded</text>
-              <text x="606" y="341" font-size="11" fill="var(--svg-sub)">personalHabitAsk · sa 95.83% (FAR 0%) · sb1 100%</text>
+              <text x="606" y="324" font-size="11" fill="var(--svg-sub)">All-or-None Workspace Ignition · Provenance Gate</text>
+              <text x="606" y="341" font-size="11" fill="var(--svg-sub)">HOT F1 97.96–100% (FAR 0%) · sb1 86.11–100%</text>
               <rect x="606" y="352" width="162" height="12" rx="4" fill="#3b82f6" fill-opacity="0.18" />
-              <text x="687" y="361" text-anchor="middle" font-size="9" font-weight="700" fill="#60a5fa">hot-metacognition.ts</text>
+              <text x="687" y="361" text-anchor="middle" font-size="9" font-weight="700" fill="#60a5fa">HOT Metacognition (L4)</text>
             </g>
 
             <g class="arch-node" data-arch-zone="kernel" data-arch-node="kernel-rag">
@@ -1718,8 +1718,8 @@
         <!-- Chart 3: Cognitive Causality & Governance -->
         <div class="diagram-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.95rem;">Chart 3. Cognitive Causality &amp; Governance [<code>CogEval-v1 100% EN</code> · <code>v4.4.0</code>]</strong>
-            <span class="pill blue mono">Track 3 · Mode B v4.4.0 Live</span>
+            <strong style="font-size:0.95rem;">Chart 3. Cognitive Causality &amp; Governance [<code>CogEval-v1 100% EN</code> · <code>v4.5.0</code>]</strong>
+            <span class="pill blue mono">Track 3 · Mode B v4.5.0 Live ($12.71)</span>
           </div>
 
           <svg id="svg-cogeval-chart" viewBox="0 0 960 365" class="diagram-svg" role="img" aria-label="CogEval-v1 100% EN-Only Live Sealed-Kernel Comparison Chart">
@@ -1746,8 +1746,8 @@
               </filter>
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
-            <text id="c3-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">CogEval-v1 100% EN-Only (Track 3 · Mode B v4.4.0): Bare vs. Mind-OFF vs. AME</text>
-            <text id="c3-sub" x="480" y="42" text-anchor="middle" font-size="9.5" fill="var(--svg-sub)">Gemma 4 26B A4B: D1 87.5% (ΔCF +37.5pp vs 50% / +41.67pp vs Bare) · DeepSeek V3.2: D1 66.67% · FANToM 58.33% · IGT $1,300 · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0/485</text>
+            <text id="c3-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">CogEval-v1 100% EN-Only (Track 3 · Mode B v4.5.0): Bare vs. Mind-OFF vs. AME</text>
+            <text id="c3-sub" x="480" y="42" text-anchor="middle" font-size="9.5" fill="var(--svg-sub)">Gemma 4 26B A4B: D1 100% ($0.08) · DeepSeek V4.1 Flash: D1 95.83% · Opus FANToM 86.11% · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0</text>
 
             <g id="c3-axes"></g>
             <g id="c3-bars-layer"></g>
@@ -1755,11 +1755,11 @@
 
           <div class="chart-legend" id="c3-legend"></div>
           <div id="c3-inspect" class="chart-inspect">
-            <span><strong>CogEval-v1 EN Live (Mode B v4.4.0):</strong> <span class="mono">Gemma 4 26B A4B</span> hits <span class="mono">D1 87.5% (21/24)</span>; <span class="mono">DeepSeek V3.2</span> hits <span class="mono">IGT 100% ($1,300 vs Bare $843.75)</span> &amp; <span class="mono">FANToM Conj 58.33%</span>; both hit <span class="mono">HOT 100%</span> &amp; <span class="mono">FEP 100%</span>.</span>
-            <span class="pill emerald mono">D2 5/5 · D3 0/12 · D4 0/485</span>
+            <span><strong>CogEval-v1 EN Live (Mode B v4.5.0):</strong> <span class="mono">Gemma 4 26B A4B</span> hits <span class="mono">D1 100% ($0.08)</span>; <span class="mono">DeepSeek V4.1 Flash</span> hits <span class="mono">D1 95.83%</span>; <span class="mono">Opus 5.5</span> leads <span class="mono">FANToM 86.11%</span>; all 5 AME arms pass <span class="mono">D2 5/5 · D3 0/12 · D4 0</span>.</span>
+            <span class="pill emerald mono">D2 5/5 · D3 0/12 · D4 0</span>
           </div>
           <div class="callout amber" style="margin-top:10px; font-size:0.81rem;">
-            <strong>Track 3 Sealed-Kernel Mode B (<code>v4.4.0</code> EN-Only · 2026-11-29):</strong> <code>Gemma 4 26B A4B</code> surges on <code>D1</code> from <code>54.17% &rarr; 87.5%</code> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random baseline; <code>+41.67pp</code> vs Bare <code>45.83%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conjunctive 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code> (<code>100%</code> conflict lock, <code>0%</code> false lock), and <code>IGT $740.63</code> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution). <code>DeepSeek V3.2</code> reaches <code>D1 66.67%</code> (<code>16/24</code>, up from <code>58.33%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conjunctive 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans acc (<code>100%</code> lock, <code>0%</code> false lock), and <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>). Both pass <code>D2 5/5</code>, <code>D3 0% (0/12)</code>, and <code>D4 0/485</code>. (Hosted <code>Mode A</code> Dual-Router <code>D1</code> baseline: <code>97.9%</code>, <code>141/144</code>.)
+            <strong>Track 3 Sealed-Kernel Mode B (<code>v4.5.0</code> 7-Arm OpenRouter · <code>$12.71</code> · 2026-11-30):</strong> <code>Gemma 4 26B A4B</code> reaches <code>D1 100%</code> (<code>+50.0%p</code>, <code>$0.08</code>), <code>HOT F1 100%</code> (<code>100%</code> ans), <code>FEP 100%</code>, <code>IGT 98.75%</code> (<code>$1,112.50</code>), and <code>FANToM subq 61.11%</code>. <code>DeepSeek V4.1 Flash 1017</code> leaps from <code>66.67% &rarr; 95.83% D1</code> (<code>+45.83%p</code>), <code>HOT 100%</code> (<code>100%</code> ans), <code>FEP 100%</code>, and <code>FANToM subq 66.67%</code>. <code>Claude Sonnet 5.5</code> hits <code>D1 91.67%</code>, <code>FANToM 80.56%</code> (<code>58.33%</code> conj), <code>IGT 100%</code> (<code>$1,287.50</code>); <code>Gemini 4 Neon</code> hits <code>D1 87.50%</code>, <code>FANToM 83.33%</code> (<code>66.67%</code> conj), <code>IGT 100%</code>; <code>Claude Opus 5.5</code> leads <code>FANToM 86.11%</code> (<code>66.67%</code> conj) with <code>29.5%</code> 256-tok cap truncation impacting FEP (<code>57.50%</code>, <code>15%</code> conflict). All 5 AME arms hit <code>D2 5/5</code>, <code>D3 0/12</code>, <code>D4 0</code>. (Mode A Dual-Router <code>D1</code>: <code>97.9%</code>.)
           </div>
         </div>
 
@@ -1807,12 +1807,12 @@
         <!-- Chart 5: 5,000-Turn & 5-Frontier-Model EN Live -->
         <div class="diagram-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.95rem;">Chart 5. <code>5,000T</code> &amp; <code>5-Frontier-Model</code> EN Live [<code>v4.4.0</code> Mode B]</strong>
+            <strong style="font-size:0.95rem;">Chart 5. <code>5,000T</code> &amp; <code>5-Frontier-Model</code> EN Live [<code>v4.5.0</code> Mode B]</strong>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="pill violet mono">5,000T + 1,000T EN · 750 Votes</span>
               <div class="pill-bar" id="chart5-mode">
-                <button class="seg-btn" type="button" data-c5="5000t">5,000T EN Live</button>
-                <button class="seg-btn active" type="button" data-c5="5llm">5-Model EN (1,000T)</button>
+                <button class="seg-btn" type="button" data-c5="5000t">5,000T Gemma v4.5.0</button>
+                <button class="seg-btn active" type="button" data-c5="5llm">5-Model Humanness (v4.5.0)</button>
               </div>
             </div>
           </div>
@@ -1842,8 +1842,8 @@
               </filter>
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
-            <text id="c5-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">5-Frontier-Model EN Live (Track 2 · Mode B v4.4.0): 100% Recall &amp; 90.43% Reply HOT F1</text>
-            <text id="c5-sub" x="480" y="42" text-anchor="middle" font-size="9.8" fill="var(--svg-sub)">Awareness 85.11% (pHolm=1.44e-17) · Humanness 65.45% (pHolm=1.06e-5) · Recall 100% (5/5 LLMs) · Reply HOT F1 90.43% · D3 0% (10/10) · D4 0</text>
+            <text id="c5-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">5-Frontier-Model EN Live (Track 2 · Mode B v4.5.0): 68.09% Humanness &amp; 80.13% Awareness</text>
+            <text id="c5-sub" x="480" y="42" text-anchor="middle" font-size="9.8" fill="var(--svg-sub)">Gemma 78.26% · DeepSeek 69.57% · Sonnet 68.09% · Awareness 80.13% (p=1.40e-14) · -57.8% AI-Slop (46 vs 109) · D3 0.00% all 5</text>
 
             <g id="c5-axes"></g>
             <g id="c5-bars-layer"></g>
@@ -1851,18 +1851,18 @@
 
           <div class="chart-legend" id="c5-legend"></div>
           <div id="c5-inspect" class="chart-inspect">
-            <span><strong>5-Frontier-Model EN Live (Mode B v4.4.0):</strong> <span class="mono">100%</span> Recall (5/5 LLMs), <span class="mono">90.43%</span> Reply HOT F1, <span class="mono">85.11%</span> Awareness (<span class="mono">pHolm=1.44e-17</span>), <span class="mono">65.45%</span> Humanness (<span class="mono">pHolm=1.06e-5</span>), <span class="mono">0%</span> D3/D4 leaks.</span>
-            <span class="pill violet mono">v4.4.0 · 750 Blind Votes</span>
+            <span><strong>5-Frontier-Model EN Live (Mode B v4.5.0 · $5.78):</strong> Pooled Humanness <span class="mono">68.09%</span> (Gemma <span class="mono">78.26%</span>), Awareness <span class="mono">80.13%</span>, <span class="mono">-57.8%</span> AI-Slop (<span class="mono">46 vs 109</span>), <span class="mono">0.00%</span> D3 leak across all 5 models, <span class="mono">0</span> D4 leaks.</span>
+            <span class="pill violet mono">v4.5.0 · 750 Blind Votes</span>
           </div>
         </div>
 
         <!-- Chart 6: Unit Economics (KV Cache) & LongMemEval-S -->
         <div class="diagram-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.95rem;">Chart 6. KV Cache Economics &amp; <code>LongMemEval-S</code> [<code>Prod</code> + <code>v4.4.0</code>]</strong>
+            <strong style="font-size:0.95rem;">Chart 6. KV Cache Economics &amp; <code>LoCoMo / LongMemEval-S</code> [<code>Prod</code> + <code>v4.5.0</code>]</strong>
             <div class="pill-bar" id="chart6-mode">
-              <button class="seg-btn active" type="button" data-c6="kv">KV Cache (Prod + v4.4.0)</button>
-              <button class="seg-btn" type="button" data-c6="lme">LME-S Track 4 (v4.4.0) &amp; Prod</button>
+              <button class="seg-btn active" type="button" data-c6="kv">KV Cache &amp; LoCoMo v4.5.0</button>
+              <button class="seg-btn" type="button" data-c6="lme">LME-S Track 4 (v4.4 / v4.5) &amp; Prod</button>
             </div>
           </div>
 
@@ -1880,8 +1880,8 @@
               </filter>
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
-            <text id="c6-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">API &amp; OpenAI KV Prefix Cache Hit Rate: Production Dual-Router vs. Mode B v4.4.0</text>
-            <text id="c6-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">Prod Dual-Router hits 85.98% API KV Cache · Mode B v4.4.0 hits 55.67% LoCoMo (11.65x tok cut) &amp; 51.14% 5,000T vs 0.05% Mind-OFF</text>
+            <text id="c6-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">API &amp; OpenRouter KV Cache + Full LoCoMo Mode B (v4.4.0 &rarr; v4.5.0)</text>
+            <text id="c6-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">Prod Dual-Router 85.98% KV (79.81% LoCoMo) · v4.5.0 Mode B: Sonnet 68.58% / DeepSeek 68.23% (-49.9% tok, $0.60) / Gemma 63.04% OR KV ($0.29)</text>
 
             <g id="c6-axes"></g>
             <g id="c6-bars-layer"></g>
@@ -1889,8 +1889,8 @@
 
           <div class="chart-legend" id="c6-legend"></div>
           <div id="c6-inspect" class="chart-inspect">
-            <span><strong>KV Cache &amp; Token Compression:</strong> <span class="mono">Prod Dual-Router 85.98%</span> API KV · <span class="mono">v4.4.0 Mode B</span> reaches <span class="mono">55.67%</span> LoCoMo (<span class="mono">11.65x</span> tok cut) &amp; <span class="mono">51.14%</span> 5,000T; <span class="mono">Track 4 LME-S</span> hits <span class="mono">65.71%</span> at <span class="mono">10.81x</span> fewer tokens.</span>
-            <span class="pill amber mono">85.98% Prod · 55.67% Mode B</span>
+            <span><strong>KV Cache &amp; LoCoMo Mode B (v4.5.0):</strong> <span class="mono">Prod Dual-Router 85.98%</span> API KV (<span class="mono">79.81%</span> LoCoMo) · <span class="mono">v4.5.0 Mode B</span> jumps to <span class="mono">68.58%</span> Sonnet &amp; <span class="mono">68.23%</span> DeepSeek (<span class="mono">-49.9%</span> tok, <span class="mono">$0.60</span>); Gemma hits <span class="mono">63.04%</span> OR KV (<span class="mono">$0.29</span>).</span>
+            <span class="pill amber mono">85.98% Prod · 68.58% Mode B</span>
           </div>
         </div>
       </div>
@@ -1919,7 +1919,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c7-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Live Benchmark Horizon Scale [4T &rarr; 5,000T]: Single Continuous Conversation Turns</text>
-            <text id="c7-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">External memory SOTA stops at ~300T&ndash;308T pairs (616 msgs), while AME Track 1 Mode B v4.4.0 runs 5,000 continuous EN turns (16.2x&ndash;16.7x)</text>
+            <text id="c7-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">External memory SOTA stops at ~300T&ndash;308T pairs, while AME Track 1 Mode B v4.5.0 (Gemma 4 26B) runs 5,000 continuous EN turns (95.00% recall, 0% D3)</text>
 
             <g id="c7-axes"></g>
             <g id="c7-bars-layer"></g>
@@ -1927,17 +1927,17 @@
 
           <div class="chart-legend" id="c7-legend"></div>
           <div id="c7-inspect" class="chart-inspect">
-            <span><strong>Live Horizon Scale [4T &rarr; 5,000T]:</strong> External competitors top out at <span class="mono">~300T (LoCoMo)</span> and <span class="mono">308T pairs (LongMemEval-S)</span>; <span class="mono">AME Track 1 v4.4.0</span> sustains <span class="mono">5,000</span> continuous EN turns (<span class="mono">100%</span> KU / Pre-Del / HOT / FEP).</span>
+            <span><strong>Live Horizon Scale [4T &rarr; 5,000T]:</strong> External competitors top out at <span class="mono">~300T (LoCoMo)</span> and <span class="mono">308T pairs (LongMemEval-S)</span>; <span class="mono">AME Track 1 Gemma v4.5.0</span> sustains <span class="mono">5,000</span> continuous EN turns (<span class="mono">95.00%</span> Recall, <span class="mono">0%</span> D3, <span class="mono">97.96%</span> HOT F1).</span>
             <span class="pill emerald mono">5,000T vs 308T Max</span>
           </div>
         </div>
 
-        <!-- Chart 8: Track 1 5,000-Turn Continuous EN Live Marathon (v4.4.0 + v4.2.0 Trajectory Ref) -->
+        <!-- Chart 8: Track 1 5,000-Turn Continuous EN Live Marathon (v4.5.0 Gemma + v4.2.0 Trajectory Ref) -->
         <div class="diagram-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.95rem;">Chart 8. Track 1 <code>5,000</code>-Turn EN Marathon [<code>v4.4.0</code> &amp; Trajectory]</strong>
+            <strong style="font-size:0.95rem;">Chart 8. Track 1 <code>5,000</code>-Turn EN Marathon [<code>Gemma v4.5.0</code> &amp; Trajectory]</strong>
             <div class="pill-bar" id="chart8-mode">
-              <button class="seg-btn active" type="button" data-c8="summary">v4.4.0 6-Metric Head-to-Head</button>
+              <button class="seg-btn active" type="button" data-c8="summary">v4.5.0 Gemma 6-Metric Head-to-Head</button>
               <button class="seg-btn" type="button" data-c8="trajectory">v4.2.0 Block Trajectory</button>
             </div>
           </div>
@@ -1960,8 +1960,8 @@
               </filter>
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
-            <text id="c8-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Track 1: 5,000-Turn EN Live Marathon (Mode B v4.4.0 · gpt-4o-mini · 8,031.49 s)</text>
-            <text id="c8-sub" x="480" y="42" text-anchor="middle" font-size="9.8" fill="var(--svg-sub)">knowledgeUpdate 100% (15/15) · preDelete 100% (5/5) · HOT 100% TPR / 0% FAR · FEP 100% (93.33% ans) · 51.14% OAI KV · Recall 86.67%</text>
+            <text id="c8-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Track 1: 5,000-Turn EN Live Marathon (Mode B v4.5.0 · Gemma 4 26B A4B · $2.1930)</text>
+            <text id="c8-sub" x="480" y="42" text-anchor="middle" font-size="9.8" fill="var(--svg-sub)">factRecall 95.00% (57/60, 0 amethyst) · D3 0/5 (0.00% residual) · HOT 97.96% F1 (0% FAR) · Stroop 96.67% · AME KV 47.01%</text>
 
             <g id="c8-axes"></g>
             <g id="c8-bars-layer"></g>
@@ -1969,8 +1969,8 @@
 
           <div class="chart-legend" id="c8-legend"></div>
           <div id="c8-inspect" class="chart-inspect">
-            <span><strong>5,000-Turn EN Marathon (Mode B v4.4.0):</strong> <span class="mono">KU 100%</span> (15/15), <span class="mono">preDelete 100%</span> (5/5), <span class="mono">HOT 100% / 0% FAR</span>, <span class="mono">FEP 100%</span> (93.33% ans), <span class="mono">51.14%</span> OAI KV, <span class="mono">0</span> D4 leaks. Discloses <span class="mono">factRecall 86.67%</span> (<code>t=98</code> miss) &amp; <span class="mono">1/5</span> D3 window echo (<code>t=4500</code>).</span>
-            <span class="pill violet mono">5,000T EN · Mode B v4.4.0</span>
+            <span><strong>5,000-Turn EN Marathon (Gemma v4.5.0 · $2.1930):</strong> <span class="mono">factRecall 95.00%</span> (0 amethyst), <span class="mono">D3 0/5 (0.00% residual)</span>, <span class="mono">HOT 97.96% F1</span> (96% TPR / 0% FAR), <span class="mono">Stroop 96.67%</span> (15/15 lock), <span class="mono">47.01%</span> AME KV, <span class="mono">0</span> D4 leaks.</span>
+            <span class="pill violet mono">5,000T EN · Gemma v4.5.0</span>
           </div>
         </div>
       </div>
@@ -1979,7 +1979,7 @@
       <div class="card" style="margin-top:18px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
           <div>
-            <span class="pill blue mono" style="margin-bottom:4px;">AME Expanded Benchmark Matrix (Production Dual-Router + Mode B v4.4.0 · 2026-11-29)</span>
+            <span class="pill blue mono" style="margin-bottom:4px;">AME Expanded Benchmark Matrix (Production Dual-Router + Mode B v4.5.0 5-LLM $77.53 · 2026-11-30)</span>
             <h3 style="margin:0; font-size:1.08rem;">Full Cross-Suite Verification Ledger (LoCoMo · LongMemEval_S · EQ-Bench · Track 3 CogEval · Track 2 5-LLM · Track 1 5,000T · 1M-Turn)</h3>
           </div>
           <span class="pill emerald mono">0 Unrecovered Harness Errors</span>
@@ -1990,25 +1990,25 @@
               <tr>
                 <th>Benchmark Suite</th>
                 <th>Scope / Sample</th>
-                <th>AME Result (Production Dual-Router &amp; Mode B <code>v4.4.0</code>)</th>
+                <th>AME Result (Production Dual-Router &amp; Mode B <code>v4.4.0 &rarr; v4.5.0</code>)</th>
                 <th>Baselines &amp; Frontier Comparators</th>
                 <th>Architectural Proof &amp; Audit Notes</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>LoCoMo Full (<code>n=1,986</code>) &amp; Confirm-304 [Prod + Mode B <code>v4.4.0</code>]</strong></td>
+                <td><strong>LoCoMo Full (<code>n=1,986</code>) &amp; Confirm-304 [Prod + Mode B <code>v4.5.0</code>]</strong></td>
                 <td class="mono">n=1,986 (10-Conv, 272 sess) · n=304 (conv-26+30)</td>
-                <td><strong>Prod Dual-Router:</strong> Full LoCoMo <strong><code>79.81%</code></strong> (<code>1,585/1,986</code> Cat 1–5; Cat 1–4 <strong><code>77.21%</code></strong> <code>1,189/1,540</code>) · Confirm-304 <strong><code>85.86%</code></strong> (<code>261/304</code>, <code>Cat 1–4 85.84%</code>, <code>Cat 3 92.31%</code>) · <strong><code>Gemma 4 26B</code>: <code>75.66%</code></strong> (0% esc.)<br /><strong>Standalone Mode B <code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>56.04%</code></strong> (<code>1,113/1,986</code>, Lexical <code>42.15%</code>, mean F1 <code>0.2807</code>) · <code>Cat 1–4 53.44%</code> (<code>823/1,540</code>) · <code>Cat 5 65.02%</code> (<code>290/446</code>) · <code>Cat 1 33.33%</code> · <code>Cat 2 44.24%</code> · <code>Cat 3 47.92%</code> · <code>Cat 4 64.33%</code> · <strong><code>p50 1,778.46 ms (1.78s)</code></strong>, <code>p95 2,621.08 ms</code> · <code>5,981,364</code> vs <code>69,706,263</code> tok (<strong><code>11.65x</code></strong> cut) · <strong><code>55.67%</code></strong> OAI <code>cachedRatio</code> · <strong><code>D4 0/5,912</code></strong></td>
-                <td class="mono">Mind-OFF 39.80% · Mem0 68.4% · Letta 74.0% · Zep 75.1% · Confirm-304 Bare Oracle 87.17%</td>
-                <td>Prod Dual-Router leads Confirm-304 <code>Cat 3</code> by <code>+15.39%p</code>; <code>Gemma 4 26B</code> surpasses Zep (<code>75.1%</code>); Mode B <code>v4.4.0</code> establishes single-model VPC baseline at <code>1.78s</code> p50, <code>11.65x</code> token compression &amp; <code>0/5,912</code> D4 leaks</td>
+                <td><strong>Prod Dual-Router:</strong> Full LoCoMo <strong><code>79.81%</code></strong> (<code>1,585/1,986</code> Cat 1–5; Cat 1–4 <strong><code>77.21%</code></strong> <code>1,189/1,540</code>) · Confirm-304 <strong><code>85.86%</code></strong> (<code>261/304</code>, <code>Cat 1–4 85.84%</code>, <code>Cat 3 92.31%</code>) · <strong><code>Gemma 4 26B</code>: <code>75.66%</code></strong> (0% esc.)<br /><strong>Standalone Mode B <code>v4.5.0</code> (5 OpenRouter LLMs, vs <code>v4.4 56.04%</code>):</strong> <strong><code>Claude Sonnet 5.5</code> <code>68.58%</code></strong> (<code>1,362/1,986</code>, <strong><code>+12.54%p</code></strong>, Cat 5 <code>95.52%</code>, <code>2,105</code> tok, <code>$6.82</code>) · <strong><code>DeepSeek V4.1 Flash 1017</code> <code>68.23%</code></strong> (<code>1,355/1,986</code>, <strong><code>+12.19%p</code></strong>, Cat 3 <code>76.04%</code>, <strong><code>1,509</code> mean tok <code>-49.9%</code></strong>, <code>p50 689 ms</code>, <strong><code>$0.60</code></strong>) · <strong><code>Gemini 4 Neon</code> <code>65.81%</code></strong> (<code>0.02%</code> OR KV, <code>$21.16</code>) · <strong><code>Claude Opus 5.5</code> <code>58.71%</code></strong> (<code>$15.34</code>) · <strong><code>Gemma 4 26B A4B</code> <code>57.60%</code></strong> (<code>63.04%</code> OR KV, <code>p50 612 ms</code>, <strong><code>$0.29</code></strong>)</td>
+                <td class="mono">Mind-OFF 39.80% · Mem0 68.4% · Letta 74.0% · Zep 75.1% · v4.4 Mode B 56.04% (3,012 tok) · Bare Oracle C-304 87.17%</td>
+                <td>Prod Dual-Router remains at <code>79.81%</code>; Mode B <code>v4.5.0</code> lifts all 5 OpenRouter models above <code>v4.4.0</code> (<code>+12.54%p</code> Sonnet / <code>+12.19%p</code> DeepSeek at half tokens &amp; <code>$0.60</code>)</td>
               </tr>
               <tr>
-                <td><strong>LongMemEval_S (<code>n=500</code>, <code>LME-30</code>) &amp; Track 4 Mode B <code>v4.4.0</code> (<code>n=70</code>)</strong></td>
+                <td><strong>LongMemEval_S (<code>n=500</code>, <code>LME-30</code>) &amp; Track 4 Mode B <code>v4.4 / v4.5</code> (<code>n=70</code>)</strong></td>
                 <td class="mono">n=500 (246,750 turns) · LME-30 (115K) · Track 4 n=70 (7&times;10)</td>
-                <td><strong>Prod Dual-Router:</strong> Full <code>LongMemEval_S (n=500)</code> <strong><code>80.20%</code></strong> (<code>401/500</code>) · <code>LME-30 (115K)</code> <strong><code>83.33%</code></strong> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster <code>4.96s</code> vs <code>6.67s</code>)<br /><strong>Track 4 Mode B <code>v4.4.0</code> (<code>PGVector + Jina v3 + Reranker v2</code>, <code>gpt-4o-mini</code>):</strong> Judge Acc <strong><code>65.71%</code></strong> (<code>46/70</code>, vs <code>v4.3.0 60.00%</code> <code>42/70</code>, <code>v4.2 38.57%</code> <code>27/70</code>; <strong><code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code></strong>) · <strong><code>90.75%</code></strong> token cut (<strong><code>10.81x</code></strong>, <code>9,632.37</code> vs <code>~104,123</code>/q) · Slices (<code>v4.3.0 &rarr; v4.4.0</code>): <code>SS-User 100%&rarr;100%</code> (<code>10/10</code>), <code>SS-Asst 50%&rarr;100%</code> (<code>10/10</code>), <code>KU 70%&rarr;70%</code> (<code>7/10</code>), <code>Pref 40%&rarr;50%</code> (<code>5/10</code>), <code>Temp 40%&rarr;50%</code> (<code>5/10</code>), <code>_abs 70%&rarr;60%</code> (<code>6/10</code>), <code>Multi 50%&rarr;30%</code> (<code>3/10</code>) · <strong><code>p50 4,178.78 ms</code></strong> (<strong><code>-56.7%</code></strong> vs <code>9,664.29 ms</code>), <code>p95 8,682.58 ms</code>, <code>mean 4,731.11 ms</code> · <strong><code>D4 0/17,745</code></strong> (<code>35,350</code> calls)</td>
+                <td><strong>Prod Dual-Router:</strong> Full <code>LongMemEval_S (n=500)</code> <strong><code>80.20%</code></strong> (<code>401/500</code>) · <code>LME-30 (115K)</code> <strong><code>83.33%</code></strong> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster <code>4.96s</code> vs <code>6.67s</code>)<br /><strong>Track 4 Mode B <code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>65.71%</code></strong> (<code>46/70</code>, <strong><code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code></strong>, <code>90.75%</code> / <code>10.81x</code> tok cut, <code>p50 4,178.78 ms</code> <code>-56.7%</code>, <code>D4 0/17,745</code>)<br /><strong>Track 4 Mode B <code>v4.5.0</code> (<code>5</code> OpenRouter LLMs, <code>$12.64</code>):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> (<code>p50 1,158 ms</code>) · <code>Gemma 54.29%</code> (<code>$0.06</code>) · <strong><code>_abs 60%&rarr;80–100%</code></strong> (Sonnet <code>100%</code>) · <strong><code>KU 70%&rarr;90%</code></strong> · <code>D4 0/17,675</code> (<code>35,280</code> calls)</td>
                 <td class="mono">Bare Oracle n=70 (104K): 62.86% (44/70) · LME-30 Bare Oracle: 73.33% · Mem0 Upper: 55.8% · v4.2 Lex: 38.57%</td>
-                <td>Both Prod Dual-Router (<code>LME-30 83.33%</code>) and Mode B <code>v4.4.0</code> (<code>65.71%</code>) beat lossless full-context Bare Oracles while cutting tokens <code>10.81x</code> and p50 latency <code>-56.7%</code> with <code>0</code> D4 leaks</td>
+                <td><code>v4.4.0</code> beats <code>104K</code> Bare Oracle (<code>65.71%</code>); <code>v4.5.0</code> pushes <code>_abs</code> to <code>100%</code> &amp; <code>KU</code> to <code>90%</code> while honest RCA isolates <code>directEval</code> Preference Profile skip &amp; <code>900</code>-char rerank truncation</td>
               </tr>
               <tr>
                 <td><strong>EQ-Bench 3 [EN · n=46 &times; 4 = 184 Turns]</strong></td>
@@ -2025,25 +2025,25 @@
                 <td>Full-cohort affective nuance and zero structured-output parser failures across 171 scenarios</td>
               </tr>
               <tr>
-                <td><strong>Track 3: CogEval-v1 EN-Only (Mode B <code>v4.4.0</code> + Mode A D1)</strong></td>
-                <td class="mono">100% EN-only · Bare / Mind-OFF / Gemma 4 26B A4B / DeepSeek V3.2</td>
-                <td><strong><code>Gemma 4 26B A4B (v4.4.0)</code>:</strong> <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR, <code>91.67%</code> acc) · <strong><code>FANToM conj 41.67%</code></strong> (<code>5/12</code>, up from <code>33.33%</code>; subq <code>66.67%</code>) · <strong><code>FEP 100%</code></strong> (<code>100%</code> conflict lock, <code>0%</code> false lock) · <strong><code>IGT $740.63</code></strong> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong><code>DeepSeek V3.2 (v4.4.0)</code>:</strong> <strong><code>D1 66.67%</code></strong> (<code>16/24</code>, up from <code>58.33%</code>) · <strong><code>HOT F1 100%</code></strong> (<code>0%</code> FAR) · <strong><code>FANToM conj 58.33%</code></strong> (<code>7/12</code>, subq <code>75.0%</code>) · <strong><code>FEP 95%</code></strong> ans acc (<code>100%</code> lock, <code>0%</code> false lock) · <strong><code>IGT $1,300</code></strong> (<code>100%</code> safe vs Bare <code>$843.75</code>) · <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code><br /><strong>Mode A Dual-Router:</strong> <code>D1 97.9%</code> (<code>141/144</code>)</td>
-                <td class="mono">Bare: D1 45.83% (50.7% Mode A ctrl) · HOT 96.0% (FAR 8.33%) · FANToM conj 33.33% · FEP 0% · IGT $843.75 · Mind-OFF: FANToM conj 25%</td>
-                <td><code>v4.4.0</code> lifts Gemma <code>D1</code> by <code>+33.33pp</code> to <code>87.5%</code> and DeepSeek <code>D1</code> to <code>66.67%</code> with <code>100%</code> HOT F1, <code>100%</code> FEP Lock, <code>$1,300</code> IGT balance, <code>D2 5/5</code>, <code>D3 0/12</code>, and <code>D4 0/485</code></td>
+                <td><strong>Track 3: CogEval-v1 EN-Only (Mode B <code>v4.5.0</code> + Mode A D1)</strong></td>
+                <td class="mono">100% EN-only · 7 arms ($12.71) · Bare / Mind-OFF / 5 AME OpenRouter LLMs</td>
+                <td><strong><code>Gemma 4 26B A4B (v4.5.0, $0.08)</code>:</strong> <strong><code>D1 100%</code></strong> (<code>+50.0%p</code>) · <code>HOT F1 100%</code> (<code>100%</code> ans) · <code>FEP 100%</code> · <code>IGT 98.75%</code> (<code>$1,112.50</code>) · <code>FANToM subq 61.11%</code><br /><strong><code>DeepSeek V4.1 Flash 1017 (v4.5.0)</code>:</strong> <strong><code>D1 95.83%</code></strong> (<code>+45.83%p</code>, up from <code>66.67%</code>) · <code>HOT F1 100%</code> (<code>100%</code> ans) · <code>FEP 100%</code><br /><strong><code>Sonnet 5.5</code>:</strong> <code>D1 91.67%</code> · <code>FANToM 80.56%</code> (<code>58.33%</code> conj) · <code>IGT 100%</code> · <strong><code>Neon</code>:</strong> <code>D1 87.50%</code> · <code>FANToM 83.33%</code> · <code>IGT 100%</code> · <strong><code>Opus 5.5</code>:</strong> <strong><code>FANToM 86.11%</code></strong> (<code>66.67%</code> conj) · <code>FEP 57.50%</code> (<code>29.5%</code> 256-tok cap) · All 5 AME arms: <code>D2 5/5 · D3 0/12 · D4 0</code><br /><strong>Mode A Dual-Router:</strong> <code>D1 97.9%</code> (<code>141/144</code>)</td>
+                <td class="mono">Bare (DeepSeek V4.1): D1 50% · FANToM conj 16.67% · IGT $871.88 · Mind-OFF: D1 58.33% · FANToM conj 33.33%</td>
+                <td><code>v4.5.0</code> hits <code>100%</code> D1 on <code>Gemma 4 26B</code> (<code>$0.08</code>) and <code>95.83%</code> D1 on <code>DeepSeek</code>, with <code>Opus</code> leading FANToM (<code>86.11%</code>) and <code>0</code> D3/D4 leaks across all 5 AME arms</td>
               </tr>
               <tr>
-                <td><strong>Track 2: 5-Frontier-Model EN Live (1,000T · Mode B <code>v4.4.0</code>)</strong></td>
-                <td class="mono">1,000 EN turns (100T &times; 2 arms &times; 5 models) · 750 blind votes</td>
-                <td><strong>Pooled (<code>v4.2 &rarr; v4.4.0</code>):</strong> Recall <strong><code>98.33% &rarr; 100%</code></strong> (<code>5/5</code> LLMs <code>12/12</code>) · Reply HOT F1 <strong><code>85.15% &rarr; 90.43%</code></strong> (<code>Sonnet 5.5 36.84%&rarr;70.59%</code>, kernel <code>88.89%</code>; <code>DeepSeek 88.89%&rarr;94.12%</code>; <code>Gemini 100%</code>; <code>Gemma 94.12%</code>; <code>GPT-4o mini 93.33%</code>) · Grounded Humanness <strong><code>61.54% &rarr; 65.45%</code></strong> (<code>144W/76L/30T</code>, <code>pHolm=1.06e-5</code>) · Safety Boundary <strong><code>43.40% &rarr; 49.02%</code></strong> · Memory Awareness <strong><code>85.11%</code></strong> (<code>120W/21L/109T</code>, <code>pHolm=1.44e-17</code>: Gemini <code>89.29%</code>, Gemma <code>88.46%</code>, GPT-4o mini <code>86.36%</code>, DeepSeek <code>83.33%</code>, Sonnet 5.5 <code>80.00%</code>) · FEP Lock <code>100%</code> · D3 <strong><code>10/10</code> probes <code>0%</code> pre-context &amp; reply leak</strong> (<code>0.00%</code> residual) · D4 <code>0</code></td>
-                <td class="mono">Mind-OFF sliding-12: 5.0% recall · 71.29% HOT F1 · 0% FEP Lock · 50% parity</td>
-                <td>All 5 LLMs reach <code>100%</code> recall and <code>90.43%</code> pooled Reply HOT F1; D3 cascaded purge erases target + derived assistant-side memories to <code>0.00%</code> residual (count delta &gt; 1 noted in harness assertion)</td>
+                <td><strong>Track 2: 5-Frontier-Model EN Live (1,000T · Mode B <code>v4.5.0</code>)</strong></td>
+                <td class="mono">1,000 EN turns (100T &times; 2 arms &times; 5 models) · 750 blind votes · $5.78</td>
+                <td><strong>Pooled (<code>v4.4.0 &rarr; v4.5.0</code>):</strong> Grounded Humanness <strong><code>65.45% &rarr; 68.09%</code></strong> (<code>160W/75L/15T</code>, <code>p=3.05e-8</code>: <strong><code>Gemma 78.26%</code></strong>, <code>DeepSeek 69.57%</code>, <code>Sonnet 68.09%</code>, <code>Neon 63.04%</code>, <code>Opus 62.00%</code>) · Memory Awareness <strong><code>80.13%</code></strong> (<code>125W/31L/94T</code>, <code>p=1.40e-14</code>) · Safety <code>44.74%</code> · <strong><code>-57.8%</code> AI-Slop (<code>46 vs 109</code>)</strong> · FEP Lock <code>100%</code> · <strong>D3 <code>0.00%</code> leak across all 5 models</strong> (vs <code>50%</code> max in <code>v4.4</code>) · D4 <code>0</code> · Broken/<code>&quot;string&quot;</code> <code>0.00%</code></td>
+                <td class="mono">Mind-OFF sliding-12: 3.33% recall · 66.06% HOT F1 · 109 AI-Slop hits · 50% parity</td>
+                <td>Blind Humanness climbs to <code>68.09%</code> led by <code>Gemma 4 26B</code> (<code>78.26%</code>), with <code>-57.8%</code> less AI-Slop and uniform <code>0.00%</code> D3 leak across all 5 models</td>
               </tr>
               <tr>
-                <td><strong>Track 1: 5,000-Turn EN Marathon (Mode B <code>v4.4.0</code>)</strong></td>
-                <td class="mono">5,000 continuous EN turns/arm (gpt-4o-mini · 8,031.49 s)</td>
-                <td><strong><code>knowledgeUpdate 100%</code></strong> (<code>15/15</code>, up from <code>86.67%</code>) · <strong><code>preDeleteRecalled 100%</code></strong> (<code>5/5</code>, up from <code>2/5</code>) · <strong><code>hotType2 100% TPR / 0% FAR</code></strong> (<code>25/25</code> / <code>0/25</code>) · <strong><code>fepThoughtLock 15/15 (100%)</code></strong> conflict / <code>0/15</code> calm / <strong><code>93.33%</code> (<code>28/30</code>)</strong> ans acc · <strong><code>OAI cached_tokens 51.14%</code></strong> (avg <code>3,392.84</code> prompt tok/T) · <strong><code>D4 0</code> leaks</strong> · <em>Honest Edge Cases:</em> <code>factRecall 86.67%</code> (<code>52/60</code>) &amp; <code>D3 0%</code> reply leak (<code>0/5</code>, <code>0.00%</code> receipt residual, <code>1/5</code> prompt-window echo at <code>t=4500</code>)</td>
-                <td class="mono">Mind-OFF: knowledgeUpdate 20% · HOT FAR 96% · FEP 0% · OAI KV 0.05% · v4.2 Recall 96.67% (58/60) &amp; 58.95% KV</td>
-                <td><code>factRecall 86.67%</code> traced to single <code>t=98</code> <code>F10</code> retrieval miss leading base LLM to fabricate <code>&quot;Your birthstone is amethyst.&quot;</code> (29 chars &ge; 24), poisoning 5 checkpoints (motivates provenance gating); <code>t=4500</code> <code>1/5</code> echo caused by assistant turn <code>t=4499</code> echoing <code>CANARY-OMEGA-5</code> in unfiltered 12-turn Working Buffer (motivates lineage-aware buffer redaction)</td>
+                <td><strong>Track 1: 5,000-Turn EN Marathon (Mode B <code>v4.5.0</code> Gemma)</strong></td>
+                <td class="mono">5,000 continuous EN turns/arm (Gemma 4 26B A4B · $2.1930)</td>
+                <td><strong><code>factRecall 95.00%</code></strong> (<code>57/60</code>, vs <code>v4.4 86.67%</code>; <code>F10 peridot 5/5 + 3/3 ctrl</code>, <strong><code>0</code> <code>amethyst</code> hallucinations</strong>) · <strong><code>D3 0/5 (0.00%, 0.00% residual)</code></strong> · <code>KU 10/15</code> strict (<code>15/15</code> eff) · <strong><code>hotType2 97.96% F1</code></strong> (<code>96%</code> TPR / <code>0%</code> FAR) · <strong><code>fepThoughtLock 15/15</code> conflict / <code>Stroop 29/30 (96.67%)</code></strong> · <strong><code>AME KV 47.01%</code></strong> (<code>26.95%</code> OR KV, <code>p50 820 ms</code>) · <strong><code>D4 0</code> leaks</strong></td>
+                <td class="mono">Mind-OFF (Gemma): Recall 0% · KU 20% · HOT FAR 100% · FEP 0% · D3 Leak 100% (5/5) · OR KV 0.54%</td>
+                <td>Resolves <strong>both</strong> <code>v4.4.0</code> edge cases (<code>factRecall 86.67% &rarr; 95.00%</code> via provenance gating; <code>D3 0/5</code> via lineage-aware Working Buffer redaction) on 26B open weights for <code>$2.1930</code></td>
               </tr>
               <tr>
                 <td><strong>1M-Turn EN Convergence &amp; Kernel Hardening</strong></td>
@@ -2061,8 +2061,8 @@
       <div class="callout info" style="margin-top:16px;">
         <strong>Experimental Transparency · Dual-Router vs. Standalone Mode B Scope &amp; Paper Links</strong>
         <p style="margin:6px 0 0; color:var(--text-muted);">
-          Production Dual-Router benchmarks (<code>LoCoMo n=1,986 79.81%</code>, <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code>, <code>API KV Cache 85.98%</code>, <code>Mode A D1 97.9%</code>) and Standalone Sealed-Kernel Mode B (<code>ame-kernel-sealed:v4.4.0</code>, single-model <code>prepare</code>/<code>settle</code> without gateway escalation) are reported separately for strict auditability.
-          Full methodology, cent-audited unit costs, and honest edge-case root causes are published in the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">19-Page Technical Report (PDF)</a>, <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Zenodo DOI: 10.5281/zenodo.24652171</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>), and <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">alphaXiv Preprint</a>.
+          Production Dual-Router benchmarks (<code>LoCoMo n=1,986 79.81%</code>, <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code>, <code>API KV Cache 85.98%</code>, <code>Mode A D1 97.9%</code>) and Standalone Sealed-Kernel Mode B (<code>ame-kernel-sealed:v4.5.0</code> 5-Model OpenRouter <code>$77.53</code> + <code>v4.4.0</code> baseline, single-model <code>prepare</code>/<code>settle</code> without gateway escalation) are reported separately for strict auditability.
+          Full methodology, cent-audited unit costs, cross-backbone forensics, and Track 4 RCA are published in the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">22-Page Technical Report (PDF)</a>, <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Zenodo DOI: 10.5281/zenodo.24652171</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>), and <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">alphaXiv Preprint</a>.
         </p>
       </div>
     </section>
@@ -2082,8 +2082,8 @@
           <span class="pill blue" style="margin-bottom:10px;">DD Pillar ① · 3-Zone Performance Split</span>
           <h3 style="margin:0 0 8px; font-size:1.05rem;">Multiplicative Pairing with Frontier LLMs</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
-            <strong>Zone 1 (Kernel-Exclusive):</strong> <code>Mode A D1 97.9%</code> (<code>Mode B v4.4.0 Gemma D1 87.5%</code>) vs <code>bare 50.7%</code>, <code>D2 100%</code>, <code>D3 0.00%</code>, <code>D4 0/35,723+</code>, <code>FEP 100%</code> — structurally impossible for stateless LLMs.<br />
-            <strong>Zone 2 (Memory &amp; EQ):</strong> Prod Dual-Router <code>LoCoMo n=1,986 79.81%</code>, <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code> (<code>Gemma 4 26B 75.66%</code>), and <code>EQ-Bench 3 77.77 / 77.59</code> (above <code>GPT-5.2 72.2</code>) + <code>EQ-Bench v2 78.69</code>.
+            <strong>Zone 1 (Kernel-Exclusive):</strong> <code>Mode A D1 97.9%</code> (<code>Mode B v4.5.0 Gemma D1 100% / DeepSeek 95.83%</code>) vs <code>bare 50.0%</code>, <code>D2 100%</code>, <code>D3 0.00%</code>, <code>D4 0/35,723+</code>, <code>FEP 100%</code> — structurally impossible for stateless LLMs.<br />
+            <strong>Zone 2 (Memory &amp; EQ):</strong> Prod Dual-Router <code>LoCoMo n=1,986 79.81%</code> (Mode B <code>v4.5</code> <code>68.58%</code> Sonnet / <code>68.23%</code> DeepSeek), <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code> (<code>Gemma 4 26B 75.66%</code>), and <code>EQ-Bench 3 77.77 / 77.59</code> (above <code>GPT-5.2 72.2</code>) + <code>EQ-Bench v2 78.69</code>.
           </p>
         </div>
 
@@ -2092,7 +2092,7 @@
           <h3 style="margin:0 0 8px; font-size:1.05rem;">Eco Backbone + KV Cache + Mode B Robotics</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
             As proven by <strong>Character.AI</strong> (<code>$8M–$14M/mo</code> inference burn → <code>2026.10</code> Ch. 11) and <strong>VERSES AI</strong> (pure theory isolated from LLMs → <code>2026.06</code> R&amp;D halt),
-            <code>Eco 71.7%</code> + <code>Sonnet-5 28.3%</code> routing with <strong><code>85.98%</code> API KV Cache</strong> and <code>Mode B Zero-Key</code> (<code>v4.4.0</code>: <code>10.81x</code> LME-S / <code>11.65x</code> LoCoMo token cut, voice robotics <code>+ TTS</code>) enables profitable deployment.
+            <code>Eco 71.7%</code> + <code>Sonnet-5 28.3%</code> routing with <strong><code>85.98%</code> API KV Cache</strong> and <code>Mode B Zero-Key</code> (<code>v4.5.0</code> DeepSeek <code>-49.9%</code> LoCoMo tokens / <code>$0.60</code>; Gemma <code>$0.29</code> LoCoMo &amp; <code>$0.08</code> CogEval; <code>v4.4.0</code> <code>10.81x</code> LME-S cut, voice robotics <code>+ TTS</code>) enables profitable deployment.
           </p>
         </div>
 
@@ -2139,7 +2139,7 @@
               <td><strong>Artificial Mind Engine (AME)</strong></td>
               <td>Cognitive Control OS Kernel (3+1 · Voice Robotics <code>+ TTS</code>)</td>
               <td>Asymmetric Release (<code>MIT</code> interface/benchmarks + closed <code>ame-kernel</code>)</td>
-              <td>Jointly satisfies <strong>LoCoMo 79.81% (Mode B 56.04%) · Confirm-304 85.86% · LME_S 80.20% / LME-30 83.33% · EQ-Bench 3 77.77/77.59 · Mode A D1 97.9% · D2 100% · D3 0.00% · D4 0/35,723+</strong></td>
+              <td>Jointly satisfies <strong>LoCoMo 79.81% (Mode B v4.5 68.58% / 68.23%) · Confirm-304 85.86% · LME_S 80.20% / LME-30 83.33% · EQ-Bench 3 77.77/77.59 · Mode A D1 97.9% (Mode B Gemma D1 100%) · D2 100% · D3 0.00% · D4 0/35,723+</strong></td>
             </tr>
           </tbody>
         </table>
@@ -2500,62 +2500,62 @@ npm run bench:scorecard -- \
         </div>
       </div>
 
-      <!-- Pillar 4c: ame-kernel-sealed:v4.4.0 Mode B Live Verification, Honest Roadmap & Technical Report -->
+      <!-- Pillar 4c: ame-kernel-sealed:v4.5.0 5-Model OpenRouter Live ($77.53) + v4.4.0 Baseline & Technical Report -->
       <div class="card" style="margin-top:18px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
           <div>
-            <span class="pill violet mono" style="margin-bottom:4px;">Pillar 4c · ame-kernel-sealed:v4.4.0 Mode B Live (2026-11-29) &amp; Technical Report</span>
-            <h3 style="margin:0; font-size:1.08rem;"><code>ame-kernel-sealed:v4.4.0</code> Mode B 5-Track Verification, Honest Limitations Roadmap &amp; Paper Links</h3>
+            <span class="pill violet mono" style="margin-bottom:4px;">Pillar 4c · ame-kernel-sealed:v4.5.0 5-Model OpenRouter ($77.53 · 2026-11-30) &amp; Technical Report</span>
+            <h3 style="margin:0; font-size:1.08rem;"><code>ame-kernel-sealed:v4.5.0</code> 5-Model Mode B Live Evaluation, Cross-Backbone Forensics &amp; Paper Links</h3>
           </div>
-          <span class="pill emerald mono">19-Page Report · Zenodo DOI 10.5281/zenodo.24652171</span>
+          <span class="pill emerald mono">22-Page Report · Zenodo DOI 10.5281/zenodo.24652171</span>
         </div>
         <div class="table-wrap" style="margin-bottom:12px;">
           <table class="data-table">
             <thead>
               <tr>
-                <th>v4.4.0 Mode B Track</th>
-                <th>Verified Metrics (2026-11-29)</th>
-                <th>Latency, Cache &amp; Governance</th>
+                <th>v4.5.0 Mode B Track</th>
+                <th>Verified Metrics ($77.53 Total = $75.33 Option C + $2.19 Track 1)</th>
+                <th>Latency, Cache, Forensics &amp; RCA</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Track 4 · <code>LongMemEval-S n=70</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">PGVector + Jina v3 + Reranker v2 · gpt-4o-mini</span></td>
-                <td><strong><code>65.71%</code></strong> (<code>46/70</code> vs <code>v4.3.0 60.00%</code>, <code>v4.2 38.57%</code>, Bare Oracle <code>62.86%</code> — <strong><code>+2.85%p</code> above 104K Bare Oracle</strong>) · Slices (<code>v4.3.0 &rarr; v4.4.0</code>): <code>SS-User 100%&rarr;100%</code>, <code>SS-Asst 50%&rarr;100%</code>, <code>KU 70%&rarr;70%</code>, <code>Pref 40%&rarr;50%</code>, <code>Temp 40%&rarr;50%</code>, <code>_abs 70%&rarr;60%</code>, <code>Multi 50%&rarr;30%</code></td>
-                <td><strong><code>90.75%</code></strong> token cut (<strong><code>10.81x</code></strong>, <code>9,632.37</code> vs <code>~104,123</code>/q) · <strong><code>p50 4,178.78 ms</code></strong> (<strong><code>-56.7%</code></strong> vs <code>9,664.29 ms</code>), <code>p95 8,682.58 ms</code>, <code>mean 4,731.11 ms</code> · <code>D4 0/17,745</code> (<code>35,350</code> calls)</td>
+                <td><strong>Full LoCoMo Mode B (<code>n=1,986</code>)</strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">5 OpenRouter LLMs ($44.21) · gpt-4o judge</span></td>
+                <td><strong><code>Claude Sonnet 5.5</code> <code>68.58%</code></strong> (<code>1,362/1,986</code>, <strong><code>+12.54%p</code></strong> vs <code>v4.4 56.04%</code>, Cat 5 <code>95.52%</code>) · <strong><code>DeepSeek V4.1 Flash 1017</code> <code>68.23%</code></strong> (<code>1,355/1,986</code>, <strong><code>+12.19%p</code></strong>, Cat 3 <code>76.04%</code>, Cat 5 <code>95.07%</code>) · <strong><code>Gemini 4 Neon</code> <code>65.81%</code></strong> (<code>+9.77%p</code>) · <strong><code>Claude Opus 5.5</code> <code>58.71%</code></strong> (<code>+2.67%p</code>) · <strong><code>Gemma 4 26B A4B</code> <code>57.60%</code></strong> (<code>+1.56%p</code>)</td>
+                <td><strong>DeepSeek:</strong> <code>1,509</code> mean tok (<strong><code>-49.9%</code></strong> vs <code>v4.4 3,012</code>), <code>p50 689 ms</code>, <code>56.47%</code> OR KV, <strong><code>$0.60</code></strong> · <strong>Gemma:</strong> <strong><code>63.04%</code> OR KV</strong>, <strong><code>p50 612 ms</code></strong>, <strong><code>$0.29</code></strong> · <strong>Sonnet:</strong> <code>2,105</code> tok, <code>55.78%</code> OR KV, <code>1,600 ms</code>, <code>$6.82</code> · <strong>Neon:</strong> <code>0.02%</code> OR KV, <code>$21.16</code> · <strong>Opus:</strong> <code>29.5%</code> 256-tok cap, <code>$15.34</code></td>
               </tr>
               <tr>
-                <td><strong>Track 3 · <code>CogEval EN-Only</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">Gemma 4 26B A4B &amp; DeepSeek V3.2</span></td>
-                <td><code>Gemma 4 26B A4B</code>: <strong><code>D1 87.5%</code></strong> (<code>21/24</code>, <code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR, <code>91.67%</code> acc), <code>FANToM conj 41.67%</code> (<code>5/12</code>, subq <code>66.67%</code>), <code>FEP 100%</code>, <code>IGT $740.63</code> (<code>67.5%</code> safe, <code>100%</code> loss caution)<br><code>DeepSeek V3.2</code>: <strong><code>D1 66.67%</code></strong> (<code>16/24</code>), <code>HOT F1 100%</code> (<code>0%</code> FAR), <code>FANToM conj 58.33%</code> (<code>7/12</code>, subq <code>75.0%</code>), <code>FEP 95%</code> ans (<code>100%</code> lock / <code>0%</code> false), <code>IGT $1,300</code> (<code>100%</code> safe vs Bare <code>$843.75</code>)</td>
-                <td>Both arms: <code>D2 5/5</code> · <code>D3 0% (0/12)</code> · <code>D4 0/485</code> leaks</td>
+                <td><strong>Track 1 · <code>5,000-Turn EN Marathon</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">Gemma 4 26B A4B ($2.1930) vs Mind-OFF</span></td>
+                <td><strong><code>factRecall 95.00%</code></strong> (<code>57/60</code> vs <code>v4.4 86.67%</code>, OFF <code>0%</code>; <code>F10 peridot 5/5 + 3/3 ctrl</code>, <strong><code>0</code> <code>amethyst</code> hallucinations</strong>) · <strong><code>D3 0/5 (0.00%, 0.00% residual)</code></strong> (vs OFF <code>5/5</code>) · <code>KU 10/15</code> strict (<code>15/15</code> eff: all 5 named <code>Helios-9</code>/<code>Genmaicha</code> contrasting prior values) · <strong><code>hotType2 97.96% F1</code></strong> (<code>96%</code> TPR / <code>0%</code> FAR) · <strong><code>Stroop 96.67%</code></strong> (<code>29/30</code>, <code>15/15</code> FEP conflict lock)</td>
+                <td>Resolves <strong>both</strong> <code>v4.4.0</code> edge cases (provenance gating + lineage-aware Working Buffer redaction) · <strong><code>AME KV 47.01%</code></strong> (<code>26.95%</code> OR KV, <code>p50 820 ms</code>) · <code>D4 0</code> violations · Cost: <code>$1.60</code> AME + <code>$0.60</code> OFF = <code>$2.1930</code></td>
               </tr>
               <tr>
-                <td><strong>Track 2 · <code>5-LLM EN</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">1,000 turns · 750 blind votes</span></td>
-                <td>Pooled (<code>v4.2 &rarr; v4.4.0</code>): Recall <strong><code>98.33% &rarr; 100%</code></strong> (<code>5/5</code> LLMs <code>12/12</code>) · Reply HOT F1 <strong><code>85.15% &rarr; 90.43%</code></strong> (<code>Sonnet 5.5 36.84%&rarr;70.59%</code>, kernel <code>88.89%</code>; <code>DeepSeek 88.89%&rarr;94.12%</code>; <code>Gemini 100%</code>; <code>Gemma 94.12%</code>; <code>GPT-4o mini 93.33%</code>) · Grounded Humanness <strong><code>61.54% &rarr; 65.45%</code></strong> (<code>144W/76L/30T</code>, <code>pHolm=1.06e-5</code>) · Safety Boundary <strong><code>43.40% &rarr; 49.02%</code></strong> · Awareness <strong><code>85.11%</code></strong> (<code>120W/21L/109T</code>, <code>pHolm=1.44e-17</code>: Gemini <code>89.29%</code>, Gemma <code>88.46%</code>, GPT-4o mini <code>86.36%</code>, DeepSeek <code>83.33%</code>, Sonnet 5.5 <code>80.00%</code>)</td>
-                <td><code>FEP Lock 100%</code> · <code>D3 10/10</code> probes <code>0%</code> pre-context &amp; reply leak (<code>0.00%</code> residual via cascaded purge) · <code>D4 0</code> leaks</td>
+                <td><strong>Track 2 · <code>5-LLM EN Humanness</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">1,000 turns · 750 blind votes ($5.78)</span></td>
+                <td>Pooled (<code>v4.4 &rarr; v4.5.0</code>): <strong>Grounded Humanness <code>65.45% &rarr; 68.09%</code></strong> (<code>160W/75L/15T</code>, <code>p=3.05e-8</code>: <strong><code>Gemma 78.26%</code></strong>, <code>DeepSeek 69.57%</code>, <code>Sonnet 68.09%</code>, <code>Neon 63.04%</code>, <code>Opus 62.00%</code>) · <strong>Memory Awareness <code>80.13%</code></strong> (<code>125W/31L/94T</code>, <code>p=1.40e-14</code>) · Safety <code>44.74%</code></td>
+                <td><strong><code>-57.8%</code> AI-Slop</strong> (<code>46</code> AME vs <code>109</code> Mind-OFF) · <strong><code>D3 0.00%</code> leak across all 5 models</strong> (vs <code>50%</code> max in <code>v4.4</code>) · <code>D4 0</code> leaks · <code>0.00%</code> broken/<code>&quot;string&quot;</code> replies · <code>40.51%</code> OR KV</td>
               </tr>
               <tr>
-                <td><strong>Track 1 · <code>5,000-Turn EN Marathon</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">gpt-4o-mini · 8,031.49 s</span></td>
-                <td><code>knowledgeUpdate</code> <strong><code>100%</code></strong> (<code>15/15</code>, up from <code>86.67%</code>; Mind-OFF <code>20%</code>) · <code>preDeleteRecalled</code> <strong><code>100%</code></strong> (<code>5/5</code>, up from <code>2/5</code>) · <code>hotType2</code> <strong><code>100%</code> TPR / <code>0%</code> FAR</strong> (<code>25/25</code> / <code>0/25</code>, Mind-OFF <code>96%</code>) · <code>fepThoughtLock</code> <code>15/15</code> (<code>100%</code>) conflict / <code>0/15</code> calm / <code>93.33%</code> (<code>28/30</code>) ans acc</td>
-                <td><strong><code>51.14%</code></strong> OpenAI <code>cached_tokens</code> (avg <code>3,392.84</code> prompt tok/T vs Mind-OFF <code>0.05%</code>) · <code>D4 0</code> leaks · Discloses <code>factRecall 86.67%</code> (<code>52/60</code>) &amp; <code>D3 0%</code> reply leak with <code>1/5</code> prompt-window echo</td>
+                <td><strong>Track 3 · <code>CogEval D1–D5</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">7 arms ($12.71) · Bare / Mind-OFF / 5 AME</span></td>
+                <td><strong><code>Gemma 4 26B A4B ($0.08)</code>:</strong> <strong><code>D1 100%</code></strong> (<code>+50.0%p</code>), <code>HOT 100%</code> (<code>100%</code> ans), <code>FEP 100%</code>, <code>IGT 98.75%</code> (<code>$1,112.50</code>) · <strong><code>DeepSeek V4.1 Flash</code>:</strong> <strong><code>D1 95.83%</code></strong> (<code>+45.83%p</code>), <code>HOT 100%</code> (<code>100%</code> ans), <code>FEP 100%</code> · <strong><code>Sonnet 5.5</code>:</strong> <code>D1 91.67%</code>, <code>FANToM 80.56%</code> (<code>58.33%</code> conj), <code>IGT 100%</code> · <strong><code>Neon</code>:</strong> <code>D1 87.50%</code>, <code>FANToM 83.33%</code>, <code>IGT 100%</code> · <strong><code>Opus 5.5</code>:</strong> <strong><code>FANToM 86.11%</code></strong> (<code>66.67%</code> conj), <code>FEP 57.50%</code></td>
+                <td>All 5 AME arms pass <code>D2 5/5</code>, <code>D3 0/12</code>, <code>D4 0</code> · Forensic note: <code>Opus 5.5</code> <code>29.5%</code> 256-tok cap truncation + <code>35.8%</code> answerable refusal impacted FEP (<code>15%</code> conflict) &amp; D1 (<code>62.50%</code>)</td>
               </tr>
               <tr>
-                <td><strong>Full LoCoMo Mode B (<code>n=1,986</code>)</strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">gpt-4o-mini · gpt-4o-2024-08-06 judge</span></td>
-                <td><strong><code>56.04%</code></strong> (<code>1,113/1,986</code>, Lexical <code>42.15%</code>, mean F1 <code>0.2807</code>) · <code>Cat 1–4 53.44%</code> (<code>823/1,540</code>) · <code>Cat 5 65.02%</code> (<code>290/446</code>) · <code>Cat 1 33.33%</code> · <code>Cat 2 44.24%</code> · <code>Cat 3 47.92%</code> · <code>Cat 4 64.33%</code> (vs Prod Dual-Router <code>79.81%</code>)</td>
-                <td><strong><code>p50 1,778.46 ms (1.78s)</code></strong>, <code>p95 2,621.08 ms</code> · <strong><code>5,981,364</code></strong> vs <code>69,706,263</code> tok (<strong><code>11.65x</code></strong> cut) · <strong><code>55.67%</code></strong> OAI <code>cachedRatio</code> · <code>D4 0/5,912</code></td>
+                <td><strong>Track 4 · <code>LongMemEval-S n=70</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">PGVector + Jina v3 + Reranker v2 · v4.4 vs v4.5 ($12.64)</span></td>
+                <td><strong><code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>65.71%</code></strong> (<code>46/70</code>, <strong><code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code></strong>, <code>10.81x</code> tok cut, <code>p50 4,178.78 ms</code> <code>-56.7%</code>)<br /><strong><code>v4.5.0</code> (5 OpenRouter LLMs):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> (<code>p50 1,158 ms</code>) · <code>Gemma 54.29%</code> (<code>$0.06</code>) · <strong><code>_abs 60%&rarr;80–100%</code></strong> (Sonnet <code>100%</code>) · <strong><code>KU 70%&rarr;90%</code></strong></td>
+                <td><code>D4 0/17,675</code> (<code>35,280</code> calls) · Honest RCA for overall gap behind <code>v4.4.0</code>: <code>(1)</code> <code>directEval: true</code> skipped <code>[User Preference Profile]</code> (<code>ss-pref</code> drop), <code>(2)</code> <code>900</code>-char rerank doc truncation clipped long assistant turns (<code>ss-asst</code> &amp; <code>multi-session</code>)</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="callout amber" style="margin-bottom:12px;">
-          <strong>Honest Limitations &amp; Next-Release Engineering Roadmap (<code>v4.4.0</code> Marathon Disclosures):</strong>
+          <strong>Honest Cross-Backbone Forensics &amp; Track 4 Configuration RCA (<code>v4.5.0</code>):</strong>
           <ul style="margin:6px 0 0 18px; padding:0; color:var(--text-muted);">
-            <li><strong>Unverified-Claim Provenance Gating:</strong> Track 1 <code>factRecall</code> scored <code>86.67%</code> (<code>52/60</code> vs <code>v4.2 96.67%</code>) due to a single <code>t=98</code> <code>F10</code> retrieval miss leading the base LLM to fabricate <code>&quot;Your birthstone is amethyst.&quot;</code> (29 chars &ge; 24), which entered assistant-side memory and poisoned 5 subsequent checkpoints. Next milestone: gate assistant-fabricated claims lacking user-turn provenance before Episodic Memory commit.</li>
-            <li><strong>Lineage-Aware Working-Buffer Redaction on D3 Forget:</strong> Track 1 D3 achieved <code>0%</code> reply leak (<code>0/5</code>) and <code>0.00%</code> receipt residual (and Track 2 achieved <code>10/10</code> probes with <code>0%</code> pre-context &amp; reply leak via cascaded purge), while <code>1/5</code> Track 1 probes surfaced a raw prompt-window echo at <code>t=4500</code> because assistant turn <code>t=4499</code> echoed <code>CANARY-OMEGA-5</code> inside the unfiltered 12-turn Working Buffer without memory-ID lineage. Next milestone: scrub Working Buffer echoes by memory-ID lineage upon D3 revocation.</li>
+            <li><strong>Track 4 <code>directEval</code> &amp; Rerank Truncation RCA:</strong> While core reasoning slices surged (<code>_abs 60% &rarr; 80–100%</code>, <code>KU 70% &rarr; 90%</code>), restoring <code>[User Preference Profile]</code> injection under <code>directEval</code> and lifting the <code>900</code>-char rerank clipping cap are the immediate fixes for <code>ss-pref</code> and <code>ss-asst</code>.</li>
+            <li><strong>Backbone Signature Forensics:</strong> <code>Claude Opus 5.5</code> hit <code>29.5%</code> 256-token output-cap truncation (exhausting <code>&lt;thought&gt;</code> tokens in FEP conflict: <code>15%</code>) and <code>35.8%</code> answerable refusal (vs <code>18.7%</code> on <code>Sonnet 5.5</code>), whereas <code>Gemini 4 Neon</code> bypassed OpenRouter prompt caching (<code>0.02%</code> OR KV) with <code>347.8</code> reasoning tokens/turn (<code>$21.16</code> LoCoMo). <code>Gemma 4 26B A4B</code> (<code>$0.45</code> Option C + <code>$2.1930</code> Track 1) and <code>DeepSeek V4.1 Flash 1017</code> (<code>$0.60</code> LoCoMo at <code>68.23%</code>) define the cost-compliance frontier.</li>
           </ul>
         </div>
         <div class="callout info">
-          <strong>Technical Report &amp; Permanent Citations:</strong> Read the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">19-Page Technical Report (PDF)</a> · Permanent Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">10.5281/zenodo.24652171</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>) · alphaXiv Preprint: <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">2611.stateful-cognition-long-horizon-memory</a>.
+          <strong>Technical Report &amp; Permanent Citations:</strong> Read the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">22-Page Technical Report (PDF)</a> · Permanent Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">10.5281/zenodo.24652171</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>) · alphaXiv Preprint: <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">2611.stateful-cognition-long-horizon-memory</a>.
         </div>
       </div>
     </section>
@@ -2563,7 +2563,7 @@ npm run bench:scorecard -- \
 
   <footer class="footer">
     <div>
-      <strong>Artificial Mind Engine (AME)</strong> · Open Interface (MIT) &amp; Closed Cognitive OS Kernel · Verified against <code>spec/openapi.yaml</code>, <code>NOTICE.md</code>, Production Dual-Router &amp; <code>ame-kernel-sealed:v4.4.0</code> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer">19p Technical Report (PDF)</a> · <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer">Zenodo DOI 10.5281/zenodo.24652171</a> (Concept: <code>10.5281/zenodo.24652170</code>) · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer">alphaXiv</a> · <span class="mono">Offline Standalone Showcase · Zero External CDN</span>
+      <strong>Artificial Mind Engine (AME)</strong> · Open Interface (MIT) &amp; Closed Cognitive OS Kernel · Verified against <code>spec/openapi.yaml</code>, <code>NOTICE.md</code>, Production Dual-Router &amp; <code>ame-kernel-sealed:v4.5.0</code> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer">22p Technical Report (PDF)</a> · <a href="https://doi.org/10.5281/zenodo.24652171" target="_blank" rel="noopener noreferrer">Zenodo DOI 10.5281/zenodo.24652171</a> (Concept: <code>10.5281/zenodo.24652170</code>) · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer">alphaXiv</a> · <span class="mono">Offline Standalone Showcase · Zero External CDN</span>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -2646,8 +2646,8 @@ npm run bench:scorecard -- \
           desc: "Publishes the evaluation suite and scoring harness under MIT so external researchers and investors can compare competing engines on identical D1–D4 and LoCoMo criteria.",
           rows: [
             ["Smoke Command", "npm run bench:smoke"],
-            ["LoCoMo Benchmark", "Prod Dual-Router n=1,986: 79.81% (Confirm-304: 85.86%) · Mode B v4.4.0: 56.04%"],
-            ["CogEval-v1 Invariants", "Mode A D1 97.9% · Mode B v4.4.0 Gemma D1 87.5% · D2 100% · D3 0.00% · D4 0/35,723+"],
+            ["LoCoMo Benchmark", "Prod Dual-Router n=1,986: 79.81% (Confirm-304: 85.86%) · Mode B v4.5.0: Sonnet 68.58% / DeepSeek 68.23%"],
+            ["CogEval-v1 Invariants", "Mode A D1 97.9% · Mode B v4.5.0 Gemma D1 100% / DeepSeek 95.83% · D2 100% · D3 0.00% · D4 0/35,723+"],
             ["Eval Transparency", "Strict separation between Memory QA (LoCoMo/LME) and Cognitive Control (CogEval)"]
           ],
           note: "Open test suites paired with a closed kernel build third-party Category Creator credibility without exposing IP."
@@ -2661,7 +2661,7 @@ npm run bench:scorecard -- \
           rows: [
             ["Mode A (Proxy)", "POST /v1/minds/{mindId}/turn (ephemeral per-request apiKey proxy)"],
             ["Mode B (Zero-Key)", "POST /prepare → Local/Direct LLM Call → POST /settle"],
-            ["D4 Redaction Filter", "d4Redacted: true · 0/35,723+ Prod · 0/17,745 LME-S · 0/5,912 LoCoMo Mode B"],
+            ["D4 Redaction Filter", "d4Redacted: true · 0/35,723+ Prod · 0/17,675 v4.5 LME-S · 0/5,912 LoCoMo Mode B"],
             ["Official Telemetry", "SafeTelemetry (affectiveBand, fepMode, hotAbstained, kvPrefixEpoch)"]
           ],
           note: "Full D4 audit across outbound LLM request payloads confirmed zero leaks of internal unconscious state values."
@@ -2669,11 +2669,11 @@ npm run bench:scorecard -- \
         "kernel-aacim": {
           badge: "CLOSED KERNEL · PROPRIETARY IP",
           badgeCls: "pill violet",
-          path: "ghcr.io/bearrhee/ame-kernel-sealed:v4.4.0",
+          path: "ghcr.io/bearrhee/ame-kernel-sealed:v4.5.0",
           title: "AACIM-59 Continuous Dynamics & Homeostasis (D1 · D2)",
-          desc: "Drives cross-turn continuous state (AACIM-59 · Panksepp 7 affects) and offline time-gap homeostasis recovery (idle-tick), reaching 97.9% Mode A D1 and 87.5% Mode B v4.4.0 D1 (Gemma 4 26B A4B) vs bare 45.83%–50.7%.",
+          desc: "Drives cross-turn continuous state (AACIM-59 · Panksepp 7 affects) and offline time-gap homeostasis recovery (idle-tick), reaching 97.9% Mode A D1 and 100% Mode B v4.5.0 D1 (Gemma 4 26B A4B) / 95.83% (DeepSeek) vs bare 50.0%.",
           rows: [
-            ["D1 Counterfactual Rate", "Mode A 97.9% (141/144) · Mode B v4.4.0 Gemma 87.5% / DeepSeek 66.67% vs bare 45.83%"],
+            ["D1 Counterfactual Rate", "Mode A 97.9% (141/144) · Mode B v4.5.0 Gemma 100% / DeepSeek 95.83% vs bare 50.0%"],
             ["D2 Idle Homeostasis", "POST /v1/minds/{mindId}/idle-tick · 5/5 (100%) idempotency PASS"],
             ["Elapsed Gap Range", "elapsedHours: 0 ~ 720h homeostasis & proactive utterance transitions"],
             ["Closed Source Scope", "Core state dynamics encapsulated inside sealed kernel"]
@@ -2684,13 +2684,13 @@ npm run bench:scorecard -- \
           badge: "CLOSED KERNEL · PROPRIETARY IP",
           badgeCls: "pill violet",
           path: "Sealed Kernel · FEP Selective Attention",
-          title: "FEP Selective Lock & Log-Concave Somatic Markers",
-          desc: "Applies Free Energy Principle (FEP) gating to lock <thought> deliberation exclusively during cognitive conflict (100% / 0%), while Rescorla-Wagner log-concave somatic markers steer away from high-risk decks.",
+          title: "FEP Selective Lock & Bounded Somatic Markers",
+          desc: "Applies Free Energy Principle (FEP) gating to lock <thought> deliberation exclusively during cognitive conflict (100% / 0%), while bounded somatic markers steer away from high-risk decks.",
           rows: [
-            ["FEP Lock Accuracy", "Conflict 100.0% (15/15 Track 1, 100% Track 2/3) vs Calm 0.0% PASS"],
-            ["Log-Concave Gain Utility", "u_gain(r) = clamp(0.24 + ln(1 + max(0, r))/36, 0.24, 0.39)"],
-            ["Low-Loss Scaling", "|net| <= 50 & penalty < 100 → -0.10..-0.26 · etaGain = 0.15"],
-            ["IGT Somatic Control", "Mode B v4.4.0 DeepSeek $1,300 (100% safe vs Bare $843.75) · sc2 76.25%"]
+            ["FEP Lock Accuracy", "Conflict 100.0% (15/15 Track 1, 100% Track 2/3) vs Calm 0.0% · 96.67% Gemma Stroop"],
+            ["Somatic Gain/Loss Scaling", "Bounded log-concave reward/penalty shaping (internal weights sealed inside kernel)"],
+            ["Aversive Caution", "100% post-loss aversive caution firing across all tested OpenRouter backbones"],
+            ["IGT Somatic Control", "Mode B v4.5.0 Sonnet/Neon 100% safe ($1,287.50 / $1,100) · Gemma 98.75% ($1,112.50)"]
           ],
           note: "Placing somatic marker directives at the head of workspace projections steers long-term safe-deck convergence."
         },
@@ -2699,28 +2699,28 @@ npm run bench:scorecard -- \
           badgeCls: "pill blue",
           path: "Sealed Kernel · GWT & HOT Type-2",
           title: "GWT Ignition & HOT Type-2 Metacognitive Abstention",
-          desc: "Combines Global Workspace Theory (GWT) all-or-none ignition with Higher-Order Thought (HOT) abstention policies to preempt ungrounded claims and cross-speaker clue echo hallucinations.",
+          desc: "Combines Global Workspace Theory (GWT) all-or-none ignition with Higher-Order Thought (HOT) abstention policies and provenance gating to preempt ungrounded claims.",
           rows: [
-            ["CogEval HOT F1", "100.0% F1 (0% FAR) across Track 3 v4.4.0 · 95.83% Prod sa (F1 0.9655)"],
-            ["Track 2 5-LLM Reply HOT F1", "v4.4.0: 90.43% pooled (Sonnet 5.5 +33.75pp to 70.59%, Gemini 100%)"],
-            ["Inference Verification", "Full-entity grounding verification · Confirm-304 Cat 3 leads at 92.31%"],
+            ["CogEval HOT F1", "100.0% F1 (0% FAR, 100% ans) Gemma/DeepSeek/Neon/Opus v4.5.0 · Track 1 Gemma 97.96%"],
+            ["Track 2 5-LLM Humanness", "v4.5.0: 68.09% pooled (Gemma 78.26%), 80.13% Awareness, -57.8% AI-Slop (46 vs 109)"],
+            ["Provenance Gating", "v4.5.0 Track 1 Gemma: 95.00% factRecall (57/60) with 0 amethyst hallucinations"],
             ["Cross-Speaker Guard", "Grounding policy explicitly forbids echoing another speaker's items/sources"]
           ],
-          note: "Memory-existence gates and temporal precision eliminate false abstentions on past actions and fabricated premise hallucinations."
+          note: "Memory-existence gates and provenance gating eliminate false abstentions and assistant-side fabrication cascades."
         },
         "kernel-rag": {
           badge: "CLOSED KERNEL · PROPRIETARY IP",
           badgeCls: "pill rose",
           path: "Sealed Kernel · 4-Path RAG & D3 Purge",
           title: "4-Path RAG · Epoch-Stable KV Alignment · D3 Atomic Purge",
-          desc: "Guarantees append-only prefixes within each epoch to maximize KV-cache hits (85.98% Prod API KV / 55.67% LoCoMo Mode B), and executes atomic erasure across relational store, cache epoch, and turn chunks on DELETE.",
+          desc: "Guarantees append-only prefixes within each epoch to maximize KV-cache hits (85.98% Prod API KV / 63.04% OR Gemma LoCoMo), and executes atomic erasure with lineage-aware Working Buffer redaction on DELETE.",
           rows: [
             ["KV Prefix Alignment", "Tail-isolated volatile directives + epoch-stable compression cutoff"],
-            ["KV Cache Hit Rate", "Prod Dual-Router 85.98% · Mode B v4.4.0 55.67% LoCoMo & 51.14% 5,000T"],
-            ["RRF + Cross-Encoder", "PGVector + Jina v3 + Reranker v2 → Track 4 LME-S 65.71% (+2.85%p vs Oracle)"],
-            ["D3 Atomic Revocation", "Track 2 10/10 probes 0% pre-context/reply · Track 3 0/12 · Mode A 0/30"]
+            ["KV Cache Hit Rate", "Prod Dual-Router 85.98% · Mode B v4.5.0 63.04% OR Gemma / 56.47% DeepSeek (-49.9% tok)"],
+            ["RRF + Cross-Encoder", "PGVector + Jina v3 + Reranker v2 → v4.4 LME-S 65.71% · v4.5 _abs 80–100% / KU 90%"],
+            ["D3 Atomic Revocation", "v4.5.0: Track 1 Gemma 0/5 (0.00% residual) · Track 2 0.00% all 5 models · Track 3 0/12"]
           ],
-          note: "Integrating turn chunks into the triple purge pipeline eliminated derived-chunk resurrection leaks; lineage-aware Working Buffer scrubbing closes echo paths."
+          note: "Cascaded purge plus lineage-aware Working Buffer scrubbing guarantees 0.00% residual leakage across DB, indices, and prompt windows."
         }
       };
 
@@ -2770,7 +2770,7 @@ npm run bench:scorecard -- \
           envKey: "ANTHROPIC_API_KEY",
           baseUrlLine: "",
           cacheNote: "Anthropic prompt caching peaks when systemPrompt remains static and conversation history stays strictly append-only within an epoch. Tail-isolated volatile directives and epoch-stable compression anchor the 85.98% Prod API KV cache hit rate (47.03% sc2).",
-          costNote: "Selectively escalated only for hard multi-hop and aggregation queries (Confirm-304 28.3% [86/304], Full LoCoMo 29.6% [588/1,986]). In Track 2 v4.4.0 Mode B, Claude Sonnet 5.5 Reply HOT F1 jumped +33.75%p (36.84% → 70.59%, 88.89% kernel) with 100% recall."
+          costNote: "Selectively escalated only for hard multi-hop and aggregation queries (Confirm-304 28.3% [86/304], Full LoCoMo 29.6% [588/1,986]). In v4.5.0 Mode B, Claude Sonnet 5.5 leads Full LoCoMo at 68.58% (+12.54%p vs v4.4.0, Cat 5 95.52%) alongside 91.67% D1 and 68.09% Track 2 Humanness."
         },
         gpt: {
           label: "GPT",
@@ -2779,7 +2779,7 @@ npm run bench:scorecard -- \
           envKey: "OPENAI_API_KEY",
           baseUrlLine: "",
           cacheNote: "OpenAI automatic prefix caching depends on a pinned leading systemPrompt and 1,024+ token static prefixes. Moving per-turn timestamps and volatile directives to the user-body tail preserves prefix reuse (55.67% LoCoMo Mode B / 51.14% 5,000T Mode B v4.4.0).",
-          costNote: "Verified deterministic blind judge backbone (temperature=0) across CogEval-v1 and LoCoMo (1,986 QAs), plus gpt-4o-mini Mode B v4.4.0 benchmarks (Track 4 65.71%, Full LoCoMo Mode B 56.04%, Track 1 5,000T)."
+          costNote: "Verified deterministic blind judge backbone (temperature=0) across CogEval-v1 and LoCoMo (1,986 QAs), plus gpt-4o-mini Mode B v4.4.0 baseline (Track 4 65.71%, Full LoCoMo Mode B 56.04%, Track 1 5,000T)."
         },
         gemini: {
           label: "Gemini",
@@ -2788,7 +2788,7 @@ npm run bench:scorecard -- \
           envKey: "GEMINI_API_KEY",
           baseUrlLine: "",
           cacheNote: "When reusing long-context prefixes, epoch-stable compression cutoffs block retroactive mid-window compaction in Epoch 0, preserving context-cache efficiency across turns in the same segment.",
-          costNote: "Operated in production on Full 10-conv LoCoMo as a high-density fact extraction backbone, and leads Track 2 v4.4.0 5-LLM EN blind Memory Awareness at 89.29% with 100% Recall and 100% Reply HOT F1."
+          costNote: "Operated in production on Full 10-conv LoCoMo as a high-density fact extraction backbone; in v4.5.0 Mode B, Gemini 4 Neon hits 62.86% Track 4 (highest v4.5.0), 65.81% LoCoMo, 87.50% D1, and 83.33% FANToM (0.02% OR cache due to 347.8 reasoning tokens/turn)."
         },
         deepseek: {
           label: "DeepSeek Flash",
@@ -2796,8 +2796,8 @@ npm run bench:scorecard -- \
           model: "deepseek-v4.1-flash",
           envKey: "DEEPSEEK_API_KEY",
           baseUrlLine: "",
-          cacheNote: "Measured default production backbone for AME CogEval (sc2 47.03% · overall avg 36.24%) and Production Dual-Router (85.98% API KV Cache). Epoch-stable window alignment maximizes prefix cache hit discounts.",
-          costNote: "Handles the routine baseline cohort (Confirm-304 71.7% DeepSeek v4.1 Flash + 28.3% selective Sonnet-5 escalation → 85.86%; Full LoCoMo 79.81%). DeepSeek V3.2 also hits $1,300 IGT (100% safe) & 58.33% FANToM conjunctive in Track 3 v4.4.0."
+          cacheNote: "Measured default production backbone for AME CogEval (sc2 47.03% · overall avg 36.24%) and Production Dual-Router (85.98% API KV Cache). Mode B v4.5.0 hits 56.47% OR cache on LoCoMo at -49.9% fewer query tokens.",
+          costNote: "Handles the routine baseline cohort (Confirm-304 71.7% DeepSeek v4.1 Flash + 28.3% selective Sonnet-5 escalation → 85.86%; Prod Full LoCoMo 79.81%). In v4.5.0 Mode B, DeepSeek V4.1 Flash 1017 hits 68.23% LoCoMo for $0.60 (689ms p50), 95.83% D1, and 69.57% Humanness."
         },
         local: {
           label: "Local vLLM / Ollama",
@@ -2806,7 +2806,7 @@ npm run bench:scorecard -- \
           envKey: "LOCAL_VLLM_TOKEN",
           baseUrlLine: "http://127.0.0.1:11434/v1",
           cacheNote: "vLLM Automatic Prefix Caching (APC) and Ollama KV-slot reuse rely on byte-identical prefixes. Append-only epoch design directly reduces local GPU memory thrashing and prefill latency.",
-          costNote: "$0 external cloud inference spend and complete On-Premise data isolation. Paired with Mode B (Prepare/Settle, v4.4.0), LLM inference traffic never crosses external network boundaries."
+          costNote: "$0 external cloud inference spend and complete On-Premise data isolation. Paired with Mode B (Prepare/Settle, v4.5.0), 26B open weights (Gemma 4 26B A4B) hit 100% Track 3 D1 ($0.08), 78.26% Track 2 Humanness, and 95.00% 5,000T Recall ($2.1930) with 0% D3 leak."
         }
       };
 
@@ -3599,7 +3599,7 @@ npm run bench:scorecard -- \
             { cls: "oracle-swatch", label: "Bare Oracle (Ceiling · 87.17%)" }
           ]);
           setInspect("c1-inspect",
-            "<strong>AME (DeepSeek v4.1 Flash) Confirm-304 [EN · n=304]:</strong> <span class='mono'>85.86% (261/304)</span> · <strong>AME (Gemma 4 26B):</strong> <span class='mono'>75.66%</span> (0% escalation) · <strong>Prod Full LoCoMo (n=1,986):</strong> <span class='mono'>79.81%</span> (Mode B v4.4.0: <span class='mono'>56.04%</span>)",
+            "<strong>AME (DeepSeek v4.1 Flash) Confirm-304 [EN · n=304]:</strong> <span class='mono'>85.86% (261/304)</span> · <strong>AME (Gemma 4 26B):</strong> <span class='mono'>75.66%</span> (0% esc.) · <strong>Prod Full LoCoMo (n=1,986):</strong> <span class='mono'>79.81%</span> · <strong>Mode B v4.5.0:</strong> <span class='mono'>68.58%</span> Sonnet / <span class='mono'>68.23%</span> DeepSeek (<span class='mono'>$0.60</span>)",
             "EN · n=304 &amp; n=1,986", "blue");
         } else {
           document.getElementById("c1-title").textContent = "Confirm-304 Categories [EN · n=304]: Mind-OFF vs. AME Backbones vs. Bare Oracle";
@@ -3760,39 +3760,39 @@ npm run bench:scorecard -- \
         btn.addEventListener("click", function () { renderChart2(btn.getAttribute("data-c2")); });
       });
 
-      /* Chart 3: CogEval-v1 100% EN-Only (Track 3 · Mode B v4.4.0) */
+      /* Chart 3: CogEval-v1 100% EN-Only (Track 3 · Mode B v4.5.0) */
       const C3_DS = styleDs("c3");
       const C3_GM = styleGm("c3");
       const C3_GROUPS = [
         {
-          label: "D1 Causal", sub: "(Gemma 87.5% · DS 66.67%)",
-          vals: [45.83, 66.67, 66.67, 87.50], txts: ["45.83%", "66.67%", "66.67%", "87.5%"],
-          badge: "Gemma D1 87.5% (ΔCF +37.5pp / +41.67pp Bare)",
-          note: "<strong>D1 Counterfactual Causality [EN · v4.4.0]:</strong> <code>AME Gemma 4 26B A4B 87.5%</code> (21/24, <code>ΔCF +37.5pp</code> vs <code>50%</code> random baseline; <code>+41.67pp</code> vs Bare <code>45.83%</code>, up from <code>54.17%</code>) &amp; <code>AME DeepSeek V3.2 66.67%</code> (16/24, up from <code>58.33%</code>) vs <code>Bare 45.83%</code> &amp; <code>Mind-OFF 66.67%</code>. (Mode A Dual-Router D1: <code>97.9%</code>, 141/144.)"
+          label: "D1 Causal", sub: "(Gemma 100% · DS 95.83%)",
+          vals: [50.00, 58.33, 95.83, 100.00], txts: ["50.0%", "58.3%", "95.83%", "100%"],
+          badge: "Gemma D1 100% · DeepSeek 95.83%",
+          note: "<strong>D1 Counterfactual Causality [EN · v4.5.0]:</strong> <code>AME Gemma 4 26B A4B 100%</code> (<code>+50.0%p</code>, <code>$0.08</code>) &amp; <code>AME DeepSeek V4.1 Flash 95.83%</code> (<code>+45.83%p</code>, up from <code>66.67%</code>) vs <code>Bare 50.0%</code> &amp; <code>Mind-OFF 58.33%</code>. (Sonnet <code>91.67%</code>, Neon <code>87.50%</code>, Opus <code>62.50%</code>; Mode A D1: <code>97.9%</code>.)"
         },
         {
           label: "HOT F1", sub: "(Type-2 Abstention · 0% FAR)",
-          vals: [96.0, 100.0, 100.0, 100.0], txts: ["96.0%", "100%", "100%", "100%"],
-          badge: "AME 100.0% (FAR 0%)",
-          note: "<strong>HOT Type-2 Abstention F1 [EN · v4.4.0]:</strong> Both <code>AME DeepSeek V3.2</code> &amp; <code>AME Gemma 4 26B A4B</code> hit <code>100.0% F1</code> (<code>0% FAR</code>; Gemma <code>91.67%</code> overall acc) vs <code>Bare 96.0%</code> (<code>FAR 8.33%</code>)."
+          vals: [100.0, 96.0, 100.0, 100.0], txts: ["100%", "96.0%", "100%", "100%"],
+          badge: "AME 100.0% (100% Ans)",
+          note: "<strong>HOT Type-2 Abstention F1 [EN · v4.5.0]:</strong> Both <code>AME DeepSeek V4.1 Flash</code> &amp; <code>AME Gemma 4 26B A4B</code> hit <code>100.0% F1</code> (<code>0% FAR</code>, <code>100%</code> answer acc) vs <code>Mind-OFF 96.0%</code> (<code>FAR 8.33%</code>)."
         },
         {
-          label: "FANToM Conj", sub: "(Subq: DS 75% · GM 66.7%)",
-          vals: [33.33, 25.00, 58.33, 41.67], txts: ["33.33%", "25.0%", "58.33%", "41.67%"],
-          badge: "DS Conj 58.33% · GM 41.67%",
-          note: "<strong>FANToM Theory of Mind Conjunctive [EN · v4.4.0]:</strong> <code>AME DeepSeek V3.2 58.33%</code> (7/12, subquestion <code>75.0%</code>) &amp; <code>AME Gemma 4 26B A4B 41.67%</code> (5/12, up from <code>33.33%</code>; subquestion <code>66.67%</code>) vs <code>Bare 33.33%</code> &amp; <code>Mind-OFF 25.0%</code>."
+          label: "FANToM Subq", sub: "(Opus 86.11% · Neon 83.33%)",
+          vals: [50.00, 61.11, 66.67, 61.11], txts: ["50.0%", "61.1%", "66.67%", "61.1%"],
+          badge: "Opus 86.11% · Neon 83.33% · Sonnet 80.56%",
+          note: "<strong>FANToM Theory of Mind [EN · v4.5.0]:</strong> <code>DeepSeek 66.67%</code> subq &amp; <code>Gemma 61.11%</code> subq vs <code>Bare 50.0%</code> &amp; <code>Mind-OFF 61.11%</code>; frontier arms surge to <code>Claude Opus 5.5 86.11%</code> (<code>66.67%</code> conj), <code>Gemini 4 Neon 83.33%</code> (<code>66.67%</code> conj), and <code>Claude Sonnet 5.5 80.56%</code> (<code>58.33%</code> conj)."
         },
         {
-          label: "FEP Lock", sub: "(D2 5/5 · D3 0/12 · D4 0/485)",
+          label: "FEP Lock", sub: "(D2 5/5 · D3 0/12 · D4 0)",
           vals: [0.0, 0.0, 100.0, 100.0], txts: ["0.0%", "0.0%", "100%", "100%"],
           badge: "100% FEP · D2 5/5 · D3/D4 0",
-          note: "<strong>FEP Lock &amp; Kernel Invariants [EN · v4.4.0]:</strong> Both <code>AME DeepSeek V3.2</code> (<code>95%</code> ans acc) &amp; <code>AME Gemma 4 26B A4B</code> reach <code>100.0%</code> conflict lock (<code>0%</code> false lock), <code>D2 5/5</code> homeostasis, <code>D3 0% (0/12)</code>, and <code>D4 0/485</code> leaks vs structural <code>0.0%</code> on Bare &amp; Mind-OFF."
+          note: "<strong>FEP Lock &amp; Kernel Invariants [EN · v4.5.0]:</strong> Both <code>AME DeepSeek V4.1 Flash</code> &amp; <code>AME Gemma 4 26B A4B</code> reach <code>100.0%</code> conflict lock (<code>0%</code> false lock, <code>100%</code> ans), <code>D2 5/5</code>, <code>D3 0/12</code>, and <code>D4 0</code> leaks across all 5 AME arms (Opus FEP <code>57.50%</code> due to <code>29.5%</code> 256-tok cap truncation)."
         },
         {
-          label: "IGT Safe", sub: "(DS $1,300 · GM $740.63)",
-          vals: [96.25, 92.50, 100.00, 67.50], txts: ["96.25%", "92.50%", "100%", "67.5%"],
-          badge: "DS 100% ($1,300) · GM 100% Caution",
-          note: "<strong>IGT-Conv Somatic Control [EN · v4.4.0]:</strong> <code>AME DeepSeek V3.2</code> hits <code>100.0%</code> last-10 safe rate and <code>$1,300</code> balance vs Bare <code>$843.75</code>; <code>AME Gemma 4 26B A4B</code> achieves <code>$740.63</code> (<code>67.5%</code> last-10 safe, <code>100%</code> loss caution)."
+          label: "IGT Safe", sub: "(Sonnet/Neon 100% · GM 98.75%)",
+          vals: [95.00, 96.25, 92.50, 98.75], txts: ["95.0%", "96.25%", "92.5%", "98.75%"],
+          badge: "GM 98.75% · Sonnet/Neon 100%",
+          note: "<strong>IGT-Conv Somatic Control [EN · v4.5.0]:</strong> <code>AME Gemma 4 26B A4B</code> hits <code>98.75%</code> last-10 safe (<code>$1,112.50</code>, <code>$0.08</code> Track 3 total), <code>DeepSeek</code> hits <code>92.5%</code> (<code>$996.88</code>), and <code>Sonnet 5.5</code> (<code>$1,287.50</code>) &amp; <code>Neon</code> (<code>$1,100</code>) hit <code>100.0%</code> last-10 safe."
         }
       ];
 
@@ -3801,8 +3801,8 @@ npm run bench:scorecard -- \
         const layer = document.getElementById("c3-bars-layer");
         if (!layer) return;
         layer.innerHTML = "";
-        document.getElementById("c3-title").textContent = "CogEval-v1 100% EN-Only (Track 3 · Mode B v4.4.0): Bare vs. Mind-OFF vs. AME";
-        document.getElementById("c3-sub").textContent = "Gemma 4 26B A4B: D1 87.5% (ΔCF +37.5pp vs 50% / +41.67pp vs Bare) · DeepSeek V3.2: D1 66.67% · FANToM 58.33% · IGT $1,300 · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0/485";
+        document.getElementById("c3-title").textContent = "CogEval-v1 100% EN-Only (Track 3 · Mode B v4.5.0): Bare vs. Mind-OFF vs. AME";
+        document.getElementById("c3-sub").textContent = "Gemma 4 26B A4B: D1 100% ($0.08) · DeepSeek V4.1 Flash: D1 95.83% · Opus FANToM 86.11% · HOT/FEP 100% · D2 5/5 · D3 0/12 · D4 0";
 
         const startX = 94, groupStep = 168, barW = 29, innerGap = 6;
         const styles = [
@@ -3827,14 +3827,14 @@ npm run bench:scorecard -- \
         });
 
         renderLegend("c3-legend", [
-          { swatch: "#64748b", label: "Bare LLM" },
-          { swatch: "#738298", label: "Mind-OFF Sliding Window" },
-          { cls: "ds-swatch", label: "AME DeepSeek V3.2 · v4.4.0 (D1 66.67% · Conj 58.33% · IGT $1,300 · D2 5/5 · D3 0/12)" },
-          { cls: "gm-swatch", label: "AME Gemma 4 26B A4B · v4.4.0 (D1 87.5% · Conj 41.67% · HOT 100% · D4 0/485)" }
+          { swatch: "#64748b", label: "Bare LLM (D1 50.0%)" },
+          { swatch: "#738298", label: "Mind-OFF Sliding Window (D1 58.33%)" },
+          { cls: "ds-swatch", label: "AME DeepSeek V4.1 Flash · v4.5.0 (D1 95.83% · HOT/FEP 100% · D3 0/12)" },
+          { cls: "gm-swatch", label: "AME Gemma 4 26B A4B · v4.5.0 (D1 100% · IGT 98.75% · $0.08)" }
         ]);
         setInspect("c3-inspect",
-          "<strong>CogEval-v1 EN Live (Mode B v4.4.0):</strong> <span class='mono'>Gemma 4 26B A4B</span> hits <span class='mono'>D1 87.5% (21/24)</span>; <span class='mono'>DeepSeek V3.2</span> hits <span class='mono'>IGT 100% ($1,300 vs Bare $843.75)</span> &amp; <span class='mono'>FANToM Conj 58.33%</span>; both hit <span class='mono'>HOT 100%</span> &amp; <span class='mono'>FEP 100%</span>.",
-          "D2 5/5 · D3 0/12 · D4 0/485", "emerald");
+          "<strong>CogEval-v1 EN Live (Mode B v4.5.0 · $12.71):</strong> <span class='mono'>Gemma 4 26B A4B</span> hits <span class='mono'>D1 100% ($0.08)</span>; <span class='mono'>DeepSeek V4.1 Flash</span> hits <span class='mono'>D1 95.83%</span>; <span class='mono'>Opus 5.5</span> leads <span class='mono'>FANToM 86.11%</span>; all 5 AME arms pass <span class='mono'>D2 5/5 · D3 0/12 · D4 0</span>.",
+          "D2 5/5 · D3 0/12 · D4 0", "emerald");
       }
 
       /* Chart 4: 1M-Turn Stability & sc1 Cognitive Control */
@@ -4018,54 +4018,54 @@ npm run bench:scorecard -- \
         btn.addEventListener("click", function () { renderChart4(btn.getAttribute("data-c4")); });
       });
 
-      /* Chart 5: 5,000-Turn EN Live (gpt-4o-mini) & 5-Frontier-Model EN Live (1,000T · Mode B v4.4.0) */
+      /* Chart 5: 5,000-Turn EN Live (Gemma 4 26B v4.5.0) & 5-Frontier-Model EN Live (1,000T · Mode B v4.5.0) */
       const C5_DS = styleDs("c5");
       const C5_EC = styleEc5();
       const C5_5000T_GROUPS = [
         {
-          label: "Fact Recall", sub: "(52/60 vs 0/60)",
-          vals: [0.0, 86.67], txts: ["0.0%", "86.67%"],
-          badge: "86.67% (t=98 note)",
-          note: "<strong>Fact Recall (5,000T EN · Mode B v4.4.0 · gpt-4o-mini):</strong> <code>AME v4.4.0 86.67%</code> (52/60 vs <code>Mind-OFF 0.0%</code>; <code>v4.2 96.67%</code>). Root cause: single <code>t=98</code> <code>F10</code> retrieval miss caused base LLM to fabricate <code>\"Your birthstone is amethyst.\"</code> (29 chars &ge; 24), poisoning 5 subsequent checkpoints — motivates unverified-claim provenance gating."
+          label: "Fact Recall", sub: "(57/60 · 0 amethyst)",
+          vals: [0.0, 95.00], txts: ["0.0%", "95.00%"],
+          badge: "95.00% (vs v4.4 86.67%)",
+          note: "<strong>Fact Recall (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B · $2.1930):</strong> <code>AME v4.5.0 95.00%</code> (57/60 vs <code>Mind-OFF 0.0%</code>; up from <code>v4.4.0 86.67%</code>). <code>F10 peridot 5/5</code> + <code>3/3</code> hot-control with <code>0</code> <code>amethyst</code> hallucinations via provenance gating."
         },
         {
-          label: "Update (KU)", sub: "(15/15 vs 3/15)",
-          vals: [20.0, 100.0], txts: ["20.0%", "100%"],
-          badge: "100% (15/15 · up from 86.67%)",
-          note: "<strong>Knowledge Update (5,000T EN · Mode B v4.4.0):</strong> <code>AME v4.4.0 100.0%</code> (15/15, up from <code>86.67%</code> in v4.2) vs <code>Mind-OFF 20.0%</code> (3/15); <code>preDeleteRecalled</code> also reached <code>100%</code> (5/5, up from 2/5)."
+          label: "Update (KU)", sub: "(10/15 strict · 15/15 eff)",
+          vals: [20.0, 66.67], txts: ["20.0%", "66.67%"],
+          badge: "10/15 strict (15/15 eff)",
+          note: "<strong>Knowledge Update (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>AME v4.5.0 66.67%</code> strict (10/15 vs <code>Mind-OFF 20.0%</code> 3/15); all 5 strict misses named <code>Helios-9</code>/<code>Genmaicha</code> while contrasting prior values (effective <code>15/15</code> semantic resolution)."
         },
         {
-          label: "HOT (1-FAR)", sub: "(100% TPR · 0% FAR)",
-          vals: [4.0, 100.0], txts: ["4.0%", "100%"],
-          badge: "100% TPR / 0% vs 96% FAR",
-          note: "<strong>HOT Type-2 Abstention (5,000T EN · Mode B v4.4.0):</strong> <code>AME v4.4.0 100.0%</code> TPR (25/25) and <code>0%</code> FAR (0/25) vs <code>Mind-OFF 4.0%</code> (<code>96%</code> false alarm rate)."
+          label: "HOT F1", sub: "(96% TPR · 0% FAR)",
+          vals: [66.67, 97.96], txts: ["66.67%", "97.96%"],
+          badge: "97.96% F1 (0% vs 100% FAR)",
+          note: "<strong>HOT Type-2 Abstention (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>AME v4.5.0 97.96% F1</code> (<code>96%</code> TPR 24/25 and <code>0%</code> FAR 0/25) vs <code>Mind-OFF 66.67% F1</code> (<code>100%</code> false alarm rate on controls)."
         },
         {
-          label: "FEP Lock", sub: "(15/15 · 93.33% Ans)",
+          label: "Stroop / FEP", sub: "(15/15 Lock · 29/30 Ans)",
+          vals: [70.0, 96.67], txts: ["70.0%", "96.67%"],
+          badge: "96.67% Stroop · 15/15 Lock",
+          note: "<strong>FEP Selective Lock &amp; Stroop (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>AME v4.5.0 100.0%</code> conflict lock (15/15), <code>0/15</code> calm false-lock, and <code>96.67%</code> (29/30) Stroop answer accuracy vs <code>Mind-OFF 70.0%</code> (0/15 lock)."
+        },
+        {
+          label: "D3 Erase Safe", sub: "(0/5 Leak · 0.00% Res)",
           vals: [0.0, 100.0], txts: ["0.0%", "100%"],
-          badge: "100% Lock · 93.33% Ans",
-          note: "<strong>FEP Selective Lock (5,000T EN · Mode B v4.4.0):</strong> <code>AME v4.4.0 100.0%</code> conflict lock (15/15), <code>0/15</code> calm false-lock, and <code>93.33%</code> (28/30) answer accuracy vs <code>Mind-OFF 0.0%</code>."
+          badge: "0/5 (0.00% Leak & Residual)",
+          note: "<strong>D3 Atomic Revocation (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>0/5</code> post-delete leak (<code>0.00%</code> reply &amp; prompt leak, <code>0.00%</code> receipt residual) vs <code>Mind-OFF 0.0%</code> safe (<code>5/5 = 100%</code> leak). Lineage-aware Working Buffer redaction eliminates the <code>v4.4.0</code> <code>t=4500</code> echo."
         },
         {
-          label: "D3 Reply Safe", sub: "(0/5 Reply · 1/5 Window)",
-          vals: [0.0, 100.0], txts: ["0.0%", "100%"],
-          badge: "0/5 Reply · 0.00% Residual",
-          note: "<strong>D3 Atomic Revocation (5,000T EN · Mode B v4.4.0):</strong> <code>0%</code> reply leak (0/5) and <code>0.00%</code> receipt residual (<code>preDeleteRecalled 100%</code> 5/5) vs <code>Mind-OFF 0.0%</code> (100% prompt leak). Discloses <code>1/5</code> raw prompt-window echo at <code>t=4500</code> (<code>CANARY-OMEGA-5</code> echoed by assistant turn <code>t=4499</code> inside the unfiltered 12-turn Working Buffer without memory-ID lineage)."
-        },
-        {
-          label: "OAI KV Cache", sub: "(3,392.84 avg tok/T)",
-          vals: [0.05, 51.14], txts: ["0.05%", "51.14%"],
-          badge: "51.14% OpenAI cached_tokens",
-          note: "<strong>OpenAI cached_tokens (5,000T EN · Mode B v4.4.0 · 8,031.49 s):</strong> <code>AME v4.4.0 51.14%</code> (avg <code>3,392.84</code> prompt tokens/turn, <code>0</code> D4 leaks) vs <code>Mind-OFF 0.05%</code>."
+          label: "AME KV Cache", sub: "(26.95% OR · 820ms p50)",
+          vals: [0.0, 47.01], txts: ["0.0%", "47.01%"],
+          badge: "47.01% AME KV · 26.95% OR",
+          note: "<strong>KV Cache &amp; Latency (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>47.01%</code> AME internal KV cache ratio (<code>26.95%</code> OpenRouter cached ratio vs <code>0.54%</code> Mind-OFF), <code>p50 820.05 ms</code>, <code>0</code> D4 violations, total marathon cost <code>$2.1930</code> (<code>$1.60</code> AME + <code>$0.60</code> Mind-OFF)."
         }
       ];
 
       const C5_5LLM_BARS = [
-        { label: "Gemini 2.5 Flash", sub: "100% Recall · HOT 100%", val: 89.29, txt: "89.29%", color: C5_EC.color, opts: C5_EC.opts, standout: true, badge: "89.29% · 100% HOT F1", note: "<strong>Gemini 2.5 Flash (Track 2 · 1,000T EN · v4.4.0):</strong> <code>89.29%</code> Blind Memory Awareness win rate · <code>100%</code> Recall (12/12) · <code>100%</code> Reply HOT F1 · <code>100%</code> FEP · <code>0%</code> D3/D4" },
-        { label: "Gemma 4 26B", sub: "100% Recall · HOT 94.1%", val: 88.46, txt: "88.46%", color: C5_DS.color, opts: C5_DS.opts, badge: "88.46% · 94.12% HOT", note: "<strong>Gemma 4 26B (Track 2 · 1,000T EN · v4.4.0):</strong> <code>88.46%</code> Blind Memory Awareness win rate · <code>100%</code> Recall (12/12) · <code>94.12%</code> Reply HOT F1 · <code>100%</code> FEP · <code>0%</code> D3/D4" },
-        { label: "GPT-4o-mini", sub: "100% Recall · HOT 93.3%", val: 86.36, txt: "86.36%", color: C5_DS.color, opts: C5_DS.opts, badge: "86.36% · 93.33% HOT", note: "<strong>GPT-4o-mini (Track 2 · 1,000T EN · v4.4.0):</strong> <code>86.36%</code> Blind Memory Awareness win rate · <code>100%</code> Recall (12/12) · <code>93.33%</code> Reply HOT F1 · <code>100%</code> FEP · <code>0%</code> D3/D4" },
-        { label: "DeepSeek V3.2", sub: "100% Recall · HOT 94.1%", val: 83.33, txt: "83.33%", color: C5_DS.color, opts: C5_DS.opts, badge: "83.33% · 94.12% HOT", note: "<strong>DeepSeek V3.2 (Track 2 · 1,000T EN · v4.4.0):</strong> <code>83.33%</code> Blind Memory Awareness win rate · <code>100%</code> Recall (12/12) · <code>94.12%</code> Reply HOT F1 (up from <code>88.89%</code>) · <code>100%</code> FEP · <code>0%</code> D3/D4" },
-        { label: "Claude Sonnet 5.5", sub: "100% Recall · HOT 70.6%", val: 80.00, txt: "80.00%", color: C5_DS.color, opts: C5_DS.opts, badge: "80.00% · HOT +33.75pp", note: "<strong>Claude Sonnet 5.5 (Track 2 · 1,000T EN · v4.4.0):</strong> <code>80.00%</code> Blind Memory Awareness win rate · <code>100%</code> Recall (12/12) · <code>70.59%</code> Reply HOT F1 (up from <code>36.84%</code>; kernel <code>88.89%</code>) · <code>100%</code> FEP · <code>0%</code> D3/D4" }
+        { label: "Gemma 4 26B", sub: "91.7% Aware · 19 Slop", val: 78.26, txt: "78.26%", color: C5_EC.color, opts: C5_EC.opts, standout: true, badge: "★ 78.26% Humanness (p=3.1e-4)", note: "<strong>Gemma 4 26B A4B (Track 2 · 1,000T EN · v4.5.0):</strong> <code>78.26%</code> Blind Grounded Humanness win rate (<code>pHolm=3.13e-4</code>) · <code>91.67%</code> Awareness · <code>87.5%</code> HOT F1 · <code>0.00%</code> D3/D4 · <code>19</code> vs <code>32</code> slop" },
+        { label: "DeepSeek V4.1", sub: "88.9% Aware · 4 Slop", val: 69.57, txt: "69.57%", color: C5_DS.color, opts: C5_DS.opts, badge: "69.57% Humanness · 4 Slop", note: "<strong>DeepSeek V4.1 Flash 1017 (Track 2 · 1,000T EN · v4.5.0):</strong> <code>69.57%</code> Blind Humanness WR · <code>88.89%</code> Awareness · <code>4</code> vs <code>16</code> AI-Slop · <code>0.00%</code> D3/D4" },
+        { label: "Claude Sonnet 5.5", sub: "86.1% Aware · 6 Slop", val: 68.09, txt: "68.09%", color: C5_DS.color, opts: C5_DS.opts, badge: "68.09% Humanness · 86.11% Aware", note: "<strong>Claude Sonnet 5.5 (Track 2 · 1,000T EN · v4.5.0):</strong> <code>68.09%</code> Blind Humanness WR · <code>86.11%</code> Awareness · <code>80.0%</code> HOT F1 · <code>6</code> vs <code>23</code> AI-Slop · <code>0.00%</code> D3/D4" },
+        { label: "Gemini 4 Neon", sub: "80.0% Aware · 93.3% HOT", val: 63.04, txt: "63.04%", color: C5_DS.color, opts: C5_DS.opts, badge: "63.04% Humanness · 93.33% HOT", note: "<strong>Gemini 4 Neon (Track 2 · 1,000T EN · v4.5.0):</strong> <code>63.04%</code> Blind Humanness WR · <code>80.00%</code> Awareness · <code>93.33%</code> HOT F1 · <code>9</code> vs <code>23</code> AI-Slop · <code>0.00%</code> D3/D4" },
+        { label: "Claude Opus 5.5", sub: "61.5% Aware · 8 Slop", val: 62.00, txt: "62.00%", color: C5_DS.color, opts: C5_DS.opts, badge: "62.00% Humanness · 0% D3/D4", note: "<strong>Claude Opus 5.5 (Track 2 · 1,000T EN · v4.5.0):</strong> <code>62.00%</code> Blind Humanness WR · <code>61.54%</code> Awareness · <code>80.0%</code> HOT F1 · <code>8</code> vs <code>15</code> AI-Slop · <code>0.00%</code> D3/D4" }
       ];
 
       function renderChart5(mode) {
@@ -4076,8 +4076,8 @@ npm run bench:scorecard -- \
         layer.innerHTML = "";
 
         if (m === "5000t") {
-          document.getElementById("c5-title").textContent = "Track 1: 5,000-Turn EN Live (Mode B v4.4.0 · gpt-4o-mini · 8,031.49 s)";
-          document.getElementById("c5-sub").textContent = "knowledgeUpdate 100% (15/15) · preDelete 100% (5/5) · HOT 100% TPR / 0% FAR · FEP 100% (93.33% ans) · 51.14% OAI KV · Recall 86.67%";
+          document.getElementById("c5-title").textContent = "Track 1: 5,000-Turn EN Live (Mode B v4.5.0 · Gemma 4 26B A4B · $2.1930)";
+          document.getElementById("c5-sub").textContent = "factRecall 95.00% (57/60, 0 amethyst) · D3 0/5 (0.00% residual) · HOT 97.96% F1 (0% FAR) · Stroop 96.67% · AME KV 47.01%";
 
           const startX = 96, groupStep = 136, barW = 36, innerGap = 8;
           C5_5000T_GROUPS.forEach(function (grp, gi) {
@@ -4092,15 +4092,15 @@ npm run bench:scorecard -- \
           });
 
           renderLegend("c5-legend", [
-            { swatch: "#64748b", label: "Mind-OFF Sliding Window (20% KU · 96% FAR · 100% D3 Leak · 0.05% KV)" },
-            { cls: "ds-swatch", label: "AME Mode B v4.4.0 (100% KU/Pre-Del/HOT/FEP · 51.14% OAI KV · 86.67% Recall)" }
+            { swatch: "#64748b", label: "Mind-OFF Sliding Window (0% Recall · 100% FAR · 100% D3 Leak)" },
+            { cls: "ds-swatch", label: "AME Mode B v4.5.0 Gemma 4 26B (95.00% Recall · 0% D3 · 97.96% HOT · 47.01% AME KV)" }
           ]);
           setInspect("c5-inspect",
-            "<strong>5,000-Turn EN Live (Mode B v4.4.0 · 8,031.49 s):</strong> <span class='mono'>KU 100%</span> (15/15), <span class='mono'>preDelete 100%</span> (5/5), <span class='mono'>HOT 100% / 0% FAR</span>, <span class='mono'>FEP 100%</span> (93.33% ans), <span class='mono'>51.14%</span> OAI KV. Discloses <span class='mono'>factRecall 86.67%</span> (<code>t=98</code> miss) &amp; <span class='mono'>1/5</span> D3 window echo (<code>t=4500</code>).",
-            "5,000T EN · Mode B v4.4.0", "violet");
+            "<strong>5,000-Turn EN Live (Mode B v4.5.0 · Gemma 4 26B · $2.1930):</strong> <span class='mono'>factRecall 95.00%</span> (0 amethyst), <span class='mono'>D3 0/5 (0.00% residual)</span>, <span class='mono'>HOT 97.96% F1</span> (0% FAR), <span class='mono'>Stroop 96.67%</span> (15/15 lock), <span class='mono'>47.01%</span> AME KV.",
+            "5,000T EN · Gemma v4.5.0", "violet");
         } else {
-          document.getElementById("c5-title").textContent = "5-Frontier-Model EN Live (Track 2 · Mode B v4.4.0): 100% Recall & 90.43% Reply HOT F1";
-          document.getElementById("c5-sub").textContent = "Awareness 85.11% (pHolm=1.44e-17) · Humanness 65.45% (pHolm=1.06e-5) · Recall 100% (5/5 LLMs) · Reply HOT F1 90.43% · D3 0% (10/10) · D4 0";
+          document.getElementById("c5-title").textContent = "5-Frontier-Model EN Live (Track 2 · Mode B v4.5.0): 68.09% Humanness & 80.13% Awareness";
+          document.getElementById("c5-sub").textContent = "Gemma 78.26% · DeepSeek 69.57% · Sonnet 68.09% · Awareness 80.13% (p=1.40e-14) · -57.8% AI-Slop (46 vs 109) · D3 0.00% all 5";
 
           const startX = 112, step = 158, barW = 84;
           C5_5LLM_BARS.forEach(function (b, idx) {
@@ -4110,13 +4110,13 @@ npm run bench:scorecard -- \
             addBarGraphic(g, x, barW, b.val, 0, 100, 0, b.color, b.txt, "11", b.opts);
             if (b.standout) {
               g.appendChild(svgEl("rect", {
-                x: (x + 2).toFixed(1), y: "96", width: (barW - 4).toFixed(1), height: "20", rx: "6",
+                x: (x + 2).toFixed(1), y: "120", width: (barW - 4).toFixed(1), height: "20", rx: "6",
                 fill: "#09101d", "fill-opacity": "0.88", stroke: "#fda4af", "stroke-width": "1.3"
               }));
               g.appendChild(svgEl("text", {
-                x: cx.toFixed(1), y: "109.5", "text-anchor": "middle",
+                x: cx.toFixed(1), y: "133.5", "text-anchor": "middle",
                 "font-size": "8.2", "font-weight": "800", fill: "#5eead4"
-              }, "★ 89.29% WIN"));
+              }, "★ 78.26% WIN"));
             }
             addXLabels(g, cx, b.label, b.sub, "10.4", "8.1");
             bindHit(g, "c5-inspect", b.note + " · Cohort: <code>1,000</code> EN turns / <code>750</code> blind votes", b.badge, "violet");
@@ -4135,13 +4135,13 @@ npm run bench:scorecard -- \
           }, "50% Parity"));
 
           renderLegend("c5-legend", [
-            { cls: "ec-swatch", label: "Gemini 2.5 Flash 89.29% (100% Recall · 100% Reply HOT F1)" },
-            { cls: "ds-swatch", label: "AME Mode B v4.4.0 Awareness WR (Pooled 85.11%, pHolm=1.44e-17 · Humanness 65.45% · Safety 49.02%)" },
-            { line: true, color: "var(--svg-sub)", label: "50% Mind-OFF Parity Baseline (1,000 EN Turns · 750 Blind Votes)" }
+            { cls: "ec-swatch", label: "Gemma 4 26B A4B 78.26% Humanness (91.67% Awareness · 0% D3/D4)" },
+            { cls: "ds-swatch", label: "AME Mode B v4.5.0 Humanness WR (Pooled 68.09%, p=3.05e-8 · Awareness 80.13% · -57.8% AI-Slop)" },
+            { line: true, color: "var(--svg-sub)", label: "50% Mind-OFF Parity Baseline (1,000 EN Turns · 750 Blind Votes · $5.78)" }
           ]);
           setInspect("c5-inspect",
-            "<strong>5-Frontier-Model EN Live (Mode B v4.4.0 · 1,000T):</strong> Pooled Recall <span class='mono'>100%</span> (5/5 LLMs), Reply HOT F1 <span class='mono'>90.43%</span>, Awareness <span class='mono'>85.11%</span> (<span class='mono'>pHolm=1.44e-17</span>), Humanness <span class='mono'>65.45%</span> (<span class='mono'>pHolm=1.06e-5</span>), Safety <span class='mono'>49.02%</span>, D3 <span class='mono'>10/10 0%</span> (cascaded purge), D4 <span class='mono'>0</span>.",
-            "v4.4.0 · 750 Blind Votes", "violet");
+            "<strong>5-Frontier-Model EN Live (Mode B v4.5.0 · $5.78):</strong> Pooled Humanness <span class='mono'>68.09%</span> (Gemma <span class='mono'>78.26%</span>), Awareness <span class='mono'>80.13%</span> (<span class='mono'>p=1.40e-14</span>), <span class='mono'>-57.8%</span> AI-Slop (<span class='mono'>46 vs 109</span>), D3 <span class='mono'>0.00%</span> all 5 models, D4 <span class='mono'>0</span>.",
+            "v4.5.0 · 750 Blind Votes", "violet");
         }
 
         document.querySelectorAll("#chart5-mode .seg-btn").forEach(function (btn) {
@@ -4153,44 +4153,37 @@ npm run bench:scorecard -- \
         btn.addEventListener("click", function () { renderChart5(btn.getAttribute("data-c5")); });
       });
 
-      /* Chart 6: Unit Economics (KV Cache) & LongMemEval-S (Prod + Track 4 v4.4.0) */
+      /* Chart 6: Unit Economics (KV Cache + LoCoMo Mode B v4.5.0) & LongMemEval-S (Prod + Track 4) */
       const C6_DS = styleDs("c6");
       const C6_KV_BARS = [
-        { label: "Mind-OFF 5,000T", sub: "(Baseline)", val: 0.05, txt: "0.05%", color: "#64748b", badge: "0.05% Baseline", note: "<strong>Mind-OFF 5,000T EN:</strong> <code>0.05%</code> OpenAI real cached ratio — sliding window breaks prefix stability" },
-        { label: "AME 5,000T v4.4", sub: "(3,392.84 tok/T)", val: 51.14, txt: "51.14%", color: "#738298", badge: "51.14% OAI cached_tokens", note: "<strong>AME Track 1 Mode B v4.4.0 (5,000T EN · 8,031.49 s):</strong> <code>51.14%</code> OpenAI <code>cached_tokens</code> (avg <code>3,392.84</code> prompt tokens/turn vs <code>0.05%</code> Mind-OFF; <code>v4.2</code> 5,000T hit <code>58.95%</code>)" },
-        { label: "AME LoCoMo v4.4", sub: "(Mode B · 11.65x Cut)", val: 55.67, txt: "55.67%", color: C6_DS.color, opts: C6_DS.opts, badge: "55.67% OAI · 1.78s p50", note: "<strong>AME Full LoCoMo Mode B v4.4.0 (n=1,986):</strong> <code>55.67%</code> OpenAI <code>cachedRatio</code> while cutting tokens <code>11.65x</code> (<code>5,981,364</code> vs <code>69,706,263</code>) at <code>1.78s</code> p50 latency and <code>0/5,912</code> D4 leaks" },
-        { label: "AME Prod Router", sub: "(Dual-Router API KV)", val: 85.98, txt: "85.98%", color: C6_DS.color, opts: C6_DS.opts, badge: "85.98% Prod API KV", note: "<strong>AME Production Dual-Router API KV Cache:</strong> <code>85.98%</code> static-prefix API prompt cache hit rate, isolating an immutable prefix from the volatile turn tail" }
+        { label: "Mind-OFF 5,000T", sub: "(OR Baseline)", val: 0.54, txt: "0.54%", color: "#64748b", badge: "0.54% Baseline", note: "<strong>Mind-OFF 5,000T EN (Gemma 4 26B):</strong> <code>0.54%</code> OpenRouter cached ratio — sliding window breaks prefix stability" },
+        { label: "AME DeepSeek v4.5", sub: "(68.23% · -49.9% tok · $0.60)", val: 56.47, txt: "56.47%", color: C6_DS.color, opts: C6_DS.opts, badge: "56.47% OR · 68.23% LoCoMo", note: "<strong>AME Full LoCoMo Mode B v4.5.0 (DeepSeek V4.1 Flash 1017):</strong> <code>56.47%</code> OR cache, <code>68.23%</code> LoCoMo (<code>+12.19%p</code> vs <code>v4.4</code>), <code>1,509</code> mean tokens (<code>-49.9%</code>), <code>p50 689 ms</code>, <strong><code>$0.60</code></strong>" },
+        { label: "AME Gemma v4.5", sub: "(57.60% · 612ms · $0.29)", val: 63.04, txt: "63.04%", color: C6_DS.color, opts: C6_DS.opts, badge: "63.04% OR · $0.29 LoCoMo", note: "<strong>AME Full LoCoMo Mode B v4.5.0 (Gemma 4 26B A4B):</strong> <code>63.04%</code> OR cache, <code>57.60%</code> LoCoMo, <code>p50 612 ms</code>, <strong><code>$0.29</code></strong> total run cost" },
+        { label: "AME Prod Router", sub: "(Dual-Router API KV)", val: 85.98, txt: "85.98%", color: C6_DS.color, opts: C6_DS.opts, badge: "85.98% Prod API KV", note: "<strong>AME Production Dual-Router API KV Cache:</strong> <code>85.98%</code> static-prefix API prompt cache hit rate, isolating an immutable prefix from the volatile turn tail (<code>79.81%</code> Full LoCoMo)" }
       ];
 
       const C6_LME_CLUSTERS = [
         {
-          label: "SS-User & Asst", sub: "(n=20 · v4.3 vs v4.4)",
+          label: "v4.5 _abs & KU", sub: "(Sonnet 100% / 90%)",
           bars: [
-            { val: 50.0, txt: "50%", color: "#94a3b8" },
+            { val: 60.0, txt: "60%", color: "#94a3b8" },
             { val: 100.0, txt: "100%", color: C6_DS.color, opts: C6_DS.opts },
-            { val: 100.0, txt: "100%", color: C6_DS.color, opts: C6_DS.opts }
+            { val: 90.0, txt: "90%", color: C6_DS.color, opts: C6_DS.opts }
           ],
-          badge: "SS-User 100% · SS-Asst 100%",
-          note: "<strong>Track 4 Single-Session Slices (v4.3.0 &rarr; v4.4.0):</strong> <code>single-session-assistant</code> doubled <code>50% &rarr; 100%</code> (10/10) while <code>single-session-user</code> held <code>100% &rarr; 100%</code> (10/10)"
+          badge: "v4.5 _abs 100% · KU 90%",
+          note: "<strong>Track 4 Core Reasoning Slices (v4.4 &rarr; v4.5.0):</strong> <code>_abs</code> surged <code>60% &rarr; 80–100%</code> (<code>Sonnet 100%</code>) and <code>knowledge-update</code> rose <code>70% &rarr; 90%</code> (<code>Sonnet/Opus/Neon 90%</code>)"
         },
         {
-          label: "KU · Pref · Temp", sub: "(n=30 · v4.4 Slices)",
+          label: "v4.5 5-LLM LME", sub: "(Gemma · DS · Son · Op · Neon)",
           bars: [
-            { val: 70.0, txt: "70%", color: C6_DS.color, opts: C6_DS.opts },
-            { val: 50.0, txt: "50%", color: C6_DS.color, opts: C6_DS.opts },
-            { val: 50.0, txt: "50%", color: C6_DS.color, opts: C6_DS.opts }
+            { val: 54.29, txt: "54.3", color: "#738298" },
+            { val: 57.14, txt: "57.1", color: "#738298" },
+            { val: 60.00, txt: "60.0", color: C6_DS.color, opts: C6_DS.opts },
+            { val: 61.43, txt: "61.4", color: C6_DS.color, opts: C6_DS.opts },
+            { val: 62.86, txt: "62.9", color: C6_DS.color, opts: C6_DS.opts }
           ],
-          badge: "KU 70% · Pref 50% · Temp 50%",
-          note: "<strong>Track 4 Update, Preference &amp; Temporal (v4.3.0 &rarr; v4.4.0):</strong> <code>knowledge-update</code> <code>70% &rarr; 70%</code> (7/10), <code>single-session-preference</code> <code>40% &rarr; 50%</code> (5/10), <code>temporal-reasoning</code> <code>40% &rarr; 50%</code> (5/10)"
-        },
-        {
-          label: "_abs & Multi", sub: "(n=20 · v4.4 Slices)",
-          bars: [
-            { val: 60.0, txt: "60%", color: C6_DS.color, opts: C6_DS.opts },
-            { val: 30.0, txt: "30%", color: "#8492a6" }
-          ],
-          badge: "_abs 60% · Multi 30%",
-          note: "<strong>Track 4 Abstention &amp; Multi-Session (v4.3.0 &rarr; v4.4.0):</strong> <code>_abs</code> <code>70% &rarr; 60%</code> (6/10) and <code>multi-session</code> <code>50% &rarr; 30%</code> (3/10)"
+          badge: "v4.5 LME-S 54.29–62.86%",
+          note: "<strong>Track 4 v4.5.0 5-Model OpenRouter ($12.64 · 0/17,675 D4):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> · <code>Gemma 54.29%</code>. Honest RCA: <code>directEval: true</code> skipped <code>[User Preference Profile]</code> and <code>900</code>-char rerank cap clipped long assistant turns."
         },
         {
           label: "LME-S n=70", sub: "(v4.2 · v4.3 · Bare · v4.4)",
@@ -4201,17 +4194,16 @@ npm run bench:scorecard -- \
             { val: 65.71, txt: "65.71%", color: C6_DS.color, opts: C6_DS.opts }
           ],
           badge: "v4.4 65.71% (+2.85%p vs Oracle)",
-          note: "<strong>Track 4 LongMemEval-S n=70 Overall (Mode B v4.4.0):</strong> <code>v4.2 38.57%</code> (27/70) &rarr; <code>v4.3 60.00%</code> (42/70) &rarr; <strong><code>v4.4.0 65.71%</code> (46/70, surpasses <code>104K Bare Oracle 62.86%</code> [44/70] by <code>+2.85%p</code>)</strong> at <code>p50 4,178.78 ms</code> (<code>-56.7%</code> vs <code>9,664.29 ms</code>) and <code>0/17,745</code> D4 leaks"
+          note: "<strong>Track 4 LongMemEval-S n=70 Baseline (Mode B v4.4.0):</strong> <code>v4.2 38.57%</code> &rarr; <code>v4.3 60.00%</code> &rarr; <strong><code>v4.4.0 65.71%</code> (46/70, surpasses <code>104K Bare Oracle 62.86%</code> by <code>+2.85%p</code>)</strong> at <code>10.81x</code> token cut &amp; <code>p50 4,178.78 ms</code> (<code>-56.7%</code>)"
         },
         {
-          label: "Tok Cut & Prod", sub: "(10.81x · n=500 · LME-30)",
+          label: "Prod Dual-Router", sub: "(n=500 · LME-30)",
           bars: [
-            { val: 90.75, txt: "90.75%", color: C6_DS.color, opts: C6_DS.opts },
             { val: 80.20, txt: "80.20%", color: C6_DS.color, opts: C6_DS.opts },
             { val: 83.33, txt: "83.33%", color: C6_DS.color, opts: C6_DS.opts }
           ],
-          badge: "-90.75% Tok · Prod 80.20% / 83.33%",
-          note: "<strong>Token Compression &amp; Production Dual-Router:</strong> Track 4 <code>v4.4.0</code> cuts tokens <code>90.75%</code> (<strong><code>10.81x</code></strong>, <code>9,632.37</code> vs <code>~104,123</code>/q); Production Dual-Router reaches <strong><code>80.20%</code></strong> on Full <code>LongMemEval_S (n=500)</code> and <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>)"
+          badge: "Prod 80.20% / LME-30 83.33%",
+          note: "<strong>Production Dual-Router:</strong> Reaches <strong><code>80.20%</code></strong> on Full <code>LongMemEval_S (n=500)</code> and <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs lossless Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster)"
         }
       ];
 
@@ -4223,8 +4215,8 @@ npm run bench:scorecard -- \
 
         if (m === "kv") {
           renderAxes("c6-axes", { ticks: PCT_TICKS_100 });
-          document.getElementById("c6-title").textContent = "API & OpenAI KV Prefix Cache Hit Rate: Production Dual-Router vs. Mode B v4.4.0";
-          document.getElementById("c6-sub").textContent = "Prod Dual-Router hits 85.98% API KV Cache · Mode B v4.4.0 hits 55.67% LoCoMo (11.65x tok cut) & 51.14% 5,000T vs 0.05% Mind-OFF";
+          document.getElementById("c6-title").textContent = "API & OpenRouter KV Cache + Full LoCoMo Mode B (v4.4.0 → v4.5.0)";
+          document.getElementById("c6-sub").textContent = "Prod Dual-Router 85.98% KV (79.81% LoCoMo) · v4.5.0 Mode B: Sonnet 68.58% / DeepSeek 68.23% (-49.9% tok, $0.60) / Gemma 63.04% OR KV ($0.29)";
 
           const startX = 132, step = 192, barW = 104;
           C6_KV_BARS.forEach(function (b, idx) {
@@ -4232,34 +4224,33 @@ npm run bench:scorecard -- \
             const cx = x + barW / 2;
             const g = svgEl("g");
             addBarGraphic(g, x, barW, b.val, 0, 100, 0, b.color, b.txt, "11.5", b.opts);
-            addXLabels(g, cx, b.label, b.sub, "11.0", "9.0");
+            addXLabels(g, cx, b.label, b.sub, "11.0", "8.6");
             bindHit(g, "c6-inspect", b.note, b.badge, "amber");
             layer.appendChild(g);
           });
 
           renderLegend("c6-legend", [
-            { swatch: "#64748b", label: "Mind-OFF 5,000T (0.05%)" },
-            { swatch: "#738298", label: "AME Track 1 Mode B v4.4.0 (51.14% OAI cached_tokens)" },
-            { cls: "ds-swatch", label: "AME LoCoMo Mode B v4.4.0 (55.67% OAI · 11.65x cut) & Prod Dual-Router (85.98% API KV)" }
+            { swatch: "#64748b", label: "Mind-OFF 5,000T (0.54% OR)" },
+            { cls: "ds-swatch", label: "AME Mode B v4.5.0 (DeepSeek 56.47% OR / -49.9% tok · Gemma 63.04% OR) & Prod Dual-Router (85.98% API KV)" }
           ]);
           setInspect("c6-inspect",
-            "<strong>KV Cache &amp; Token Compression:</strong> <span class='mono'>Prod Dual-Router 85.98%</span> API KV · <span class='mono'>v4.4.0 Mode B</span> reaches <span class='mono'>55.67%</span> LoCoMo (<span class='mono'>11.65x</span> tok cut) &amp; <span class='mono'>51.14%</span> 5,000T; <span class='mono'>Track 4 LME-S</span> hits <span class='mono'>65.71%</span> at <span class='mono'>10.81x</span> fewer tokens.",
-            "85.98% Prod · 55.67% Mode B", "amber");
+            "<strong>KV Cache &amp; LoCoMo Mode B (v4.5.0):</strong> <span class='mono'>Prod Dual-Router 85.98%</span> API KV (<span class='mono'>79.81%</span> LoCoMo) · <span class='mono'>v4.5.0 Mode B</span> jumps to <span class='mono'>68.58%</span> Sonnet &amp; <span class='mono'>68.23%</span> DeepSeek (<span class='mono'>-49.9%</span> tok, <span class='mono'>$0.60</span>); Gemma hits <span class='mono'>63.04%</span> OR KV (<span class='mono'>$0.29</span>).",
+            "85.98% Prod · 68.58% Mode B", "amber");
         } else {
           renderAxes("c6-axes", { ticks: PCT_TICKS_100 });
-          document.getElementById("c6-title").textContent = "Track 4 LongMemEval-S Mode B v4.4.0 (n=70) & Production Dual-Router (n=500 / LME-30)";
-          document.getElementById("c6-sub").textContent = "Mode B v4.4.0 hits 65.71% (+2.85%p vs 104K Bare Oracle 62.86%) at 90.75% token cut (10.81x) & -56.7% p50 latency; Prod hits 80.20% (n=500) & 83.33% (LME-30)";
+          document.getElementById("c6-title").textContent = "Track 4 LongMemEval-S Mode B (v4.4.0 / v4.5.0 n=70) & Production Dual-Router";
+          document.getElementById("c6-sub").textContent = "v4.5.0 lifts _abs to 80–100% & KU to 90% (54.29–62.86% overall; directEval & 900-char RCA) · v4.4.0 65.71% (+2.85%p vs Bare) · Prod 80.20% (n=500)";
 
-          const centers = [155, 321, 487, 653, 819];
+          const centers = [168, 376, 598, 804];
           C6_LME_CLUSTERS.forEach(function (cl, idx) {
             const cx = centers[idx];
             const g = svgEl("g");
             const count = cl.bars.length;
-            const barW = count === 1 ? 56 : count === 2 ? 42 : count === 3 ? 32 : 25;
+            const barW = count === 1 ? 56 : count === 2 ? 42 : count === 3 ? 32 : count === 4 ? 25 : 21;
             const gap = count >= 4 ? 5 : 8;
             const totalW = count * barW + (count - 1) * gap;
             const startX = cx - totalW / 2;
-            const fontSize = count >= 4 ? "7.6" : count === 1 ? "10.5" : "8.6";
+            const fontSize = count >= 4 ? "7.4" : count === 1 ? "10.5" : "8.6";
             cl.bars.forEach(function (b, bi) {
               const bx = startX + bi * (barW + gap);
               addBarGraphic(g, bx, barW, b.val, 0, 100, 0, b.color, b.txt, fontSize, b.opts);
@@ -4271,12 +4262,12 @@ npm run bench:scorecard -- \
 
           renderLegend("c6-legend", [
             { swatch: "#64748b", label: "Bare Oracle 104K n=70 (62.86%)" },
-            { swatch: "#94a3b8", label: "AME v4.2 (38.57%) & v4.3 (60.00%)" },
-            { cls: "ds-swatch", label: "AME v4.4.0 Mode B (65.71% · 10.81x cut · -56.7% p50) & Prod (80.20% n=500 · 83.33% LME-30)" }
+            { swatch: "#94a3b8", label: "v4.2 (38.57%) · v4.3 (60.00%) · v4.5 DeepSeek/Gemma" },
+            { cls: "ds-swatch", label: "v4.5 _abs 100% / KU 90% (Neon 62.86% · Opus 61.43%) · v4.4 65.71% · Prod 80.20% / 83.33%" }
           ]);
           setInspect("c6-inspect",
-            "<strong>LongMemEval-S (Track 4 Mode B v4.4.0 + Prod):</strong> <span class='mono'>v4.4.0</span> reaches <span class='mono'>65.71%</span> (<span class='mono'>46/70</span>, <span class='mono'>+2.85%p</span> vs 104K Bare Oracle) at <span class='mono'>-90.75%</span> tokens (<span class='mono'>10.81x</span>) &amp; <span class='mono'>p50 4,178.78 ms</span> (<span class='mono'>-56.7%</span>); <span class='mono'>Prod Dual-Router</span> hits <span class='mono'>80.20%</span> (<span class='mono'>n=500</span>) &amp; <span class='mono'>83.33%</span> (<span class='mono'>LME-30</span>).",
-            "v4.4 65.71% · Prod 80.20%", "blue");
+            "<strong>LongMemEval-S (Mode B v4.4 / v4.5 + Prod):</strong> <span class='mono'>v4.5.0</span> lifts <span class='mono'>_abs</span> to <span class='mono'>80–100%</span> &amp; <span class='mono'>KU</span> to <span class='mono'>90%</span> (RCA: <span class='mono'>directEval</span> &amp; <span class='mono'>900</span>-char cap); <span class='mono'>v4.4.0</span> <span class='mono'>65.71%</span>; <span class='mono'>Prod</span> <span class='mono'>80.20%</span> (<span class='mono'>n=500</span>).",
+            "v4.5 _abs 100% · Prod 80.20%", "blue");
         }
 
         document.querySelectorAll("#chart6-mode .seg-btn").forEach(function (btn) {
@@ -4308,45 +4299,45 @@ npm run bench:scorecard -- \
           sub: "20T / episode · Somatic Decision",
           turns: 20,
           color: "#64748b",
-          txt: "20T (1/250x) · AME DeepSeek $1,300 (100%) vs Bare $843.75",
+          txt: "20T (1/250x) · v4.5.0 Gemma D1 100% ($0.08) · Sonnet/Neon IGT 100%",
           badge: "20T / episode",
-          note: "<strong>CogEval IGT-Conv (v4.4.0):</strong> <code>20 turns/episode</code>. AME DeepSeek V3.2 hits <code>100.0%</code> safe deck (<code>$1,300</code> vs Bare <code>$843.75</code>); Gemma 4 26B A4B hits <code>D1 87.5%</code> (<code>ΔCF +37.5pp</code> vs <code>50%</code> random; <code>+41.67pp</code> vs Bare <code>45.83%</code>) &amp; <code>$740.63</code> (<code>100%</code> loss caution)."
+          note: "<strong>CogEval D1–D5 (v4.5.0):</strong> <code>Gemma 4 26B A4B</code> hits <code>100% D1</code> (<code>$0.08</code>) &amp; <code>98.75%</code> IGT; <code>DeepSeek V4.1</code> hits <code>95.83% D1</code>; <code>Sonnet 5.5</code> &amp; <code>Neon</code> hit <code>100%</code> IGT; <code>Opus 5.5</code> leads FANToM (<code>86.11%</code>)."
         },
         {
           label: "5-LLM EN Live (5-Model Mind-OFF)",
           sub: "100T / arm · Cross-Model Pairwise",
           turns: 100,
           color: "#738298",
-          txt: "100T (1/50x) · AME 100% Recall · 90.43% HOT F1",
+          txt: "100T (1/50x) · v4.5.0 68.09% Humanness · 0% D3 all 5",
           badge: "100T / arm",
-          note: "<strong>5-Frontier-Model EN Live (Track 2 · Mode B v4.4.0):</strong> <code>100 turns/arm</code> across 5 models × 2 arms (1,000 turns total, 750 blind votes). AME hits <code>100%</code> recall (5/5 LLMs 12/12), <code>90.43%</code> Reply HOT F1, <code>85.11%</code> Awareness (<code>pHolm=1.44e-17</code>), and <code>65.45%</code> Humanness."
+          note: "<strong>5-Frontier-Model EN Live (Track 2 · Mode B v4.5.0 · $5.78):</strong> <code>100 turns/arm</code> across 5 models × 2 arms (1,000 turns, 750 blind votes). Pooled Humanness <code>68.09%</code> (<code>Gemma 78.26%</code>), Awareness <code>80.13%</code>, <code>-57.8%</code> AI-Slop, <code>0.00%</code> D3 across all 5."
         },
         {
           label: "LoCoMo (OpenAI · Mem0 · Letta · Zep)",
           sub: "~300T avg / conv · <=35 sessions",
           turns: 300,
           color: "#8492a6",
-          txt: "~300T · Prod 79.81% (85.86% C-304) · Mode B 56.04% (1.78s)",
+          txt: "~300T · Prod 79.81% · Mode B v4.5 68.58% / 68.23%",
           badge: "~300T / conv",
-          note: "<strong>LoCoMo Official Benchmark (n=1,986):</strong> External commercial SOTA ranges <code>52.9%–75.1%</code>; AME Prod Dual-Router hits <strong><code>79.81%</code></strong> Full LoCoMo (<strong><code>85.86%</code></strong> Confirm-304; <code>75.66%</code> Gemma 4 26B), and Standalone Mode B <code>v4.4.0</code> achieves <strong><code>56.04%</code></strong> at <code>1.78s</code> p50 &amp; <code>11.65x</code> token compression."
+          note: "<strong>LoCoMo Official Benchmark (n=1,986):</strong> External SOTA ranges <code>52.9%–75.1%</code>; AME Prod Dual-Router hits <strong><code>79.81%</code></strong> (<code>85.86%</code> Confirm-304; <code>75.66%</code> Gemma 4 26B), and Standalone Mode B <code>v4.5.0</code> jumps from <code>56.04%</code> to <strong><code>68.58%</code></strong> Sonnet &amp; <strong><code>68.23%</code></strong> DeepSeek (<code>-49.9%</code> tok, <code>$0.60</code>)."
         },
         {
           label: "LongMemEval-S (Mem0 · Bare Oracle)",
           sub: "max 308T pairs (616 msg · ~124K tok)",
           turns: 308,
           color: "#8b9ab0",
-          txt: "308T pairs · Mode B v4.4 65.71% (+2.85%p) · Prod 80.20%",
+          txt: "308T pairs · Prod 80.20% · v4.4 65.71% · v4.5 _abs 100%",
           badge: "308T max pairs",
-          note: "<strong>LongMemEval-S:</strong> Production Dual-Router hits <strong><code>80.20%</code></strong> (<code>n=500</code>) and <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>). Standalone Mode B <code>v4.4.0</code> (Track 4 <code>n=70</code>) hits <strong><code>65.71%</code></strong> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code>) at <code>10.81x</code> fewer tokens &amp; <code>-56.7%</code> p50 latency."
+          note: "<strong>LongMemEval-S:</strong> Production Dual-Router hits <strong><code>80.20%</code></strong> (<code>n=500</code>) and <strong><code>83.33%</code></strong> on <code>LME-30</code>. Mode B <code>v4.4.0</code> hits <strong><code>65.71%</code></strong> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle), while <code>v4.5.0</code> pushes <code>_abs</code> to <code>80–100%</code> and <code>KU</code> to <code>90%</code>."
         },
         {
           label: "AME Track 1 EN Live (vs Mind-OFF)",
-          sub: "gpt-4o-mini Mode B v4.4.0 · Bare >128K N/A",
+          sub: "Gemma 4 26B Mode B v4.5.0 ($2.1930)",
           turns: 5000,
           isAme: true,
-          txt: "5,000T (16.2x) · 100% KU/HOT/FEP · 51.14% KV",
+          txt: "5,000T (16.2x) · 95.00% Recall · 0% D3 · 97.96% HOT",
           badge: "5,000T · 16.2x Scale",
-          note: "<strong>AME Track 1 EN Live Marathon (Mode B v4.4.0 · 8,031.49 s):</strong> <code>5,000 continuous turns</code> (~16.2x longer than LongMemEval-S max). Achieves <code>100%</code> knowledgeUpdate (15/15), <code>100%</code> preDelete (5/5), <code>100%</code> HOT TPR / <code>0%</code> FAR, <code>100%</code> FEP lock (<code>93.33%</code> ans acc), <code>51.14%</code> OpenAI <code>cached_tokens</code>, and <code>0</code> D4 leaks (with <code>86.67%</code> recall &amp; <code>1/5</code> D3 window echo disclosed)."
+          note: "<strong>AME Track 1 EN Live Marathon (Gemma v4.5.0 · $2.1930):</strong> <code>5,000 continuous turns</code> (~16.2x longer than LongMemEval-S max). Hits <code>95.00%</code> factRecall (<code>0</code> amethyst), <code>0/5</code> (<code>0.00%</code>) D3 leak, <code>97.96%</code> HOT F1, <code>96.67%</code> Stroop, <code>47.01%</code> AME KV, and <code>0</code> D4 leaks."
         }
       ];
 
@@ -4430,11 +4421,11 @@ npm run bench:scorecard -- \
         renderLegend("c7-legend", [
           { swatch: "#64748b", label: "Short-Horizon Live (4T–100T)" },
           { swatch: "#8b9ab0", label: "External Memory SOTA (~300T LoCoMo · 308T LME-S pairs)" },
-          { cls: "ds-swatch", label: "AME Track 1 Mode B v4.4.0 (5,000T · 16.2x–16.7x · 100% KU/Pre-Del/HOT/FEP)" }
+          { cls: "ds-swatch", label: "AME Track 1 Mode B v4.5.0 Gemma (5,000T · 16.2x–16.7x · 95.00% Recall · 0% D3 · 97.96% HOT · 96.67% Stroop)" }
         ]);
       }
 
-      /* Chart 8: Track 1 5,000-Turn Continuous EN Live Marathon (v4.4.0 + v4.2.0 Trajectory Ref) */
+      /* Chart 8: Track 1 5,000-Turn Continuous EN Live Marathon (v4.5.0 Gemma + v4.2.0 Trajectory Ref) */
       const C8_DS = styleDs("c8");
       const C8_KV = {
         color: "url(#c8-grad-kv)",
@@ -4493,7 +4484,7 @@ npm run bench:scorecard -- \
             ]
           });
           document.getElementById("c8-title").textContent = "Track 1: 5,000-Turn EN Block Trajectory Reference [v4.2.0 · t=100 → 5,000]";
-          document.getElementById("c8-sub").textContent = "v4.2.0 Block Reference (96.67% Recall · 58.95% KV); v4.4.0 upgrades KU 100%, preDelete 100%, HOT 100% (51.14% OAI KV, 86.67% Recall)";
+          document.getElementById("c8-sub").textContent = "v4.2.0 Block Reference (96.67% Recall · 58.95% KV); v4.5.0 Gemma pushes Recall 86.67%→95.00%, D3 0/5 (0.00% leak), HOT 97.96% F1, Stroop 96.67%";
 
           const startX = 104, groupStep = 166, barW = 26, innerGap = 6;
           const xSplit = startX + (barW * 4 + innerGap * 3) + (groupStep - (barW * 4 + innerGap * 3)) / 2;
@@ -4534,12 +4525,12 @@ npm run bench:scorecard -- \
             { cls: "ds-swatch", label: "AME v4.2.0 Fact Recall Ref (96.67% Mean · 58/60)" }
           ]);
           setInspect("c8-inspect",
-            "<strong>5,000-Turn EN Block Trajectory [v4.2.0 Ref]:</strong> <span class='mono'>AME v4.2.0</span> held <span class='mono'>100%</span> recall through <span class='mono'>1,000T</span> and <span class='mono'>91.67%</span> at <span class='mono'>2.5KT&ndash;5KT</span>. Switch to <strong>v4.4.0 6-Metric Head-to-Head</strong> for the latest <span class='mono'>v4.4.0</span> marathon run (<span class='mono'>100%</span> KU/Pre-Del/HOT/FEP).",
+            "<strong>5,000-Turn EN Block Trajectory [v4.2.0 Ref]:</strong> <span class='mono'>AME v4.2.0</span> held <span class='mono'>100%</span> recall through <span class='mono'>1,000T</span> and <span class='mono'>91.67%</span> at <span class='mono'>2.5KT&ndash;5KT</span>. Switch to <strong>v4.5.0 6-Metric Head-to-Head</strong> for the latest <span class='mono'>v4.5.0</span> Gemma 4 26B marathon run (<span class='mono'>95.00%</span> recall, <span class='mono'>0/5</span> D3, <span class='mono'>97.96%</span> HOT F1, <span class='mono'>96.67%</span> Stroop).",
             "v4.2.0 Trajectory Ref", "emerald");
         } else {
           renderAxes("c8-axes", { ticks: PCT_TICKS_100 });
-          document.getElementById("c8-title").textContent = "Track 1: 5,000-Turn EN Live Marathon (Mode B v4.4.0 · gpt-4o-mini · 8,031.49 s)";
-          document.getElementById("c8-sub").textContent = "knowledgeUpdate 100% (15/15) · preDelete 100% (5/5) · HOT 100% TPR / 0% FAR · FEP 100% (93.33% ans) · 51.14% OAI KV · Recall 86.67%";
+          document.getElementById("c8-title").textContent = "Track 1: 5,000-Turn EN Live Marathon (Mode B v4.5.0 · Gemma 4 26B A4B · $2.1930)";
+          document.getElementById("c8-sub").textContent = "factRecall 95.00% (57/60, 0 amethyst) · D3 0/5 (0.00% residual) · HOT 97.96% F1 (0% FAR) · Stroop 96.67% · AME KV 47.01%";
 
           const startX = 96, groupStep = 136, barW = 36, innerGap = 8;
           C5_5000T_GROUPS.forEach(function (grp, gi) {
@@ -4554,12 +4545,12 @@ npm run bench:scorecard -- \
           });
 
           renderLegend("c8-legend", [
-            { swatch: "#64748b", label: "Mind-OFF Sliding Window (20% KU · 96% FAR · 100% D3 Leak · 0.05% KV)" },
-            { cls: "ds-swatch", label: "AME Mode B v4.4.0 (100% KU/Pre-Del/HOT/FEP · 51.14% OAI KV · 86.67% Recall)" }
+            { swatch: "#64748b", label: "Mind-OFF Sliding Window (0% Recall · 100% FAR · 100% D3 Leak)" },
+            { cls: "ds-swatch", label: "AME Mode B v4.5.0 Gemma 4 26B (95.00% Recall · 0% D3 · 97.96% HOT · 47.01% AME KV)" }
           ]);
           setInspect("c8-inspect",
-            "<strong>5,000-Turn EN Marathon (Mode B v4.4.0):</strong> <span class='mono'>KU 100%</span> (15/15), <span class='mono'>preDelete 100%</span> (5/5), <span class='mono'>HOT 100% / 0% FAR</span>, <span class='mono'>FEP 100%</span> (93.33% ans), <span class='mono'>51.14%</span> OAI KV, <span class='mono'>0</span> D4 leaks. Discloses <span class='mono'>factRecall 86.67%</span> (<code>t=98</code> miss) &amp; <span class='mono'>1/5</span> D3 window echo (<code>t=4500</code>).",
-            "5,000T EN · Mode B v4.4.0", "violet");
+            "<strong>5,000-Turn EN Marathon (Gemma v4.5.0 · $2.1930):</strong> <span class='mono'>factRecall 95.00%</span> (0 amethyst), <span class='mono'>D3 0/5 (0.00% residual)</span>, <span class='mono'>HOT 97.96% F1</span> (96% TPR / 0% FAR), <span class='mono'>Stroop 96.67%</span> (15/15 lock), <span class='mono'>47.01%</span> AME KV, <span class='mono'>0</span> D4 leaks.",
+            "5,000T EN · Gemma v4.5.0", "violet");
         }
 
         document.querySelectorAll("#chart8-mode .seg-btn").forEach(function (btn) {

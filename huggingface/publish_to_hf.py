@@ -189,8 +189,8 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
     description = (
-        "Official AME v4.5.0 stack: live sandbox, benchmark explorer (5-LLM 68.58% Sonnet / 68.23% DeepSeek), "
-        "CogEval-v1 probes & D4-redacted evaluation traces."
+        "Official AME v4.5.0 stack: live sandbox, benchmarks (68.58% Sonnet / 68.23% DeepSeek), "
+        "CogEval-v1 & D4-redacted traces."
     )
     existing_slug = None
     try:
@@ -224,7 +224,7 @@ def ensure_collection(api: HfApi, org: str) -> None:
         (f"{org}/ame-benchmarks", "space", "Interactive charts: AME v4.5.0 5-LLM (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00%), LongMemEval-S & EQ-Bench 3"),
         (f"{org}/cogeval-v1", "dataset", "Self-authored EN probes: D1 counterfactual, HOT abstention, FEP Lock, IGT-Conv, D2/D3/D4"),
         (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 traces + v4.5.0 22p paper (5-LLM 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00%, CogEval & LongMemEval-S)"),
-        ("google/gemma-4-26b-a4b-it", "model", "26B open-weight backbone reaching 100% Track 3 D1, 78.26% Track 2 Humanness, 95.00% 5,000T Recall & 75.66% Confirm-304 with AME"),
+        ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone reaching 100% Track 3 D1, 78.26% Track 2 Humanness, 95.00% 5,000T Recall & 75.66% Confirm-304 with AME"),
         ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70 Stratified EN)"),
     ]
     for item_id, item_type, note in desired_items:

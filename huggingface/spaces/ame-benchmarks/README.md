@@ -6,7 +6,7 @@ colorTo: gray
 sdk: static
 app_file: index.html
 license: mit
-short_description: AME v4.5.0 Benchmark Explorer (5-LLM LoCoMo 68.58%, 5000T EN, LME-S)
+short_description: AME v4.5.0 Benchmarks: 5-LLM LoCoMo, 5000T EN & LME-S
 tags:
   - benchmarks
   - longmemeval

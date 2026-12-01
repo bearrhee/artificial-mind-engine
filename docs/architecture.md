@@ -122,7 +122,7 @@ flowchart LR
 
 ---
 
-## 4. Open / Closed Wrapping Boundary & 14 B2B Gateway Endpoints (`spec/openapi.yaml` · `v4.5.1`)
+## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` · `v4.5.1`)
 
 External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://thesoulthread.com/ame-api/v1`** (Production Mode B SaaS) or **`https://thesoulthread.com/ame-demo/v1`** (Keyless Sandbox).
 

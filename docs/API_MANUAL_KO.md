@@ -102,26 +102,34 @@ export async function runModeBTurnSSE(mindId: string, userInput: string, onToken
   });
 
   let fullReply = '';
+  let sseBuffer = '';
   let usage;
   const decoder = new TextDecoder();
-  for await (const chunk of res.body as AsyncIterable<Uint8Array>) {
-    for (const line of decoder.decode(chunk, { stream: true }).split('\n')) {
-      if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
-      const evt = JSON.parse(line.slice(6));
-      const delta = evt.choices?.[0]?.delta?.content;
-      if (delta) {
-        fullReply += delta;
-        onToken(delta);
-      }
-      if (evt.usage) {
-        usage = {
-          promptTokens: evt.usage.prompt_tokens,
-          completionTokens: evt.usage.completion_tokens,
-          cachedTokens: evt.usage.prompt_tokens_details?.cached_tokens ?? 0,
-        };
-      }
+  const processLine = (rawLine: string) => {
+    const line = rawLine.trim();
+    if (!line.startsWith('data: ') || line === 'data: [DONE]') return;
+    const evt = JSON.parse(line.slice(6));
+    const delta = evt.choices?.[0]?.delta?.content;
+    if (delta) {
+      fullReply += delta;
+      onToken(delta);
     }
+    if (evt.usage) {
+      usage = {
+        promptTokens: evt.usage.prompt_tokens,
+        completionTokens: evt.usage.completion_tokens,
+        cachedTokens: evt.usage.prompt_tokens_details?.cached_tokens ?? 0,
+      };
+    }
+  };
+  for await (const chunk of res.body as AsyncIterable<Uint8Array>) {
+    sseBuffer += decoder.decode(chunk, { stream: true });
+    const lines = sseBuffer.split('\n');
+    sseBuffer = lines.pop() ?? '';
+    for (const line of lines) processLine(line);
   }
+  sseBuffer += decoder.decode();
+  if (sseBuffer.trim()) processLine(sseBuffer);
 
   void ame.settle(mindId, {
     turnTicketId: prep.turnTicketId,

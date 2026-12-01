@@ -8,11 +8,11 @@
 - **Benchmarks & Artifacts:** https://huggingface.co/artificial-mind
 - **Live Production Flagship:** https://thesoulthread.com
 - **alphaXiv Preprint:** https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory
-- **Zenodo Archive:** https://doi.org/10.5281/zenodo.24667873 (Concept DOI: `10.5281/zenodo.24652170`)
+- **Zenodo Archive:** https://doi.org/10.5281/zenodo.24707083 (Concept DOI: `10.5281/zenodo.24652170`)
 
 ---
 
-**Archival & Citation Identifiers:** alphaXiv [`2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · Zenodo Version DOI [`10.5281/zenodo.24667873`](https://doi.org/10.5281/zenodo.24667873) · Zenodo Concept DOI [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170).
+**Archival & Citation Identifiers:** alphaXiv [`2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · Zenodo Version DOI [`10.5281/zenodo.24707083`](https://doi.org/10.5281/zenodo.24707083) · Zenodo Concept DOI [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170).
 
 ## Abstract
 

@@ -78,6 +78,6 @@ for row in ds:
 
 ## Technical Report & Archival Citations
 
-- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24667873](https://doi.org/10.5281/zenodo.24667873) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24707083](https://doi.org/10.5281/zenodo.24707083) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)

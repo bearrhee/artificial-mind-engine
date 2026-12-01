@@ -48,6 +48,6 @@ This Space renders the interactive **MIT Open Interface Console** (`packages/san
 - **GitHub Repository (MIT SDKs & Docs)**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
 - **Interactive Benchmark Explorer**: [huggingface.co/spaces/artificial-mind/ame-benchmarks](https://huggingface.co/spaces/artificial-mind/ame-benchmarks)
 - **Parquet Datasets**: [`cogeval-v1`](https://huggingface.co/datasets/artificial-mind/cogeval-v1) · [`ame-eval-traces`](https://huggingface.co/datasets/artificial-mind/ame-eval-traces)
-- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24667873](https://doi.org/10.5281/zenodo.24667873) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Zenodo `v4.5.0` Version DOI**: [10.5281/zenodo.24707083](https://doi.org/10.5281/zenodo.24707083) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 - **Website**: [artificialmind.me](https://artificialmind.me)

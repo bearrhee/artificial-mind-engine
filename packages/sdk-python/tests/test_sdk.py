@@ -37,6 +37,7 @@ from ame_sdk import (  # noqa: E402
     define_domain_profile,
     run_turn_with_local_llm,
 )
+from ame_sdk.llm_adapters import apply_cache_hints  # noqa: E402
 
 EXPECTED_AME_API_KEY = "ame-secret-test-key"
 
@@ -159,7 +160,13 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
 
         def _require_ame_auth(self) -> bool:
             key = self.headers.get("X-AME-API-Key")
-            if key != EXPECTED_AME_API_KEY:
+            auth_header = self.headers.get("Authorization") or ""
+            bearer_key = (
+                auth_header[7:].strip()
+                if auth_header.lower().startswith("bearer ")
+                else None
+            )
+            if (key or bearer_key) != EXPECTED_AME_API_KEY:
                 self._send_json(
                     401,
                     {"error": "unauthorized", "message": "Missing or invalid X-AME-API-Key."},
@@ -202,14 +209,48 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                     {
                         "ok": True,
                         "service": "ame-gateway-stub",
-                        "version": "1.0.0",
+                        "version": "4.5.1",
                         "mode": "sandbox-contract",
                         "domains": ["game_npc", "companion_chat", "counseling_coach", "custom"],
                     },
                 )
                 return
 
+            if path == "/v1/livez":
+                self._send_json(200, {"ok": True, "status": "alive", "service": "ame-gateway-stub", "version": "4.5.1"})
+                return
+
+            if path == "/v1/readyz":
+                self._send_json(200, {"ok": True, "status": "ready", "service": "ame-gateway-stub", "version": "4.5.1"})
+                return
+
             if not self._require_ame_auth():
+                return
+
+            if path == "/v1/usage":
+                with state.lock:
+                    state.requests_log.append({"method": "GET", "path": path, "headers": headers})
+                    total_turns = sum(m["turnCount"] for m in state.minds.values())
+                    total_p = sum(m.get("usageStats", {}).get("promptTokens", 0) for m in state.minds.values())
+                    total_c = sum(m.get("usageStats", {}).get("completionTokens", 0) for m in state.minds.values())
+                    total_k = sum(m.get("usageStats", {}).get("cachedTokens", 0) for m in state.minds.values())
+                    self._send_json(
+                        200,
+                        {
+                            "totalMinds": len(state.minds),
+                            "totalTurns": total_turns,
+                            "totalPromptTokens": total_p,
+                            "totalCompletionTokens": total_c,
+                            "totalCachedTokens": total_k,
+                        },
+                    )
+                return
+
+            if path == "/v1/minds":
+                with state.lock:
+                    state.requests_log.append({"method": "GET", "path": self.path, "headers": headers})
+                    summaries = [state.mind_summary(m) for m in state.minds.values()]
+                    self._send_json(200, {"minds": summaries, "total": len(summaries)})
                 return
 
             parts = [unquote(seg) for seg in path.strip("/").split("/") if seg]
@@ -461,6 +502,12 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                                 "samplingHints": {"temperature": 0.35 if fep_locked else 0.72, "maxTokens": 320},
                                 "safetyDirectives": ["strictAbstention", "antiSycophancy"],
                                 "domainOutputContract": {"domain": mind["domain"]},
+                                "promptCacheKey": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}",
+                                "providerCacheHints": {
+                                    "promptCacheKey": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}",
+                                    "openai": {"prompt_cache_key": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}"},
+                                    "anthropic": {"cache_control": {"type": "ephemeral"}},
+                                },
                             },
                         )
                         return
@@ -476,6 +523,12 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                             return
 
                         mind["turnCount"] += 1
+                        usage = body.get("usage")
+                        if isinstance(usage, dict):
+                            u = mind.setdefault("usageStats", {"promptTokens": 0, "completionTokens": 0, "cachedTokens": 0})
+                            u["promptTokens"] += int(usage.get("promptTokens") or 0)
+                            u["completionTokens"] += int(usage.get("completionTokens") or 0)
+                            u["cachedTokens"] += int(usage.get("cachedTokens") or 0)
                         raw_reply = str(body.get("rawReply") or "")
                         reward = body.get("rewardSignal")
                         if reward is not None:
@@ -640,6 +693,17 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
             path = urlparse(self.path).path
             headers = self._capture_headers()
             parts = [unquote(seg) for seg in path.strip("/").split("/") if seg]
+
+            if len(parts) == 3 and parts[0] == "v1" and parts[1] == "minds":
+                mind_id = parts[2]
+                with state.lock:
+                    state.requests_log.append({"method": "DELETE", "path": path, "headers": headers})
+                    removed = state.minds.pop(mind_id, None)
+                    if not removed:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    self._send_json(200, {"deleted": True, "mindId": mind_id})
+                return
 
             if (
                 len(parts) == 5
@@ -1521,6 +1585,75 @@ class AmePythonSdkTestCase(unittest.TestCase):
             self.assertEqual(ctx.exception.status_code, status)
             probe_reqs = [r for r in self.state.requests_log if r["path"] == "/v1/minds/retry_probe"]
             self.assertEqual(len(probe_reqs), 1, f"Expected 1 attempt (0 retries) for HTTP {status}")
+
+    def test_v451_bearer_auth_idempotency_lifecycle_usage_and_cache_hints(self) -> None:
+        bearer_client = AmeClient(
+            base_url=self.base_url,
+            api_key=EXPECTED_AME_API_KEY,
+            auth_mode="bearer",
+        )
+        self.assertEqual(bearer_client.livez()["status"], "alive")
+        self.assertEqual(bearer_client.readyz()["status"], "ready")
+
+        mind = bearer_client.create_mind(
+            "companion_chat",
+            {"name": "Sora", "role": "Companion", "language": "en"},
+            idempotency_key="py-idem-create-1",
+        )
+        listed = bearer_client.list_minds(limit=10, offset=0)
+        self.assertEqual(listed["total"], 1)
+        self.assertEqual(listed["minds"][0]["mindId"], mind["mindId"])
+
+        def _oai_with_usage(url: str, headers: dict[str, str], payload: dict[str, Any]) -> dict[str, Any]:
+            self.state.llm_requests["openai"].append({"url": url, "headers": headers, "body": payload})
+            return {
+                "choices": [{"message": {"role": "assistant", "content": "Hello with cache hints!"}}],
+                "usage": {
+                    "prompt_tokens": 240,
+                    "completion_tokens": 32,
+                    "prompt_tokens_details": {"cached_tokens": 180},
+                },
+            }
+
+        adapter = create_llm_adapter(
+            "openai",
+            "gpt-4o-mini",
+            api_key="sk-py-short",
+            transport=_oai_with_usage,
+        )
+        settled = run_turn_with_local_llm(
+            bearer_client,
+            mind["mindId"],
+            "Hey Sora!",
+            adapter,
+            direct_eval=True,
+            idempotency_key="py-idem-turn-1",
+        )
+        self.assertEqual(settled["reply"], "Hello with cache hints!")
+        self.assertEqual(
+            self.state.llm_requests["openai"][-1]["body"]["prompt_cache_key"],
+            f"ame:{mind['mindId']}:ep1",
+        )
+
+        usage = bearer_client.get_usage()
+        self.assertEqual(usage["totalPromptTokens"], 240)
+        self.assertEqual(usage["totalCompletionTokens"], 32)
+        self.assertEqual(usage["totalCachedTokens"], 180)
+
+        ant_hints = apply_cache_hints(
+            {"systemPrompt": "Sys", "messages": [], "providerCacheHints": {"anthropic": {"cache_control": {"type": "ephemeral"}}}},
+            "anthropic",
+        )
+        self.assertEqual(ant_hints["system_blocks"][0]["cache_control"]["type"], "ephemeral")
+
+        deleted = bearer_client.delete_mind(mind["mindId"])
+        self.assertTrue(deleted["deleted"])
+        self.assertEqual(bearer_client.list_minds()["total"], 0)
+
+        bearer_reqs = [
+            r for r in self.state.requests_log if r["headers"].get("authorization") == f"Bearer {EXPECTED_AME_API_KEY}"
+        ]
+        self.assertGreaterEqual(len(bearer_reqs), 4)
 
 
 if __name__ == "__main__":

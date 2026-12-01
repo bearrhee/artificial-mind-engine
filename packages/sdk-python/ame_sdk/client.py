@@ -48,6 +48,10 @@ _TURN_KEY_MAP: dict[str, str] = {
     "rewardSignal": "rewardSignal",
     "outcome_tags": "outcomeTags",
     "outcomeTags": "outcomeTags",
+    "direct_eval": "directEval",
+    "directEval": "directEval",
+    "prompt_cache_key": "promptCacheKey",
+    "promptCacheKey": "promptCacheKey",
     "metadata": "metadata",
 }
 
@@ -58,6 +62,10 @@ _PREPARE_KEY_MAP: dict[str, str] = {
     "rewardSignal": "rewardSignal",
     "outcome_tags": "outcomeTags",
     "outcomeTags": "outcomeTags",
+    "direct_eval": "directEval",
+    "directEval": "directEval",
+    "prompt_cache_key": "promptCacheKey",
+    "promptCacheKey": "promptCacheKey",
     "metadata": "metadata",
 }
 
@@ -74,6 +82,21 @@ _SETTLE_KEY_MAP: dict[str, str] = {
     "providerUsed": "providerUsed",
     "model_used": "modelUsed",
     "modelUsed": "modelUsed",
+    "usage": "usage",
+    "event_timestamp_iso": "eventTimestampIso",
+    "eventTimestampIso": "eventTimestampIso",
+    "speaker": "speaker",
+    "occurred_at": "occurredAt",
+    "occurredAt": "occurredAt",
+}
+
+_USAGE_KEY_MAP: dict[str, str] = {
+    "prompt_tokens": "promptTokens",
+    "promptTokens": "promptTokens",
+    "completion_tokens": "completionTokens",
+    "completionTokens": "completionTokens",
+    "cached_tokens": "cachedTokens",
+    "cachedTokens": "cachedTokens",
 }
 
 _IDLE_TICK_KEY_MAP: dict[str, str] = {
@@ -213,7 +236,7 @@ def _is_html_body(raw_text: str) -> bool:
 
 
 class AmeClient:
-    """Synchronous stdlib-only client covering all 10 endpoints of the AME Gateway API."""
+    """Synchronous stdlib-only client covering all endpoints of the AME Gateway API."""
 
     def __init__(
         self,
@@ -222,6 +245,7 @@ class AmeClient:
         timeout: float = 30.0,
         max_retries: int = 3,
         retry_base_delay: float = 0.15,
+        auth_mode: str = "x-api-key",
     ) -> None:
         validated_max_retries = _validate_int_param(max_retries, "max_retries", minimum=0)
         if isinstance(retry_base_delay, bool) or not isinstance(retry_base_delay, (int, float)):
@@ -229,10 +253,13 @@ class AmeClient:
         resolved_retry_base_delay = float(retry_base_delay)
         if not math.isfinite(resolved_retry_base_delay) or resolved_retry_base_delay < 0.0:
             raise ValueError("retry_base_delay must be a non-negative finite number.")
+        if auth_mode not in ("x-api-key", "bearer"):
+            raise ValueError("auth_mode must be 'x-api-key' or 'bearer'.")
 
         resolved_base = base_url or os.environ.get("AME_BASE_URL") or "http://127.0.0.1:8090"
         self.base_url = str(resolved_base).rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("AME_API_KEY")
+        self.auth_mode = auth_mode
         self.timeout = float(timeout)
         self.max_retries = validated_max_retries
         self.retry_base_delay = resolved_retry_base_delay
@@ -261,6 +288,7 @@ class AmeClient:
         *,
         body: Mapping[str, Any] | None = None,
         auth: bool = True,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         url = f"{self.base_url}{path}"
         headers: dict[str, str] = {"Accept": "application/json"}
@@ -271,7 +299,13 @@ class AmeClient:
             headers["Content-Type"] = "application/json"
 
         if auth and self.api_key:
-            headers["X-AME-API-Key"] = self.api_key
+            if self.auth_mode == "bearer":
+                headers["Authorization"] = f"Bearer {self.api_key}"
+            else:
+                headers["X-AME-API-Key"] = self.api_key
+
+        if idempotency_key:
+            headers["Idempotency-Key"] = str(idempotency_key)
 
         for attempt in range(self.max_retries + 1):
             req = urllib.request.Request(
@@ -340,6 +374,29 @@ class AmeClient:
         """GET /v1/health — Gateway and sealed kernel health check (no API key required)."""
         return self._request("GET", "/v1/health", auth=False)
 
+    def livez(self) -> dict[str, Any]:
+        """GET /v1/livez — Liveness probe (no API key required)."""
+        return self._request("GET", "/v1/livez", auth=False)
+
+    def readyz(self) -> dict[str, Any]:
+        """GET /v1/readyz — Readiness probe (no API key required)."""
+        return self._request("GET", "/v1/readyz", auth=False)
+
+    def get_usage(self) -> dict[str, Any]:
+        """GET /v1/usage — Retrieve tenant token, turn, and cache usage summary."""
+        return self._request("GET", "/v1/usage")
+
+    def list_minds(self, *, limit: int | None = None, offset: int | None = None) -> dict[str, Any]:
+        """GET /v1/minds — List persistent Mind instances (D4-redacted summaries)."""
+        query_params: dict[str, int] = {}
+        if limit is not None:
+            query_params["limit"] = _validate_int_param(limit, "limit", minimum=1, maximum=200)
+        if offset is not None:
+            query_params["offset"] = _validate_int_param(offset, "offset", minimum=0)
+        qs = urllib.parse.urlencode(query_params)
+        path = f"/v1/minds?{qs}" if qs else "/v1/minds"
+        return self._request("GET", path)
+
     def create_mind(
         self,
         domain: Any = None,
@@ -348,6 +405,7 @@ class AmeClient:
         custom_schema: Mapping[str, Any] | None = None,
         safety_policy: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds — Create an isolated persistent Mind instance."""
         if body is not None:
@@ -376,12 +434,17 @@ class AmeClient:
         if safety_policy is not None:
             payload["safetyPolicy"] = normalize_safety_policy(safety_policy)
 
-        return self._request("POST", "/v1/minds", body=payload)
+        return self._request("POST", "/v1/minds", body=payload, idempotency_key=idempotency_key)
 
     def get_mind(self, mind_id: str) -> dict[str, Any]:
         """GET /v1/minds/{mindId} — Retrieve Mind metadata and D4-safe telemetry."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
         return self._request("GET", f"/v1/minds/{encoded_mind}")
+
+    def delete_mind(self, mind_id: str) -> dict[str, Any]:
+        """DELETE /v1/minds/{mindId} — Delete a Mind instance and purge its state."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        return self._request("DELETE", f"/v1/minds/{encoded_mind}")
 
     def turn(
         self,
@@ -391,8 +454,11 @@ class AmeClient:
         *,
         reward_signal: float | None = None,
         outcome_tags: Sequence[str] | None = None,
+        direct_eval: bool | None = None,
+        prompt_cache_key: str | None = None,
         metadata: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/turn — Mode A (Proxy BYO-LLM) atomic turn execution."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
@@ -419,10 +485,19 @@ class AmeClient:
             payload["rewardSignal"] = float(reward_signal)
         if outcome_tags is not None:
             payload["outcomeTags"] = [str(tag) for tag in outcome_tags]
+        if direct_eval is not None:
+            payload["directEval"] = bool(direct_eval)
+        if prompt_cache_key is not None:
+            payload["promptCacheKey"] = str(prompt_cache_key)
         if metadata is not None:
             payload["metadata"] = dict(metadata)
 
-        return self._request("POST", f"/v1/minds/{encoded_mind}/turn", body=payload)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/turn",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
 
     def prepare(
         self,
@@ -431,8 +506,11 @@ class AmeClient:
         *,
         reward_signal: float | None = None,
         outcome_tags: Sequence[str] | None = None,
+        direct_eval: bool | None = None,
+        prompt_cache_key: str | None = None,
         metadata: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/prepare — Mode B Step 1 (zero LLM key sent to AME)."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
@@ -450,10 +528,19 @@ class AmeClient:
             payload["rewardSignal"] = float(reward_signal)
         if outcome_tags is not None:
             payload["outcomeTags"] = [str(tag) for tag in outcome_tags]
+        if direct_eval is not None:
+            payload["directEval"] = bool(direct_eval)
+        if prompt_cache_key is not None:
+            payload["promptCacheKey"] = str(prompt_cache_key)
         if metadata is not None:
             payload["metadata"] = dict(metadata)
 
-        return self._request("POST", f"/v1/minds/{encoded_mind}/prepare", body=payload)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/prepare",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
 
     def settle(
         self,
@@ -465,7 +552,9 @@ class AmeClient:
         outcome_tags: Sequence[str] | None = None,
         provider_used: str | None = None,
         model_used: str | None = None,
+        usage: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/settle — Mode B Step 2 settlement into memory and telemetry."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
@@ -494,8 +583,17 @@ class AmeClient:
             payload["providerUsed"] = _normalize_provider_name(str(payload["providerUsed"]))
         if model_used is not None:
             payload["modelUsed"] = str(model_used)
+        if usage is not None:
+            payload["usage"] = _normalize_mapping_keys(usage, _USAGE_KEY_MAP)
+        elif isinstance(payload.get("usage"), Mapping):
+            payload["usage"] = _normalize_mapping_keys(payload["usage"], _USAGE_KEY_MAP)
 
-        return self._request("POST", f"/v1/minds/{encoded_mind}/settle", body=payload)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/settle",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
 
     def idle_tick(
         self,
@@ -504,6 +602,7 @@ class AmeClient:
         reason: str | None = None,
         *,
         body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/idle-tick — D2 offline circadian/homeostasis progression."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
@@ -520,7 +619,12 @@ class AmeClient:
         if reason is not None:
             payload["reason"] = str(reason)
 
-        return self._request("POST", f"/v1/minds/{encoded_mind}/idle-tick", body=payload)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/idle-tick",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
 
     def revoke_memory(self, mind_id: str, memory_id: str) -> dict[str, Any]:
         """DELETE /v1/minds/{mindId}/memories/{memoryId} — D3 triple atomic memory revocation."""
@@ -543,6 +647,7 @@ class AmeClient:
         checkpoints: int = 8,
         seed: int = 1337,
         compare_arms: bool = True,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/simulate-batch — Deterministic multi-arm batch convergence simulation."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
@@ -577,4 +682,9 @@ class AmeClient:
         if "compareArms" in payload and not isinstance(payload["compareArms"], bool):
             raise ValueError("compare_arms must be a boolean.")
 
-        return self._request("POST", f"/v1/minds/{encoded_mind}/simulate-batch", body=payload)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/simulate-batch",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )

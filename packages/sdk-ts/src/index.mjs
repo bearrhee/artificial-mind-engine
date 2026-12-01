@@ -91,17 +91,21 @@ export class AmeApiError extends Error {
  */
 export class AmeClient {
   /**
-   * @param {{ baseUrl?: string, apiKey?: string, fetchImpl?: typeof fetch, maxRetries?: number, retryBaseDelayMs?: number }} [options]
+   * @param {{ baseUrl?: string, apiKey?: string, authMode?: 'x-api-key' | 'bearer', fetchImpl?: typeof fetch, maxRetries?: number, retryBaseDelayMs?: number }} [options]
    */
   constructor({
     baseUrl = getEnv('AME_BASE_URL') || 'http://127.0.0.1:8090',
     apiKey = getEnv('AME_API_KEY'),
+    authMode = 'x-api-key',
     fetchImpl = globalThis.fetch,
     maxRetries = 3,
     retryBaseDelayMs = 150,
   } = {}) {
     if (typeof fetchImpl !== 'function') {
       throw new TypeError('AmeClient requires a valid fetch implementation');
+    }
+    if (authMode !== 'x-api-key' && authMode !== 'bearer') {
+      throw new TypeError('AmeClient authMode must be "x-api-key" or "bearer"');
     }
     if (typeof maxRetries !== 'number' || !Number.isInteger(maxRetries) || maxRetries < 0) {
       throw new RangeError('AmeClient maxRetries must be a non-negative integer');
@@ -111,6 +115,7 @@ export class AmeClient {
     }
     this.baseUrl = stripTrailingSlash(baseUrl);
     this.apiKey = apiKey || undefined;
+    this.authMode = authMode;
     this.fetchImpl = fetchImpl;
     this.maxRetries = maxRetries;
     this.retryBaseDelayMs = retryBaseDelayMs;
@@ -137,15 +142,23 @@ export class AmeClient {
    * @param {string} method
    * @param {string} path
    * @param {unknown} [body]
+   * @param {{ idempotencyKey?: string }} [options]
    */
-  async _request(method, path, body) {
+  async _request(method, path, body, options = {}) {
     const url = `${this.baseUrl}${path}`;
     /** @type {Record<string, string>} */
     const headers = {
       Accept: 'application/json',
     };
     if (this.apiKey) {
-      headers['X-AME-API-Key'] = this.apiKey;
+      if (this.authMode === 'bearer') {
+        headers.Authorization = `Bearer ${this.apiKey}`;
+      } else {
+        headers['X-AME-API-Key'] = this.apiKey;
+      }
+    }
+    if (options?.idempotencyKey) {
+      headers['Idempotency-Key'] = String(options.idempotencyKey);
     }
 
     let serializedBody;
@@ -225,28 +238,52 @@ export class AmeClient {
     return this._request('GET', '/v1/health');
   }
 
-  createMind(body) {
-    return this._request('POST', '/v1/minds', body);
+  livez() {
+    return this._request('GET', '/v1/livez');
+  }
+
+  readyz() {
+    return this._request('GET', '/v1/readyz');
+  }
+
+  getUsage() {
+    return this._request('GET', '/v1/usage');
+  }
+
+  listMinds({ limit, offset } = {}) {
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (offset !== undefined) params.set('offset', String(offset));
+    const qs = params.toString();
+    return this._request('GET', qs ? `/v1/minds?${qs}` : '/v1/minds');
+  }
+
+  createMind(body, options) {
+    return this._request('POST', '/v1/minds', body, options);
   }
 
   getMind(mindId) {
     return this._request('GET', `/v1/minds/${encodeURIComponent(mindId)}`);
   }
 
-  turn(mindId, body) {
-    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/turn`, body);
+  deleteMind(mindId) {
+    return this._request('DELETE', `/v1/minds/${encodeURIComponent(mindId)}`);
   }
 
-  prepare(mindId, body) {
-    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/prepare`, body);
+  turn(mindId, body, options) {
+    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/turn`, body, options);
   }
 
-  settle(mindId, body) {
-    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/settle`, body);
+  prepare(mindId, body, options) {
+    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/prepare`, body, options);
   }
 
-  idleTick(mindId, body) {
-    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/idle-tick`, body);
+  settle(mindId, body, options) {
+    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/settle`, body, options);
+  }
+
+  idleTick(mindId, body, options) {
+    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/idle-tick`, body, options);
   }
 
   revokeMemory(mindId, memoryId) {
@@ -265,10 +302,16 @@ export class AmeClient {
    *
    * @param {string} mindId
    * @param {import('../types/index.d.ts').SimulateBatchRequest} [payload]
+   * @param {import('../types/index.d.ts').RequestOptions} [options]
    * @returns {Promise<import('../types/index.d.ts').SimulateBatchResponse>}
    */
-  async simulateBatch(mindId, payload = {}) {
-    return this._request('POST', `/v1/minds/${encodeURIComponent(mindId)}/simulate-batch`, payload);
+  async simulateBatch(mindId, payload = {}, options) {
+    return this._request(
+      'POST',
+      `/v1/minds/${encodeURIComponent(mindId)}/simulate-batch`,
+      payload,
+      options
+    );
   }
 }
 
@@ -476,6 +519,93 @@ async function parseJsonResponse(res, provider) {
 }
 
 /**
+ * Map PrepareTurnResponse.providerCacheHints & promptCacheKey to provider-specific
+ * KV prefix cache request parameters and system blocks.
+ *
+ * @param {import('../types/index.d.ts').PrepareTurnResponse} prep
+ * @param {string} provider
+ * @returns {import('../types/index.d.ts').ApplyCacheHintsResult}
+ */
+export function applyCacheHints(prep, provider) {
+  const hints = prep?.providerCacheHints || {};
+  const promptCacheKey =
+    hints.promptCacheKey ||
+    prep?.promptCacheKey ||
+    (prep?.mindId ? `ame:${prep.mindId}:ep${prep.kvCacheEpoch ?? 1}` : undefined);
+  const staticPrefixHash = hints.staticPrefixHash;
+  const normalized = String(provider || '').toLowerCase();
+
+  /** @type {Record<string, unknown>} */
+  const bodyPatch = {};
+  /** @type {Record<string, string>} */
+  const headers = {};
+  /** @type {Array<{ type: 'text', text: string, cache_control: { type: 'ephemeral' } }> | undefined} */
+  let systemBlocks;
+
+  if (normalized === 'anthropic') {
+    const { systemText } = splitSystemAndConversation(prep || {});
+    const cacheControl = hints.anthropic?.cache_control || { type: 'ephemeral' };
+    if (systemText) {
+      systemBlocks = [{ type: 'text', text: systemText, cache_control: cacheControl }];
+    }
+  } else if (normalized === 'gemini') {
+    if (hints.gemini?.cachedContent) {
+      bodyPatch.cachedContent = hints.gemini.cachedContent;
+    }
+  } else if (
+    normalized === 'openai' ||
+    normalized === 'deepseek' ||
+    normalized === 'openrouter' ||
+    normalized === 'openai-compat'
+  ) {
+    const oaiKey = hints.openai?.prompt_cache_key || hints.deepseek?.prefixCacheKey || promptCacheKey;
+    if (oaiKey) {
+      bodyPatch.prompt_cache_key = oaiKey;
+    }
+  }
+
+  return {
+    provider: normalized,
+    promptCacheKey,
+    staticPrefixHash,
+    bodyPatch,
+    systemBlocks,
+    headers,
+  };
+}
+
+function extractUsageMetrics(provider, data) {
+  if (!data || typeof data !== 'object') return undefined;
+  if (provider === 'anthropic' && data.usage) {
+    const promptTokens = Number(data.usage.input_tokens ?? 0);
+    const completionTokens = Number(data.usage.output_tokens ?? 0);
+    const cachedTokens = Number(data.usage.cache_read_input_tokens ?? 0);
+    if (promptTokens || completionTokens || cachedTokens) {
+      return { promptTokens, completionTokens, cachedTokens };
+    }
+  }
+  if (provider === 'gemini' && data.usageMetadata) {
+    const promptTokens = Number(data.usageMetadata.promptTokenCount ?? 0);
+    const completionTokens = Number(data.usageMetadata.candidatesTokenCount ?? 0);
+    const cachedTokens = Number(data.usageMetadata.cachedContentTokenCount ?? 0);
+    if (promptTokens || completionTokens || cachedTokens) {
+      return { promptTokens, completionTokens, cachedTokens };
+    }
+  }
+  if (data.usage) {
+    const promptTokens = Number(data.usage.prompt_tokens ?? 0);
+    const completionTokens = Number(data.usage.completion_tokens ?? 0);
+    const cachedTokens = Number(
+      data.usage.prompt_tokens_details?.cached_tokens ?? data.usage.prompt_cache_hit_tokens ?? 0
+    );
+    if (promptTokens || completionTokens || cachedTokens) {
+      return { promptTokens, completionTokens, cachedTokens };
+    }
+  }
+  return undefined;
+}
+
+/**
  * Create a pluggable LLM adapter supporting mock, openai, anthropic, gemini,
  * deepseek, openrouter, and openai-compat (Ollama/vLLM).
  *
@@ -544,13 +674,17 @@ export function createLlmAdapter({
       if (provider === 'anthropic') {
         const { systemText, conversation } = splitSystemAndConversation(prep);
         const endpoint = normalizeAnthropicEndpoint(baseUrl || DEFAULT_BASE_URLS.anthropic);
+        const hasCacheHints = Boolean(prep?.providerCacheHints || prep?.promptCacheKey);
+        const cacheHints = hasCacheHints ? applyCacheHints(prep, provider) : null;
         const body = {
           model: resolvedModel,
           messages: conversation,
           max_tokens: effectiveMaxTokens,
           temperature: effectiveTemp,
         };
-        if (systemText) {
+        if (cacheHints?.systemBlocks?.length) {
+          body.system = cacheHints.systemBlocks;
+        } else if (systemText) {
           body.system = systemText;
         }
         const res = await fetchImpl(endpoint, {
@@ -559,6 +693,7 @@ export function createLlmAdapter({
             'Content-Type': 'application/json',
             'x-api-key': apiKey,
             'anthropic-version': '2023-06-01',
+            ...(cacheHints?.headers || {}),
           },
           body: JSON.stringify(body),
         });
@@ -569,12 +704,15 @@ export function createLlmAdapter({
               .map((c) => c.text || '')
               .join('')
           : data?.completion || '';
-        return { text, providerUsed: provider, modelUsed: resolvedModel, raw: data };
+        const usage = extractUsageMetrics(provider, data);
+        return { text, providerUsed: provider, modelUsed: resolvedModel, ...(usage ? { usage } : {}), raw: data };
       }
 
       if (provider === 'gemini') {
         const { systemText, conversation } = splitSystemAndConversation(prep);
         const endpoint = normalizeGeminiEndpoint(baseUrl || DEFAULT_BASE_URLS.gemini, resolvedModel);
+        const hasCacheHints = Boolean(prep?.providerCacheHints || prep?.promptCacheKey);
+        const cacheHints = hasCacheHints ? applyCacheHints(prep, provider) : null;
         const body = {
           contents: conversation.map((m) => ({
             role: m.role === 'assistant' ? 'model' : 'user',
@@ -584,6 +722,7 @@ export function createLlmAdapter({
             temperature: effectiveTemp,
             maxOutputTokens: effectiveMaxTokens,
           },
+          ...(cacheHints?.bodyPatch || {}),
         };
         if (systemText) {
           body.systemInstruction = {
@@ -595,13 +734,15 @@ export function createLlmAdapter({
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey,
+            ...(cacheHints?.headers || {}),
           },
           body: JSON.stringify(body),
         });
         const data = await parseJsonResponse(res, provider);
         const parts = data?.candidates?.[0]?.content?.parts;
         const text = Array.isArray(parts) ? parts.map((p) => p?.text || '').join('') : '';
-        return { text, providerUsed: provider, modelUsed: resolvedModel, raw: data };
+        const usage = extractUsageMetrics(provider, data);
+        return { text, providerUsed: provider, modelUsed: resolvedModel, ...(usage ? { usage } : {}), raw: data };
       }
 
       if (
@@ -611,9 +752,12 @@ export function createLlmAdapter({
         provider === 'openai-compat'
       ) {
         const endpoint = normalizeChatCompletionsEndpoint(baseUrl || DEFAULT_BASE_URLS[provider]);
+        const hasCacheHints = Boolean(prep?.providerCacheHints || prep?.promptCacheKey);
+        const cacheHints = hasCacheHints ? applyCacheHints(prep, provider) : null;
         /** @type {Record<string, string>} */
         const headers = {
           'Content-Type': 'application/json',
+          ...(cacheHints?.headers || {}),
         };
         if (apiKey) {
           headers.Authorization = `Bearer ${apiKey}`;
@@ -627,6 +771,7 @@ export function createLlmAdapter({
           messages: buildOpenAiMessages(prep),
           temperature: effectiveTemp,
           max_tokens: effectiveMaxTokens,
+          ...(cacheHints?.bodyPatch || {}),
         };
         const res = await fetchImpl(endpoint, {
           method: 'POST',
@@ -635,7 +780,8 @@ export function createLlmAdapter({
         });
         const data = await parseJsonResponse(res, provider);
         const text = extractOpenAiText(data);
-        return { text, providerUsed: provider, modelUsed: resolvedModel, raw: data };
+        const usage = extractUsageMetrics(provider, data);
+        return { text, providerUsed: provider, modelUsed: resolvedModel, ...(usage ? { usage } : {}), raw: data };
       }
 
       throw new AmeApiError(`Unsupported LLM provider: "${provider}"`, {
@@ -665,7 +811,7 @@ export function createLlmAdapter({
 export async function runTurnWithLocalLlm(
   client,
   mindId,
-  { userInput, adapter, rewardSignal, outcomeTags, metadata }
+  { userInput, adapter, rewardSignal, outcomeTags, directEval, metadata, idempotencyKey }
 ) {
   if (!client || typeof client.prepare !== 'function' || typeof client.settle !== 'function') {
     throw new TypeError('runTurnWithLocalLlm requires a valid AmeClient instance');
@@ -674,12 +820,17 @@ export async function runTurnWithLocalLlm(
     throw new TypeError('runTurnWithLocalLlm requires an adapter with a generate(prep) method');
   }
 
-  const prep = await client.prepare(mindId, {
+  const prepPayload = {
     userInput,
     rewardSignal,
     outcomeTags,
     metadata,
-  });
+  };
+  if (directEval !== undefined) {
+    prepPayload.directEval = directEval;
+  }
+
+  const prep = await client.prepare(mindId, prepPayload, idempotencyKey ? { idempotencyKey: `${idempotencyKey}:prepare` } : undefined);
 
   const generated = await adapter.generate(prep);
   const rawReply =
@@ -695,15 +846,25 @@ export async function runTurnWithLocalLlm(
     (typeof generated === 'object' && generated?.modelUsed) ||
     adapter.model ||
     'local-model';
+  const usage = typeof generated === 'object' && generated?.usage ? generated.usage : undefined;
 
-  return client.settle(mindId, {
+  const settlePayload = {
     turnTicketId: prep.turnTicketId,
     rawReply,
     rewardSignal,
     outcomeTags,
     providerUsed,
     modelUsed,
-  });
+  };
+  if (usage) {
+    settlePayload.usage = usage;
+  }
+
+  return client.settle(
+    mindId,
+    settlePayload,
+    idempotencyKey ? { idempotencyKey: `${idempotencyKey}:settle` } : undefined
+  );
 }
 
 /**

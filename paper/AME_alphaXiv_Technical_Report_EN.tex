@@ -165,6 +165,22 @@ The Open-Interface / Sealed-Kernel boundary supports two production topologies o
   \item \textbf{Hosted Gateway \& Mode B Zero-Key VPC:} Commercial multi-tenant gateway (\texttt{X-AME-API-Key}) for cloud developers (Mode~A Production Dual-Router), plus air-gapped \textbf{Mode B Zero-Key VPC} containers (\texttt{ame-kernel-sealed:v4.4.0} / \texttt{v4.5.0}) for regulated healthcare, financial, enterprise VIP, and robotics OEM deployments where proprietary kernel state equations remain sealed and zero external API keys or user PII leave the customer enclave. Under Mode~B's two-phase \textbf{\texttt{prepare} / \texttt{settle}} lifecycle, the caller invokes \texttt{prepare} to obtain a KV-aligned context packet and sealed workspace projection before executing inference on its own external LLM, then calls \texttt{settle} to commit the assistant response, homeostatic state updates, and 4-path memory writes without exposing model credentials to the kernel. In \texttt{v4.5.0}, the sealed kernel further enforces unverified-claim provenance gating and lineage-aware working-buffer redaction upon D3 forget events.
 \end{itemize}
 
+\subsection{Hosted B2B Mode~B Production API Architecture}
+
+Beyond air-gapped VPC containers, AME exposes a multi-tenant \textbf{Hosted B2B Mode~B (\texttt{Zero-Key}) Production SaaS API} at \url{https://thesoulthread.com/ame-api/v1} (OpenAPI~3.1 \texttt{v4.5.1}; interactive manual at \url{https://bearrhee.github.io/artificial-mind-engine/api-manual.html}), enabling SaaS platforms and enterprise backends to integrate the sealed cognitive kernel without exposing customer LLM credentials or adding streaming-path proxy latency (Figure~\ref{fig:mode_b_b2b_flow}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/en/fig4_mode_b_b2b_api_flow.png}
+  \caption{Hosted B2B Mode~B (\texttt{Zero-Key}) production API execution flow at \url{https://thesoulthread.com/ame-api/v1}. Customer servers retain all LLM API credentials, call \texttt{POST /v1/minds/\{mindId\}/prepare} ($\sim$20--80\,ms), stream SSE directly from their chosen foundation model with 0\,ms AME streaming latency overhead, and asynchronously commit state via \texttt{POST /v1/minds/\{mindId\}/settle}.}
+  \label{fig:mode_b_b2b_flow}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Zero-Key \texttt{Prepare} $\to$ Direct Stream $\to$ Async \texttt{Settle} Loop:} In Step~1, the customer server invokes \texttt{POST /v1/minds/\{mindId\}/prepare} (synchronous $\sim$20--80\,ms) with \texttt{userInput}, optional \texttt{rewardSignal}, and \texttt{outcomeTags}---transmitting zero LLM API keys. The kernel returns a byte-immutable \texttt{staticPrefix} (\texttt{systemPrompt}), a \texttt{<system-reminder>} volatile turn tail, \texttt{promptCacheKey}, provider-normalized \texttt{providerCacheHints} (supporting OpenAI, Anthropic, Gemini, and DeepSeek prompt-cache semantics), and \texttt{turnTicketId}. In Step~2, the customer server streams SSE tokens directly from its selected LLM (OpenAI, Anthropic, Gemini, DeepSeek, or private \texttt{vLLM}/Ollama) using its own credentials, incurring \textbf{0\,ms} AME streaming overhead. In Step~3, after stream completion, the caller asynchronously invokes \texttt{POST /v1/minds/\{mindId\}/settle} with \texttt{turnTicketId}, \texttt{rawReply}, and token \texttt{usage} to commit 4-path memory writes, somatic/homeostatic deltas, cache epochs, and metering.
+  \item \textbf{Multi-Tenant Isolation, Idempotency \& Operational Controls:} Requests authenticate via \texttt{X-AME-API-Key} or \texttt{Authorization: Bearer} headers, enforced with PostgreSQL \texttt{tenant\_id} row-level scoping so Mind state and memories remain strictly isolated per tenant. Production hardening includes sliding-window rate limiting (HTTP~429 responses with \texttt{Retry-After}, \texttt{X-RateLimit-Limit}, and \texttt{X-RateLimit-Remaining}), \texttt{Idempotency-Key} headers on \texttt{POST} mutations to prevent duplicate turn commits on client retries, aggregated tenant token and cache-savings metering via \texttt{GET /v1/usage}, full Mind lifecycle deletion via \texttt{DELETE /v1/minds/\{mindId\}} (alongside D3 atomic memory revocation via \texttt{DELETE /v1/minds/\{mindId\}/memories/\{memoryId\}}), and Kubernetes-compatible liveness/readiness probes at \texttt{GET /v1/livez} and \texttt{GET /v1/readyz} (plus \texttt{GET /v1/health}).
+\end{itemize}
+
 \section{Evaluation Methodology \& Reproducibility Protocol}
 \label{sec:methodology}
 

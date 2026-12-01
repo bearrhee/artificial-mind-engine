@@ -21,7 +21,7 @@
 [![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24707083-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24707083)
 [![alphaXiv Preprint](https://img.shields.io/badge/alphaXiv-2611.stateful--cognition-0f766e.svg)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 
-**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24707083)](https://doi.org/10.5281/zenodo.24707083) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24707083)](https://doi.org/10.5281/zenodo.24707083) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, Why It Wins & Proven Impact
 
@@ -149,7 +149,9 @@ Full architectural specification and epoch-stable KV-cache mechanics: [5-Layer A
 
 ### Enterprise LLM Key Security: Mode A Proxy vs. Mode B Zero-Key (`Prepare/Settle`)
 
-In regulated industries (finance, healthcare, robotics, enterprise) and private GPU deployments (`vLLM`/`Ollama`), LLM API keys must not leave the customer perimeter. AME supports both **Mode A (Proxy)**—where the key passes ephemerally per request without persistence—and **Mode B (Zero-Key `Prepare/Settle`)**, where **LLM API keys never cross the AME kernel boundary** ([Enterprise Security Guide](./docs/enterprise-security.md)).
+In regulated industries (finance, healthcare, robotics, enterprise) and private GPU deployments (`vLLM`/`Ollama`), LLM API keys must not leave the customer perimeter. AME supports both **Mode A (Proxy)**—where the key passes ephemerally per request without persistence—and **Mode B (Zero-Key `Prepare/Settle`)** on **`https://thesoulthread.com/ame-api/v1`**, where **LLM API keys never cross the AME kernel boundary** and **SSE streaming incurs 0ms AME latency overhead** ([Interactive API Manual](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Enterprise Security Guide](./docs/enterprise-security.md)).
+
+![AME B2B Mode B (Zero-Key) Architecture Flow](./docs/charts/ame_mode_b_api_flow_en.svg)
 
 ```mermaid
 sequenceDiagram
@@ -602,6 +604,7 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
 | Document | Target Audience | Key Contents |
 | :--- | :--- | :--- |
 | **[`docs/VC_BRIEF_EN.md`](./docs/VC_BRIEF_EN.md)** | US / Global VC Partners | 1-page English Executive Brief · Market Gap · Verified Benchmarks · Business Model |
+| **[`docs/api-manual.html`](./docs/api-manual.html)** ([EN](./docs/API_MANUAL_EN.md) · [KO](./docs/API_MANUAL_KO.md)) | B2B Platform & Backend Engineers | Standalone Mode B Zero-Key API Manual · `https://thesoulthread.com/ame-api/v1` · SSE & KV Cache Guide |
 | **[`docs/index.html`](./docs/index.html)** ([GitHub Pages](https://bearrhee.github.io/artificial-mind-engine/) · [Live Demo](https://thesoulthread.com/ame-demo/)) | Engineers · Investors · Partners | Interactive Web Showcase & Hosted Live Demo (LLM Hot-Swap · Domain Simulator · Charts) |
 | **[`docs/architecture.md`](./docs/architecture.md)** | Architects · Systems Engineers | 5-Layer Kernel Architecture · Open/Closed Boundary · Epoch-Stable KV Cache Mechanics |
 | **[`docs/llm-adapters.md`](./docs/llm-adapters.md)** | AI Platform · Backend Teams | 6+1 LLM Adapters · Mode A vs. Mode B Zero-Key · Routing ROI Strategy |

@@ -101,25 +101,34 @@ flowchart LR
 
 ---
 
-## 4. Open / Closed Wrapping Boundary & 9 Core Gateway Contracts
+## 4. Open / Closed Wrapping Boundary & 14 B2B Gateway Endpoints (`spec/openapi.yaml` · `v4.5.1`)
 
-External applications (`sdk-ts`, `sdk-python`, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the 9 HTTP/JSON endpoints defined in `spec/openapi.yaml`.
+External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://thesoulthread.com/ame-api/v1`** (Production Mode B SaaS) or **`https://thesoulthread.com/ame-demo/v1`** (Keyless Sandbox).
+
+![AME B2B Mode B (Zero-Key) Architecture Flow](./charts/ame_mode_b_api_flow_en.svg)
 
 | Endpoint | Method | Purpose | Invocation Mode |
 | :--- | :--- | :--- | :--- |
-| `/v1/health` | `GET` | Check gateway status and runtime mode (`sealed-kernel` / `sandbox-contract`) | Common |
+| `/v1/health` | `GET` | Check gateway status, version (`4.5.1`), and runtime mode (`sealed-kernel` / `sandbox-contract`) | Public Probe |
+| `/v1/livez` | `GET` | Lightweight container/gateway liveness probe | Public Probe |
+| `/v1/readyz` | `GET` | Storage and kernel readiness probe | Public Probe |
+| `/v1/usage` | `GET` | Retrieve aggregated tenant Minds, turns, `promptTokens`, `cachedTokens`, and cache savings | B2B Telemetry |
+| `/v1/minds` | `GET` | List persistent Mind instances (`?limit=50&offset=0`, D4-redacted summaries) | Common |
 | `/v1/minds` | `POST` | Create a persistent Mind instance configured with domain, persona, and safety policy | Common |
 | `/v1/minds/{mindId}` | `GET` | Retrieve Mind metadata and `D4`-filtered safe telemetry | Common |
+| `/v1/minds/{mindId}` | `DELETE` | Permanently delete a Mind instance and purge its associated state | Common |
 | `/v1/minds/{mindId}/turn` | `POST` | Atomically execute cognitive preparation → LLM call → post-turn settlement in a single request | **Mode A (Proxy)** |
-| `/v1/minds/{mindId}/prepare` | `POST` | Issue prefix-aligned prompt, FEP lock state, and safety directives without transmitting LLM keys | **Mode B Step 1** |
-| `/v1/minds/{mindId}/settle` | `POST` | Settle raw client/on-prem LLM completion into somatic markers, memory, and domain JSON | **Mode B Step 2** |
+| `/v1/minds/{mindId}/prepare` | `POST` | Issue prefix-aligned prompt, `providerCacheHints`, FEP lock state, and safety directives without LLM keys | **Mode B Step 1** |
+| `/v1/minds/{mindId}/settle` | `POST` | Settle raw client/on-prem LLM completion and token `usage` into somatic markers, memory, and domain JSON | **Mode B Step 2** |
 | `/v1/minds/{mindId}/idle-tick` | `POST` | Compute `D2` homeostatic transition and proactive cues over offline elapsed time (`0..720h`) | Common |
 | `/v1/minds/{mindId}/memories/{memoryId}` | `DELETE` | Execute `D3` triple atomic memory erasure and issue a `0.00%` residual verification receipt | Common |
 | `/v1/minds/{mindId}/telemetry` | `GET` | Retrieve safe observation snapshot with unconscious internal vectors strictly redacted (`d4Redacted: true`) | Common |
+| `/v1/minds/{mindId}/simulate-batch` | `POST` | Run deterministic `100K–1M` turn 3-arm convergence simulation (`d4Redacted: true`, 0 LLM calls) | Benchmark |
 
 ---
 
 ## Related Documentation
+- [B2B Mode B API Manual (Interactive HTML)](./api-manual.html) · [API Manual EN](./API_MANUAL_EN.md) · [API Manual KO](./API_MANUAL_KO.md)
 - [LLM Hot-Swap Adapters & Model Routing ROI Guide](./llm-adapters.md)
 - [3+1 Domain Integration & Schema Guide](./domain-guide.md)
 - [Full Benchmark Proof & Reproducibility Harness Guide](./benchmarks.md)

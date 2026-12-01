@@ -154,6 +154,7 @@ export const POSTGRES_REDIS_SQL = Object.freeze({
       updated_at = NOW();
   `.trim(),
   selectMindById: `SELECT * FROM ame_minds WHERE mind_id = $1;`,
+  deleteMindById: `DELETE FROM ame_minds WHERE mind_id = $1 RETURNING mind_id;`,
   listMinds: `SELECT * FROM ame_minds ORDER BY updated_at DESC;`,
   upsertMemory: `
     INSERT INTO ame_memories (
@@ -346,6 +347,11 @@ export function serializeMind(mind) {
     lastSystemPrefixHash: mind.lastSystemPrefixHash || null,
     lastKvEpoch: Number(mind.lastKvEpoch || 0),
     lastEstimatedPrefixCachePct: Number(mind.lastEstimatedPrefixCachePct || 0),
+    usageStats: cloneJsonSafe({
+      promptTokens: Number(mind.usageStats?.promptTokens || 0),
+      completionTokens: Number(mind.usageStats?.completionTokens || 0),
+      cachedTokens: Number(mind.usageStats?.cachedTokens || 0),
+    }),
     memories: cloneJsonSafe(mind.memories || []),
     history: cloneJsonSafe(mind.history || []),
     pendingTickets,
@@ -393,6 +399,11 @@ export function hydrateMind(raw) {
     lastSystemPrefixHash: raw.lastSystemPrefixHash || null,
     lastKvEpoch: Number(raw.lastKvEpoch || 0),
     lastEstimatedPrefixCachePct: Number(raw.lastEstimatedPrefixCachePct || 0),
+    usageStats: cloneJsonSafe({
+      promptTokens: Number(raw.usageStats?.promptTokens || 0),
+      completionTokens: Number(raw.usageStats?.completionTokens || 0),
+      cachedTokens: Number(raw.usageStats?.cachedTokens || 0),
+    }),
     memories: cloneJsonSafe(Array.isArray(raw.memories) ? raw.memories : []),
     history: cloneJsonSafe(Array.isArray(raw.history) ? raw.history : []),
     pendingTickets: toMap(raw.pendingTickets),
@@ -663,6 +674,12 @@ export function createPostgresRedisHooks({ pg, redis } = {}) {
     async listMinds() {
       const { minds } = await this.load();
       return minds;
+    },
+
+    async deleteMind(mindId) {
+      requireDrivers();
+      const res = await pg.query(POSTGRES_REDIS_SQL.deleteMindById, [mindId]);
+      return (res?.rows?.length || 0) > 0;
     },
   };
 }

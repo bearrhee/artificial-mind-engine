@@ -930,6 +930,7 @@
         <a href="#quickstart">Quickstart</a>
       </nav>
       <div class="top-actions">
+        <a href="./api-manual.html" class="btn btn-sm">B2B API Manual</a>
         <a href="https://artificialmind.me" target="_blank" rel="noopener" class="btn btn-sm">artificialmind.me</a>
         <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle color theme">☀️ Light Mode</button>
         <a href="https://github.com/bearrhee/artificial-mind-engine" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">GitHub Repo</a>
@@ -978,6 +979,7 @@
         </div>
         <div class="hero-actions">
           <a href="#hotswap" class="btn btn-primary">LLM Hot-Swap Playground</a>
+          <a href="./api-manual.html" class="btn">B2B Mode B API Manual (KO/EN)</a>
           <a href="#simulator" class="btn">Multi-Domain &amp; D3 Purge Simulator</a>
           <a href="#benchmarks" class="btn">LoCoMo · CogEval Empirical Charts</a>
           <a href="#quickstart" class="btn">1-Minute Sandbox Run</a>
@@ -1376,9 +1378,21 @@
         <span class="sec-eyebrow">03 · Pluggable CPU Hot-Swap Playground</span>
         <h2 class="sec-title">Zero-Downtime LLM Hot-Swap Playground (Mode A Proxy vs Mode B Zero-Key)</h2>
         <p class="sec-desc">
-          Retain the engine's memories (<code>memoryRefs</code>), somatic markers, and epoch state inside the kernel while swapping the inference CPU (LLM) live.
+          Retain the engine's memories (<code>memoryRefs</code>), somatic markers, and epoch state inside the kernel while swapping the inference CPU (LLM) live on <code>https://thesoulthread.com/ame-api/v1</code>.
           Select a provider and execution mode to compare OpenAPI 3.1 integration code, KV-cache behavior, and cost characteristics.
         </p>
+      </div>
+
+      <div class="diagram-wrap" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="font-size:0.95rem;">B2B Mode B (Zero-Key) Architecture Flow — <code>https://thesoulthread.com/ame-api/v1</code></strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="./api-manual.html" class="btn btn-sm btn-primary">Open Interactive API Manual</a>
+            <a href="./API_MANUAL_EN.md" class="btn btn-sm">Manual (EN)</a>
+            <a href="./API_MANUAL_KO.md" class="btn btn-sm">Manual (KO)</a>
+          </div>
+        </div>
+        <img src="./charts/ame_mode_b_api_flow_en.svg" alt="AME B2B Mode B (Zero-Key) Architecture Flow" style="width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--border);" />
       </div>
 
       <div class="card">

@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import {
   AmeApiError,
   AmeClient,
+  applyCacheHints,
   createLlmAdapter,
   defineDomainProfile,
   runTurnWithLocalLlm,
 } from '../src/index.mjs';
+import { createSandboxApp } from '../../sandbox-server/src/app.mjs';
 
 function makeSamplePrep(overrides = {}) {
   return {
@@ -731,5 +733,185 @@ test('AmeClient performs zero retries on 401 and other non-transient HTTP status
       (err) => err instanceof AmeApiError && err.status === status && err.code === `ERR_${status}`
     );
     assert.equal(calls.length, 1, `Expected zero retries for HTTP ${status}`);
+  }
+});
+
+test('AmeClient supports bearer auth, idempotencyKey, listMinds, deleteMind, getUsage, livez, and readyz', async () => {
+  const { fetchImpl, calls } = makeMockJsonFetch((url, init) => {
+    if (url.endsWith('/v1/livez')) return { json: { ok: true, status: 'alive', service: 'ame', version: '4.5.1' } };
+    if (url.endsWith('/v1/readyz')) return { json: { ok: true, status: 'ready', service: 'ame', version: '4.5.1' } };
+    if (url.endsWith('/v1/usage')) return { json: { totalMinds: 1, totalTurns: 2, totalPromptTokens: 120, totalCompletionTokens: 30, totalCachedTokens: 80 } };
+    if (url.includes('/v1/minds?') && init.method === 'GET') return { json: { minds: [], total: 0, limit: 10, offset: 5 } };
+    if (url.endsWith('/v1/minds') && init.method === 'POST') return { status: 201, json: { mindId: 'mind_b1', domain: 'custom', personaName: 'Aria', turnCount: 0, revocationEpoch: 1, telemetry: { d4Redacted: true } } };
+    if (url.endsWith('/v1/minds/mind_b1') && init.method === 'DELETE') return { json: { deleted: true, mindId: 'mind_b1' } };
+    return { status: 404, json: { error: 'NOT_FOUND' } };
+  });
+
+  const client = new AmeClient({
+    baseUrl: 'http://127.0.0.1:8090',
+    apiKey: 'bearer-token-123',
+    authMode: 'bearer',
+    fetchImpl,
+  });
+
+  assert.equal((await client.livez()).status, 'alive');
+  assert.equal((await client.readyz()).status, 'ready');
+  assert.equal((await client.getUsage()).totalCachedTokens, 80);
+  const listed = await client.listMinds({ limit: 10, offset: 5 });
+  assert.equal(listed.limit, 10);
+  assert.equal(listed.offset, 5);
+  await client.createMind(
+    { domain: 'custom', persona: { name: 'Aria', role: 'Concierge' } },
+    { idempotencyKey: 'idem-create-1' }
+  );
+  const deleted = await client.deleteMind('mind_b1');
+  assert.equal(deleted.deleted, true);
+
+  assert.equal(calls[4].headers['Idempotency-Key'], 'idem-create-1');
+  for (const call of calls) {
+    assert.equal(call.headers.Authorization, 'Bearer bearer-token-123');
+    assert.equal(call.headers['X-AME-API-Key'], undefined);
+  }
+});
+
+test('applyCacheHints and runTurnWithLocalLlm propagate providerCacheHints and usage metrics', async () => {
+  const prepWithHints = makeSamplePrep({
+    turnTicketId: 'tkt_cache_1',
+    promptCacheKey: 'ame:mind_abc:ep1',
+    providerCacheHints: {
+      promptCacheKey: 'ame:mind_abc:ep1',
+      staticPrefixHash: 'deadbeef1234',
+      openai: { prompt_cache_key: 'ame:mind_abc:ep1' },
+      anthropic: { cache_control: { type: 'ephemeral' } },
+      gemini: { cachedContent: 'cachedContents/gem-1', cachedContentHint: 'ame:mind_abc:ep1' },
+      deepseek: { prefixCacheKey: 'ame:mind_abc:ep1' },
+    },
+  });
+
+  const oaiHints = applyCacheHints(prepWithHints, 'openai');
+  assert.equal(oaiHints.bodyPatch.prompt_cache_key, 'ame:mind_abc:ep1');
+
+  const antHints = applyCacheHints(prepWithHints, 'anthropic');
+  assert.equal(antHints.systemBlocks[0].cache_control.type, 'ephemeral');
+
+  const gemHints = applyCacheHints(prepWithHints, 'gemini');
+  assert.equal(gemHints.bodyPatch.cachedContent, 'cachedContents/gem-1');
+
+  const llmCalls = [];
+  const llmFetch = async (_url, init) => {
+    llmCalls.push(JSON.parse(init.body));
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/json' },
+      text: async () =>
+        JSON.stringify({
+          choices: [{ message: { content: 'Cached OpenAI reply' } }],
+          usage: {
+            prompt_tokens: 200,
+            completion_tokens: 40,
+            prompt_tokens_details: { cached_tokens: 150 },
+          },
+        }),
+    };
+  };
+
+  const { fetchImpl: ameFetch, calls: ameCalls } = makeMockJsonFetch((url) => {
+    if (url.endsWith('/prepare')) return { json: prepWithHints };
+    if (url.endsWith('/settle')) {
+      return {
+        json: {
+          mindId: 'mind_abc',
+          turnIndex: 1,
+          domain: 'companion_chat',
+          providerUsed: 'openai',
+          modelUsed: 'gpt-4o-mini',
+          reply: 'Cached OpenAI reply',
+          domainOutput: { reply: 'Cached OpenAI reply' },
+          memoryRefs: [],
+          kvCache: { epoch: 1, windowStart: 0, compressCutoff: 0, systemPrefixHash: 'deadbeef1234', cachedRatioPct: 75 },
+          telemetry: { d4Redacted: true },
+        },
+      };
+    }
+    return { status: 404, json: { error: 'NOT_FOUND' } };
+  });
+
+  const client = new AmeClient({ baseUrl: 'http://127.0.0.1:8090', fetchImpl: ameFetch });
+  const adapter = createLlmAdapter({
+    provider: 'openai',
+    model: 'gpt-4o-mini',
+    apiKey: 'sk-oai-short',
+    fetchImpl: llmFetch,
+  });
+
+  await runTurnWithLocalLlm(client, 'mind_abc', {
+    userInput: 'Hello',
+    adapter,
+    directEval: true,
+    idempotencyKey: 'idem-turn-1',
+  });
+
+  assert.equal(llmCalls[0].prompt_cache_key, 'ame:mind_abc:ep1');
+  assert.equal(ameCalls[0].body.directEval, true);
+  assert.equal(ameCalls[0].headers['Idempotency-Key'], 'idem-turn-1:prepare');
+  assert.deepEqual(ameCalls[1].body.usage, {
+    promptTokens: 200,
+    completionTokens: 40,
+    cachedTokens: 150,
+  });
+  assert.equal(ameCalls[1].headers['Idempotency-Key'], 'idem-turn-1:settle');
+});
+
+test('Sandbox server parity: /v1/livez, /v1/readyz, Bearer auth, providerCacheHints, usage, and DELETE /v1/minds/:id', async () => {
+  const server = createSandboxApp({ apiKey: 'sandbox-key-v451' });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  try {
+    const client = new AmeClient({ baseUrl, apiKey: 'sandbox-key-v451', authMode: 'bearer' });
+    const h = await client.health();
+    assert.equal(h.version, '4.5.1');
+    assert.equal((await client.livez()).status, 'alive');
+    assert.equal((await client.readyz()).status, 'ready');
+
+    const created = await client.createMind(
+      { domain: 'companion_chat', persona: { name: 'Hana', role: 'Companion', language: 'en' } },
+      { idempotencyKey: 'create-hana-1' }
+    );
+    const replayCreated = await client.createMind(
+      { domain: 'companion_chat', persona: { name: 'Hana', role: 'Companion', language: 'en' } },
+      { idempotencyKey: 'create-hana-1' }
+    );
+    assert.equal(replayCreated.mindId, created.mindId);
+
+    const prep = await client.prepare(created.mindId, { userInput: 'Hi Hana!' });
+    assert.ok(prep.promptCacheKey);
+    assert.ok(prep.providerCacheHints?.openai?.prompt_cache_key);
+
+    await client.settle(created.mindId, {
+      turnTicketId: prep.turnTicketId,
+      rawReply: 'Hello! Nice to see you.',
+      providerUsed: 'openai',
+      modelUsed: 'gpt-4o-mini',
+      usage: { promptTokens: 300, completionTokens: 25, cachedTokens: 210 },
+    });
+
+    const usage = await client.getUsage();
+    assert.equal(usage.totalMinds, 1);
+    assert.equal(usage.totalTurns, 1);
+    assert.equal(usage.totalPromptTokens, 300);
+    assert.equal(usage.totalCachedTokens, 210);
+
+    const list = await client.listMinds({ limit: 5, offset: 0 });
+    assert.equal(list.total, 1);
+    assert.equal(list.minds[0].mindId, created.mindId);
+
+    const del = await client.deleteMind(created.mindId);
+    assert.equal(del.deleted, true);
+    const listAfter = await client.listMinds();
+    assert.equal(listAfter.total, 0);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
   }
 });

@@ -1,16 +1,21 @@
 openapi: 3.1.0
 info:
   title: Artificial Mind Engine (AME) Gateway API
-  version: 1.0.0
+  version: 4.5.1
   description: |
     Canonical OpenAPI 3.1 contract decoupling the stateful Cognitive OS Kernel (Closed IP)
     from hot-swappable stateless LLMs (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, local vLLM/Ollama)
-    and multi-domain application adapters (Game NPC, Companion Chat, Counseling/Coach, Custom).
+    and multi-domain application adapters (Game NPC, Companion Chat, Counseling/Coach, Voice Robotics + TTS, Custom).
 servers:
+  - url: https://thesoulthread.com/ame-api
+    description: Production B2B Mode B SaaS Gateway (Sealed Kernel v4.5.1)
+  - url: https://thesoulthread.com/ame-demo
+    description: Hosted Keyless Contract Sandbox
   - url: http://127.0.0.1:8090
-    description: Local AME Sandbox or Sealed Kernel Gateway
+    description: Local AME Sandbox or Self-Hosted Sealed Kernel Gateway
 security:
   - ApiKeyAuth: []
+  - BearerAuth: []
 paths:
   /v1/health:
     get:
@@ -22,19 +27,76 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [ok, service, version, mode, domains]
-                properties:
-                  ok: { type: boolean }
-                  service: { type: string }
-                  version: { type: string }
-                  mode: { type: string, enum: [sealed-kernel, sandbox-contract] }
-                  domains:
-                    type: array
-                    items: { $ref: '#/components/schemas/DomainId' }
+                $ref: '#/components/schemas/HealthResponse'
+  /v1/livez:
+    get:
+      summary: Lightweight liveness probe
+      security: []
+      responses:
+        '200':
+          description: Gateway process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthProbeResponse'
+  /v1/readyz:
+    get:
+      summary: Readiness probe verifying storage and kernel readiness
+      security: []
+      responses:
+        '200':
+          description: Gateway is ready to accept traffic
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthProbeResponse'
+  /v1/usage:
+    get:
+      summary: Retrieve aggregated B2B tenant token, turn, and cache usage summary
+      responses:
+        '200':
+          description: Usage summary across active Minds
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds:
+    get:
+      summary: List persistent Mind instances (D4-redacted summaries)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Paginated list of Mind summaries
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MindListResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
     post:
       summary: Create an isolated persistent Mind instance
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -44,10 +106,19 @@ paths:
       responses:
         '201':
           description: Created Mind state summary
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MindSummary'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}:
     get:
       summary: Retrieve Mind metadata & safe telemetry (D4 filtered)
@@ -56,17 +127,45 @@ paths:
       responses:
         '200':
           description: Mind summary
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MindSummary'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
         '404':
-          description: Mind not found
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+    delete:
+      summary: Delete a Mind instance and purge its state
+      parameters:
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Mind deletion confirmation
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteMindResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/turn:
     post:
       summary: Mode A (Proxy BYO-LLM) — prepare cognitive state, invoke chosen LLM, and settle turn atomically
       parameters:
         - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -76,15 +175,27 @@ paths:
       responses:
         '200':
           description: Grounded reply, domain-shaped structured output, KV cache stats & D4-filtered telemetry
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TurnResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/prepare:
     post:
-      summary: Mode B Step 1 (Zero-Key) — compute prefix-aligned prompts, FEP lock & safety directives without sending LLM keys
+      summary: Mode B Step 1 (Zero-Key) — compute prefix-aligned prompts, providerCacheHints, FEP lock & safety directives without sending LLM keys
       parameters:
         - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -94,15 +205,27 @@ paths:
       responses:
         '200':
           description: Ephemeral ticket and prefix-stable LLM invocation package
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PrepareTurnResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/settle:
     post:
-      summary: Mode B Step 2 (Zero-Key) — settle raw LLM reply into somatic markers, memory & structured domain output
+      summary: Mode B Step 2 (Zero-Key) — settle raw LLM reply and optional token usage into somatic markers, memory & structured domain output
       parameters:
         - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -112,40 +235,51 @@ paths:
       responses:
         '200':
           description: Settled turn result with domain payload and telemetry
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TurnResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/idle-tick:
     post:
       summary: D2 Offline circadian/homeostasis progression during absence gaps
       parameters:
         - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [elapsedHours]
-              properties:
-                elapsedHours: { type: number, minimum: 0, maximum: 720 }
-                reason: { type: string }
+              $ref: '#/components/schemas/IdleTickRequest'
       responses:
         '200':
           description: Updated homeostasis & proactive state
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
-                type: object
-                required: [mindId, elapsedHours, homeostasisBefore, homeostasisAfter, telemetry]
-                properties:
-                  mindId: { type: string }
-                  elapsedHours: { type: number }
-                  homeostasisBefore: { type: number }
-                  homeostasisAfter: { type: number }
-                  proactiveHint: { type: string }
-                  telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
+                $ref: '#/components/schemas/IdleTickResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/memories/{memoryId}:
     delete:
       summary: D3 Triple atomic memory revocation (Postgres + Redis epoch + derivative purge)
@@ -158,10 +292,19 @@ paths:
       responses:
         '200':
           description: Cryptographic-style revocation receipt with 0.00% residual leak assertion
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RevocationReceipt'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/telemetry:
     get:
       summary: D4-filtered public telemetry (unconscious internal vectors strictly redacted)
@@ -170,15 +313,25 @@ paths:
       responses:
         '200':
           description: Safe public telemetry snapshot
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SafeTelemetry'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
   /v1/minds/{mindId}/simulate-batch:
     post:
       summary: Deterministic multi-arm batch convergence simulation (D4 filtered)
       parameters:
         - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: false
         content:
@@ -188,32 +341,146 @@ paths:
       responses:
         '200':
           description: Deterministic convergence trajectory and cross-arm comparison report (D4-filtered)
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SimulateBatchResponse'
         '400':
-          description: Invalid batch simulation parameters
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
         '404':
-          description: Mind not found
+          $ref: '#/components/responses/NotFoundError'
         '429':
-          description: Batch simulation rate limit or concurrent execution quota exceeded
+          $ref: '#/components/responses/RateLimitedError'
 components:
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
       in: header
       name: X-AME-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Optional Bearer token auth (`Authorization: Bearer <AME_API_KEY>`) accepted identically to `X-AME-API-Key`.
   parameters:
     MindId:
       name: mindId
       in: path
       required: true
       schema: { type: string }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Optional client-generated idempotency key to prevent duplicate state mutations on retries.
+      schema:
+        type: string
+        maxLength: 255
+  headers:
+    X-RateLimit-Limit:
+      description: Maximum requests allowed in the current rate-limit window
+      schema: { type: integer }
+    X-RateLimit-Remaining:
+      description: Remaining requests in the current rate-limit window
+      schema: { type: integer }
+    Retry-After:
+      description: Seconds to wait before retrying after HTTP 429
+      schema: { type: integer }
+  responses:
+    BadRequestError:
+      description: Validation or malformed request payload error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    UnauthorizedError:
+      description: Missing or invalid API key (`X-AME-API-Key` or `Authorization: Bearer`)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFoundError:
+      description: Mind, memory, or turn ticket not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    RateLimitedError:
+      description: Rate limit or concurrency quota exceeded
+      headers:
+        Retry-After: { $ref: '#/components/headers/Retry-After' }
+        X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+        X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string }
+        code: { type: string }
+        message: { type: string }
+        retryAfterSeconds: { type: number }
     DomainId:
       type: string
       enum: [game_npc, companion_chat, counseling_coach, custom]
+    HealthResponse:
+      type: object
+      required: [ok, service, version, mode, domains]
+      properties:
+        ok: { type: boolean }
+        service: { type: string }
+        version: { type: string }
+        mode: { type: string, enum: [sealed-kernel, sandbox-contract] }
+        storageMode: { type: string }
+        domains:
+          type: array
+          items: { $ref: '#/components/schemas/DomainId' }
+        notice: { type: string }
+    HealthProbeResponse:
+      type: object
+      required: [ok, status, service, version]
+      properties:
+        ok: { type: boolean }
+        status: { type: string, enum: [alive, ready] }
+        service: { type: string }
+        version: { type: string }
+        storageMode: { type: string }
+    UsageSummary:
+      type: object
+      required: [totalMinds, totalTurns, totalPromptTokens, totalCompletionTokens, totalCachedTokens]
+      properties:
+        totalMinds: { type: integer }
+        totalTurns: { type: integer }
+        totalPromptTokens: { type: integer }
+        totalCompletionTokens: { type: integer }
+        totalCachedTokens: { type: integer }
+        estimatedCacheSavingsPct: { type: number }
+        rateLimit:
+          type: object
+          properties:
+            limit: { type: integer }
+            remaining: { type: integer }
+            windowSeconds: { type: integer }
+    MindListResponse:
+      type: object
+      required: [minds]
+      properties:
+        minds:
+          type: array
+          items: { $ref: '#/components/schemas/MindSummary' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    DeleteMindResponse:
+      type: object
+      required: [deleted, mindId]
+      properties:
+        deleted: { type: boolean }
+        mindId: { type: string }
     LlmProviderConfig:
       type: object
       required: [provider, model]
@@ -226,6 +493,7 @@ components:
         baseUrl: { type: string }
         temperature: { type: number, minimum: 0, maximum: 2 }
         maxTokens: { type: integer, minimum: 16, maximum: 16384 }
+        promptCacheKey: { type: string }
     CreateMindRequest:
       type: object
       required: [domain, persona]
@@ -266,6 +534,38 @@ components:
         turnCount: { type: integer }
         revocationEpoch: { type: integer }
         telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
+    TokenUsageInput:
+      type: object
+      properties:
+        promptTokens: { type: integer, minimum: 0 }
+        completionTokens: { type: integer, minimum: 0 }
+        cachedTokens: { type: integer, minimum: 0 }
+    ProviderCacheHints:
+      type: object
+      description: Provider-specific KV prefix cache directives aligned with Static Prefix + Volatile Tail layout
+      properties:
+        promptCacheKey: { type: string }
+        staticPrefixHash: { type: string }
+        openai:
+          type: object
+          properties:
+            prompt_cache_key: { type: string }
+        anthropic:
+          type: object
+          properties:
+            cache_control:
+              type: object
+              properties:
+                type: { type: string, enum: [ephemeral] }
+        gemini:
+          type: object
+          properties:
+            cachedContentHint: { type: string }
+            systemInstructionHash: { type: string }
+        deepseek:
+          type: object
+          properties:
+            prefixCacheKey: { type: string }
     ProxyTurnRequest:
       type: object
       required: [userInput, llm]
@@ -279,6 +579,7 @@ components:
         directEval:
           type: boolean
           description: "Optional lightweight direct-evaluation pass for single-turn benchmarks; preserves HGF/FEP/HOT/D4 telemetry."
+        promptCacheKey: { type: string }
         metadata:
           type: object
           additionalProperties: true
@@ -294,6 +595,7 @@ components:
         directEval:
           type: boolean
           description: "Optional lightweight direct-evaluation pass for single-turn benchmarks; preserves HGF/FEP/HOT/D4 telemetry."
+        promptCacheKey: { type: string }
         metadata:
           type: object
           additionalProperties: true
@@ -317,6 +619,9 @@ components:
         kvCacheEpoch: { type: integer }
         windowStart: { type: integer }
         compressCutoff: { type: integer }
+        promptCacheKey: { type: string }
+        providerCacheHints:
+          $ref: '#/components/schemas/ProviderCacheHints'
         fepThoughtLock:
           type: object
           required: [mode, freeEnergy, tau, locked]
@@ -355,6 +660,27 @@ components:
           items: { type: string }
         providerUsed: { type: string }
         modelUsed: { type: string }
+        usage:
+          $ref: '#/components/schemas/TokenUsageInput'
+        eventTimestampIso: { type: string }
+        speaker: { type: string }
+        occurredAt: { type: string }
+    IdleTickRequest:
+      type: object
+      required: [elapsedHours]
+      properties:
+        elapsedHours: { type: number, minimum: 0, maximum: 720 }
+        reason: { type: string }
+    IdleTickResponse:
+      type: object
+      required: [mindId, elapsedHours, homeostasisBefore, homeostasisAfter, telemetry]
+      properties:
+        mindId: { type: string }
+        elapsedHours: { type: number }
+        homeostasisBefore: { type: number }
+        homeostasisAfter: { type: number }
+        proactiveHint: { type: string }
+        telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
     SafeTelemetry:
       type: object
       description: D4-compliant public telemetry; zero raw unconscious/endocrine internal state vectors leaked
@@ -369,6 +695,8 @@ components:
         activeMemoryCount: { type: integer }
         revocationEpoch: { type: integer }
         somaticTrend: { type: string, enum: [neutral, positive_reinforcement, aversive_caution] }
+        tokenUsage:
+          $ref: '#/components/schemas/TokenUsageInput'
         d4Redacted: { type: boolean, enum: [true] }
     RevocationReceipt:
       type: object

@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AME B2B Mode B (Zero-Key) API Manual — v4.5.1</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f5f9;
+      --bg-code: #0f172a;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --indigo: #4f46e5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --font-sans: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070b14;
+      --bg-elev: #0c1322;
+      --bg-card: #10192d;
+      --bg-muted: #152036;
+      --bg-code: #050811;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(139, 92, 246, 0.16);
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(248, 250, 252, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(7, 11, 20, 0.88);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .nav a:hover { background: var(--blue-soft); color: var(--blue); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    section { margin-bottom: 42px; }
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+    .pill.blue { background: var(--blue-soft); border-color: rgba(37, 99, 235, 0.3); color: var(--blue); }
+    .pill.emerald { background: var(--emerald-soft); border-color: rgba(5, 150, 105, 0.3); color: var(--emerald); }
+    .pill.violet { background: var(--violet-soft); border-color: rgba(124, 58, 237, 0.3); color: var(--violet); }
+    .pill.amber { background: var(--amber-soft); border-color: rgba(180, 83, 9, 0.3); color: var(--amber); }
+
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; letter-spacing: -0.015em; }
+    h3 { margin: 0 0 8px; font-size: 1.04rem; }
+    .lead { margin: 0 0 18px; color: var(--text-muted); font-size: 0.98rem; max-width: 90ch; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .diagram-frame {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .diagram-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .step-node { transition: opacity 0.2s ease, transform 0.2s ease; cursor: pointer; }
+    .step-node.dimmed { opacity: 0.35; }
+    .step-lane { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .step-lane.dimmed { opacity: 0.22; }
+    .step-lane.highlighted { stroke-width: 4; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .code-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: var(--bg-code);
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: #0b1220;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    .method-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .m-get { background: var(--emerald-soft); color: var(--emerald); }
+    .m-post { background: var(--blue-soft); color: var(--blue); }
+    .m-delete { background: var(--rose-soft); color: var(--rose); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">AME</span>
+        <span data-i18n="brandTitle">AME B2B Mode B API 매뉴얼</span>
+      </a>
+      <nav class="nav">
+        <a href="#flow" data-i18n="navFlow">Mode B 흐름도</a>
+        <a href="#endpoints" data-i18n="navEndpoints">엔드포인트 (15)</a>
+        <a href="#code" data-i18n="navCode">SSE &amp; SDK 코드</a>
+        <a href="#kv" data-i18n="navKv">KV 캐시 &amp; 과금</a>
+        <a href="#compliance" data-i18n="navCompliance">에러 &amp; GDPR D3/D4</a>
+      </nav>
+      <div class="actions">
+        <button id="lang-ko" class="btn btn-sm active" type="button">한국어</button>
+        <button id="lang-en" class="btn btn-sm" type="button">English</button>
+        <button id="theme-toggle" class="btn btn-sm" type="button">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill blue mono">OpenAPI 3.1 · v4.5.1</span>
+        <span class="pill emerald mono">Production: https://thesoulthread.com/ame-api</span>
+        <span class="pill violet mono">Sandbox: https://thesoulthread.com/ame-demo</span>
+        <span class="pill amber">Zero-Key Mode B · 0ms Streaming Tax</span>
+      </div>
+      <h1 data-i18n="heroTitle">Artificial Mind Engine (AME) B2B Mode B API 매뉴얼</h1>
+      <p class="lead" data-i18n="heroLead">
+        고객사 LLM API 키를 AME로 전송하지 않고(Zero-Key), SSE 스트리밍 지연 추가 없이(0ms),
+        장기 기억·인과적 감정(D1)·항상성(D2)·3중 원자적 망각(D3)·무의식 방화벽(D4)·KV Prefix 캐시 정렬을 3단계 HTTP 루프로 통합합니다.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="pill blue" style="margin-bottom:8px;" data-i18n="card1Tag">인증 &amp; 멱등성</div>
+          <h3 data-i18n="card1Title">이중 헤더 인증 + Idempotency-Key</h3>
+          <p class="mono" style="font-size:0.78rem; color:var(--text-muted); margin:0;">
+            X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;<br/>
+            Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;<br/>
+            Idempotency-Key: &lt;uuid&gt;
+          </p>
+        </div>
+        <div class="card">
+          <div class="pill emerald" style="margin-bottom:8px;" data-i18n="card2Tag">성능 &amp; 캐시</div>
+          <h3 data-i18n="card2Title">동기 ~20–80ms Prepare + KV 정렬</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin:0;" data-i18n="card2Body">
+            Static Prefix 고정 + Volatile Tail(&lt;system-reminder&gt;) 분리 + providerCacheHints 자동 제공으로 최대 85.98% KV 캐시 적중.
+          </p>
+        </div>
+        <div class="card">
+          <div class="pill violet" style="margin-bottom:8px;" data-i18n="card3Tag">엔터프라이즈 거버넌스</div>
+          <h3 data-i18n="card3Title">D3 0.00% 잔존 + D4 무의식 격리</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin:0;" data-i18n="card3Body">
+            삭제 영수증(residualLeakCheck: 0.00%)과 d4Redacted: true 강제, /v1/usage 실시간 토큰·캐시 절감 추적 지원.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;" data-i18n="flowTitle">1. Mode B (Zero-Key) 인터랙티브 아키텍처 흐름도</h2>
+          <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.88rem;" data-i18n="flowSub">
+            단계를 클릭하면 요청/응답 스키마와 해당 네트워크 경로가 강조됩니다.
+          </p>
+        </div>
+        <div class="tabs" style="margin:0;">
+          <button class="tab-btn active" type="button" data-step="all" data-i18n="stepAll">전체 흐름</button>
+          <button class="tab-btn" type="button" data-step="1">1. POST /prepare</button>
+          <button class="tab-btn" type="button" data-step="2">2. Direct SSE</button>
+          <button class="tab-btn" type="button" data-step="3">3. Async /settle</button>
+        </div>
+      </div>
+
+      <div class="diagram-frame">
+        <svg id="modeb-svg" viewBox="0 0 1600 720" role="img" aria-label="AME Mode B Zero-Key Interactive Flow">
+          <defs>
+            <marker id="mb-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#2563eb"/></marker>
+            <marker id="mb-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#4f46e5"/></marker>
+            <marker id="mb-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#059669"/></marker>
+            <marker id="mb-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#7c3aed"/></marker>
+          </defs>
+          <rect x="0" y="0" width="1600" height="720" rx="16" fill="var(--bg-muted)" />
+          <rect x="436" y="42" width="692" height="636" rx="16" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="6 4" />
+
+          <!-- Lanes -->
+          <path class="step-lane" data-lane="1" d="M 416 244 L 468 244 L 468 122 L 1140 122" fill="none" stroke="#2563eb" stroke-width="2.8" marker-end="url(#mb-blue)" />
+          <path class="step-lane" data-lane="3" d="M 416 296 L 488 296 L 488 232 L 1140 232" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#mb-indigo)" />
+          <path class="step-lane" data-lane="1" d="M 1148 312 L 1106 312 L 1106 376 L 424 376" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#mb-teal)" />
+          <path class="step-lane" data-lane="2" d="M 416 428 L 468 428 L 468 552 L 1140 552" fill="none" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#mb-violet)" />
+
+          <!-- Left Node -->
+          <g>
+            <rect x="50" y="206" width="366" height="256" rx="16" fill="var(--blue-soft)" stroke="#2563eb" stroke-width="2.4" />
+            <text id="svg-left-title" x="233" y="302" text-anchor="middle" font-size="21" font-weight="800" fill="var(--text)">고객사 캐릭터챗 서버</text>
+            <text id="svg-left-sub" x="233" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="var(--blue)">(자체 LLM 키 보유)</text>
+            <text id="svg-left-meta" x="233" y="392" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--text-muted)">턴 오케스트레이션 · SSE 직접 중계</text>
+          </g>
+
+          <!-- Top-Right Node -->
+          <g>
+            <rect x="1148" y="84" width="402" height="254" rx="16" fill="var(--emerald-soft)" stroke="#059669" stroke-width="2.4" />
+            <text x="1349" y="178" text-anchor="middle" font-size="23" font-weight="800" fill="var(--text)">AME Sealed SaaS</text>
+            <text id="svg-top-sub" x="1349" y="210" text-anchor="middle" font-size="16.5" font-weight="700" fill="var(--emerald)">(커널 IP 100% 은닉)</text>
+            <text x="1349" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text-muted)" class="mono">thesoulthread.com/ame-api/v1</text>
+          </g>
+
+          <!-- Bottom-Right Node -->
+          <g>
+            <rect x="1148" y="444" width="402" height="206" rx="16" fill="var(--violet-soft)" stroke="#7c3aed" stroke-width="2.4" />
+            <text id="svg-bot-title" x="1349" y="528" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">고객 선택 LLM</text>
+            <text id="svg-bot-sub" x="1349" y="560" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--violet)">(OpenAI · Claude · DeepSeek · 사내 vLLM)</text>
+            <text id="svg-bot-meta" x="1349" y="608" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted)">Direct SSE Stream · Prefix KV Cache</text>
+          </g>
+
+          <!-- Step Boxes -->
+          <g class="step-node" data-step-box="1">
+            <rect x="522" y="84" width="524" height="76" rx="12" fill="var(--bg-card)" stroke="#2563eb" stroke-width="2" />
+            <text id="svg-s1-title" x="784" y="117" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--blue)">1. POST /prepare (동기 ~20-80ms)</text>
+            <text id="svg-s1-sub" x="784" y="142" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted)">userInput · rewardSignal · outcomeTags (LLM 키 미전송)</text>
+          </g>
+
+          <g class="step-node" data-step-box="3">
+            <rect x="522" y="192" width="524" height="80" rx="12" fill="var(--bg-card)" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 4" />
+            <text id="svg-s3-title" x="784" y="226" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--indigo)">3. 응답 완료 후 비동기 /settle</text>
+            <text id="svg-s3-sub" x="784" y="252" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--text-muted)">(기억·감정·D3·에포크·usage 갱신)</text>
+          </g>
+
+          <g class="step-node" data-step-box="1">
+            <rect x="494" y="320" width="580" height="106" rx="12" fill="var(--bg-card)" stroke="#059669" stroke-width="2" />
+            <text x="784" y="352" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--emerald)" class="mono">Static Prefix(systemPrompt) +</text>
+            <text x="784" y="379" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--text)" class="mono">Volatile Tail(&lt;system-reminder&gt;) + promptCacheKey</text>
+            <text x="784" y="406" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-muted)">(+ providerCacheHints: OpenAI / Anthropic / Gemini / DeepSeek)</text>
+          </g>
+
+          <g class="step-node" data-step-box="2">
+            <rect x="522" y="510" width="524" height="84" rx="12" fill="var(--bg-card)" stroke="#7c3aed" stroke-width="2" />
+            <text id="svg-s2-title" x="784" y="545" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--violet)">2. SSE 스트리밍 직접 호출</text>
+            <text id="svg-s2-sub" x="784" y="572" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text-muted)">(AME 추가 지연 0ms)</text>
+          </g>
+        </svg>
+
+        <div id="step-inspector" class="card" style="margin-top:14px; background:var(--bg-muted);">
+          <strong id="step-insp-title">전체 Mode B 3단계 루프 요약</strong>
+          <p id="step-insp-desc" style="margin:6px 0 0; font-size:0.86rem; color:var(--text-muted);">
+            1) /prepare (~20-80ms 동기 호출) → 2) 고객 선택 LLM 직접 SSE 스트리밍 (AME 추가 지연 0ms) → 3) 응답 완료 후 비동기 /settle (기억·감정·D3·에포크·usage 갱신).
+          </p>
+        </div>
+
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--text-muted);" data-i18n="refImgSummary">정적 SVG / PNG 다이어그램 에셋 미리보기 및 다운로드</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="card">
+              <div class="mono" style="font-size:0.75rem; margin-bottom:6px; color:var(--text-dim);">./charts/ame_mode_b_api_flow_ko.svg</div>
+              <img id="ref-flow-img" src="./charts/ame_mode_b_api_flow_ko.svg" alt="AME Mode B Zero-Key Architecture Flow" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:0.75rem; margin-bottom:6px; color:var(--text-dim);">./charts/ame_mode_b_api_flow_dark_ko.png</div>
+              <img src="./charts/ame_mode_b_api_flow_dark_ko.png" alt="AME Mode B Dark Reference Flow" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="endpoints">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;" data-i18n="epTitle">2. 전체 API 엔드포인트 명세 (15개 오퍼레이션)</h2>
+        <div class="tabs" id="ep-filters" style="margin:0;">
+          <button class="tab-btn active" type="button" data-filter="all" data-i18n="fAll">전체</button>
+          <button class="tab-btn" type="button" data-filter="probe" data-i18n="fProbe">프로브·사용량</button>
+          <button class="tab-btn" type="button" data-filter="modeb" data-i18n="fModeB">Mode B</button>
+          <button class="tab-btn" type="button" data-filter="gov" data-i18n="fGov">D2·D3·D4·배치</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Auth</th>
+              <th data-i18n="colDesc">설명</th>
+            </tr>
+          </thead>
+          <tbody id="ep-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="code">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;" data-i18n="codeTitle">3. 복붙 가능한 B2B 연동 코드 스니펫</h2>
+        <div class="tabs" id="code-tabs" style="margin:0;">
+          <button class="tab-btn active" type="button" data-lang-tab="curl">cURL</button>
+          <button class="tab-btn" type="button" data-lang-tab="ts">TypeScript SSE</button>
+          <button class="tab-btn" type="button" data-lang-tab="py">Python SSE</button>
+          <button class="tab-btn" type="button" data-lang-tab="fastify">Fastify B2B</button>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span id="code-title-label" class="mono">Mode B Quickstart — cURL</span>
+          <button id="copy-code-btn" class="btn btn-sm" type="button">Copy</button>
+        </div>
+        <pre><code id="code-pre"></code></pre>
+      </div>
+    </section>
+
+    <section id="kv">
+      <h2 data-i18n="kvTitle">4. 프로바이더 KV Prefix 캐시 가이드 &amp; 단위 경제학</h2>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th data-i18n="kvColField">적용 필드 (`applyCacheHints`)</th>
+                <th data-i18n="kvColEffect">기대 효과</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>OpenAI</strong></td>
+                <td class="mono">body.prompt_cache_key</td>
+                <td data-i18n="kvOai">동일 Mind·에포크 캐시 샤드 고정</td>
+              </tr>
+              <tr>
+                <td><strong>Anthropic Claude</strong></td>
+                <td class="mono">system[0].cache_control: { type: "ephemeral" }</td>
+                <td data-i18n="kvAnt">정적 프리픽스 입력 토큰 비용 최대 90% 절감</td>
+              </tr>
+              <tr>
+                <td><strong>DeepSeek / OpenRouter / vLLM</strong></td>
+                <td class="mono">body.prompt_cache_key + Static Prefix</td>
+                <td data-i18n="kvDs">자동 프리픽스 캐싱 56%–85.98% 적중</td>
+              </tr>
+              <tr>
+                <td><strong>Google Gemini</strong></td>
+                <td class="mono">cachedContentHint / systemInstructionHash</td>
+                <td data-i18n="kvGem">불변 시스템 지시어 기반 컨텍스트 캐싱</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="rateTitle">레이트 리밋 · 멱등성 · 사용량 API</h3>
+          <ul style="margin:8px 0 0; padding-left:18px; color:var(--text-muted); font-size:0.86rem;">
+            <li data-i18n="rateLi1"><strong>X-RateLimit-Limit / X-RateLimit-Remaining:</strong> 모든 인증 응답 헤더로 실시간 할당량 확인.</li>
+            <li data-i18n="rateLi2"><strong>429 + Retry-After:</strong> SDK(`@ame/sdk`, `ame_sdk`)가 지수 백오프 + 지터로 자동 재시도.</li>
+            <li data-i18n="rateLi3"><strong>Idempotency-Key:</strong> 재시도 시 중복 Mind 생성이나 중복 `/settle` 반영 차단.</li>
+            <li data-i18n="rateLi4"><strong>GET /v1/usage:</strong> 활성 Mind 수, 총 턴, `promptTokens`·`cachedTokens`·캐시 절감률(%) 집계.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="compliance">
+      <h2 data-i18n="compTitle">5. 에러 코드 · GDPR D3/D4 준수 체크리스트</h2>
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>HTTP</th><th>Code</th><th data-i18n="compAction">대응</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">400</td><td class="mono">INVALID_REQUEST</td><td data-i18n="err400">필수 필드 및 파라미터 범위(elapsedHours, turns 등) 확인</td></tr>
+              <tr><td class="mono">401</td><td class="mono">UNAUTHORIZED</td><td data-i18n="err401">X-AME-API-Key 또는 Authorization: Bearer 헤더 확인</td></tr>
+              <tr><td class="mono">404</td><td class="mono">MIND_NOT_FOUND / INVALID_TURN_TICKET</td><td data-i18n="err404">mindId 존재 여부 및 이미 정산된 turnTicketId 중복 여부 확인</td></tr>
+              <tr><td class="mono">429</td><td class="mono">RATE_LIMITED</td><td data-i18n="err429">Retry-After 초 단위 대기 후 Idempotency-Key 유지 재시도</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 data-i18n="d34Title">GDPR D3/D4 엔터프라이즈 보증</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0;" data-i18n="d34Body1">
+            <strong>D3 3중 원자적 소거:</strong> <code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code>는 Postgres 원본, 파생 요약·대화 창, Redis 캐시 에포크를 단일 트랜잭션으로 폐기하고 <code>residualLeakCheck: "0.00%"</code> 영수증을 반환합니다.
+          </p>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0 0;" data-i18n="d34Body2">
+            <strong>D4 무의식 방화벽:</strong> 모든 <code>/telemetry</code> 및 <code>/settle</code> 응답은 <code>d4Redacted: true</code>를 보장하며 내부 무의식·내분비 수치 벡터를 외부에 노출하지 않습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var I18N = {
+        ko: {
+          brandTitle: "AME B2B Mode B API 매뉴얼",
+          navFlow: "Mode B 흐름도",
+          navEndpoints: "엔드포인트 (15)",
+          navCode: "SSE & SDK 코드",
+          navKv: "KV 캐시 & 과금",
+          navCompliance: "에러 & GDPR D3/D4",
+          heroTitle: "Artificial Mind Engine (AME) B2B Mode B API 매뉴얼",
+          heroLead: "고객사 LLM API 키를 AME로 전송하지 않고(Zero-Key), SSE 스트리밍 지연 추가 없이(0ms), 장기 기억·인과적 감정(D1)·항상성(D2)·3중 원자적 망각(D3)·무의식 방화벽(D4)·KV Prefix 캐시 정렬을 3단계 HTTP 루프로 통합합니다.",
+          card1Tag: "인증 & 멱등성",
+          card1Title: "이중 헤더 인증 + Idempotency-Key",
+          card2Tag: "성능 & 캐시",
+          card2Title: "동기 ~20–80ms Prepare + KV 정렬",
+          card2Body: "Static Prefix 고정 + Volatile Tail(<system-reminder>) 분리 + providerCacheHints 자동 제공으로 최대 85.98% KV 캐시 적중.",
+          card3Tag: "엔터프라이즈 거버넌스",
+          card3Title: "D3 0.00% 잔존 + D4 무의식 격리",
+          card3Body: "삭제 영수증(residualLeakCheck: 0.00%)과 d4Redacted: true 강제, /v1/usage 실시간 토큰·캐시 절감 추적 지원.",
+          flowTitle: "1. Mode B (Zero-Key) 인터랙티브 아키텍처 흐름도",
+          flowSub: "단계를 클릭하면 요청/응답 스키마와 해당 네트워크 경로가 강조됩니다.",
+          stepAll: "전체 흐름",
+          epTitle: "2. 전체 API 엔드포인트 명세 (15개 오퍼레이션)",
+          fAll: "전체",
+          fProbe: "프로브·사용량",
+          fModeB: "Mode B",
+          fGov: "D2·D3·D4·배치",
+          colDesc: "설명",
+          codeTitle: "3. 복붙 가능한 B2B 연동 코드 스니펫",
+          kvTitle: "4. 프로바이더 KV Prefix 캐시 가이드 & 단위 경제학",
+          kvColField: "적용 필드 (applyCacheHints)",
+          kvColEffect: "기대 효과",
+          kvOai: "동일 Mind·에포크 캐시 샤드 고정",
+          kvAnt: "정적 프리픽스 입력 토큰 비용 최대 90% 절감",
+          kvDs: "자동 프리픽스 캐싱 56%–85.98% 적중",
+          kvGem: "불변 시스템 지시어 기반 컨텍스트 캐싱",
+          rateTitle: "레이트 리밋 · 멱등성 · 사용량 API",
+          rateLi1: "X-RateLimit-Limit / X-RateLimit-Remaining: 모든 인증 응답 헤더로 실시간 할당량 확인.",
+          rateLi2: "429 + Retry-After: SDK(@ame/sdk, ame_sdk)가 지수 백오프 + 지터로 자동 재시도.",
+          rateLi3: "Idempotency-Key: 재시도 시 중복 Mind 생성이나 중복 /settle 반영 차단.",
+          rateLi4: "GET /v1/usage: 활성 Mind 수, 총 턴, promptTokens·cachedTokens·캐시 절감률(%) 집계.",
+          compTitle: "5. 에러 코드 · GDPR D3/D4 준수 체크리스트",
+          compAction: "대응",
+          err400: "필수 필드 및 파라미터 범위(elapsedHours, turns 등) 확인",
+          err401: "X-AME-API-Key 또는 Authorization: Bearer 헤더 확인",
+          err404: "mindId 존재 여부 및 이미 정산된 turnTicketId 중복 여부 확인",
+          err429: "Retry-After 초 단위 대기 후 Idempotency-Key 유지 재시도",
+          d34Title: "GDPR D3/D4 엔터프라이즈 보증",
+          d34Body1: "D3 3중 원자적 소거: DELETE /v1/minds/{mindId}/memories/{memoryId}는 Postgres 원본, 파생 요약·대화 창, Redis 캐시 에포크를 단일 트랜잭션으로 폐기하고 residualLeakCheck: \"0.00%\" 영수증을 반환합니다.",
+          d34Body2: "D4 무의식 방화벽: 모든 /telemetry 및 /settle 응답은 d4Redacted: true를 보장하며 내부 무의식·내분비 수치 벡터를 외부에 노출하지 않습니다.",
+          svgLeftTitle: "고객사 캐릭터챗 서버",
+          svgLeftSub: "(자체 LLM 키 보유)",
+          svgLeftMeta: "턴 오케스트레이션 · SSE 직접 중계",
+          svgTopSub: "(커널 IP 100% 은닉)",
+          svgBotTitle: "고객 선택 LLM",
+          svgBotSub: "(OpenAI · Claude · DeepSeek · 사내 vLLM)",
+          svgBotMeta: "고객 키 직접 SSE 스트림 · Prefix KV 캐시",
+          svgS1Title: "1. POST /prepare (동기 ~20-80ms)",
+          svgS1Sub: "userInput · rewardSignal · outcomeTags (LLM 키 미전송)",
+          svgS3Title: "3. 응답 완료 후 비동기 /settle",
+          svgS3Sub: "(기억·감정·D3·에포크·usage 갱신)",
+          svgS2Title: "2. SSE 스트리밍 직접 호출",
+          svgS2Sub: "(AME 추가 지연 0ms)",
+          refImgSummary: "정적 SVG / PNG 다이어그램 에셋 미리보기 및 다운로드"
+        },
+        en: {
+          brandTitle: "AME B2B Mode B API Manual",
+          navFlow: "Mode B Flow",
+          navEndpoints: "Endpoints (15)",
+          navCode: "SSE & SDK Code",
+          navKv: "KV Cache & Usage",
+          navCompliance: "Errors & D3/D4",
+          heroTitle: "Artificial Mind Engine (AME) B2B Mode B API Manual",
+          heroLead: "Keep 100% of your LLM API keys inside your VPC (Zero-Key) with 0ms AME streaming latency tax while enforcing long-term memory, causal affect (D1), offline homeostasis (D2), atomic erasure (D3), D4 firewall isolation, and KV prefix caching.",
+          card1Tag: "Auth & Idempotency",
+          card1Title: "Dual Auth Headers + Idempotency-Key",
+          card2Tag: "Latency & KV Cache",
+          card2Title: "Sync ~20–80ms Prepare + KV Alignment",
+          card2Body: "Byte-immutable Static Prefix + isolated Volatile Tail (<system-reminder>) + providerCacheHints deliver up to 85.98% KV cache hits.",
+          card3Tag: "Enterprise Governance",
+          card3Title: "D3 0.00% Residual + D4 Isolation",
+          card3Body: "Cryptographic-style erasure receipts (residualLeakCheck: 0.00%), mandatory d4Redacted: true, and /v1/usage token tracking.",
+          flowTitle: "1. Mode B (Zero-Key) Interactive Architecture Flow",
+          flowSub: "Click any step to highlight its network path and inspect the contract payload.",
+          stepAll: "Full Loop",
+          epTitle: "2. Complete Endpoint Reference (15 HTTP Operations)",
+          fAll: "All",
+          fProbe: "Probes & Usage",
+          fModeB: "Mode B",
+          fGov: "D2·D3·D4·Batch",
+          colDesc: "Description",
+          codeTitle: "3. Copy-Ready B2B Integration Snippets",
+          kvTitle: "4. Provider KV Prefix Cache Guide & Unit Economics",
+          kvColField: "Mapped Field (applyCacheHints)",
+          kvColEffect: "Impact",
+          kvOai: "Pins requests to a consistent Mind/epoch cache shard",
+          kvAnt: "Up to 90% input token savings on Static Prefix",
+          kvDs: "56%–85.98% automatic prefix caching hit rate",
+          kvGem: "Context caching anchored by immutable system hash",
+          rateTitle: "Rate Limits · Idempotency · Usage API",
+          rateLi1: "X-RateLimit-Limit / X-RateLimit-Remaining: Returned on every authenticated response.",
+          rateLi2: "429 + Retry-After: Handled automatically via exponential backoff in @ame/sdk and ame_sdk.",
+          rateLi3: "Idempotency-Key: Prevents duplicate Mind creation or double-settled turns on retries.",
+          rateLi4: "GET /v1/usage: Aggregates active Minds, total turns, promptTokens, cachedTokens, and savings %.",
+          compTitle: "5. Error Codes & GDPR D3/D4 Compliance Checklist",
+          compAction: "Resolution",
+          err400: "Verify required fields and numeric bounds (elapsedHours, turns, etc.)",
+          err401: "Provide a valid X-AME-API-Key or Authorization: Bearer header",
+          err404: "Check mindId exists and turnTicketId was not already settled",
+          err429: "Wait Retry-After seconds and retry with the same Idempotency-Key",
+          d34Title: "GDPR D3/D4 Enterprise Guarantees",
+          d34Body1: "D3 Triple Atomic Revocation: DELETE /v1/minds/{mindId}/memories/{memoryId} purges Postgres records, derivative chunks, and Redis epochs in one transaction, returning residualLeakCheck: \"0.00%\".",
+          d34Body2: "D4 Unconscious Firewall: Every /telemetry and /settle payload enforces d4Redacted: true with zero raw internal affective vectors exposed.",
+          svgLeftTitle: "Customer Character-Chat Server",
+          svgLeftSub: "(Retains Own LLM Keys)",
+          svgLeftMeta: "Turn Orchestration · Direct SSE",
+          svgTopSub: "(100% Kernel IP Isolation)",
+          svgBotTitle: "Customer-Selected LLM",
+          svgBotSub: "(OpenAI · Claude · DeepSeek · Private vLLM)",
+          svgBotMeta: "Direct Customer-Key SSE · Prefix KV Cache",
+          svgS1Title: "1. POST /prepare (Sync ~20-80ms)",
+          svgS1Sub: "userInput · rewardSignal · outcomeTags (Zero LLM Key Sent)",
+          svgS3Title: "3. Async Post-Stream /settle",
+          svgS3Sub: "(Memory·Affect·D3·Epoch·Usage)",
+          svgS2Title: "2. Direct SSE Streaming Call",
+          svgS2Sub: "(0ms AME Streaming Tax)",
+          refImgSummary: "Preview & Download Static SVG / PNG Diagram Assets"
+        }
+      };
+
+      var STEP_INFO = {
+        ko: {
+          all: ["전체 Mode B 3단계 루프 요약", "1) /prepare (~20-80ms 동기 호출) → 2) 고객 선택 LLM 직접 SSE 스트리밍 (AME 추가 지연 0ms) → 3) 응답 완료 후 비동기 /settle (기억·감정·D3·에포크·usage 갱신)."],
+          "1": ["Step 1: POST /v1/minds/{mindId}/prepare (동기 ~20-80ms)", "요청: { userInput, rewardSignal?, outcomeTags?, directEval? } (LLM 키 미전송). 응답: turnTicketId, Static Prefix(systemPrompt), Volatile Tail, promptCacheKey, providerCacheHints, fepThoughtLock, hotAbstention."],
+          "2": ["Step 2: 고객 선택 LLM 직접 SSE 스트리밍 호출 (AME 추가 지연 0ms)", "고객사 서버가 보유한 자체 키(OpenAI, Claude, Gemini, DeepSeek, 사내 vLLM)와 applyCacheHints(prep, provider) 결과로 직접 SSE 스트리밍을 수행합니다."],
+          "3": ["Step 3: POST /v1/minds/{mindId}/settle (응답 완료 후 비동기)", "요청: { turnTicketId, rawReply, providerUsed, modelUsed, usage: { promptTokens, completionTokens, cachedTokens } }. 기억·감정·D3/KV 에포크·테넌트 usage를 백그라운드에서 갱신합니다."]
+        },
+        en: {
+          all: ["Full Mode B 3-Step Loop Overview", "1) Sync /prepare (~20-80ms, zero LLM keys) → 2) Direct customer-key SSE streaming (0ms AME streaming tax) → 3) Async post-stream /settle (memory, affect, D3/KV epochs, and usage)."],
+          "1": ["Step 1: POST /v1/minds/{mindId}/prepare (Sync ~20-80ms)", "Request: { userInput, rewardSignal?, outcomeTags?, directEval? } (zero LLM keys). Response: turnTicketId, Static Prefix(systemPrompt), Volatile Tail, promptCacheKey, providerCacheHints, fepThoughtLock, hotAbstention."],
+          "2": ["Step 2: Direct Customer-Key SSE Streaming Call (0ms AME Tax)", "Your server streams directly from OpenAI, Claude, Gemini, DeepSeek, or private vLLM using your own credentials plus applyCacheHints(prep, provider)."],
+          "3": ["Step 3: POST /v1/minds/{mindId}/settle (Async Post-Stream)", "Request: { turnTicketId, rawReply, providerUsed, modelUsed, usage: { promptTokens, completionTokens, cachedTokens } }. Updates memory, affect, D3/KV epochs, and tenant usage asynchronously."]
+        }
+      };
+
+      var ENDPOINTS = [
+        { m: "GET", p: "/v1/health", a: "Public", g: "probe", ko: "게이트웨이 상태, 엔진 모드(sealed-kernel / sandbox-contract), 버전(4.5.1) 조회", en: "Gateway status, runtime mode (sealed-kernel / sandbox-contract), and version (4.5.1)" },
+        { m: "GET", p: "/v1/livez", a: "Public", g: "probe", ko: "경량 Liveness 프로브 ({ ok: true, status: \"alive\" })", en: "Lightweight liveness probe ({ ok: true, status: \"alive\" })" },
+        { m: "GET", p: "/v1/readyz", a: "Public", g: "probe", ko: "스토리지·커널 Readiness 프로브 ({ ok: true, status: \"ready\" })", en: "Readiness probe verifying storage and kernel state ({ ok: true, status: \"ready\" })" },
+        { m: "GET", p: "/v1/usage", a: "Key/Bearer", g: "probe", ko: "테넌트 활성 Mind, 턴, prompt/completion/cached 토큰 및 캐시 절감률 조회", en: "Aggregated tenant Minds, turns, prompt/completion/cached tokens, and cache savings" },
+        { m: "GET", p: "/v1/minds", a: "Key/Bearer", g: "probe", ko: "Mind 목록 페이지네이션 조회 (?limit=50&offset=0)", en: "Paginated Mind list (?limit=50&offset=0, D4-redacted summaries)" },
+        { m: "POST", p: "/v1/minds", a: "Key/Bearer", g: "modeb", ko: "격리된 영속 Mind 인스턴스 생성 (Idempotency-Key 지원)", en: "Create an isolated persistent Mind instance (supports Idempotency-Key)" },
+        { m: "GET", p: "/v1/minds/{mindId}", a: "Key/Bearer", g: "modeb", ko: "단일 Mind 메타데이터 및 D4 마스킹 텔레메트리 조회", en: "Retrieve Mind metadata and D4-redacted SafeTelemetry" },
+        { m: "DELETE", p: "/v1/minds/{mindId}", a: "Key/Bearer", g: "gov", ko: "Mind 인스턴스 및 연관 상태 영구 삭제", en: "Permanently delete a Mind instance and purge its state" },
+        { m: "POST", p: "/v1/minds/{mindId}/prepare", a: "Key/Bearer", g: "modeb", ko: "Mode B 1단계: Static Prefix + Volatile Tail + providerCacheHints + turnTicketId 발급", en: "Mode B Step 1: Static Prefix + Volatile Tail + providerCacheHints + turnTicketId" },
+        { m: "POST", p: "/v1/minds/{mindId}/settle", a: "Key/Bearer", g: "modeb", ko: "Mode B 2단계: rawReply 및 usage 정산 → 기억·감정·도메인 JSON 반영", en: "Mode B Step 2: Settle rawReply and token usage into memory, affect, and domainOutput" },
+        { m: "POST", p: "/v1/minds/{mindId}/turn", a: "Key/Bearer", g: "modeb", ko: "Mode A (Proxy): 1회 요청으로 prepare → 일시적 LLM 호출(키 미저장) → settle", en: "Mode A Proxy: Single-request prepare → ephemeral BYO-key LLM call → settle" },
+        { m: "POST", p: "/v1/minds/{mindId}/idle-tick", a: "Key/Bearer", g: "gov", ko: "D2 오프라인 일주기/항상성 전이 (0..720h) 및 proactiveHint 생성", en: "D2 offline circadian/homeostasis progression (0..720h) and proactiveHint" },
+        { m: "DELETE", p: "/v1/minds/{mindId}/memories/{memoryId}", a: "Key/Bearer", g: "gov", ko: "D3 3중 원자적 기억 소거 및 residualLeakCheck: 0.00% 영수증 발급", en: "D3 triple atomic memory erasure with residualLeakCheck: 0.00% receipt" },
+        { m: "GET", p: "/v1/minds/{mindId}/telemetry", a: "Key/Bearer", g: "gov", ko: "D4 무의식 벡터 차단(d4Redacted: true) 안전 텔레메트리 조회", en: "D4-redacted SafeTelemetry snapshot (d4Redacted: true)" },
+        { m: "POST", p: "/v1/minds/{mindId}/simulate-batch", a: "Key/Bearer", g: "gov", ko: "LLM 호출 0회로 100K–1M 턴 결정론적 수렴 벤치마크 실행", en: "Deterministic 100K–1M turn convergence benchmark with zero LLM calls" }
+      ];
+
+      var CODE_SNIPPETS = {
+        curl: {
+          title: "Mode B Quickstart — cURL",
+          body: [
+            'export AME_BASE_URL="https://thesoulthread.com/ame-api"',
+            'export AME_API_KEY="<YOUR_AME_API_KEY>"',
+            '',
+            '# 1) Create Mind (with Idempotency-Key)',
+            'MIND_ID=$(curl -s -X POST "$AME_BASE_URL/v1/minds" \\',
+            '  -H "Authorization: Bearer $AME_API_KEY" \\',
+            '  -H "Content-Type: application/json" \\',
+            '  -H "Idempotency-Key: create-seoyeon-001" \\',
+            '  -d \'{"domain":"companion_chat","persona":{"name":"Seoyeon","role":"Companion","language":"ko"}}\' \\',
+            '  | node -e "console.log(JSON.parse(require(\'fs\').readFileSync(0,\'utf8\')).mindId)")',
+            '',
+            '# 2) Mode B Step 1: POST /prepare (zero LLM key sent)',
+            'PREP=$(curl -s -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\',
+            '  -H "X-AME-API-Key: $AME_API_KEY" \\',
+            '  -H "Content-Type: application/json" \\',
+            '  -d \'{"userInput":"오늘 발표 때문에 조금 떨려."}\')',
+            'TICKET=$(echo "$PREP" | node -e "console.log(JSON.parse(require(\'fs\').readFileSync(0,\'utf8\')).turnTicketId)")',
+            '',
+            '# 3) Mode B Step 2: Async POST /settle with usage',
+            'curl -s -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/settle" \\',
+            '  -H "X-AME-API-Key: $AME_API_KEY" \\',
+            '  -H "Content-Type: application/json" \\',
+            '  -d "{\\"turnTicketId\\":\\"$TICKET\\",\\"rawReply\\":\\"핵심 세 가지만 차분히 짚어볼까요?\\",\\"providerUsed\\":\\"openai\\",\\"modelUsed\\":\\"gpt-4o-mini\\",\\"usage\\":{\\"promptTokens\\":420,\\"completionTokens\\":28,\\"cachedTokens\\":310}}"'
+          ].join("\n")
+        },
+        ts: {
+          title: "Mode B Direct SSE Streaming — TypeScript (@ame/sdk)",
+          body: [
+            "import { AmeClient, applyCacheHints } from '@ame/sdk';",
+            "",
+            "const ame = new AmeClient({",
+            "  baseUrl: 'https://thesoulthread.com/ame-api',",
+            "  apiKey: process.env.AME_API_KEY, // <YOUR_AME_API_KEY>",
+            "  authMode: 'bearer',",
+            "});",
+            "",
+            "export async function streamModeB(mindId: string, userInput: string, onDelta: (t: string) => void) {",
+            "  const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prep-${Date.now()}` });",
+            "  const cacheHints = applyCacheHints(prep, 'openai');",
+            "",
+            "  const res = await fetch('https://api.openai.com/v1/chat/completions', {",
+            "    method: 'POST',",
+            "    headers: {",
+            "      'Content-Type': 'application/json',",
+            "      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, // <YOUR_LLM_API_KEY>",
+            "    },",
+            "    body: JSON.stringify({",
+            "      model: 'gpt-4o-mini',",
+            "      stream: true,",
+            "      stream_options: { include_usage: true },",
+            "      temperature: prep.samplingHints.temperature ?? 0.7,",
+            "      max_tokens: prep.samplingHints.maxTokens ?? 512,",
+            "      messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages],",
+            "      ...cacheHints.bodyPatch,",
+            "    }),",
+            "  });",
+            "",
+            "  let rawReply = '';",
+            "  let usage;",
+            "  const dec = new TextDecoder();",
+            "  for await (const chunk of res.body as AsyncIterable<Uint8Array>) {",
+            "    for (const line of dec.decode(chunk, { stream: true }).split('\\n')) {",
+            "      if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;",
+            "      const evt = JSON.parse(line.slice(6));",
+            "      const delta = evt.choices?.[0]?.delta?.content;",
+            "      if (delta) { rawReply += delta; onDelta(delta); }",
+            "      if (evt.usage) {",
+            "        usage = {",
+            "          promptTokens: evt.usage.prompt_tokens,",
+            "          completionTokens: evt.usage.completion_tokens,",
+            "          cachedTokens: evt.usage.prompt_tokens_details?.cached_tokens ?? 0,",
+            "        };",
+            "      }",
+            "    }",
+            "  }",
+            "",
+            "  void ame.settle(mindId, {",
+            "    turnTicketId: prep.turnTicketId,",
+            "    rawReply,",
+            "    providerUsed: 'openai',",
+            "    modelUsed: 'gpt-4o-mini',",
+            "    usage,",
+            "  });",
+            "}"
+          ].join("\n")
+        },
+        py: {
+          title: "Mode B Direct LLM + Async Settle — Python (ame_sdk)",
+          body: [
+            "import os, threading",
+            "from ame_sdk import AmeClient, create_llm_adapter",
+            "from ame_sdk.llm_adapters import apply_cache_hints",
+            "",
+            "client = AmeClient(",
+            '    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),',
+            '    api_key=os.environ["AME_API_KEY"],  # <YOUR_AME_API_KEY>',
+            '    auth_mode="bearer",',
+            ")",
+            "",
+            'prep = client.prepare(mind_id, user_input="오늘 기분 어때?")',
+            'cache_cfg = apply_cache_hints(prep, "anthropic")',
+            "",
+            "adapter = create_llm_adapter(",
+            '    provider="openai",',
+            '    model="gpt-4o-mini",',
+            '    api_key=os.environ["OPENAI_API_KEY"],  # <YOUR_LLM_API_KEY>',
+            ")",
+            "raw_reply = adapter.generate(prep)",
+            "",
+            "threading.Thread(",
+            "    target=client.settle,",
+            "    args=(mind_id,),",
+            "    kwargs={",
+            '        "turn_ticket_id": prep["turnTicketId"],',
+            '        "raw_reply": raw_reply,',
+            '        "provider_used": adapter.provider,',
+            '        "model_used": adapter.model,',
+            '        "usage": adapter.last_usage,',
+            "    },",
+            "    daemon=True,",
+            ").start()"
+          ].join("\n")
+        },
+        fastify: {
+          title: "Fastify B2B Server Pattern (Zero-Delay SSE + Background Settle)",
+          body: [
+            "app.post('/api/chat/:mindId/stream', async (request, reply) => {",
+            "  const { mindId } = request.params;",
+            "  const { userInput } = request.body;",
+            "",
+            "  const prep = await ame.prepare(mindId, { userInput });",
+            "  reply.raw.writeHead(200, {",
+            "    'Content-Type': 'text/event-stream; charset=utf-8',",
+            "    'Cache-Control': 'no-cache',",
+            "    Connection: 'keep-alive',",
+            "  });",
+            "",
+            "  const fullReply = await streamCustomerLlm(prep, reply.raw);",
+            "  reply.raw.end();",
+            "",
+            "  setImmediate(() => {",
+            "    ame.settle(mindId, {",
+            "      turnTicketId: prep.turnTicketId,",
+            "      rawReply: fullReply,",
+            "      providerUsed: 'deepseek',",
+            "      modelUsed: 'deepseek-chat',",
+            "    }).catch((err) => app.log.error(err, 'ame settle error'));",
+            "  });",
+            "});"
+          ].join("\n")
+        }
+      };
+
+      var lang = "ko";
+      var activeFilter = "all";
+      var activeStep = "all";
+      var activeCode = "curl";
+
+      function applyLang(nextLang) {
+        lang = nextLang;
+        document.documentElement.lang = lang;
+        document.getElementById("lang-ko").classList.toggle("active", lang === "ko");
+        document.getElementById("lang-en").classList.toggle("active", lang === "en");
+
+        var dict = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        document.getElementById("svg-left-title").textContent = dict.svgLeftTitle;
+        document.getElementById("svg-left-sub").textContent = dict.svgLeftSub;
+        document.getElementById("svg-left-meta").textContent = dict.svgLeftMeta;
+        document.getElementById("svg-top-sub").textContent = dict.svgTopSub;
+        document.getElementById("svg-bot-title").textContent = dict.svgBotTitle;
+        document.getElementById("svg-bot-sub").textContent = dict.svgBotSub;
+        document.getElementById("svg-bot-meta").textContent = dict.svgBotMeta;
+        document.getElementById("svg-s1-title").textContent = dict.svgS1Title;
+        document.getElementById("svg-s1-sub").textContent = dict.svgS1Sub;
+        document.getElementById("svg-s3-title").textContent = dict.svgS3Title;
+        document.getElementById("svg-s3-sub").textContent = dict.svgS3Sub;
+        document.getElementById("svg-s2-title").textContent = dict.svgS2Title;
+        document.getElementById("svg-s2-sub").textContent = dict.svgS2Sub;
+        var refImg = document.getElementById("ref-flow-img");
+        if (refImg) refImg.src = lang === "ko" ? "./charts/ame_mode_b_api_flow_ko.svg" : "./charts/ame_mode_b_api_flow_en.svg";
+
+        renderEndpoints();
+        applyStep(activeStep);
+      }
+
+      function applyStep(step) {
+        activeStep = step;
+        document.querySelectorAll("[data-step]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-step") === step);
+        });
+        document.querySelectorAll(".step-node").forEach(function (n) {
+          var s = n.getAttribute("data-step-box");
+          n.classList.toggle("dimmed", step !== "all" && s !== step);
+        });
+        document.querySelectorAll(".step-lane").forEach(function (l) {
+          var s = l.getAttribute("data-lane");
+          l.classList.toggle("dimmed", step !== "all" && s !== step);
+          l.classList.toggle("highlighted", step !== "all" && s === step);
+        });
+        var info = STEP_INFO[lang][step] || STEP_INFO[lang].all;
+        document.getElementById("step-insp-title").textContent = info[0];
+        document.getElementById("step-insp-desc").textContent = info[1];
+      }
+
+      function renderEndpoints() {
+        var tbody = document.getElementById("ep-tbody");
+        tbody.innerHTML = "";
+        ENDPOINTS.filter(function (e) {
+          return activeFilter === "all" || e.g === activeFilter;
+        }).forEach(function (e) {
+          var tr = document.createElement("tr");
+          var cls = e.m === "GET" ? "m-get" : e.m === "POST" ? "m-post" : "m-delete";
+          tr.innerHTML =
+            '<td><span class="method-pill ' + cls + '">' + e.m + "</span></td>" +
+            '<td class="mono">' + e.p + "</td>" +
+            '<td class="mono">' + e.a + "</td>" +
+            "<td>" + (lang === "ko" ? e.ko : e.en) + "</td>";
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderCode(key) {
+        activeCode = key;
+        document.querySelectorAll("[data-lang-tab]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-lang-tab") === key);
+        });
+        var item = CODE_SNIPPETS[key] || CODE_SNIPPETS.curl;
+        document.getElementById("code-title-label").textContent = item.title;
+        document.getElementById("code-pre").textContent = item.body;
+      }
+
+      document.getElementById("lang-ko").addEventListener("click", function () { applyLang("ko"); });
+      document.getElementById("lang-en").addEventListener("click", function () { applyLang("en"); });
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var root = document.documentElement;
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        this.textContent = next === "dark" ? "Light" : "Dark";
+      });
+
+      document.querySelectorAll("[data-step]").forEach(function (b) {
+        b.addEventListener("click", function () { applyStep(b.getAttribute("data-step")); });
+      });
+      document.querySelectorAll("[data-step-box]").forEach(function (g) {
+        g.addEventListener("click", function () { applyStep(g.getAttribute("data-step-box")); });
+      });
+      document.querySelectorAll("#ep-filters [data-filter]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          activeFilter = b.getAttribute("data-filter");
+          document.querySelectorAll("#ep-filters [data-filter]").forEach(function (x) {
+            x.classList.toggle("active", x === b);
+          });
+          renderEndpoints();
+        });
+      });
+      document.querySelectorAll("#code-tabs [data-lang-tab]").forEach(function (b) {
+        b.addEventListener("click", function () { renderCode(b.getAttribute("data-lang-tab")); });
+      });
+      document.getElementById("copy-code-btn").addEventListener("click", function () {
+        var text = document.getElementById("code-pre").textContent;
+        var btn = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+          });
+        }
+      });
+
+      applyLang("ko");
+      renderCode("curl");
+    })();
+  </script>
+</body>
+</html>

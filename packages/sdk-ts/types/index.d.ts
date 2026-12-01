@@ -27,6 +27,86 @@ export type SomaticTrend =
   | 'positive_reinforcement'
   | 'aversive_caution';
 
+export type AuthMode = 'x-api-key' | 'bearer';
+
+export interface RequestOptions {
+  idempotencyKey?: string;
+}
+
+export interface TokenUsageInput {
+  promptTokens?: number;
+  completionTokens?: number;
+  cachedTokens?: number;
+}
+
+export interface ProviderCacheHints {
+  promptCacheKey?: string;
+  staticPrefixHash?: string;
+  openai?: {
+    prompt_cache_key?: string;
+  };
+  anthropic?: {
+    cache_control?: {
+      type: 'ephemeral';
+    };
+  };
+  gemini?: {
+    cachedContent?: string;
+    cachedContentHint?: string;
+    systemInstructionHash?: string;
+  };
+  deepseek?: {
+    prefixCacheKey?: string;
+  };
+}
+
+export interface HealthProbeResponse {
+  ok: boolean;
+  status: 'alive' | 'ready';
+  service: string;
+  version: string;
+  storageMode?: string;
+}
+
+export interface MindListResponse {
+  minds: MindSummary[];
+  total?: number;
+  limit?: number;
+  offset?: number;
+}
+
+export interface DeleteMindResponse {
+  deleted: boolean;
+  mindId: string;
+}
+
+export interface UsageSummary {
+  totalMinds: number;
+  totalTurns: number;
+  totalPromptTokens: number;
+  totalCompletionTokens: number;
+  totalCachedTokens: number;
+  estimatedCacheSavingsPct?: number;
+  rateLimit?: {
+    limit: number;
+    remaining: number;
+    windowSeconds: number;
+  };
+}
+
+export interface ApplyCacheHintsResult {
+  provider: string;
+  promptCacheKey?: string;
+  staticPrefixHash?: string;
+  bodyPatch: Record<string, unknown>;
+  systemBlocks?: Array<{
+    type: 'text';
+    text: string;
+    cache_control: { type: 'ephemeral' };
+  }>;
+  headers: Record<string, string>;
+}
+
 export interface LlmProviderConfig {
   provider: LlmProvider;
   model: string;
@@ -35,6 +115,7 @@ export interface LlmProviderConfig {
   baseUrl?: string;
   temperature?: number;
   maxTokens?: number;
+  promptCacheKey?: string;
 }
 
 export interface PersonaConfig {
@@ -73,6 +154,7 @@ export interface SafeTelemetry {
   activeMemoryCount: number;
   revocationEpoch: number;
   somaticTrend?: SomaticTrend;
+  tokenUsage?: TokenUsageInput;
   d4Redacted: true;
 }
 
@@ -99,6 +181,8 @@ export interface ProxyTurnRequest {
   llm: LlmProviderConfig;
   rewardSignal?: number;
   outcomeTags?: string[];
+  directEval?: boolean;
+  promptCacheKey?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -106,6 +190,8 @@ export interface PrepareTurnRequest {
   userInput: string;
   rewardSignal?: number;
   outcomeTags?: string[];
+  directEval?: boolean;
+  promptCacheKey?: string;
   metadata?: Record<string, unknown>;
 }
 
@@ -140,6 +226,8 @@ export interface PrepareTurnResponse {
   kvCacheEpoch: number;
   windowStart: number;
   compressCutoff: number;
+  promptCacheKey?: string;
+  providerCacheHints?: ProviderCacheHints;
   fepThoughtLock: FepThoughtLock;
   hotAbstention: HotAbstention;
   somaticHint: string;
@@ -155,6 +243,10 @@ export interface SettleTurnRequest {
   outcomeTags?: string[];
   providerUsed?: string;
   modelUsed?: string;
+  usage?: TokenUsageInput;
+  eventTimestampIso?: string;
+  speaker?: string;
+  occurredAt?: string;
 }
 
 export interface MemoryRef {
@@ -277,6 +369,7 @@ export declare class AmeApiError extends Error {
 export interface AmeClientOptions {
   baseUrl?: string;
   apiKey?: string;
+  authMode?: AuthMode;
   fetchImpl?: typeof fetch;
   maxRetries?: number;
   retryBaseDelayMs?: number;
@@ -285,20 +378,35 @@ export interface AmeClientOptions {
 export declare class AmeClient {
   readonly baseUrl: string;
   readonly apiKey?: string;
+  readonly authMode: AuthMode;
   readonly maxRetries: number;
   readonly retryBaseDelayMs: number;
   constructor(options?: AmeClientOptions);
   health(): Promise<HealthResponse>;
-  createMind(body: CreateMindRequest): Promise<MindSummary>;
+  livez(): Promise<HealthProbeResponse>;
+  readyz(): Promise<HealthProbeResponse>;
+  getUsage(): Promise<UsageSummary>;
+  listMinds(options?: { limit?: number; offset?: number }): Promise<MindListResponse>;
+  createMind(body: CreateMindRequest, options?: RequestOptions): Promise<MindSummary>;
   getMind(mindId: string): Promise<MindSummary>;
-  turn(mindId: string, body: ProxyTurnRequest): Promise<TurnResult>;
-  prepare(mindId: string, body: PrepareTurnRequest): Promise<PrepareTurnResponse>;
-  settle(mindId: string, body: SettleTurnRequest): Promise<TurnResult>;
-  idleTick(mindId: string, body: IdleTickRequest): Promise<IdleTickResponse>;
+  deleteMind(mindId: string): Promise<DeleteMindResponse>;
+  turn(mindId: string, body: ProxyTurnRequest, options?: RequestOptions): Promise<TurnResult>;
+  prepare(mindId: string, body: PrepareTurnRequest, options?: RequestOptions): Promise<PrepareTurnResponse>;
+  settle(mindId: string, body: SettleTurnRequest, options?: RequestOptions): Promise<TurnResult>;
+  idleTick(mindId: string, body: IdleTickRequest, options?: RequestOptions): Promise<IdleTickResponse>;
   revokeMemory(mindId: string, memoryId: string): Promise<RevocationReceipt>;
   getTelemetry(mindId: string): Promise<SafeTelemetry>;
-  simulateBatch(mindId: string, payload?: SimulateBatchRequest): Promise<SimulateBatchResponse>;
+  simulateBatch(
+    mindId: string,
+    payload?: SimulateBatchRequest,
+    options?: RequestOptions
+  ): Promise<SimulateBatchResponse>;
 }
+
+export declare function applyCacheHints(
+  prep: PrepareTurnResponse,
+  provider: LlmProvider | string
+): ApplyCacheHintsResult;
 
 export interface LlmAdapterOptions extends LlmProviderConfig {
   fetchImpl?: typeof fetch;
@@ -308,6 +416,7 @@ export interface LlmGenerationResult {
   text: string;
   providerUsed: string;
   modelUsed: string;
+  usage?: TokenUsageInput;
   raw?: unknown;
 }
 
@@ -324,7 +433,17 @@ export interface LocalLlmAdapterLike {
   model?: string;
   generate(
     prep: PrepareTurnResponse
-  ): Promise<string | { text?: string; rawReply?: string; content?: string; providerUsed?: string; modelUsed?: string }>;
+  ): Promise<
+    | string
+    | {
+        text?: string;
+        rawReply?: string;
+        content?: string;
+        providerUsed?: string;
+        modelUsed?: string;
+        usage?: TokenUsageInput;
+      }
+  >;
 }
 
 export interface RunTurnWithLocalLlmOptions {
@@ -332,7 +451,9 @@ export interface RunTurnWithLocalLlmOptions {
   adapter: LocalLlmAdapterLike;
   rewardSignal?: number;
   outcomeTags?: string[];
+  directEval?: boolean;
   metadata?: Record<string, unknown>;
+  idempotencyKey?: string;
 }
 
 export declare function runTurnWithLocalLlm(

@@ -162,14 +162,17 @@ function timingSafeMatch(expected, actual) {
   return crypto.timingSafeEqual(a, b);
 }
 
-function sendJson(res, status, payload) {
+const SANDBOX_VERSION = '4.5.1';
+
+function sendJson(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body, 'utf8'),
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    ...extraHeaders,
   });
   res.end(body);
 }
@@ -303,7 +306,7 @@ function buildSafeTelemetry(mind) {
     somaticTrend = 'positive_reinforcement';
   }
 
-  return {
+  const telemetry = {
     affectiveBand,
     fepMode: mind.fepMode,
     freeEnergy: round4(mind.freeEnergy),
@@ -315,6 +318,19 @@ function buildSafeTelemetry(mind) {
     somaticTrend,
     d4Redacted: true,
   };
+  if (
+    mind.usageStats &&
+    (mind.usageStats.promptTokens > 0 ||
+      mind.usageStats.completionTokens > 0 ||
+      mind.usageStats.cachedTokens > 0)
+  ) {
+    telemetry.tokenUsage = {
+      promptTokens: Number(mind.usageStats.promptTokens || 0),
+      completionTokens: Number(mind.usageStats.completionTokens || 0),
+      cachedTokens: Number(mind.usageStats.cachedTokens || 0),
+    };
+  }
+  return telemetry;
 }
 
 function buildMindSummary(mind) {
@@ -352,7 +368,10 @@ function retrieveActiveMemories(mind, userInput, limit = 5) {
     .map((item) => item.mem);
 }
 
-function prepareMindTurn(mind, { userInput, rewardSignal, outcomeTags = [], metadata = {} }) {
+function prepareMindTurn(
+  mind,
+  { userInput, rewardSignal, outcomeTags = [], metadata = {}, promptCacheKey }
+) {
   const tags = Array.isArray(outcomeTags) ? outcomeTags.map((t) => String(t).toLowerCase()) : [];
   const hasNegativeTag = tags.some((t) => NEGATIVE_OUTCOME_TAGS.has(t));
   const hasPositiveTag = tags.some((t) => POSITIVE_OUTCOME_TAGS.has(t));
@@ -514,6 +533,23 @@ function prepareMindTurn(mind, { userInput, rewardSignal, outcomeTags = [], meta
     createdAt: Date.now(),
   });
 
+  const resolvedPromptCacheKey =
+    typeof promptCacheKey === 'string' && promptCacheKey.trim()
+      ? promptCacheKey.trim()
+      : `ame:${mind.mindId}:ep${mind.kvCacheEpoch}`;
+
+  const providerCacheHints = {
+    promptCacheKey: resolvedPromptCacheKey,
+    staticPrefixHash: systemPrefixHash,
+    openai: { prompt_cache_key: resolvedPromptCacheKey },
+    anthropic: { cache_control: { type: 'ephemeral' } },
+    gemini: {
+      cachedContentHint: resolvedPromptCacheKey,
+      systemInstructionHash: systemPrefixHash,
+    },
+    deepseek: { prefixCacheKey: resolvedPromptCacheKey },
+  };
+
   return {
     turnTicketId,
     mindId: mind.mindId,
@@ -523,6 +559,8 @@ function prepareMindTurn(mind, { userInput, rewardSignal, outcomeTags = [], meta
     kvCacheEpoch: mind.kvCacheEpoch,
     windowStart,
     compressCutoff,
+    promptCacheKey: resolvedPromptCacheKey,
+    providerCacheHints,
     fepThoughtLock,
     hotAbstention,
     somaticHint,
@@ -750,7 +788,15 @@ function enforceMemoryRetentionBound(mind) {
 
 function settleMindTurn(
   mind,
-  { turnTicketId, rawReply, rewardSignal, outcomeTags = [], providerUsed = 'mock', modelUsed = 'ame-sandbox-sim' }
+  {
+    turnTicketId,
+    rawReply,
+    rewardSignal,
+    outcomeTags = [],
+    providerUsed = 'mock',
+    modelUsed = 'ame-sandbox-sim',
+    usage,
+  }
 ) {
   const ticket = mind.pendingTickets.get(turnTicketId);
   if (!ticket) {
@@ -870,6 +916,18 @@ function settleMindTurn(
   mind.lastSystemPrefixHash = ticket.systemPrefixHash;
   mind.lastKvEpoch = ticket.kvCacheEpoch;
   mind.lastEstimatedPrefixCachePct = cachedRatioPct;
+
+  if (usage && typeof usage === 'object') {
+    if (!mind.usageStats) {
+      mind.usageStats = { promptTokens: 0, completionTokens: 0, cachedTokens: 0 };
+    }
+    const pTok = Number(usage.promptTokens ?? usage.prompt_tokens ?? 0);
+    const cTok = Number(usage.completionTokens ?? usage.completion_tokens ?? 0);
+    const kTok = Number(usage.cachedTokens ?? usage.cached_tokens ?? 0);
+    if (Number.isFinite(pTok) && pTok >= 0) mind.usageStats.promptTokens += Math.floor(pTok);
+    if (Number.isFinite(cTok) && cTok >= 0) mind.usageStats.completionTokens += Math.floor(cTok);
+    if (Number.isFinite(kTok) && kTok >= 0) mind.usageStats.cachedTokens += Math.floor(kTok);
+  }
 
   const telemetry = buildSafeTelemetry(mind);
   const domainOutput = buildDomainOutput(mind, ticket, cleanReply, parsedJson, telemetry);
@@ -1666,6 +1724,24 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
   const readyPromise =
     initialLoad && typeof initialLoad.then === 'function' ? initialLoad : Promise.resolve(initialLoad);
 
+  const idempotencyCache = new Map();
+  const RATE_LIMIT_MAX = 1800;
+  let rateWindowStart = Date.now();
+  let rateCount = 0;
+
+  function nextRateHeaders() {
+    const now = Date.now();
+    if (now - rateWindowStart >= 60_000) {
+      rateWindowStart = now;
+      rateCount = 0;
+    }
+    rateCount += 1;
+    return {
+      'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
+      'X-RateLimit-Remaining': String(Math.max(0, RATE_LIMIT_MAX - rateCount)),
+    };
+  }
+
   const server = http.createServer(async (req, res) => {
     try {
       await readyPromise;
@@ -1673,7 +1749,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       if (req.method === 'OPTIONS') {
         res.writeHead(204, {
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key',
+          'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key',
           'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
         });
         res.end();
@@ -1690,12 +1766,12 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         return;
       }
 
-      // GET /v1/health is always unauthenticated per spec/openapi.yaml (security: [])
+      // Public unauthenticated health & probe endpoints per spec/openapi.yaml (security: [])
       if (method === 'GET' && pathname === '/v1/health') {
         sendJson(res, 200, {
           ok: true,
           service: 'ame-sandbox-server',
-          version: '1.0.0',
+          version: SANDBOX_VERSION,
           mode: 'sandbox-contract',
           storageMode: storage.mode,
           domains: ['game_npc', 'companion_chat', 'counseling_coach', 'custom'],
@@ -1705,25 +1781,117 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         return;
       }
 
-      // API Key guard when apiKey is configured
+      if (method === 'GET' && pathname === '/v1/livez') {
+        sendJson(res, 200, {
+          ok: true,
+          status: 'alive',
+          service: 'ame-sandbox-server',
+          version: SANDBOX_VERSION,
+        });
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/v1/readyz') {
+        sendJson(res, 200, {
+          ok: true,
+          status: 'ready',
+          service: 'ame-sandbox-server',
+          version: SANDBOX_VERSION,
+          storageMode: storage.mode,
+        });
+        return;
+      }
+
+      // API Key guard when apiKey is configured (supports X-AME-API-Key and Authorization: Bearer)
       if (apiKey) {
-        const provided = req.headers['x-ame-api-key'];
-        const headerVal = Array.isArray(provided) ? provided[0] : provided;
+        const rawXKey = req.headers['x-ame-api-key'];
+        const xKeyVal = Array.isArray(rawXKey) ? rawXKey[0] : rawXKey;
+        const rawAuth = req.headers.authorization;
+        const authStr = Array.isArray(rawAuth) ? rawAuth[0] : rawAuth;
+        const bearerMatch =
+          typeof authStr === 'string' ? authStr.match(/^Bearer\s+(.+)$/i) : null;
+        const headerVal = xKeyVal || (bearerMatch ? bearerMatch[1].trim() : '');
         if (!timingSafeMatch(apiKey, headerVal)) {
           sendJson(res, 401, {
             error: 'UNAUTHORIZED',
             code: 'UNAUTHORIZED',
-            message: 'Missing or invalid X-AME-API-Key header',
+            message: 'Missing or invalid X-AME-API-Key or Bearer token',
           });
           return;
         }
       }
 
-      // GET /v1/minds (D4-safe list of Minds for console discovery across restarts)
+      const rateHeaders = nextRateHeaders();
+      const rawIdemKey = req.headers['idempotency-key'];
+      const idempotencyKey =
+        method === 'POST' && typeof rawIdemKey === 'string' && rawIdemKey.trim()
+          ? `${method}:${pathname}:${rawIdemKey.trim()}`
+          : null;
+
+      if (idempotencyKey && idempotencyCache.has(idempotencyKey)) {
+        const cached = idempotencyCache.get(idempotencyKey);
+        sendJson(res, cached.status, cached.payload, {
+          ...rateHeaders,
+          'X-Idempotency-Replayed': 'true',
+        });
+        return;
+      }
+
+      const respondJson = (status, payload) => {
+        if (idempotencyKey && status >= 200 && status < 300) {
+          if (idempotencyCache.size >= 512) {
+            const firstKey = idempotencyCache.keys().next().value;
+            idempotencyCache.delete(firstKey);
+          }
+          idempotencyCache.set(idempotencyKey, { status, payload });
+        }
+        sendJson(res, status, payload, rateHeaders);
+      };
+
+      // GET /v1/usage
+      if (method === 'GET' && pathname === '/v1/usage') {
+        const allMinds = await storage.listMinds();
+        let totalTurns = 0;
+        let totalPromptTokens = 0;
+        let totalCompletionTokens = 0;
+        let totalCachedTokens = 0;
+        for (const m of allMinds) {
+          totalTurns += Number(m.turnCount || 0);
+          totalPromptTokens += Number(m.usageStats?.promptTokens || 0);
+          totalCompletionTokens += Number(m.usageStats?.completionTokens || 0);
+          totalCachedTokens += Number(m.usageStats?.cachedTokens || 0);
+        }
+        const estimatedCacheSavingsPct =
+          totalPromptTokens > 0 ? round2((totalCachedTokens / totalPromptTokens) * 100) : 0;
+        respondJson(200, {
+          totalMinds: allMinds.length,
+          totalTurns,
+          totalPromptTokens,
+          totalCompletionTokens,
+          totalCachedTokens,
+          estimatedCacheSavingsPct,
+          rateLimit: {
+            limit: RATE_LIMIT_MAX,
+            remaining: Number(rateHeaders['X-RateLimit-Remaining']),
+            windowSeconds: 60,
+          },
+        });
+        return;
+      }
+
+      // GET /v1/minds (D4-safe paginated list of Minds)
       if (method === 'GET' && pathname === '/v1/minds') {
         const allMinds = await storage.listMinds();
-        sendJson(res, 200, {
-          minds: allMinds.map(buildMindSummary),
+        const rawLimit = url.searchParams.get('limit');
+        const rawOffset = url.searchParams.get('offset');
+        const limit = rawLimit !== null ? clamp(Math.floor(Number(rawLimit) || 50), 1, 200) : allMinds.length || 50;
+        const offset = rawOffset !== null ? Math.max(0, Math.floor(Number(rawOffset) || 0)) : 0;
+        const sliced = allMinds.slice(offset, offset + limit);
+        respondJson(200, {
+          minds: sliced.map(buildMindSummary),
+          total: allMinds.length,
+          limit,
+          offset,
         });
         return;
       }
@@ -1780,6 +1948,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           lastSystemPrefixHash: null,
           lastKvEpoch: 0,
           lastEstimatedPrefixCachePct: 0,
+          usageStats: { promptTokens: 0, completionTokens: 0, cachedTokens: 0 },
           memories: [],
           history: [],
           pendingTickets: new Map(),
@@ -1801,7 +1970,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           }
         }
         await storage.saveMind(mind);
-        sendJson(res, 201, buildMindSummary(mind));
+        respondJson(201, buildMindSummary(mind));
         return;
       }
 
@@ -1830,13 +1999,29 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // GET /v1/minds/:id
       if (method === 'GET' && subPath === '') {
-        sendJson(res, 200, buildMindSummary(mind));
+        respondJson(200, buildMindSummary(mind));
+        return;
+      }
+
+      // DELETE /v1/minds/:id
+      if (method === 'DELETE' && subPath === '') {
+        const deleted =
+          typeof storage.deleteMind === 'function' ? await storage.deleteMind(mindId) : false;
+        if (!deleted) {
+          respondJson(404, {
+            error: 'MIND_NOT_FOUND',
+            code: 'MIND_NOT_FOUND',
+            message: `Mind "${mindId}" not found`,
+          });
+          return;
+        }
+        respondJson(200, { deleted: true, mindId });
         return;
       }
 
       // GET /v1/minds/:id/telemetry
       if (method === 'GET' && subPath === 'telemetry') {
-        sendJson(res, 200, buildSafeTelemetry(mind));
+        respondJson(200, buildSafeTelemetry(mind));
         return;
       }
 
@@ -1850,7 +2035,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           tags: m.tags || [],
           createdAt: m.createdAt,
         }));
-        sendJson(res, 200, {
+        respondJson(200, {
           mindId: mind.mindId,
           revocationEpoch: mind.revocationEpoch,
           memories: activeMemories,
@@ -1862,7 +2047,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       if (method === 'POST' && subPath === 'prepare') {
         const body = await readJsonBody(req);
         if (typeof body?.userInput !== 'string') {
-          sendJson(res, 400, {
+          respondJson(400, {
             error: 'INVALID_REQUEST',
             code: 'INVALID_REQUEST',
             message: 'userInput string is required',
@@ -1871,7 +2056,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         }
         const prep = prepareMindTurn(mind, body);
         await storage.saveMind(mind);
-        sendJson(res, 200, prep);
+        respondJson(200, prep);
         return;
       }
 
@@ -1879,7 +2064,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       if (method === 'POST' && subPath === 'settle') {
         const body = await readJsonBody(req);
         if (!body?.turnTicketId || typeof body?.rawReply !== 'string') {
-          sendJson(res, 400, {
+          respondJson(400, {
             error: 'INVALID_REQUEST',
             code: 'INVALID_REQUEST',
             message: 'turnTicketId and rawReply are required',
@@ -1888,7 +2073,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         }
         const result = settleMindTurn(mind, body);
         await storage.saveMind(mind);
-        sendJson(res, 200, result);
+        respondJson(200, result);
         return;
       }
 
@@ -1896,7 +2081,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       if (method === 'POST' && subPath === 'turn') {
         const body = await readJsonBody(req);
         if (typeof body?.userInput !== 'string' || !body?.llm?.provider || !body?.llm?.model) {
-          sendJson(res, 400, {
+          respondJson(400, {
             error: 'INVALID_REQUEST',
             code: 'INVALID_REQUEST',
             message: 'userInput, llm.provider, and llm.model are required',
@@ -1909,6 +2094,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           rewardSignal: body.rewardSignal,
           outcomeTags: body.outcomeTags,
           metadata: body.metadata,
+          promptCacheKey: body.promptCacheKey,
         });
 
         const llm = body.llm;
@@ -1935,7 +2121,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           modelUsed: llm.model,
         });
         await storage.saveMind(mind);
-        sendJson(res, 200, result);
+        respondJson(200, result);
         return;
       }
 
@@ -2014,7 +2200,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
         await storage.saveMind(mind);
 
-        sendJson(res, 200, {
+        respondJson(200, {
           mindId: mind.mindId,
           elapsedHours,
           homeostasisBefore,
@@ -2102,7 +2288,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           seed,
           compareArms,
         });
-        sendJson(res, 200, batchResult);
+        respondJson(200, batchResult);
         return;
       }
 
@@ -2112,7 +2298,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         const memoryId = decodeURIComponent(memMatch[1]);
         const purged = purgeMemoryAtomically(mind, memoryId);
         if (!purged) {
-          sendJson(res, 404, {
+          respondJson(404, {
             error: 'MEMORY_NOT_FOUND',
             code: 'MEMORY_NOT_FOUND',
             message: `Memory "${memoryId}" not found for mind "${mindId}"`,
@@ -2124,7 +2310,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           excludedDerivativeIds: purged.excludedDerivativeIds,
           revokedAt: new Date().toISOString(),
         });
-        sendJson(res, 200, purged.receipt);
+        respondJson(200, purged.receipt);
         return;
       }
 

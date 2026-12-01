@@ -149,6 +149,80 @@ def _combine_system_and_non_system_messages(
     return "\n\n".join(system_parts), chat_messages
 
 
+def apply_cache_hints(prepared: Mapping[str, Any], provider: str) -> dict[str, Any]:
+    """Map PrepareTurnResponse.providerCacheHints & promptCacheKey to provider KV cache params."""
+    hints = prepared.get("providerCacheHints") or {}
+    mind_id = prepared.get("mindId")
+    kv_epoch = prepared.get("kvCacheEpoch", 1)
+    prompt_cache_key = (
+        hints.get("promptCacheKey")
+        or prepared.get("promptCacheKey")
+        or (f"ame:{mind_id}:ep{kv_epoch}" if mind_id else None)
+    )
+    static_prefix_hash = hints.get("staticPrefixHash")
+    canonical = normalize_provider(provider)
+
+    body_patch: dict[str, Any] = {}
+    headers: dict[str, str] = {}
+    system_blocks: list[dict[str, Any]] | None = None
+
+    if canonical == "anthropic":
+        system_text, _ = _combine_system_and_non_system_messages(prepared)
+        ant_hints = hints.get("anthropic") or {}
+        cache_control = ant_hints.get("cache_control") or {"type": "ephemeral"}
+        if system_text:
+            system_blocks = [{"type": "text", "text": system_text, "cache_control": cache_control}]
+    elif canonical == "gemini":
+        gem_hints = hints.get("gemini") or {}
+        if gem_hints.get("cachedContent"):
+            body_patch["cachedContent"] = gem_hints["cachedContent"]
+    elif canonical in _OPENAI_COMPAT_PROVIDERS:
+        oai_key = (
+            (hints.get("openai") or {}).get("prompt_cache_key")
+            or (hints.get("deepseek") or {}).get("prefixCacheKey")
+            or prompt_cache_key
+        )
+        if oai_key:
+            body_patch["prompt_cache_key"] = oai_key
+
+    return {
+        "provider": canonical,
+        "prompt_cache_key": prompt_cache_key,
+        "static_prefix_hash": static_prefix_hash,
+        "body_patch": body_patch,
+        "system_blocks": system_blocks,
+        "headers": headers,
+    }
+
+
+def _extract_usage_metrics(provider: str, data: Mapping[str, Any]) -> dict[str, int] | None:
+    if not isinstance(data, Mapping):
+        return None
+    if provider == "anthropic" and isinstance(data.get("usage"), Mapping):
+        u = data["usage"]
+        p = int(u.get("input_tokens") or 0)
+        c = int(u.get("output_tokens") or 0)
+        k = int(u.get("cache_read_input_tokens") or 0)
+        if p or c or k:
+            return {"promptTokens": p, "completionTokens": c, "cachedTokens": k}
+    if provider == "gemini" and isinstance(data.get("usageMetadata"), Mapping):
+        u = data["usageMetadata"]
+        p = int(u.get("promptTokenCount") or 0)
+        c = int(u.get("candidatesTokenCount") or 0)
+        k = int(u.get("cachedContentTokenCount") or 0)
+        if p or c or k:
+            return {"promptTokens": p, "completionTokens": c, "cachedTokens": k}
+    if isinstance(data.get("usage"), Mapping):
+        u = data["usage"]
+        p = int(u.get("prompt_tokens") or 0)
+        c = int(u.get("completion_tokens") or 0)
+        details = u.get("prompt_tokens_details") if isinstance(u.get("prompt_tokens_details"), Mapping) else {}
+        k = int(details.get("cached_tokens") or u.get("prompt_cache_hit_tokens") or 0)
+        if p or c or k:
+            return {"promptTokens": p, "completionTokens": c, "cachedTokens": k}
+    return None
+
+
 class LlmAdapter:
     """Base interface for hot-swappable Mode B LLM adapters."""
 
@@ -164,6 +238,7 @@ class LlmAdapter:
         self.model = str(model)
         self.temperature = float(temperature) if temperature is not None else None
         self.max_tokens = int(max_tokens) if max_tokens is not None else None
+        self.last_usage: dict[str, int] | None = None
 
     def _resolve_sampling(self, prepared: Mapping[str, Any]) -> tuple[float | None, int | None]:
         hints = prepared.get("samplingHints") or {}
@@ -304,6 +379,10 @@ class OpenAiCompatibleAdapter(LlmAdapter):
             payload["max_tokens"] = max_toks
 
         headers = dict(self.extra_headers)
+        if prepared.get("providerCacheHints") or prepared.get("promptCacheKey"):
+            cache_hints = apply_cache_hints(prepared, self.provider)
+            payload.update(cache_hints["body_patch"])
+            headers.update(cache_hints["headers"])
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
@@ -314,6 +393,7 @@ class OpenAiCompatibleAdapter(LlmAdapter):
             payload,
             self.timeout,
         )
+        self.last_usage = _extract_usage_metrics(self.provider, data)
         choices = data.get("choices") or []
         if not choices or not isinstance(choices, list):
             raise ValueError(f"Unexpected {self.provider} response without choices: {data!r}")
@@ -384,15 +464,22 @@ class AnthropicAdapter(LlmAdapter):
             "max_tokens": max_toks if max_toks is not None else 1024,
             "messages": chat_messages,
         }
-        if system_text:
-            payload["system"] = system_text
-        if temp is not None:
-            payload["temperature"] = temp
-
         headers = {
             "anthropic-version": self.ANTHROPIC_VERSION,
             **self.extra_headers,
         }
+        if prepared.get("providerCacheHints") or prepared.get("promptCacheKey"):
+            cache_hints = apply_cache_hints(prepared, "anthropic")
+            if cache_hints["system_blocks"]:
+                payload["system"] = cache_hints["system_blocks"]
+            elif system_text:
+                payload["system"] = system_text
+            headers.update(cache_hints["headers"])
+        elif system_text:
+            payload["system"] = system_text
+        if temp is not None:
+            payload["temperature"] = temp
+
         if self.api_key:
             headers["x-api-key"] = self.api_key
 
@@ -403,6 +490,7 @@ class AnthropicAdapter(LlmAdapter):
             payload,
             self.timeout,
         )
+        self.last_usage = _extract_usage_metrics("anthropic", data)
         content = data.get("content")
         if isinstance(content, str):
             return content
@@ -479,6 +567,10 @@ class GeminiAdapter(LlmAdapter):
             payload["generationConfig"] = generation_config
 
         headers = dict(self.extra_headers)
+        if prepared.get("providerCacheHints") or prepared.get("promptCacheKey"):
+            cache_hints = apply_cache_hints(prepared, "gemini")
+            payload.update(cache_hints["body_patch"])
+            headers.update(cache_hints["headers"])
         if self.api_key:
             headers["x-goog-api-key"] = self.api_key
 
@@ -489,6 +581,7 @@ class GeminiAdapter(LlmAdapter):
             payload,
             self.timeout,
         )
+        self.last_usage = _extract_usage_metrics("gemini", data)
         candidates = data.get("candidates") or []
         if not candidates or not isinstance(candidates, list):
             raise ValueError(f"Unexpected gemini response without candidates: {data!r}")
@@ -576,16 +669,21 @@ def run_turn_with_local_llm(
     *,
     reward_signal: float | None = None,
     outcome_tags: Sequence[str] | None = None,
+    direct_eval: bool | None = None,
     metadata: Mapping[str, Any] | None = None,
+    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     """Execute Mode B locally: prepare() -> local adapter.generate() -> settle()."""
     tags_list = [str(tag) for tag in outcome_tags] if outcome_tags is not None else None
+    adapter.last_usage = None
     prepared = client.prepare(
         mind_id,
         user_input=user_input,
         reward_signal=reward_signal,
         outcome_tags=tags_list,
+        direct_eval=direct_eval,
         metadata=metadata,
+        idempotency_key=f"{idempotency_key}:prepare" if idempotency_key else None,
     )
     raw_reply = adapter.generate(prepared)
     return client.settle(
@@ -596,4 +694,6 @@ def run_turn_with_local_llm(
         outcome_tags=tags_list,
         provider_used=adapter.provider,
         model_used=adapter.model,
+        usage=getattr(adapter, "last_usage", None),
+        idempotency_key=f"{idempotency_key}:settle" if idempotency_key else None,
     )

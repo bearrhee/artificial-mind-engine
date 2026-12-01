@@ -223,7 +223,7 @@ def ensure_collection(api: HfApi, org: str) -> None:
         (f"{org}/ame-sandbox-live", "space", "Interactive OpenAPI 3.1 contract sandbox (D2/D3/D4, HOT, FEP Lock — zero API key)"),
         (f"{org}/ame-benchmarks", "space", "Interactive charts: AME v4.5.0 5-LLM (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00%), LongMemEval-S & EQ-Bench 3"),
         (f"{org}/cogeval-v1", "dataset", "Self-authored EN probes: D1 counterfactual, HOT abstention, FEP Lock, IGT-Conv, D2/D3/D4"),
-        (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 traces + v4.5.0 22p paper (5-LLM 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00%, CogEval & LongMemEval-S)"),
+        (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 traces + v4.5.2 26p paper (5-LLM 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00%, CogEval & LongMemEval-S)"),
         ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone reaching 100% Track 3 D1, 78.26% Track 2 Humanness, 95.00% 5,000T Recall & 75.66% Confirm-304 with AME"),
         ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70 Stratified EN)"),
     ]

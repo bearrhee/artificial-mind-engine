@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-label="AME Enterprise Cost Savings (2031E Base) and 5-Year Standalone B2B Revenue Forecast">
+  <defs>
+    <linearGradient id="grad-llm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#0891b2" />
+    </linearGradient>
+    <linearGradient id="grad-rd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="grad-rev" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-netsav" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+  <rect x="1" y="1" width="1118" height="488" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+  <text x="30" y="34" font-size="18" font-weight="750" fill="#0f172a" letter-spacing="-0.2">Enterprise Cost Savings (3.5x–4.5x Net ROI) &amp; 5-Year Standalone B2B Forecast [Model Assumption]</text>
+  <text x="30" y="55" font-size="11.6" font-weight="450" fill="#475569">Standalone B2B SaaS / Zero-Key VPC (B2C excluded) · Base Case: $45.77M 5Y Cum. Revenue · $174.56M 5Y Customer Net Savings · 91.2% GM</text>
+  <rect x="912" y="20" width="182" height="24" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1" />
+  <text x="1003" y="36" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1d4ed8">MODEL ASSUMPTION · BASE</text>
+  <rect x="26" y="72" width="540" height="352" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1" />
+  <text x="42" y="96" font-size="13.5" font-weight="750" fill="#0f172a">A. 2031E Per-Account Annual Savings vs. ACV ($K/yr)</text>
+  <text x="42" y="113" font-size="10.5" fill="#64748b">Gross Savings = LLM Inference Saved + Engineering R&amp;D Saved · Net ROI = (Gross − ACV) / ACV</text>
+  <line x1="186.0" y1="126" x2="186.0" y2="386" stroke="#e2e8f0" stroke-width="1" />
+  <text x="186.0" y="401" text-anchor="middle" font-size="9.8" fill="#64748b" class="tabular">$0K</text>
+  <line x1="243.5" y1="126" x2="243.5" y2="386" stroke="#e2e8f0" stroke-width="1" />
+  <text x="243.5" y="401" text-anchor="middle" font-size="9.8" fill="#64748b" class="tabular">$250K</text>
+  <line x1="301.0" y1="126" x2="301.0" y2="386" stroke="#e2e8f0" stroke-width="1" />
+  <text x="301.0" y="401" text-anchor="middle" font-size="9.8" fill="#64748b" class="tabular">$500K</text>
+  <line x1="358.5" y1="126" x2="358.5" y2="386" stroke="#e2e8f0" stroke-width="1" />
+  <text x="358.5" y="401" text-anchor="middle" font-size="9.8" fill="#64748b" class="tabular">$750K</text>
+  <line x1="416.0" y1="126" x2="416.0" y2="386" stroke="#e2e8f0" stroke-width="1" />
+  <text x="416.0" y="401" text-anchor="middle" font-size="9.8" fill="#64748b" class="tabular">$1000K</text>
+  <text x="178" y="147" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">AI Companion &amp; Ent.</text>
+  <text x="178" y="161" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">82 accts · $5.74M</text>
+  <rect x="186.0" y="136" width="67.6" height="15" rx="3" fill="url(#grad-llm)" />
+  <rect x="253.6" y="136" width="20.9" height="15" rx="3" fill="url(#grad-rd)" />
+  <rect x="186.0" y="154" width="16.1" height="10" rx="2.5" fill="#94a3b8" />
+  <text x="282.6" y="147" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$315.0K net</text>
+  <text x="282.6" y="161" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">4.5x ROI · $70K ACV</text>
+  <text x="178" y="197" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Game NPCs &amp; Worlds</text>
+  <text x="178" y="211" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">40 accts · $3.80M</text>
+  <rect x="186.0" y="186" width="69.9" height="15" rx="3" fill="url(#grad-llm)" />
+  <rect x="255.9" y="186" width="35.0" height="15" rx="3" fill="url(#grad-rd)" />
+  <rect x="186.0" y="204" width="21.9" height="10" rx="2.5" fill="#94a3b8" />
+  <text x="298.9" y="197" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$361.0K net</text>
+  <text x="298.9" y="211" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">3.8x ROI · $95K ACV</text>
+  <text x="178" y="247" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Voice Robotics (+TTS)</text>
+  <text x="178" y="261" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">24 accts · $4.56M</text>
+  <rect x="186.0" y="236" width="113.6" height="15" rx="3" fill="url(#grad-llm)" />
+  <rect x="299.6" y="236" width="83.0" height="15" rx="3" fill="url(#grad-rd)" />
+  <rect x="186.0" y="254" width="43.7" height="10" rx="2.5" fill="#94a3b8" />
+  <text x="390.6" y="247" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$665.0K net</text>
+  <text x="390.6" y="261" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">3.5x ROI · $190K ACV</text>
+  <text x="178" y="297" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Digital Health (HIPAA)</text>
+  <text x="178" y="311" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">22 accts · $3.85M</text>
+  <rect x="186.0" y="286" width="84.5" height="15" rx="3" fill="url(#grad-llm)" />
+  <rect x="270.5" y="286" width="96.6" height="15" rx="3" fill="url(#grad-rd)" />
+  <rect x="186.0" y="304" width="40.2" height="10" rx="2.5" fill="#94a3b8" />
+  <text x="375.1" y="297" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$612.5K net</text>
+  <text x="375.1" y="311" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">3.5x ROI · $175K ACV</text>
+  <text x="178" y="347" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Enterprise Zero-Key VPC</text>
+  <text x="178" y="361" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">38 accts · $7.98M</text>
+  <rect x="186.0" y="336" width="115.9" height="15" rx="3" fill="url(#grad-llm)" />
+  <rect x="301.9" y="336" width="106.3" height="15" rx="3" fill="url(#grad-rd)" />
+  <rect x="186.0" y="354" width="48.3" height="10" rx="2.5" fill="#94a3b8" />
+  <text x="416.2" y="347" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$756.0K net</text>
+  <text x="416.2" y="361" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">3.6x ROI · $210K ACV</text>
+  <rect x="42" y="408" width="10" height="8" rx="2" fill="url(#grad-llm)" /><text x="56" y="416" font-size="9.8" font-weight="600" fill="#334155">LLM Inference Saved</text>
+  <rect x="174" y="408" width="10" height="8" rx="2" fill="url(#grad-rd)" /><text x="188" y="416" font-size="9.8" font-weight="600" fill="#334155">R&amp;D Eng. Saved</text>
+  <rect x="286" y="408" width="10" height="8" rx="2" fill="#94a3b8" /><text x="300" y="416" font-size="9.8" font-weight="600" fill="#334155">AME ACV Cost</text>
+  <rect x="582" y="72" width="512" height="352" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.1" />
+  <text x="598" y="96" font-size="13.5" font-weight="750" fill="#0f172a">B. 5-Year Base B2B Revenue vs. Customer Net Savings ($M/yr)</text>
+  <text x="598" y="113" font-size="10.5" fill="#64748b">2027–2031 Base Trajectory · 3.80x Blended 2031E Net ROI · 206 Enterprise Accounts</text>
+  <line x1="636" y1="360.0" x2="1074" y2="360.0" stroke="#e2e8f0" stroke-width="1" />
+  <text x="628" y="363.5" text-anchor="end" font-size="10" fill="#64748b" class="tabular">$0M</text>
+  <line x1="636" y1="311.4" x2="1074" y2="311.4" stroke="#e2e8f0" stroke-width="1" />
+  <text x="628" y="314.9" text-anchor="end" font-size="10" fill="#64748b" class="tabular">$25M</text>
+  <line x1="636" y1="262.8" x2="1074" y2="262.8" stroke="#e2e8f0" stroke-width="1" />
+  <text x="628" y="266.3" text-anchor="end" font-size="10" fill="#64748b" class="tabular">$50M</text>
+  <line x1="636" y1="214.2" x2="1074" y2="214.2" stroke="#e2e8f0" stroke-width="1" />
+  <text x="628" y="217.7" text-anchor="end" font-size="10" fill="#64748b" class="tabular">$75M</text>
+  <line x1="636" y1="165.6" x2="1074" y2="165.6" stroke="#e2e8f0" stroke-width="1" />
+  <text x="628" y="169.1" text-anchor="end" font-size="10" fill="#64748b" class="tabular">$100M</text>
+  <line x1="636" y1="360.0" x2="1074" y2="360.0" stroke="#94a3b8" stroke-width="1.2" />
+  <path d="M 654 360.0 L 654 361.0 Q 654 357.0 658 357.0 L 676 357.0 Q 680 357.0 680 361.0 L 680 360.0 Z" fill="url(#grad-rev)" />
+  <text x="667.0" y="352.0" text-anchor="middle" font-size="9.4" font-weight="750" fill="#1d4ed8" class="tabular">$0.27M</text>
+  <path d="M 688 360.0 L 688 360.0 Q 688 356.0 692 356.0 L 710 356.0 Q 714 356.0 714 360.0 L 714 360.0 Z" fill="url(#grad-netsav)" />
+  <text x="701.0" y="351.0" text-anchor="middle" font-size="9.4" font-weight="750" fill="#065f46" class="tabular">$1.06M</text>
+  <text x="684.0" y="378" text-anchor="middle" font-size="11.2" font-weight="750" fill="#0f172a">2027</text>
+  <text x="684.0" y="392" text-anchor="middle" font-size="9.3" fill="#64748b" class="tabular">11 accts</text>
+  <path d="M 738 360.0 L 738 361.0 Q 738 357.0 742 357.0 L 760 357.0 Q 764 357.0 764 361.0 L 764 360.0 Z" fill="url(#grad-rev)" />
+  <text x="751.0" y="352.0" text-anchor="middle" font-size="9.4" font-weight="750" fill="#1d4ed8" class="tabular">$1.50M</text>
+  <path d="M 772 360.0 L 772 352.7 Q 772 348.7 776 348.7 L 794 348.7 Q 798 348.7 798 352.7 L 798 360.0 Z" fill="url(#grad-netsav)" />
+  <text x="785.0" y="343.7" text-anchor="middle" font-size="9.4" font-weight="750" fill="#065f46" class="tabular">$5.81M</text>
+  <text x="768.0" y="378" text-anchor="middle" font-size="11.2" font-weight="750" fill="#0f172a">2028</text>
+  <text x="768.0" y="392" text-anchor="middle" font-size="9.3" fill="#64748b" class="tabular">34 accts</text>
+  <path d="M 822 360.0 L 822 353.9 Q 822 349.9 826 349.9 L 844 349.9 Q 848 349.9 848 353.9 L 848 360.0 Z" fill="url(#grad-rev)" />
+  <text x="835.0" y="344.9" text-anchor="middle" font-size="9.4" font-weight="750" fill="#1d4ed8" class="tabular">$5.17M</text>
+  <path d="M 856 360.0 L 856 325.2 Q 856 321.2 860 321.2 L 878 321.2 Q 882 321.2 882 325.2 L 882 360.0 Z" fill="url(#grad-netsav)" />
+  <text x="869.0" y="316.2" text-anchor="middle" font-size="9.4" font-weight="750" fill="#065f46" class="tabular">$19.95M</text>
+  <text x="852.0" y="378" text-anchor="middle" font-size="11.2" font-weight="750" fill="#0f172a">2029</text>
+  <text x="852.0" y="392" text-anchor="middle" font-size="9.3" fill="#64748b" class="tabular">74 accts</text>
+  <path d="M 906 360.0 L 906 338.9 Q 906 334.9 910 334.9 L 928 334.9 Q 932 334.9 932 338.9 L 932 360.0 Z" fill="url(#grad-rev)" />
+  <text x="919.0" y="329.9" text-anchor="middle" font-size="9.4" font-weight="750" fill="#1d4ed8" class="tabular">$12.90M</text>
+  <path d="M 940 360.0 L 940 268.1 Q 940 264.1 944 264.1 L 962 264.1 Q 966 264.1 966 268.1 L 966 360.0 Z" fill="url(#grad-netsav)" />
+  <text x="953.0" y="259.1" text-anchor="middle" font-size="9.4" font-weight="750" fill="#065f46" class="tabular">$49.31M</text>
+  <text x="936.0" y="378" text-anchor="middle" font-size="11.2" font-weight="750" fill="#0f172a">2030</text>
+  <text x="936.0" y="392" text-anchor="middle" font-size="9.3" fill="#64748b" class="tabular">133 accts</text>
+  <path d="M 990 360.0 L 990 313.6 Q 990 309.6 994 309.6 L 1012 309.6 Q 1016 309.6 1016 313.6 L 1016 360.0 Z" fill="url(#grad-rev)" />
+  <text x="1003.0" y="304.6" text-anchor="middle" font-size="9.4" font-weight="750" fill="#1d4ed8" class="tabular">$25.93M</text>
+  <path d="M 1024 360.0 L 1024 172.6 Q 1024 168.6 1028 168.6 L 1046 168.6 Q 1050 168.6 1050 172.6 L 1050 360.0 Z" fill="url(#grad-netsav)" />
+  <text x="1037.0" y="163.6" text-anchor="middle" font-size="9.4" font-weight="750" fill="#065f46" class="tabular">$98.43M</text>
+  <text x="1020.0" y="378" text-anchor="middle" font-size="11.2" font-weight="750" fill="#0f172a">2031</text>
+  <text x="1020.0" y="392" text-anchor="middle" font-size="9.3" fill="#64748b" class="tabular">206 accts</text>
+  <rect x="646" y="408" width="10" height="8" rx="2" fill="url(#grad-rev)" /><text x="660" y="416" font-size="9.6" font-weight="700" fill="#1d4ed8">AME B2B Revenue ($45.77M 5Y Cum.)</text>
+  <rect x="868" y="408" width="10" height="8" rx="2" fill="url(#grad-netsav)" /><text x="882" y="416" font-size="9.6" font-weight="700" fill="#065f46">Customer Net Savings ($174.56M 5Y)</text>
+  <rect x="26" y="436" width="1068" height="38" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="42" y="459" font-size="10.6" font-weight="750" fill="#334155">5Y Scenarios [Model Assumption]:</text>
+  <text x="234" y="459" font-size="10.3" font-weight="600" fill="#475569" class="tabular">Conservative: $13.25M Rev ($7.29M 2031E · 94 accts · 91.0% GM · $51.00M Net · 3.83x)</text>
+  <text x="708" y="459" font-size="10.3" font-weight="750" fill="#065f46" class="tabular">Upside: $107.36M Rev ($61.27M 2031E · 347 accts · $406.57M Net · 3.77x)</text>
+</svg>

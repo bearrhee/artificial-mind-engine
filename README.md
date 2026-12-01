@@ -17,11 +17,11 @@
 [![API KV Cache](https://img.shields.io/badge/API%20KV%20Cache-85.98%25%20Prod%20%7C%2063.04%25%20OR%20Gemma-059669.svg)](./docs/benchmarks.md)
 [![1M-Turn EN](https://img.shields.io/badge/1M--Turn%20EN-0.9182%20(Drift%200.0001)-059669.svg)](./docs/benchmarks.md)
 [![Hugging Face Hub](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-artificial--mind-FFD21E.svg)](https://huggingface.co/artificial-mind)
-[![Technical Report PDF](https://img.shields.io/badge/Technical%20Report-22p%20EN%20PDF-1E3A5F.svg)](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
-[![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24707083-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24707083)
+[![Technical Report PDF](https://img.shields.io/badge/Technical%20Report-26p%20EN%20PDF-1E3A5F.svg)](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
+[![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24712522-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24712522)
 [![alphaXiv Preprint](https://img.shields.io/badge/alphaXiv-2611.stateful--cognition-0f766e.svg)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 
-**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24707083)](https://doi.org/10.5281/zenodo.24707083) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24712522)](https://doi.org/10.5281/zenodo.24712522) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, Why It Wins & Proven Impact
 
@@ -104,6 +104,31 @@ flowchart LR
 - **Natural Proactive Wake-Up Greetings After Idle Hours (`D2`)**: When a home, eldercare, or hotel robot rests idle between interactions, `POST /v1/minds/{id}/idle-tick` computes closed-form `D2` homeostatic progression (`0..7d`, `0.000000` idempotent error) and outputs `proactiveHint` so the robot greets residents naturally upon re-approach rather than repeating stale turn state.
 - **Instant Resident Erasure on Shared Robots (`D3`)**: On shared clinic, hospitality, or eldercare robots, `DELETE /v1/minds/{id}/memories/{memoryId}` enforces triple atomic revocation across PostgreSQL, Redis epochs, and derived turn chunks (`0` D3 leaks observed in tested `0/30` probes), preventing cross-resident data carryover.
 - **On-Device Edge Privacy (`Mode B Zero-Key`)**: Via Mode B `Prepare/Settle`, a robot's onboard NPU/GPU (`vLLM` / `Ollama` + local ASR/TTS) runs inference entirely inside the device or facility perimeter without transmitting LLM API keys or private audio externally.
+
+### 1.4 Enterprise Cost Savings & 5-Year B2B Revenue Forecast (`[Model Assumption]`)
+
+> **Scope Disclosure (`[Model Assumption]`):** Standalone B2B SaaS / Zero-Key VPC licensing projections for `2027–2031` (**B2C excluded**). All financial forecasts and per-account cost savings below are modeled unit-economics assumptions built atop AME's measured KV-cache hit rates (`85.98%` API KV / `-49.9%` LoCoMo tokens / `10.81x` `LME-S` compression) and `71.7%` Eco-tier routing.
+
+![Enterprise Cost Savings & 5-Year B2B Revenue Forecast](./docs/charts/b2b-vertical-savings-revenue.svg)
+
+#### 2031E Base Customer Cost Savings by Vertical (Net After Deducting ACV)
+
+| Vertical | AME ACV / yr | LLM Inference Saved / yr | R&amp;D Eng. Saved / yr | **Net Customer Saved / yr** | **Net ROI** | `2031E` Base Rev (`Accts`) | `5Y` Cum. Rev | `5Y` Net Savings |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **1. AI Companion &amp; Ent.** | `$70K` | `$294.0K` (`4.2x`) | `$91.0K` (`1.3x`) | **`+$315.0K/yr`** | **`4.5x`** | `$5.74M` (`82`) | `$10.91M` | `$49.09M` |
+| **2. Game NPCs &amp; Worlds** | `$95K` | `$304.0K` (`3.2x`) | `$152.0K` (`1.6x`) | **`+$361.0K/yr`** | **`3.8x`** | `$3.80M` (`40`) | `$6.90M` | `$26.23M` |
+| **3. Voice Robotics (`+TTS/ASR`)** | `$190K` | `$494.0K` (`2.6x`) | `$361.0K` (`1.9x`) | **`+$665.0K/yr`** | **`3.5x`** | `$4.56M` (`24`) | `$7.54M` | `$26.37M` |
+| **4. Digital Health (`HIPAA`)** | `$175K` | `$367.5K` (`2.1x`) | `$420.0K` (`2.4x`) | **`+$612.5K/yr`** | **`3.5x`** | `$3.85M` (`22`) | `$6.62M` | `$23.15M` |
+| **5. Enterprise Zero-Key VPC** | `$210K` | `$504.0K` (`2.4x`) | `$462.0K` (`2.2x`) | **`+$756.0K/yr`** | **`3.6x`** | `$7.98M` (`38`) | `$13.81M` | `$49.70M` |
+| **Total / Blended (`2031E Base`)** | — | **`$75.36M`** | **`$49.00M`** | **`$98.43M/yr`** | **`3.80x`** | **`$25.93M` (`206`)** | **`$45.77M`** | **`$174.56M`** |
+
+#### 5-Year Standalone B2B Revenue &amp; Ecosystem Net Savings (`2027–2031`, `[Model Assumption]`)
+
+| Scenario | `2027E` | `2028E` | `2029E` | `2030E` | `2031E` ARR | **`5Y` Cum. B2B Rev** | `2031E` Accts | `2031E` GM | **`5Y` Customer Net Savings** | `2031E` Net ROI |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Conservative** | `$0.09M` | `$0.47M` | `$1.59M` | `$3.81M` | `$7.29M` | **`$13.25M`** | `94` | `91.0%` | **`$51.00M`** | `3.83x` |
+| **Base (Target)** | **`$0.27M`** | **`$1.50M`** | **`$5.17M`** | **`$12.90M`** | **`$25.93M`** | **`$45.77M`** | **`206`** | **`91.2%`** | **`$174.56M`** (`$98.43M/yr` in 2031) | **`3.80x`** |
+| **Upside** | `$0.54M` | `$3.40M` | `$12.03M` | `$30.12M` | `$61.27M` | **`$107.36M`** | `347` | `91.2%` | **`$406.57M`** | `3.77x` |
 
 ---
 
@@ -631,8 +656,8 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
 
 ## 8. Technical Report & Citation
 
-* **PDF (22 pages, EN):** [`paper/AME_alphaXiv_Technical_Report_EN.pdf`](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
-* **Permanent DOI (Zenodo, CC BY 4.0):** [https://doi.org/10.5281/zenodo.24707083](https://doi.org/10.5281/zenodo.24707083) (Concept DOI: `10.5281/zenodo.24652170`)
+* **PDF (26 pages, EN):** [`paper/AME_alphaXiv_Technical_Report_EN.pdf`](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
+* **Permanent DOI (Zenodo, CC BY 4.0):** [https://doi.org/10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522) (Concept DOI: `10.5281/zenodo.24652170`)
 * **alphaXiv Preprint:** [https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 * **Markdown · LaTeX · BibTeX:** [`AME_alphaXiv_Technical_Report_EN.md`](./paper/AME_alphaXiv_Technical_Report_EN.md) · [`AME_alphaXiv_Technical_Report_EN.tex`](./paper/AME_alphaXiv_Technical_Report_EN.tex) · [`references.bib`](./paper/references.bib)
 
@@ -643,9 +668,9 @@ docker compose -f deploy/docker-compose.sealed.yml up -d
   institution = {Artificial Mind Inc.},
   year        = {2026},
   month       = {nov},
-  doi         = {10.5281/zenodo.24707083},
-  url         = {https://doi.org/10.5281/zenodo.24707083},
-  note        = {22 pages. alphaXiv preprint: https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}
+  doi         = {10.5281/zenodo.24712522},
+  url         = {https://doi.org/10.5281/zenodo.24712522},
+  note        = {26 pages. alphaXiv preprint: https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}
 }
 ```
 

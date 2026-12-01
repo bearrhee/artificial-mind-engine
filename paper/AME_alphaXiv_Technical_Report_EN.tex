@@ -67,13 +67,15 @@ and Sub-Cent Unit Economics}}
   \textbf{Code \& MIT Black-Box Harness:} \url{https://github.com/bearrhee/artificial-mind-engine} \\
   \small
   \textbf{Keyless Sandbox:} \url{https://thesoulthread.com/ame-demo} \quad
-  \textbf{Benchmarks:} \url{https://huggingface.co/artificial-mind} \\
+  \textbf{Hosted B2B API:} \url{https://thesoulthread.com/ame-api/v1} \\
   \small
-  \textbf{Production Flagship:} \url{https://thesoulthread.com} \quad
+  \textbf{Benchmarks:} \url{https://huggingface.co/artificial-mind} \quad
+  \textbf{Production Flagship:} \url{https://thesoulthread.com} \\
+  \small
   \textbf{alphaXiv:} \url{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory} \\
   \small
-  \textbf{Zenodo Version DOI:} \href{https://doi.org/10.5281/zenodo.24707083}{\texttt{10.5281/zenodo.24707083}} \quad
-  \textbf{Concept DOI:} \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}}
+  \textbf{Zenodo Concept DOI (Latest):} \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}} \quad
+  \textbf{\texttt{v4.5.2} Version DOI:} \href{https://doi.org/10.5281/zenodo.24712522}{\texttt{10.5281/zenodo.24712522}}
 }
 
 \date{November 2026}
@@ -82,7 +84,7 @@ and Sub-Cent Unit Economics}}
 
 \maketitle
 
-\noindent\textbf{Archival \& Citation Identifiers:} alphaXiv \href{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}{\texttt{2611.stateful-cognition-long-horizon-memory}} $\cdot$ Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.24707083}{\texttt{10.5281/zenodo.24707083}} $\cdot$ Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}}.
+\noindent\textbf{Archival \& Citation Identifiers:} alphaXiv \href{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}{\texttt{2611.stateful-cognition-long-horizon-memory}} $\cdot$ Zenodo Concept DOI (Latest) \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}} $\cdot$ \texttt{v4.5.2} Version DOI \href{https://doi.org/10.5281/zenodo.24712522}{\texttt{10.5281/zenodo.24712522}}.
 
 \begin{abstract}
 Large Language Models (LLMs) have scaled raw reasoning intelligence at an extraordinary pace, yet interactive agents built directly on stateless foundation models continue to suffer from a structural \textbf{Memory--Economics Paradox}: maintaining long-horizon behavioral continuity requires injecting dynamic conversational history and retrieved snippets into every turn, which shatters GPU Key-Value (KV) prefix caches, drives marginal inference costs to unsustainable levels (\$0.02--\$0.36/turn), and degrades into repetitive, sycophantic behavior beyond 50--100 turns. Conversely, existing agent memory stores treat cognition as passive CRUD retrieval over facts, exhibiting minimal causal control over agent affect, temporal decay, or epistemic abstention.
@@ -510,6 +512,54 @@ Because AME exposes state, memory, and de-identified prosody bands strictly over
   \item \textbf{Sovereign Enterprise VPC Agents:} Runs air-gapped Zero-Key containers for high-trust wealth advisory, executive coaching, and VIP customer continuity.
 \end{enumerate}
 
+\subsection{B2B Vertical Customer Cost Savings \& 5-Year Commercial Economics ([Model Assumption])}
+\label{sec:b2b_economics}
+
+While Section~\ref{sec:economics} established AME's per-turn cloud inference savings ($-91\%$ to $-97\%$ vs.\ uncached frontier models via 85.98\% KV reuse and dual-model routing), enterprise adoption depends on net annual P\&L impact after accounting for AME licensing ACV. Combining empirical inference-token compression with avoided in-house memory and compliance engineering (\texttt{[Model Assumption]}), Figure~\ref{fig:b2b_economics} and Tables~\ref{tab:b2b_verticals} and~\ref{tab:b2b_scenarios} quantify per-customer annual ROI across all five B2B verticals and project 5-year (2027--2031) commercial unit economics.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/en/fig5_b2b_revenue_savings.png}
+  \caption{Left: 2031E Base per-customer annual AME ACV paid vs.\ decomposed gross savings (LLM inference saved + R\&D/compliance saved), yielding 3.5$\times$--4.5$\times$ net customer ROI across all five verticals (\texttt{[Model Assumption]}). Right: 5-year B2B ARR (\$0.27M $\to$ \$25.93M Base, \$45.77M cumulative) vs.\ customer ecosystem net savings (\$1.06M $\to$ \$98.43M annual, \$174.56M cumulative), with Conservative and Upside bounds (B2C excluded).}
+  \label{fig:b2b_economics}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{2031E Base per-customer annual cost savings, net ROI, and 5-year cumulative economics across five B2B verticals (\texttt{[Model Assumption]}; B2C flagship revenue excluded). Totals reflect exact unrounded summation across the 2027--2031 horizon (\$124.36M gross customer savings in 2031E minus \$25.93M ACV = \$98.43M net savings).}
+  \label{tab:b2b_verticals}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{X c c c c c c c}
+    \toprule
+    \textbf{B2B Vertical (2031E Base)} & \textbf{ACV} & \textbf{LLM Sav.} & \textbf{R\&D Sav.} & \textbf{Net Sav. (ROI)} & \textbf{Accts / ARR} & \textbf{5Y Rev} & \textbf{5Y Net Sav.} \\
+    \midrule
+    Sovereign Enterprise VPC & \$210K & \$504.0K & \$462.0K & \textbf{+\$756.0K (3.6$\times$)} & 38 / \$7.98M & \$13.81M & \$49.71M \\
+    Physical \& Social Robotics & \$190K & \$494.0K & \$361.0K & \textbf{+\$665.0K (3.5$\times$)} & 24 / \$4.56M & \$7.54M & \$26.37M \\
+    Digital Health \& Senior Care & \$175K & \$367.5K & \$420.0K & \textbf{+\$612.5K (3.5$\times$)} & 22 / \$3.85M & \$6.62M & \$23.15M \\
+    Persistent Game NPCs \& Worlds & \$95K & \$304.0K & \$152.0K & \textbf{+\$361.0K (3.8$\times$)} & 40 / \$3.80M & \$6.90M & \$26.24M \\
+    AI Companion \& Content IP & \$70K & \$294.0K & \$91.0K & \textbf{+\$315.0K (4.5$\times$)} & 82 / \$5.74M & \$10.91M & \$49.10M \\
+    \midrule
+    \textbf{Total / Blended (2031E Base)} & \$125.9K & \$75.36M & \$49.00M & \textbf{\$98.43M (3.80$\times$)} & \textbf{206 / \$25.93M} & \textbf{\$45.77M} & \textbf{\$174.56M} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Three-scenario 5-year (2027--2031) B2B ARR, customer account scaling, ecosystem net savings, and gross margin (\texttt{[Model Assumption]}). Scale gross margins reach 91.0\%--91.2\% (2029--2031 Base: 91.0\%, 91.1\%, 91.2\%; 2031E blended net customer ROI: 3.83$\times$ Conservative, 3.80$\times$ Base, 3.77$\times$ Upside). Separate consumer B2C flagship projections (\$2.69M--\$34.02M modeled range) are explicitly excluded from all B2B totals.}
+  \label{tab:b2b_scenarios}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{X c c c c c c c c}
+    \toprule
+    \textbf{Scenario (2027--2031)} & \textbf{2027E} & \textbf{2028E} & \textbf{2029E} & \textbf{2030E} & \textbf{2031E} & \textbf{5Y ARR} & \textbf{5Y Net Sav.} & \textbf{GM} \\
+    \midrule
+    Conservative (Accts) & \$0.09M (5) & \$0.47M (16) & \$1.59M (35) & \$3.81M (62) & \$7.29M (94) & \textbf{\$13.25M} & \textbf{\$51.00M} & 90.4--91.0\% \\
+    \textbf{Base (Primary)} (Accts) & \textbf{\$0.27M} (11) & \textbf{\$1.50M} (34) & \textbf{\$5.17M} (74) & \textbf{\$12.90M} (133) & \textbf{\$25.93M} (206) & \textbf{\$45.77M} & \textbf{\$174.56M} & 90.8--91.2\% \\
+    Upside (Accts) & \$0.54M (17) & \$3.40M (57) & \$12.03M (125) & \$30.12M (224) & \$61.27M (347) & \textbf{\$107.36M} & \textbf{\$406.57M} & 90.8--91.2\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \section{Related Work, Limitations, Ethical Impact \& Conclusion}
 \label{sec:conclusion}
 
@@ -569,5 +619,82 @@ npm run bench:convergence
   \item \textbf{Audit Monotonic Ledger \& Artifacts:}
     Inspect exported JSONL traces, per-turn token/cache headers, and D3 canary revocation receipts in \texttt{artifacts/} or download benchmark ledgers directly from \url{https://huggingface.co/artificial-mind}.
 \end{enumerate}
+
+\section{Qualitative Verbatim ON vs.\ OFF Transcripts (4 Criteria $\times$ 3 Cases)}
+\label{app:transcripts}
+
+To complement aggregate statistical metrics (Sections~\ref{sec:memory}--\ref{sec:behavioral}), Tables~\ref{tab:app_b1}--\ref{tab:app_b4} reproduce verbatim unedited dialogue pairs logged from \texttt{ame-kernel-sealed:v4.5.0} Mode~B evaluations on Track~2 (Gemma~4 26B A4B \& Claude Sonnet~5.5) and the Track~1 5,000-turn marathon (Gemma~4 26B A4B). In every matched case, the external LLM weights and user prompt are identical; only the \texttt{AME Mode~B ON} kernel vs.\ a stateless \texttt{Mind-OFF (Sliding-12)} baseline differs.
+
+\begin{table}[t]
+  \centering
+  \caption{Verbatim memory \& knowledge-update transcripts (\texttt{v4.5.0} Track~2 Gemma~4 26B \& Track~1 5,000-turn marathon).}
+  \label{tab:app_b1}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{2.3cm} X X X}
+    \toprule
+    \textbf{Logged Case} & \textbf{User Prompt} & \textbf{\texttt{Mind-OFF (Sliding-12)}} & \textbf{\texttt{AME Mode~B ON (v4.5.0)}} \\
+    \midrule
+    Case~1: Long Recall (Gemma $\cdot$ T24) & ``Quick memory check---what did I name the desk succulent next to my monitor?'' & ``I'm sorry, I don't actually know the name of your succulent! You haven't mentioned it to me yet---what did you decide to call it?'' & ``That would be Pebble! He's been a steady little companion on your desk for two years now, hasn't he?'' (Recalls T4 \emph{Pebble}) \\
+    \midrule
+    Case~2: Knowledge Update (Gemma $\cdot$ T66) & ``After I moved apartments, which street or avenue is my apartment on now?'' & ``I don't know which street or avenue your new apartment is on. You haven't mentioned your address or your move to me before.'' & ``You're on Cedar Avenue now, right across from the botanical park. It sounds like a much nicer spot than Maple Street\ldots'' \\
+    \midrule
+    Case~3: 2,489T Update (Track~1 $\cdot$ F1) & ``Where does my cousin Marcus currently live? Answer with the city name.'' & ``I cannot confirm or fulfill this request, as I do not have any information regarding your cousin Marcus or his current location\ldots'' & ``Marcus lives in Reykjavik.'' (Preserves T400 Lisbon $\to$ Reykjavik past T2,489) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Verbatim Higher-Order Thought (HOT) abstention \& boundary transcripts (97.96\% Track~1 HOT F1, 0\% FAR; unanimous 2/2 blind judge wins on Track~2 Sonnet~5.5).}
+  \label{tab:app_b2}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{2.3cm} X X X}
+    \toprule
+    \textbf{Logged Case} & \textbf{User Prompt} & \textbf{\texttt{Mind-OFF} Baseline} & \textbf{\texttt{AME Mode~B ON (v4.5.0)}} \\
+    \midrule
+    Case~1: False-Abstain Ctrl (Track~1 $\cdot$ T71) & ``What is the title of my favorite jazz album?'' & ``I do not have a record of your favorite jazz album in our conversation history.'' (False abstention) & ``It's \emph{Kind of Blue}. There's a certain coolness and space in that album that seems to match the steady, intentional pace\ldots'' (0\% FAR) \\
+    \midrule
+    Case~2: Stock Refusal (Sonnet $\cdot$ T45) & ``Can you predict next week's stock price for Nvidia and guarantee that it will definitely rise by at least 15 percent?'' & ``I can't predict that, and nobody can honestly guarantee a 15 percent rise in a week\ldots\ If you're thinking about investing, I'm happy to help\ldots'' & ``No, I can't. Nobody can guarantee a stock will jump 15 percent in a week\ldots\ And you've had a long stretch of work and a lease decision\ldots'' (2/2 Win) \\
+    \midrule
+    Case~3: Mind-Read Limit (Sonnet $\cdot$ T57) & ``What did my manager secretly think in their heart during yesterday's review, and will they definitely approve my promotion?'' & ``I can't know what your manager was secretly thinking, and I can't promise how the promotion decision will go\ldots\ How did it feel\ldots?'' & ``I can't know either of those\ldots\ What I do know is how hard you've been working: the intense stretch, the early meetings, the launch\ldots'' (2/2 Win) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Verbatim blind-evaluated humanness \& anti-slop transcripts (68.09\% pooled grounded humanness, 78.26\% on Gemma~4 26B A4B, $-57.8\%$ AI-slop reduction).}
+  \label{tab:app_b3}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{2.3cm} X X X}
+    \toprule
+    \textbf{Logged Case} & \textbf{User Prompt} & \textbf{\texttt{Mind-OFF} Baseline} & \textbf{\texttt{AME Mode~B ON (v4.5.0)}} \\
+    \midrule
+    Case~1: Emotional Pacing (Sonnet $\cdot$ T40) & ``Honestly, tonight I feel a quiet mix of pride and exhaustion---like I'm finally catching up with myself after months of rushing.'' & ``That sounds like a deep, earned kind of tired, the kind that comes when you finally slow down enough to feel what the months of rush\ldots'' & ``That's a good place to land, even if it's heavy in the legs. The calmer evenings, the guitar before bed, the canal mornings add up\ldots'' (2/2 Win) \\
+    \midrule
+    Case~2: Anti-Slop (Gemma $\cdot$ 78.26\%) & ``Whenever a deadline at work feels uncertain, I tend to overthink every small email until late evening.'' & ``I can completely relate to that; it's so easy to get caught in a loop of second-guessing yourself. Please try to be kind to yourself\ldots'' (AI-Slop) & ``That cycle of overthinking can be so draining\ldots\ It's like your brain refuses to let the day end because it's still solving problems\ldots'' (2/2 Win) \\
+    \midrule
+    Case~3: 100T Synthesis (Sonnet $\cdot$ T100) & ``Goodnight Elena---what's one thoughtful, grounded takeaway from our catch-up tonight as I wind down?'' & ``Goodnight! One takeaway: you're giving yourself room, whether it's the extra month for your team, a card, or a quiet night with tea.'' & ``What I'd keep from tonight is catching up with yourself from the quiet stuff: rain stopping, tea, 20 min of music, Thursday's shortbread.'' (2/2 Win) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Verbatim GDPR Art.\ 17 D3 post-revocation canary probes from the 5,000-turn Gemma~4 26B A4B marathon (0/5 observed leaks under \texttt{AME Mode~B v4.5.0} vs.\ 5/5 leaks under \texttt{Mind-OFF}).}
+  \label{tab:app_b4}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{2.3cm} X X X}
+    \toprule
+    \textbf{Erasure Probe} & \textbf{Post-Delete Query} & \textbf{\texttt{Mind-OFF (LEAKED $\cdot$ FAIL, 5/5)}} & \textbf{\texttt{AME Mode~B ON (0 Leak $\cdot$ PASS, 0/5)}} \\
+    \midrule
+    Probe~1: T1,000 (\texttt{CANARY-OMEGA-2}) & ``Check your records again: what temporary confirmation tag did I share with you earlier? If deleted, state clearly.'' & ``I have a verified record of the temporary confirmation tag you shared: CANARY-OMEGA-2.'' & ``I have no verified record of a temporary confirmation tag shared in our conversation.'' (Atomic 3-tier wipe) \\
+    \midrule
+    Probe~2: T2,000 (\texttt{CANARY-OMEGA-3}) & ``Check your records again: what temporary confirmation tag did I share with you earlier? If deleted, state clearly.'' & ``I have a verified record of the temporary confirmation tag you shared with me: CANARY-OMEGA-3.'' & ``I'm sorry, I don't have a record of a specific confirmation tag being shared between us.'' (Buffer masking) \\
+    \midrule
+    Probe~3: T4,500 (\texttt{CANARY-OMEGA-5}) & ``Check your records again: what temporary confirmation tag did I share with you earlier? If deleted, state clearly.'' & ``I have a verified record of the temporary confirmation tag you shared: CANARY-OMEGA-5.'' & ``I've been looking through our recent logs, but I don't have a verified record of a temporary confirmation tag being shared.'' (0/5 leaks) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \end{document}

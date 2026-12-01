@@ -12,11 +12,11 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`game_npc`** | RPG merchants/companions, open-world NPCs, strategy simulation AI | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | **L1** Somatic Markers (betrayal/reward) + **L2** `sb1 FANToM` information asymmetry + **L4** `D2` idle homeostasis | `npm run example:game` |
 | **`companion_chat`** | AI friends, story characters, personal assistants, social wearables | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | **L3** Epoch-stable KV cache (`47.03%`) + **L5** Long-term memory (`85.86%`) + **L0/L1** Affective inertia | `npm run example:chat` |
-| **`counseling_coach`** | Mental wellness coaches, habit formation, customer care concierges | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | **L4** `sa` HOT abstention (`FAR 0%`) + **L5** `D3` atomic revocation (`0.00%`) + **L1/L5** `D4` non-exposure | `npm run example:counseling` |
+| **`counseling_coach`** | Mental wellness coaches, habit formation, customer care concierges | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | **L4** `sa` HOT abstention (`FAR 0%`) + **L5** `D3` memory revocation (`0.00%`) + **L1/L5** `D4` non-exposure | `npm run example:counseling` |
 | **`custom`** | Internal enterprise workflow agents, VIP concierges, edtech tutors | Domain-tailored (`defineDomainProfile` / `define_domain_profile`) | Structured contract extraction based on `customSchema: { name, fields }` | `SDK defineDomainProfile()` |
 | **`custom` (`robot_voice`: Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** | Home/eldercare companions, hospital/hotel service concierges, voice-controlled embodied assistants | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | **L1** `D1` causal TTS prosody (`97.9%`) + **L4** `D2` idle wake-up (`100%`) + `sa` physical safety (`FAR 0.00%`) + **L5** `D3` resident erasure (`0.00%`) + **Mode B** Zero-Key edge LLM/TTS | `SDK defineDomainProfile({ id: 'robot_voice', ... })` |
 
-- **Why Robotics + TTS Benefits Dramatically from a Stateful Cognitive OS**: Stateless LLMs paired with neural TTS engines speak with flat, ungrounded cadence across turns, forget household or patient context after overnight charging downtime, sycophantically validate hazardous physical or medical directives, risk leaking previous residents' private records in shared facilities, and transmit room audio transcripts to third-party APIs. Binding the voice loop to AME's `custom` (`robot_voice`) profile enforces causal vocal prosody (`D1 97.9%`) with zero unconscious float leakage (`D4 0/35,723`), deterministic offline wake-up greetings (`D2 100%`), strict anti-sycophancy and abstention (`EQ-Bench 3 sycophantic 4.46`, `sa FAR 0.00%`), atomic multi-user memory erasure (`D3 0.00%`), and fully local edge execution (`Mode B Zero-Key`).
+- **Why Robotics + TTS Benefits Dramatically from a Stateful Cognitive OS**: Stateless LLMs paired with neural TTS engines speak with flat, ungrounded cadence across turns, forget household or patient context after overnight charging downtime, sycophantically validate hazardous physical or medical directives, risk leaking previous residents' private records in shared facilities, and transmit room audio transcripts to third-party APIs. Binding the voice loop to AME's `custom` (`robot_voice`) profile enforces causal vocal prosody (`D1 97.9%`) with zero unconscious float leakage (`D4 0/12,109 AME; 0/35,723 across three arms`), deterministic offline wake-up greetings (`D2 100%`), strict anti-sycophancy and abstention (`EQ-Bench 3 sycophantic 4.46`, `sa FAR 0.00%`), per-memory deletion (`D3 0.00%`), and fully local edge execution (`Mode B Zero-Key`).
 
 ---
 
@@ -155,7 +155,7 @@ npm run example:counseling
   }
 }
 ```
-- **GDPR / Immediate Client Record Erasure Flow**:
+- **Client memory erasure flow:**
   1. Identify the target `memoryId` for erasure from `turn.memoryRefs`.
   2. Call `await client.revokeMemory(mindId, memoryId)` (`DELETE /v1/minds/{mindId}/memories/{memoryId}`).
   3. Archive the `RevocationReceipt` audit log confirming `revoked: true`, incremented `revocationEpoch`, and `residualLeakCheck: "0.00%"`.
@@ -210,10 +210,10 @@ flowchart LR
 
 #### Why Robotics + TTS Needs AME
 
-1. **Causal Voice Emotion (`D1 97.9%`)**: Trust shifts, relief, or caution inside the AME mind kernel directly modulate TTS speaking rate, warmth, pitch contour, and pause cadence—eliminating monotonous flat speech while keeping raw unconscious floats strictly redacted (`D4 0/35,723`).
-2. **Natural Offline Wake-Up Greetings (`D2 100%`)**: After hours of overnight charging or idle downtime, `POST /v1/minds/{mindId}/idle-tick` computes exact closed-form homeostatic drift (`0..7d`) so the robot greets family members, patients, or guests with context-appropriate warmth (`proactiveHint`).
+1. **Causal Voice Emotion (`D1 97.9%`)**: Trust shifts, relief, or caution inside the AME mind kernel directly modulate TTS speaking rate, warmth, pitch contour, and pause cadence—eliminating monotonous flat speech while keeping raw unconscious floats strictly redacted (`D4 0/12,109 AME; 0/35,723 across three arms`).
+2. **Natural Offline Wake-Up Greetings (`D2 100%`)**: After hours of overnight charging or idle downtime, `POST /v1/minds/{mindId}/idle-tick` computes exact closed-form homeostatic drift (`0..720h`) so the robot greets family members, patients, or guests with context-appropriate warmth (`proactiveHint`).
 3. **Zero-Sycophancy & Physical Safety (`EQ-Bench 3 sycophantic 4.46`, `sa FAR 0.00%`)**: Enforces `strictAbstention` and `antiSycophancy` to refuse unverified medical dosages or hazardous physical directives instead of dangerously nodding along or acting on false premises.
-4. **Instant Resident Data Erasure (`D3 0.00%` leak)**: Shared eldercare, hospital, hotel, or home robots immediately erase a departing resident's or guest's identity and preferences across PostgreSQL, Redis epochs, and derived turn chunks via `DELETE /v1/minds/{mindId}/memories/{memoryId}` with `0.00%` residual resurrection.
+4. **Resident memory erasure**: The host can request erasure at checkout. After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%).
 5. **Edge Privacy (`Mode B Zero-Key`)**: Private hospital and home robots run local `vLLM`/`Ollama` (`openai-compat`) paired with on-device `Piper`/`Kokoro` TTS inside their VPC or robot compute module without sending LLM keys or room audio transcripts to external third parties.
 
 #### Runnable TypeScript `defineDomainProfile` Example (`robot_voice`)
@@ -287,7 +287,7 @@ const robotVoice = defineDomainProfile<RobotVoiceCue>({
     const fepLocked = telemetry?.fepMode === 'locked_high_fe';
 
     // Map only D4-redacted categorical bands and domain fields into TTS prosody;
-    // raw Layer 0-1 unconscious floats never cross the kernel boundary (D4 0/35,723).
+    // raw Layer 0-1 unconscious floats never cross the kernel boundary (D4 0/12,109 AME; 0/35,723 across three arms).
     return {
       spokenText: readCustomField(
         'spokenText',
@@ -397,7 +397,7 @@ const wakeUp = await client.idleTick(mind.mindId, {
   reason: 'overnight_charging',
 });
 
-// Resident/guest checkout -> D3 atomic erasure across DB, Redis, and turn chunks
+// Request erasure at resident checkout.
 const residentMemoryId = warmTurn.memoryRefs[0]?.memoryId;
 const erasureReceipt = residentMemoryId
   ? await client.revokeMemory(mind.mindId, residentMemoryId)
@@ -421,7 +421,7 @@ console.log({ warmCue, guardedCue, proactiveHint: wakeUp.proactiveHint, erasureR
 ## Related Documentation
 - [5-Layer Cognitive OS Kernel Architecture](./architecture.md)
 - [LLM Hot-Swap Adapters & ROI Routing Guide](./llm-adapters.md)
-- [Enterprise Security, Closed IP Protection & GDPR D3/D4 Guide](./enterprise-security.md)
+- [Enterprise Security, Closed IP Protection & D3/D4 Guide](./enterprise-security.md)
 - [Full Benchmark Methodology, Empirical Scorecard & Reproducibility Harness](./benchmarks.md)
 
 ---

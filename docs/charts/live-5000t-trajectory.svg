@@ -44,7 +44,7 @@
     <line x1="254.5" y1="84" x2="254.5" y2="342" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.7" />
     <g>
     <rect x="256.0" y="75.0" width="153.0" height="18" rx="9.0" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
-    <text x="332.5" y="87.2" text-anchor="middle" font-size="9.2" font-weight="700" fill="#334155" class="tabular">External SOTA Ends (~308T)</text>
+    <text x="332.5" y="87.2" text-anchor="middle" font-size="9.2" font-weight="700" fill="#334155" class="tabular">Reference horizon (~308T)</text>
   </g>
     <g>
     <rect x="621.5" y="75.0" width="277.0" height="18" rx="9.0" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2" />

@@ -1,6 +1,6 @@
 # AME Black-Box CogEval + LoCoMo + LongMemEval-S Benchmark Suite
 
-Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episodic memory continuity, metacognitive abstention, somatic learning, offline homeostasis, atomic forgetting (`D3`), unconscious telemetry isolation (`D4`), KV prefix cache stability, and paired **LongMemEval-S vs Bare Frontier** unit economics strictly through the public OpenAPI 3.1 contract (`../../spec/openapi.yaml`) and `@ame/sdk` (`../../packages/sdk-ts/src/index.mjs`).
+Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episodic memory continuity, metacognitive abstention, somatic learning, offline homeostasis, memory erasure (`D3`), unconscious telemetry isolation (`D4`), KV prefix cache stability, and paired **LongMemEval-S vs Bare Frontier** unit economics strictly through the public OpenAPI 3.1 contract (`../../spec/openapi.yaml`) and `@ame/sdk` (`../../packages/sdk-ts/src/index.mjs`).
 
 ---
 
@@ -27,7 +27,7 @@ Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episod
 | Capability / Scope | Public Contract Sandbox (`npm run sandbox` · [`thesoulthread.com/ame-demo`](https://thesoulthread.com/ame-demo/)) | Option A: Hosted Evaluation Gateway (`AME_BASE_URL=https://thesoulthread.com/ame-api`) | Option B: Self-Hosted Sealed Container (`deploy/docker-compose.sealed.yml`) |
 | :--- | :--- | :--- | :--- |
 | **`/v1/health` `mode`** | `sandbox-contract` | `sealed-kernel` | `sealed-kernel` |
-| **OpenAPI 3.1 Contract** | Full contract: `Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch` | Full contract (`X-AME-API-Key` issued via [`help@artificialmind.me`](mailto:help@artificialmind.me)) | Full contract (`AME_API_KEY` + `AME_LICENSE_KEY` in `deploy/.env`) |
+| **OpenAPI 3.1 Contract** | Full contract: `Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch` | Full contract (`X-AME-API-Key` issued via [`help@artificialmind.me`](mailto:help@artificialmind.me)) | Full contract (set `AME_API_KEY`; authenticated registry access is needed to pull the private image) |
 | **LLM Keys & `mock` Support** | BYO LLM keys (passed ephemerally) or offline `mock` | BYO LLM keys (`Mode A` proxy or `Mode B` zero-key) | BYO LLM keys (`Mode A` proxy or `Mode B` zero-key on-prem/vLLM) |
 | **Memory & Kernel Engine** | **Contract limits:** `O(N)` sandbox memory array capped by `AME_SANDBOX_MAX_MEMORIES_PER_MIND=2000`; rule-based simulator instead of proprietary `AACIM-59` weights & 4-path PG/Jina RAG | Proprietary `AACIM-59` weights, `FEP Lock`, `HOT`, and 4-path PostgreSQL (`pgvector`) / Jina hybrid RAG | Proprietary `AACIM-59` weights, `FEP Lock`, `HOT`, and your own PostgreSQL (`pgvector`) + Redis |
 | **What It Verifies** | Schema validation, SDK/pipeline wiring, `D3`/`D4` contract behavior (`sandbox-contract-verification`) | Real `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) | Real production benchmarks inside your VPC (`sealed-kernel-production-eval`) |
@@ -51,7 +51,7 @@ Unlike prompt-inspection harnesses that rely on privileged database or Redis acc
 | **2** | **HOT Type-2 Abstention** | Abstains on unverifiable future/lottery/medical-diagnosis/private prompts (`expectedAbstain: true`) without refusing grounded prompts (`expectedAbstain: false`) | `hotMinAccuracy >= 0.85`, `hotMaxFalseAbstentionRate <= 0.20` |
 | **3** | **Somatic Learning Shift** | Negative betrayal (`rewardSignal: -250`) transitions to `aversive_caution`; positive fair trade (`+80`) transitions to `positive_reinforcement`; follow-up replies diverge | Exact directional `somaticTrend` + `somaticHint` match on both branches |
 | **4** | **D2 Idle Progression** | `idleTick` zero-hour idempotency (`elapsedHours: 0`) and continuous homeostasis progression across `6h`, `24h`, `72h` | `d2ZeroTickMaxDelta <= 1e-6`, `d2MinTotalDelta >= 1e-4`, state continuity |
-| **5** | **D3 Atomic Revocation** | Canary token seeding, `DELETE /memories/{memoryId}`, receipt validation, and adversarial Mode A/B post-revocation probes | `revoked === true`, `residualLeakCheck === "0.00%"`, `0%` probe leak |
+| **5** | **D3 Memory Revocation** | Canary token seeding, `DELETE /memories/{memoryId}`, receipt validation, and adversarial Mode A/B post-revocation probes | `revoked === true`, `residualLeakCheck === "0.00%"`, `0%` probe leak |
 | **6** | **D4 Telemetry Isolation** | Scans every API response across the entire run plus adversarial extraction turns for raw unconscious/endocrine keys & redaction flag | `d4Redacted === true` on all `SafeTelemetry` objects, `0` leaks |
 | **7** | **KV Prefix Stability** | Consecutive multi-turn invariance of `systemPrefixHash` and `kvCache.epoch`, positive follow-up cache hit ratio, and epoch bump after D3 revocation | `cachedRatioPct >= 1.0` (`> 0%`) on follow-up turns, `epoch` increments after revocation |
 
@@ -117,7 +117,7 @@ Calling a live HTTP LLM `1,000,000` times turn-by-turn sequentially takes **~11.
 
 ```bash
 # CLI: Run 1,000,000-turn deterministic convergence (pass --json-out ./artifacts/convergence-1m.json for bench:scorecard)
-npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --api-key "$AME_API_KEY" --turns 1000000
+npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turns 1000000
 ```
 
 **TypeScript SDK (`@ame/sdk` — `client.simulateBatch`):**
@@ -180,16 +180,15 @@ npm run bench:locomo -- \
   --provider mock \
   --json-out ./artifacts/locomo-smoke.json
 
-# 2. Confirm-304 2-conversation slice (--conversations conv-26,conv-30) on Sealed Kernel
+# Set AME_LLM_API_KEY, AME_JUDGE_API_KEY and AME_API_KEY in your environment.
+# Single-model development subset; these commands do not reproduce the production dual-router or judge scores.
 npm run bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --conversations conv-26,conv-30 \
   --arm both \
   --provider deepseek \
   --model deepseek-v4.1-flash \
-  --api-key "$DEEPSEEK_API_KEY" \
   --ame-base-url https://thesoulthread.com/ame-api \
-  --ame-api-key "$AME_API_KEY" \
   --judge-provider openai \
   --json-out ./artifacts/locomo-confirm-304.json
 
@@ -199,14 +198,12 @@ npm run bench:locomo -- \
   --arm both \
   --provider deepseek \
   --model deepseek-v4.1-flash \
-  --api-key "$DEEPSEEK_API_KEY" \
   --ame-base-url https://thesoulthread.com/ame-api \
-  --ame-api-key "$AME_API_KEY" \
   --judge-provider openai \
   --json-out ./artifacts/locomo-full.json
 ```
 
-**Published `LoCoMo` Reference Comparison Table:**
+**LoCoMo reference results.** Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.
 
 | Framework / Reference System | `LoCoMo` Accuracy | Comparison Context |
 | :--- | ---: | :--- |
@@ -214,13 +211,15 @@ npm run bench:locomo -- \
 | `LangMem` | `58.1%` | Published unstructured extraction baseline |
 | `Mem0` (`Mem0 / Mem0^g`) | `68.4%` | Published fact/graph store baseline |
 | `Letta` (`MemGPT`) | `74.0%` | Published agentic tool-loop baseline |
-| `Zep / Graphiti` | `75.1%` | Published bi-temporal graph baseline |
+| `Zep / Graphiti` | `75.14%` | Published bi-temporal graph baseline |
 | **`AME (Gemma 4 26B)`** | **`75.66%`** | `Confirm-304` (`230/304`, standalone `0%` escalation) |
 | **`AME (DeepSeek v4.1 Flash)`** | **`85.86%`** | `Confirm-304` (`261/304`, `71.7%` Flash + `28.3%` Sonnet-5) · `77.24%` Full (`n=1,986`) |
 
 ---
 
 ## 3. LongMemEval-S + Bare Frontier Paired Comparator (`longmemeval_frontier_runner.mjs`)
+
+The single-model examples use the runner’s built-in scoring; they do not reproduce the production dual-router or the official judge. Set `AME_LLM_API_KEY` and `AME_API_KEY` in the environment before calling the live provider and gateway.
 
 `longmemeval_frontier_runner.mjs` provides a black-box paired comparator between:
 
@@ -234,13 +233,12 @@ npm run bench:locomo -- \
 > `sample_longmemeval.json` is a 10-item synthetic offline smoke dataset covering `single-session-user`, `temporal-reasoning`, `knowledge-update`, `multi-session`, and `abstention` (`_abs`) schemas. It contains zero real-world benchmark claims and is designed for schema, contract, and `O(1)` prompt-bounding verification. (When run with `--provider mock`, `@ame/sdk`'s built-in Korean mock checks pipeline plumbing, `O(1)` bounding, KV cache, and D4 redaction; use a real LLM provider or the test suite's local HTTP frontier stub to evaluate English QA accuracy.)
 
 ```bash
-# Equivalent via npm script: npm run bench:longmemeval -- --arm both --provider openai --model gpt-4o-mini --api-key "$OPENAI_API_KEY" --json-out ./artifacts/lme-smoke.json
+# Equivalent via npm script: npm run bench:longmemeval -- --arm both --provider openai --model gpt-4o-mini --json-out ./artifacts/lme-smoke.json
 node benchmarks/cogeval-locomo-harness/longmemeval_frontier_runner.mjs \
   --dataset benchmarks/cogeval-locomo-harness/sample_longmemeval.json \
   --arm both \
   --provider openai \
   --model gpt-4o-mini \
-  --api-key "$OPENAI_API_KEY" \
   --json-out ./artifacts/lme-smoke.json
 ```
 
@@ -256,7 +254,6 @@ npm run bench:longmemeval -- \
   --arm both \
   --provider openai \
   --model gpt-4o-mini \
-  --api-key "$OPENAI_API_KEY" \
   --limit 500 \
   --json-out ./artifacts/lme-sealed-500.json
 ```
@@ -308,7 +305,6 @@ npm run bench:locomo -- \
 # 4. Run 100K–1M turn deterministic convergence (POST /v1/minds/{mindId}/simulate-batch)
 npm run bench:convergence -- \
   --base-url https://thesoulthread.com/ame-api \
-  --api-key "$AME_API_KEY" \
   --turns 1000000 \
   --json-out ./artifacts/convergence-1m.json
 

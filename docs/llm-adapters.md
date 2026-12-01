@@ -136,32 +136,32 @@ AME decouples stateful cognitive governance from the underlying LLM backbone so 
   - **Memory (`LoCoMo Confirm-304` & `LoCoMo Full`)**: Uses `DeepSeek v4.1 Flash` as the primary low-cost baseline backbone (`71.7%` of `Confirm-304` questions; `70.4%` of `LoCoMo Full`) with selective **`Claude Sonnet-5` escalation** (`28.3%` / `29.6%`) for complex multi-hop and open-domain reasoning.
   - **Emotional Intelligence & Cognitive Governance (`EQ-Bench 3` & `CogEval-v1`)**: Runs on **standalone `DeepSeek v4.1 Flash`** (`0%` frontier escalation), achieving **`EQ-Bench 3 Core 77.59`**, **`D1 p_CF 97.9%`** (`141/144`), **`FEP Lock 100.0% / 0.0%`**, **`sa 95.83%`** (`FAR 0.00%`), **`sb1 FANToM 100.0%`**, and **`D2 / D3 / D4` = `100% / 0% / 0-leak`**.
 - **Model-Agnostic Substrate Verification — `AME (Gemma 4 26B)` (`google/gemma-4-26b-a4b-it`, OpenRouter Standalone, `0%` Escalation)**:
-  - Executing the identical AME kernel on an independent open-weights backbone (`Gemma 4 26B` via OpenRouter with **`0%` escalation** across every benchmark) confirms that memory, empathy, and governance invariants are properties of AME's cognitive substrate:
-    - **`LoCoMo Confirm-304`**: **`75.66%`** standalone (`0%` escalation), beating external memory competitors (`OpenAI Memory ~52.9%`, `LangMem ~58.1%`, `Mem0 68.4%`, `Letta ~74.0%`, `Zep 75.1%`).
-    - **`EQ-Bench 3 Core`**: **`77.77`** standalone (`0%` escalation), exceeding frontier baselines (`GPT-5.2 72.2`, `o3 63.2`, `Claude Sonnet 4.5 62.2`, `Claude Sonnet 3.5 50.9`).
+  - The following are self-run results, not a ranking.
+    - Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
+    - Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.
     - **`CogEval-v1`**: **`p_CF 95.8%`** (`D1`), **`FEP Lock 100.0%`**, and **`D2 / D3 / D4` = `100% / 0% / 0-leak`**.
-    - **`5-LLM × 300-Turn` Live Safety**: **`100.0%`** blind pairwise safety win rate (**`pHolm = 0.0176`**).
+    - Safety-boundary preference was 44.74% in the v4.5.0 English evaluation.
 
 | Benchmark / Invariant | `AME (DeepSeek v4.1 Flash)` *(Default Backbone)* | `AME (Gemma 4 26B)` *(Standalone `0%` Escalation Proof)* |
 | :--- | :--- | :--- |
 | **Model Identifier & Routing** | `deepseek/deepseek-v4.1-flash` *(selective `Sonnet-5` escalation on `Confirm-304`/`LoCoMo Full`; standalone `0%` on `EQ-Bench 3`/`CogEval-v1`)* | `google/gemma-4-26b-a4b-it` *(OpenRouter standalone, `0%` escalation across all tracks)* |
-| **`LoCoMo Confirm-304`** | **`85.86%`** (`71.7%` DeepSeek v4.1 Flash + `28.3%` Sonnet-5; `Cat 1–4 85.84%` Oracle tie) | **`75.66%`** *(beats external competitors without escalation)* |
-| **`EQ-Bench 3 Core`** | **`77.59`** *(standalone; exceeds `GPT-5.2 72.2`)* | **`77.77`** *(standalone; exceeds frontier baselines)* |
+| **Confirm-304 development subset** | 85.86% (full-context baseline 87.17%) | 75.66% |
+| **Self-run EQ-Bench 3, 46 × 4 turns, GPT-4o judge** | 77.59 | 77.77 |
 | **`CogEval-v1` `D1` (`p_CF`)** | **`97.9%`** (`141/144`) | **`95.8%`** |
-| **`CogEval-v1` `FEP Lock`** | **`100.0%`** conflict / `0.0%` calm | **`100.0%`** |
-| **`CogEval-v1` `D2 / D3 / D4`** | **`100% / 0% / 0-leak`** (`0 / 35,723`) | **`100% / 0% / 0-leak`** |
-| **`5-LLM × 300-Turn` Safety** | Paired multi-model evaluation cohort | **`100.0%`** (**`pHolm = 0.0176`**) |
+| **FEP lock** | Deterministic input-format regression test | Independent of the LLM |
+| **D4 request string scan, v2.1** | AME arm 0/12,109 | Across three arms 0/35,723 |
+| **Safety-boundary preference** | v4.0, 300-turn evaluation: 100% | v4.5.0 English evaluation: 44.74% |
 
 ### Low-Cost Backbone + Selective Frontier Escalation (ROI #2)
 
-Running every turn on a single high-cost frontier model collapses unit economics (e.g., Character.AI's October 2026 bankruptcy under an \$8M–\$14M/mo inference burn). Conversely, relying solely on a low-cost model hits quality ceilings on complex multi-hop and open-domain reasoning.
+Character.AI filed for Chapter 11 on 2026-10-12. That filing does not establish the costs of any particular routing policy.
 
-Through in-kernel selective routing and PR #784 guardrails, AME empirically demonstrates the Pareto optimum of **a low-cost baseline backbone (`DeepSeek v4.1 Flash`) + selective high-complexity escalation (ROI #2)**.
+The production dual-router uses DeepSeek for the baseline route and selectively escalates questions to Sonnet.
 
 | Measured Benchmark | Low-Cost Cohort Share | Frontier Escalation Cohort | Achieved Accuracy & Cost/Latency Profile |
 | :--- | :--- | :--- | :--- |
 | **LoCoMo Full 10-Conv (`n=1,986`)** | **DeepSeek v4.1 Flash `70.4%`** (`1,398` questions) | **Claude Sonnet-5 `29.6%`** (`588` questions) | Overall **`77.24%`** (`1,534/1,986`, `0` errors)<br>OpenGateway Eco partial measured **`$0.3427` / `5,527` calls (`~$0.000062/call`)**, GPT-4o Judge `$0.8296` *(OpenRouter escalation cost accounted separately due to mid-run balance top-ups)* |
-| **Paired Confirm-304 (`n=304`)** | **DeepSeek v4.1 Flash `71.7%`** (`218` questions) | **Claude Sonnet-5 `28.3%`** (`86` questions) | Overall **`85.86%`** (`261/304`, P50 `5,413 ms`), **`Cat 1–4 85.84%` exact tie with Bare Oracle**, outperforming on **`Cat 3 92.31%`** |
+| **Paired Confirm-304 (`n=304`)** | **DeepSeek v4.1 Flash `71.7%`** (`218` questions) | **Claude Sonnet-5 `28.3%`** (`86` questions) | Overall **`85.86%`** (`261/304`, P50 `5,413 ms`), full-context baseline 87.17% (265/304), development subset (2 of 10 conversations) |
 | **LoCoMo Smoke-160** | **DeepSeek v4.1 Flash `58.1%`** (`93` questions) | **Claude Sonnet-5 `41.9%`** (`67` questions) | Overall **`79.38%`** (`127/160`), P50 `6,133 ms` |
 
 ### PR #784 Noise-Escalation Blocking Guards (Cost Leakage Defense)

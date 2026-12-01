@@ -182,7 +182,7 @@ jobs:
                   continue
               for line_no, line in enumerate(text.splitlines(), 1):
                   for m in secret_pattern.finditer(line):
-                      secret_violations.append(f'{rel}:{line_no} ({m.group(1)[:10]}...)')
+                      secret_violations.append(f'{rel}:{line_no}')
 
           if ts_violations:
               print('FORBIDDEN CLOSED-IP .TS FILES DETECTED:', ts_violations, file=sys.stderr)

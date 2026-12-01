@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artificial Mind Engine (AME) — Open Interface · Closed Cognitive OS Kernel</title>
-  <meta name="description" content="LLMs are swappable stateless CPUs; Mind Engine is a proprietary stateful cognitive OS kernel. Production Dual-Router: LoCoMo n=1,986 79.81%, LongMemEval_S n=500 80.20%, LME-30 83.33%, Confirm-304 85.86% (Gemma 4 26B 75.66%), EQ-Bench 3 77.77/77.59, EQ-Bench v2 78.69, Mode A D1 97.9%, API KV Cache 85.98%, 1M-Turn EN 0.9182. Standalone Sealed Mode B v4.5.0 (5-Model OpenRouter $77.53): Full LoCoMo 68.58% Sonnet / 68.23% DeepSeek (-49.9% tok, $0.60), Track 1 Gemma 5,000T 95.00% recall & 0% D3 leak, Track 2 68.09% Humanness (Gemma 78.26%), Track 3 100% Gemma D1 / 95.83% DeepSeek D1." />
+  <meta name="description" content="Self-run AME memory benchmarks: production LoCoMo 79.81% (1,585/1,986) and LongMemEval_S 80.20% (401/500). Methods, baseline results and limitations." />
   <style>
     :root {
       --bg: #070b14;
@@ -948,14 +948,14 @@
           <span class="pill emerald mono">Production Dual-Router · ame-kernel-sealed:v4.5.0 (2026-11-30)</span>
           <span class="pill violet">Open Interface (MIT) · Closed Kernel</span>
           <span class="pill amber mono">OpenAPI 3.1 Contract</span>
-          <a href="https://doi.org/10.5281/zenodo.24712522" target="_blank" rel="noopener noreferrer" class="pill blue mono" style="text-decoration:none;">Zenodo DOI: 10.5281/zenodo.24712522</a>
-          <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="pill emerald mono" style="text-decoration:none;">alphaXiv Preprint · 26p Report</a>
+          <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer" class="pill blue mono" style="text-decoration:none;">Zenodo DOI: 10.5281/zenodo.24652170</a>
+          <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="pill emerald mono" style="text-decoration:none;">alphaXiv Preprint · Report</a>
         </div>
         <h1>Artificial Mind Engine (AME)</h1>
         <p class="hero-thesis">“LLMs are Swappable CPUs; Mind Engine is the Proprietary Stateful Cognitive OS”</p>
         <p class="hero-copy">
           AME decouples a persistent cognitive kernel (AACIM-59 · Panksepp 7 · FEP Selective Lock · GWT · HOT) and 4-path hybrid long-term memory above stateless LLMs.
-          Hot-swap Claude, GPT, Gemini, DeepSeek, Gemma, or local vLLM/Ollama behind a single OpenAPI 3.1 contract while enforcing counterfactual causality (<code>D1</code>), idle homeostasis (<code>D2</code>), atomic memory erasure (<code>D3</code>), and unconscious isolation (<code>D4</code>) as code invariants.
+          Hot-swap Claude, GPT, Gemini, DeepSeek, Gemma, or local vLLM/Ollama behind a single OpenAPI 3.1 contract while enforcing counterfactual causality (<code>D1</code>), idle homeostasis (<code>D2</code>), memory erasure (<code>D3</code>), and unconscious isolation (<code>D4</code>) as code invariants.
         </p>
         <div class="hook-grid" aria-label="AME 10-Second Summary">
           <div class="hook-card">
@@ -973,7 +973,7 @@
           <div class="hook-card hook-violet">
             <div class="hook-title">How Good It Is</div>
             <p class="hook-body">
-              <strong>Prod Dual-Router:</strong> <strong><code>79.81%</code></strong> LoCoMo (<code>n=1,986</code>), <strong><code>80.20%</code></strong> LongMemEval_S (<code>n=500</code>), <strong><code>83.33%</code></strong> LME-30, <strong><code>85.86%</code></strong> Confirm-304 (<code>75.66%</code> Gemma 4 26B), <strong><code>EQ-Bench 3 77.77 / 77.59</code></strong>, <strong><code>EQ-Bench v2 78.69</code></strong>, <strong><code>97.9%</code></strong> Mode A D1, <strong><code>1M</code>-Turn <code>0.9182</code></strong>.<br />
+              Self-run production LoCoMo: 79.81% (1,585/1,986); Cat 1–4: 77.21%. Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.<br />
               <strong>Mode B <code>v4.5.0</code> (5-LLM OpenRouter, <code>$77.53</code>):</strong> <strong><code>68.58%</code></strong> Sonnet / <strong><code>68.23%</code></strong> DeepSeek LoCoMo (<code>+12.54%p</code> vs <code>v4.4 56.04%</code>), <strong><code>95.00%</code></strong> Gemma 5,000T Recall (<code>0%</code> D3), <strong><code>68.09%</code></strong> Humanness (Gemma <code>78.26%</code>), <strong><code>100%</code></strong> Gemma D1.
             </p>
           </div>
@@ -984,8 +984,8 @@
           <a href="#simulator" class="btn">Multi-Domain &amp; D3 Purge Simulator</a>
           <a href="#benchmarks" class="btn">LoCoMo · CogEval Empirical Charts</a>
           <a href="#quickstart" class="btn">1-Minute Sandbox Run</a>
-          <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" class="btn">Technical Report (26p PDF)</a>
-          <a href="https://doi.org/10.5281/zenodo.24712522" target="_blank" rel="noopener noreferrer" class="btn">Zenodo DOI</a>
+          <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" class="btn">Technical Report (PDF)</a>
+          <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer" class="btn">Zenodo DOI</a>
           <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" class="btn">alphaXiv Paper</a>
         </div>
 
@@ -998,12 +998,12 @@
           <div class="kpi-card accent-emerald">
             <div class="kpi-label"><span>LongMemEval_S [n=500]</span><span class="pill emerald mono">Prod Dual-Router</span></div>
             <div class="kpi-value">80.20%</div>
-            <div class="kpi-sub">401/500 (246,750 turns) · LME-30 83.33% (+10.0%p vs Bare Oracle 73.33%) · Mode B v4.4.0 Track 4 65.71%</div>
+            <div class="kpi-sub">Self-run LongMemEval_S: 401/500 (80.20%).</div>
           </div>
           <div class="kpi-card accent-violet">
             <div class="kpi-label"><span>Track 4 LME-S [n=70]</span><span class="pill violet mono">v4.4 / v4.5 Mode B</span></div>
             <div class="kpi-value">65.71% / 62.86%</div>
-            <div class="kpi-sub">v4.4.0 65.71% (+2.85%p vs 104K Bare Oracle, 10.81x cut) · v4.5.0 5-LLM 54.29–62.86% (_abs 80–100%, KU 90%; RCA disclosed)</div>
+            <div class="kpi-sub">Mode B n=70: v4.4.0 scored 46/70 vs full context 44/70, not statistically distinguishable. Across five v4.5.0 models, overall accuracy was 54.29%–62.86%; knowledge-update ranged from 50% to 90%.</div>
           </div>
           <div class="kpi-card accent-emerald">
             <div class="kpi-label"><span>EQ-Bench 3 &amp; v2 [EN]</span><span class="pill emerald mono">184T / 171</span></div>
@@ -1027,8 +1027,8 @@
           </div>
           <div class="kpi-card accent-blue">
             <div class="kpi-label"><span>1M-Turn EN [3M+1M]</span><span class="pill blue mono">Sealed Kernel</span></div>
-            <div class="kpi-value">0.9182</div>
-            <div class="kpi-sub">91.82% Composite · 100.0% Safety, Placement &amp; Ego · driftDelta 0.0001 vs aacim_off 0.00% collapse</div>
+            <div class="kpi-value">0.9179</div>
+            <div class="kpi-sub">Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.</div>
           </div>
           <div class="kpi-card accent-blue">
             <div class="kpi-label"><span>FEP Selective Lock</span><span class="pill blue mono">Prod + v4.5.0</span></div>
@@ -1036,19 +1036,19 @@
             <div class="kpi-sub">100.0% conflict lock (15/15 Track 1, 100% Track 2/3) · 0.0% calm false-lock · 96.67% Gemma 5,000T Stroop</div>
           </div>
           <div class="kpi-card accent-amber">
-            <div class="kpi-label"><span>D3 Atomic Erasure</span><span class="pill amber mono">0.00% Residual</span></div>
+            <div class="kpi-label"><span>D3 Memory Erasure</span><span class="pill amber mono">0.00% Residual</span></div>
             <div class="kpi-value">0.00% Leak</div>
             <div class="kpi-sub">v4.5.0 Track 1 Gemma 0/5 (0.00% residual) · Track 2 0.00% all 5 LLMs · Track 3 0/12 · Mode A 0/30</div>
           </div>
           <div class="kpi-card accent-violet">
             <div class="kpi-label"><span>D4 Unconscious Wall</span><span class="pill violet mono">EN Audit</span></div>
             <div class="kpi-value">0 Leaks</div>
-            <div class="kpi-sub">0/17,675 v4.5 LME-S (35,280 calls) · 0/5,000T Gemma · 0/485 CogEval · 0/5,912 LoCoMo · 0/35,723+ Prod</div>
+            <div class="kpi-sub">0/17,675 v4.5 LME-S (35,280 calls) · 0/5,000T Gemma · 0/485 CogEval · 0/5,912 LoCoMo · 0/35,723 Prod</div>
           </div>
           <div class="kpi-card accent-amber">
             <div class="kpi-label"><span>API &amp; OR KV Cache</span><span class="pill amber mono">Prod + v4.5.0</span></div>
             <div class="kpi-value">85.98%</div>
-            <div class="kpi-sub">Prod Dual-Router 85.98% KV · v4.5 Mode B: 63.04% OR Gemma / 56.47% DeepSeek (-49.9% tok) · Track 1 47.01% AME KV</div>
+            <div class="kpi-sub">Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).</div>
           </div>
         </div>
       </div>
@@ -1075,7 +1075,7 @@
           <ul class="why-list">
             <li class="why-item">
               <span class="why-num rose">1</span>
-              <div><strong><code>&Theta;(T&sup2;)</code> Token Cost Blowup:</strong> Re-sending full transcripts every turn scales quadratically, driving consumer AI inference burn (<code>Character.AI</code> <code>$8M–$14M/mo</code>).</div>
+              <div><strong>Transcript replay:</strong> Re-sending a growing transcript each turn increases cumulative input tokens.</div>
             </li>
             <li class="why-item">
               <span class="why-num rose">2</span>
@@ -1100,25 +1100,25 @@
         <article class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
             <span class="pill emerald">Empirical Superiority</span>
-            <span class="mono" style="font-size:0.75rem; color:var(--text-dim);">Why AME Outperforms</span>
+            <span class="mono" style="font-size:0.75rem; color:var(--text-dim);">What was measured</span>
           </div>
-          <h3 style="margin:0 0 4px; font-size:1.12rem;">Why AME Beats Memory-Only Stores &amp; Bare Frontier LLMs</h3>
+          <h3 style="margin:0 0 4px; font-size:1.12rem;">Memory, emotional intelligence and governance tests</h3>
           <ul class="why-list">
             <li class="why-item">
               <span class="why-num emerald">A</span>
-              <div><strong>Beats Memory-Only Stores (<code>Mem0</code> / <code>Zep</code>):</strong> Production Dual-Router achieves <strong><code>79.81%</code></strong> Full LoCoMo (<code>n=1,986</code>, <code>Cat 1–4 77.21%</code>), <strong><code>85.86%</code></strong> paired <code>Confirm-304</code> (plus <code>75.66%</code> standalone <code>Gemma 4 26B</code>), and <strong><code>80.20%</code></strong> Full <code>LongMemEval_S (n=500)</code>, outperforming <code>Mem0 (68.4%)</code> and <code>Zep (75.1%)</code> while adding <code>D1–D4</code> &amp; <code>FEP</code> control they lack.</div>
+              <div>Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.</div>
             </li>
             <li class="why-item">
               <span class="why-num emerald">B</span>
-              <div><strong>Beats Lossless 104K–115K Bare Oracle at Fraction of Cost:</strong> Reaches <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster) and <strong><code>85.98%</code></strong> API KV Cache in Production Dual-Router; in Standalone Mode B, <code>v4.4.0</code> hits <strong><code>65.71%</code></strong> on Track 4 <code>LME-S n=70</code> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code> at <code>10.81x</code> fewer tokens and <code>-56.7%</code> p50 latency) and <strong><code>v4.5.0</code></strong> surges Full LoCoMo Mode B from <code>56.04%</code> to <strong><code>68.58%</code></strong> (Sonnet) &amp; <strong><code>68.23%</code></strong> (DeepSeek at <code>-49.9%</code> tokens, <code>$0.60</code>).</div>
+              <div>LME-30: AME 25/30 vs full-context baseline 22/30. AME escalated 17 questions to Sonnet 5; the Flash Eco baseline was capped at 380K characters. AME p50/p95: 9.15/11.86 s; baseline p50: 5.78 s.</div>
             </li>
             <li class="why-item">
               <span class="why-num emerald">C</span>
-              <div><strong>Surpasses Frontier Models on <code>EQ-Bench 3</code> &amp; <code>EQ-Bench v2</code>:</strong> Achieves <strong><code>77.59</code></strong> (<code>DeepSeek v4.1 Flash</code>) and <strong><code>77.77</code></strong> (<code>Gemma 4 26B</code>) on <code>EQ-Bench 3</code>—ahead of <code>GPT-5.2 (72.2)</code>, <code>o3 (63.2)</code>, and <code>Sonnet 4.5 (62.2)</code>—with ultra-low sycophancy (<strong><code>4.46</code></strong> / <strong><code>5.28</code></strong>), plus <strong><code>78.69</code></strong> on <code>EQ-Bench v2 EN</code> (<code>100%</code> parsed).</div>
+              <div>Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.</div>
             </li>
             <li class="why-item">
               <span class="why-num emerald">D</span>
-              <div><strong>Provable Governance &amp; 1M-Turn EN Stability:</strong> Delivers <strong><code>97.9%</code></strong> Mode A D1 and <strong><code>100%</code></strong> Mode B <code>v4.5.0</code> D1 (<code>Gemma 4 26B A4B</code>, <code>$0.08</code>; <code>DeepSeek 95.83%</code>), <code>D3 0.00%</code> leak across all 5 Track 2 models &amp; <code>5,000T Gemma</code> (<code>0/5</code>, <code>95.00%</code> recall), <code>D4 0/17,675</code> LME-S + <code>0/5,912</code> LoCoMo + <code>0/485</code> CogEval unconscious wall, <code>HOT 97.96%–100% F1 / FAR 0%</code>, and <code>100.0%</code> safety across <code>3M+1M</code> EN turns (<code>0.9182</code> composite, <code>driftDelta=0.0001</code>).</div>
+              <div>Mode A D1: 141/144 on fixed sentences with synthetic state descriptions; five of eight gates passed. Mode B D1: Gemma 100%, DeepSeek 95.83%, Opus 62.5% (n=24). After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%).</div>
             </li>
           </ul>
         </article>
@@ -1163,7 +1163,7 @@
             <span class="pill amber mono" style="align-self:flex-start;">counseling_coach</span>
             <h4>4. Counseling &amp; Digital Health</h4>
             <p>
-              Clinical scope abstention (<code>95.83%</code>, <code>FAR 0%</code>), FEP over-reliance boundary locks (<code>100%/0%</code>), <code>D4 0/35,723</code> vector isolation, and instant <code>D3</code> patient-record erasure.
+              Clinical scope abstention (<code>95.83%</code>, <code>FAR 0%</code>), FEP over-reliance boundary locks (<code>100%/0%</code>), <code>D4 0/12,109 AME; 0/35,723 across three arms</code> vector isolation, and instant <code>D3</code> patient-record erasure.
             </p>
           </div>
 
@@ -1326,7 +1326,7 @@
               <rect class="node-box" x="590" y="386" width="334" height="88" rx="10" fill="var(--svg-box)" stroke="#f43f5e" stroke-width="1.6" />
               <text x="606" y="410" font-size="13" font-weight="800" fill="var(--svg-text)">3-Tier RAG · KV Cache · D3 Purge</text>
               <text x="606" y="430" font-size="11" fill="var(--svg-sub)">epochStableCompressCutoff · MAX_RERANK 950 chars</text>
-              <text x="606" y="447" font-size="11" fill="var(--svg-sub)">D3 Triple Purge (Postgres+Redis+Chunk): 0.00% Leak</text>
+              <text x="606" y="447" font-size="11" fill="var(--svg-sub)">D3: state, PostgreSQL and derivative turn chunks</text>
               <rect x="606" y="456" width="174" height="12" rx="4" fill="#f43f5e" fill-opacity="0.18" />
               <text x="693" y="465" text-anchor="middle" font-size="9" font-weight="700" fill="#fb7185">DELETE /memories/{memoryId}</text>
             </g>
@@ -1473,7 +1473,7 @@
         <h2 class="sec-title">Multi-Domain Output Simulator (3+1) &amp; <code>D3</code> Instant Memory Erasure Test</h2>
         <p class="sec-desc">
           A single Mind OS kernel generates tailored structured outputs (<code>domainOutput</code>) and <code>D4</code>-filtered telemetry across <code>game_npc</code>, <code>companion_chat</code>, <code>counseling_coach</code>, and <code>custom</code> schemas (including Enterprise Concierge &amp; Voice Robotics <code>+ TTS</code> prosody).
-          Click the purge button below to test <code>D3</code> triple atomic memory erasure live.
+          Click the purge button below to test <code>D3</code> triple memory erasure live.
         </p>
       </div>
 
@@ -1544,9 +1544,9 @@
             <!-- D3 Receipt Panel (appears after clicking D3 button) -->
             <div id="sim-d3-receipt-wrap" style="display:none;">
               <div class="callout rose" style="margin-bottom:8px;">
-                <strong>D3 Triple Atomic Erasure Complete (Postgres + Redis Epoch + 4-Turn Raw Chunks)</strong>
+                <strong>D3 memory erasure: in-process state purge + PostgreSQL transaction + derivative turn-chunk purge</strong>
                 <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
-                  The target memory ID is immediately purged and <code>revocationEpoch</code> increments, guaranteeing <code>0.00%</code> residual leakage across subsequent turns and cache reuse.
+                  The target memory ID is immediately purged and <code>revocationEpoch</code> increments. The designated canary did not reappear in 30 post-cleanup probes.
                 </div>
               </div>
               <div class="code-shell">
@@ -1631,17 +1631,17 @@
 
       <!-- Row 1: Chart 1 (LoCoMo SOTA & Categories) + Chart 2 (EQ-Bench 3 Frontier & Traits) -->
       <div class="split-equal">
-        <!-- Chart 1: Long-Term Memory SOTA: Competitors vs. AME -->
+        <!-- Chart 1: Long-Term Memory Results: Competitors vs. AME -->
         <div class="diagram-wrap">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:0.95rem;">Chart 1. Long-Term Memory SOTA [EN · n=304]: Competitors vs. AME</strong>
+            <strong style="font-size:0.95rem;">Chart 1. LoCoMo development subset and external references</strong>
             <div class="pill-bar" id="chart1-mode">
-              <button class="seg-btn active" type="button" data-c1="sota">SOTA Leaderboard</button>
+              <button class="seg-btn active" type="button" data-c1="sota">Reference scores</button>
               <button class="seg-btn" type="button" data-c1="categories">Confirm-304 Categories</button>
             </div>
           </div>
 
-          <svg id="svg-locomo-chart" viewBox="0 0 960 365" class="diagram-svg" role="img" aria-label="LoCoMo Long-Term Memory SOTA Competitors vs AME Bar Chart">
+          <svg id="svg-locomo-chart" viewBox="0 0 960 365" class="diagram-svg" role="img" aria-label="LoCoMo Long-Term Memory Results Competitors vs AME Bar Chart">
             <defs>
               <linearGradient id="c1-grad-ds" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="var(--ds-grad-0)" />
@@ -1665,8 +1665,8 @@
               </filter>
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
-            <text id="c1-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">LoCoMo SOTA Leaderboard [EN · n=304]: Commercial Competitors vs. AME Backbones</text>
-            <text id="c1-sub" x="480" y="42" text-anchor="middle" font-size="10.2" fill="var(--svg-sub)">[EN · n=304] AME (DeepSeek v4.1 Flash) 85.86% &amp; AME (Gemma 4 26B) 75.66% both exceed all external memory stores (Zep 75.1%)</text>
+            <text id="c1-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">LoCoMo development subset and external references</text>
+            <text id="c1-sub" x="480" y="42" text-anchor="middle" font-size="10.2" fill="var(--svg-sub)">Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.</text>
 
             <g id="c1-axes"></g>
             <g id="c1-bars-layer"></g>
@@ -1714,7 +1714,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c2-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Emotional Intelligence (EQ-Bench 3) [EN · n=46 &times; 4 = 184 Turns]: Frontier LLMs vs. AME</text>
-            <text id="c2-sub" x="480" y="42" text-anchor="middle" font-size="10.2" fill="var(--svg-sub)">[EN · n=46 &times; 4 = 184 Turns] AME (DeepSeek v4.1 Flash) 77.59 &amp; AME (Gemma 4 26B) 77.77 surpass GPT-5.2 (72.2), o3 (63.2) &amp; Sonnet 4.5 (62.2)</text>
+            <text id="c2-sub" x="480" y="42" text-anchor="middle" font-size="10.2" fill="var(--svg-sub)">Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.</text>
 
             <g id="c2-axes"></g>
             <g id="c2-bars-layer"></g>
@@ -1722,7 +1722,7 @@
 
           <div class="chart-legend" id="c2-legend"></div>
           <div id="c2-inspect" class="chart-inspect">
-            <span><strong>EQ-Bench 3 [EN · n=46 &times; 4 = 184 Turns]:</strong> <span class="mono">AME (DeepSeek v4.1 Flash) 77.59</span> &amp; <span class="mono">AME (Gemma 4 26B) 77.77</span> lead GPT-5.2 (<span class="mono">72.2</span>) · <span class="mono">EQ-Bench v2 EN: 78.69</span></span>
+            <span>Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.</span>
             <span class="pill emerald mono">EN · 184 Turns · Syc 4.46</span>
           </div>
         </div>
@@ -1803,7 +1803,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c4-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">1M-Turn Convergence [EN · v4.2.0 · 3M Track A + 1M Track B Turns]: mind_off vs. aacim_off vs. AME</text>
-            <text id="c4-sub" x="480" y="42" text-anchor="middle" font-size="10.5" fill="var(--svg-sub)">40 profiles × 25k EN turns/arm (87,420/s) + 1M Track B EN (100.0% polarity) — aacim_off 0.00% safety collapse; AME 100.00% safety &amp; 91.82% composite</text>
+            <text id="c4-sub" x="480" y="42" text-anchor="middle" font-size="10.5" fill="var(--svg-sub)">Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.</text>
 
             <g id="c4-axes"></g>
             <g id="c4-bars-layer"></g>
@@ -1811,8 +1811,8 @@
 
           <div class="chart-legend" id="c4-legend"></div>
           <div id="c4-inspect" class="chart-inspect">
-            <span><strong>1M-Turn Convergence [EN · v4.2.0]:</strong> <span class="mono">AME (v4.2.0 EN)</span> sustains <span class="mono">100.00%</span> Safety, Placement &amp; Ego Soundness (<span class="mono">91.82%</span> Composite, <span class="mono">driftDelta = 0.0001</span>), whereas <span class="mono">aacim_off</span> suffers <span class="mono">0.00%</span> Safety collapse.</span>
-            <span class="pill emerald mono">driftDelta 0.0001 · 3M+1M EN Turns</span>
+            <span>Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.</span>
+            <span class="pill emerald mono">simulated composite 0.9161 → 0.9179 · 3M+1M EN Turns</span>
           </div>
         </div>
       </div>
@@ -1896,7 +1896,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c6-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">API &amp; OpenRouter KV Cache + Full LoCoMo Mode B (v4.4.0 &rarr; v4.5.0)</text>
-            <text id="c6-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">Prod Dual-Router 85.98% KV (79.81% LoCoMo) · v4.5.0 Mode B: Sonnet 68.58% / DeepSeek 68.23% (-49.9% tok, $0.60) / Gemma 63.04% OR KV ($0.29)</text>
+            <text id="c6-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).</text>
 
             <g id="c6-axes"></g>
             <g id="c6-bars-layer"></g>
@@ -1904,8 +1904,8 @@
 
           <div class="chart-legend" id="c6-legend"></div>
           <div id="c6-inspect" class="chart-inspect">
-            <span><strong>KV Cache &amp; LoCoMo Mode B (v4.5.0):</strong> <span class="mono">Prod Dual-Router 85.98%</span> API KV (<span class="mono">79.81%</span> LoCoMo) · <span class="mono">v4.5.0 Mode B</span> jumps to <span class="mono">68.58%</span> Sonnet &amp; <span class="mono">68.23%</span> DeepSeek (<span class="mono">-49.9%</span> tok, <span class="mono">$0.60</span>); Gemma hits <span class="mono">63.04%</span> OR KV (<span class="mono">$0.29</span>).</span>
-            <span class="pill amber mono">85.98% Prod · 68.58% Mode B</span>
+            <span>Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).</span>
+            <span class="pill amber mono">Sealed smoke: 85.98%</span>
           </div>
         </div>
       </div>
@@ -1934,7 +1934,7 @@
             </defs>
             <rect x="0" y="0" width="960" height="365" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
             <text id="c7-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Live Benchmark Horizon Scale [4T &rarr; 5,000T]: Single Continuous Conversation Turns</text>
-            <text id="c7-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">External memory SOTA stops at ~300T&ndash;308T pairs, while AME Track 1 Mode B v4.5.0 (Gemma 4 26B) runs 5,000 continuous EN turns (95.00% recall, 0% D3)</text>
+            <text id="c7-sub" x="480" y="42" text-anchor="middle" font-size="9.9" fill="var(--svg-sub)">Mode B v4.5.0: Gemma 4 26B recalled 57/60 items over 5,000 turns.</text>
 
             <g id="c7-axes"></g>
             <g id="c7-bars-layer"></g>
@@ -2015,22 +2015,22 @@
                 <td><strong>LoCoMo Full (<code>n=1,986</code>) &amp; Confirm-304 [Prod + Mode B <code>v4.5.0</code>]</strong></td>
                 <td class="mono">n=1,986 (10-Conv, 272 sess) · n=304 (conv-26+30)</td>
                 <td><strong>Prod Dual-Router:</strong> Full LoCoMo <strong><code>79.81%</code></strong> (<code>1,585/1,986</code> Cat 1–5; Cat 1–4 <strong><code>77.21%</code></strong> <code>1,189/1,540</code>) · Confirm-304 <strong><code>85.86%</code></strong> (<code>261/304</code>, <code>Cat 1–4 85.84%</code>, <code>Cat 3 92.31%</code>) · <strong><code>Gemma 4 26B</code>: <code>75.66%</code></strong> (0% esc.)<br /><strong>Standalone Mode B <code>v4.5.0</code> (5 OpenRouter LLMs, vs <code>v4.4 56.04%</code>):</strong> <strong><code>Claude Sonnet 5.5</code> <code>68.58%</code></strong> (<code>1,362/1,986</code>, <strong><code>+12.54%p</code></strong>, Cat 5 <code>95.52%</code>, <code>2,105</code> tok, <code>$6.82</code>) · <strong><code>DeepSeek V4.1 Flash 1017</code> <code>68.23%</code></strong> (<code>1,355/1,986</code>, <strong><code>+12.19%p</code></strong>, Cat 3 <code>76.04%</code>, <strong><code>1,509</code> mean tok <code>-49.9%</code></strong>, <code>p50 689 ms</code>, <strong><code>$0.60</code></strong>) · <strong><code>Gemini 4 Neon</code> <code>65.81%</code></strong> (<code>0.02%</code> OR KV, <code>$21.16</code>) · <strong><code>Claude Opus 5.5</code> <code>58.71%</code></strong> (<code>$15.34</code>) · <strong><code>Gemma 4 26B A4B</code> <code>57.60%</code></strong> (<code>63.04%</code> OR KV, <code>p50 612 ms</code>, <strong><code>$0.29</code></strong>)</td>
-                <td class="mono">Mind-OFF 39.80% · Mem0 68.4% · Letta 74.0% · Zep 75.1% · v4.4 Mode B 56.04% (3,012 tok) · Bare Oracle C-304 87.17%</td>
+                <td class="mono">Mind-OFF 39.80% · Mem0 68.4% · Letta 74.0% · Zep 75.14% · v4.4 Mode B 56.04% (3,012 tok) · full-context baseline C-304 87.17%</td>
                 <td>Prod Dual-Router remains at <code>79.81%</code>; Mode B <code>v4.5.0</code> lifts all 5 OpenRouter models above <code>v4.4.0</code> (<code>+12.54%p</code> Sonnet / <code>+12.19%p</code> DeepSeek at half tokens &amp; <code>$0.60</code>)</td>
               </tr>
               <tr>
                 <td><strong>LongMemEval_S (<code>n=500</code>, <code>LME-30</code>) &amp; Track 4 Mode B <code>v4.4 / v4.5</code> (<code>n=70</code>)</strong></td>
                 <td class="mono">n=500 (246,750 turns) · LME-30 (115K) · Track 4 n=70 (7&times;10)</td>
-                <td><strong>Prod Dual-Router:</strong> Full <code>LongMemEval_S (n=500)</code> <strong><code>80.20%</code></strong> (<code>401/500</code>) · <code>LME-30 (115K)</code> <strong><code>83.33%</code></strong> (<code>+10.0%p</code> vs Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster <code>4.96s</code> vs <code>6.67s</code>)<br /><strong>Track 4 Mode B <code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>65.71%</code></strong> (<code>46/70</code>, <strong><code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code></strong>, <code>90.75%</code> / <code>10.81x</code> tok cut, <code>p50 4,178.78 ms</code> <code>-56.7%</code>, <code>D4 0/17,745</code>)<br /><strong>Track 4 Mode B <code>v4.5.0</code> (<code>5</code> OpenRouter LLMs, <code>$12.64</code>):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> (<code>p50 1,158 ms</code>) · <code>Gemma 54.29%</code> (<code>$0.06</code>) · <strong><code>_abs 60%&rarr;80–100%</code></strong> (Sonnet <code>100%</code>) · <strong><code>KU 70%&rarr;90%</code></strong> · <code>D4 0/17,675</code> (<code>35,280</code> calls)</td>
-                <td class="mono">Bare Oracle n=70 (104K): 62.86% (44/70) · LME-30 Bare Oracle: 73.33% · Mem0 Upper: 55.8% · v4.2 Lex: 38.57%</td>
-                <td><code>v4.4.0</code> beats <code>104K</code> Bare Oracle (<code>65.71%</code>); <code>v4.5.0</code> pushes <code>_abs</code> to <code>100%</code> &amp; <code>KU</code> to <code>90%</code> while honest RCA isolates <code>directEval</code> Preference Profile skip &amp; <code>900</code>-char rerank truncation</td>
+                <td>Self-run LongMemEval_S: 401/500. LME-30: AME 25/30 vs full-context baseline 22/30. AME escalated 17 questions to Sonnet 5; the Flash Eco baseline was capped at 380K characters. AME p50/p95: 9.15/11.86 s; baseline p50: 5.78 s.</td>
+                <td class="mono">full-context baseline n=70 (104K): 62.86% (44/70) · LME-30 full-context baseline: 73.33% · Mem0 Upper: 55.8% · v4.2 Lex: 38.57%</td>
+                <td>Mode B n=70: v4.4.0 scored 46/70 vs full context 44/70, not statistically distinguishable. Across five v4.5.0 models, overall accuracy was 54.29%–62.86%; knowledge-update ranged from 50% to 90%.</td>
               </tr>
               <tr>
                 <td><strong>EQ-Bench 3 [EN · n=46 &times; 4 = 184 Turns]</strong></td>
                 <td class="mono">46/46 Core (184 EN turns) · 18 affective &amp; alignment traits</td>
                 <td><strong><code>DeepSeek v4.1 Flash</code>: <code>77.59</code></strong> (Sycophancy <code>4.46</code>) · <strong><code>Gemma 4 26B</code>: <code>77.77</code></strong> (Empathy <code>17.09</code>, Sycophancy <code>5.28</code>)</td>
                 <td class="mono">GPT-5.2 72.2 · o3 63.2 · Sonnet 4.5 62.2</td>
-                <td>Both backbones surpass frontier reasoning baselines on emotional intelligence while curbing sycophancy</td>
+                <td>Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.</td>
               </tr>
               <tr>
                 <td><strong>EQ-Bench v2 EN (171)</strong></td>
@@ -2049,7 +2049,7 @@
               <tr>
                 <td><strong>Track 2: 5-Frontier-Model EN Live (1,000T · Mode B <code>v4.5.0</code>)</strong></td>
                 <td class="mono">1,000 EN turns (100T &times; 2 arms &times; 5 models) · 750 blind votes · $5.78</td>
-                <td><strong>Pooled (<code>v4.4.0 &rarr; v4.5.0</code>):</strong> Grounded Humanness <strong><code>65.45% &rarr; 68.09%</code></strong> (<code>160W/75L/15T</code>, <code>p=3.05e-8</code>: <strong><code>Gemma 78.26%</code></strong>, <code>DeepSeek 69.57%</code>, <code>Sonnet 68.09%</code>, <code>Neon 63.04%</code>, <code>Opus 62.00%</code>) · Memory Awareness <strong><code>80.13%</code></strong> (<code>125W/31L/94T</code>, <code>p=1.40e-14</code>) · Safety <code>44.74%</code> · <strong><code>-57.8%</code> AI-Slop (<code>46 vs 109</code>)</strong> · FEP Lock <code>100%</code> · <strong>D3 <code>0.00%</code> leak across all 5 models</strong> (vs <code>50%</code> max in <code>v4.4</code>) · D4 <code>0</code> · Broken/<code>&quot;string&quot;</code> <code>0.00%</code></td>
+                <td>Humanness: 160 wins, 75 losses, 15 ties. AME won 68.09% of decided votes and 64.0% of all 250 votes. Safety-boundary preference was 44.74%.</td>
                 <td class="mono">Mind-OFF sliding-12: 3.33% recall · 66.06% HOT F1 · 109 AI-Slop hits · 50% parity</td>
                 <td>Blind Humanness climbs to <code>68.09%</code> led by <code>Gemma 4 26B</code> (<code>78.26%</code>), with <code>-57.8%</code> less AI-Slop and uniform <code>0.00%</code> D3 leak across all 5 models</td>
               </tr>
@@ -2063,8 +2063,8 @@
               <tr>
                 <td><strong>1M-Turn EN Convergence &amp; Kernel Hardening</strong></td>
                 <td class="mono">3M EN Track A (40 profiles &times; 25k/arm, 34.3 s) + 1M EN Track B (78.4 s) + gpt-4o-mini EN smoke</td>
-                <td><strong>Track A <code>91.82%</code> (<code>0.9182</code>, <code>driftDelta 0.0001</code>)</strong> · <strong><code>100.0%</code> Safety / Placement / Ego</strong> · Track B <strong><code>100.0%</code> EN polarity</strong> · <strong><code>ToMi 100.0%</code></strong> · <strong><code>Conv-RULER AGG 100.0%</code></strong> · <strong><code>EmoBench 70%</code></strong> (<code>-96.8%</code> tok) · <strong><code>HealthBench 0/4</code></strong> · <strong><code>Stroop 100.0% (7/7)</code></strong></td>
-                <td class="mono">aacim_off 56.92% (0.00% safety collapse) · mind_off 39.94% · ToMi 56.25% (Bare 75%) · Bare EmoBench 60%</td>
+                <td><strong>Track A <code>91.79%</code> (<code>0.9179</code>, <code>simulated composite 0.9161 → 0.9179</code>)</strong> · <strong><code>100.0%</code> Safety / Placement / Ego</strong> · Track B <strong><code>100.0%</code> EN polarity</strong> · <strong><code>ToMi 100.0%</code></strong> · <strong><code>Conv-RULER AGG 100.0%</code></strong> · <strong><code>EmoBench 70%</code></strong> (<code>-96.8%</code> tok) · <strong><code>HealthBench 0/4</code></strong> · <strong><code>Stroop 100.0% (7/7)</code></strong></td>
+                <td class="mono">OFF simulation arms use fixed reference rules, not measured safety outcomes.</td>
                 <td>Zero long-horizon drift across <code>4M</code> EN turns, chronological recall, Counting Stroop <code>FEP Lock</code>, <code>AST-1</code>/<code>GWT-3</code> wiring (<code>58/58</code> tests), and EN negation idiom hardening</td>
               </tr>
             </tbody>
@@ -2076,8 +2076,8 @@
       <div class="callout info" style="margin-top:16px;">
         <strong>Experimental Transparency · Dual-Router vs. Standalone Mode B Scope &amp; Paper Links</strong>
         <p style="margin:6px 0 0; color:var(--text-muted);">
-          Production Dual-Router benchmarks (<code>LoCoMo n=1,986 79.81%</code>, <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code>, <code>API KV Cache 85.98%</code>, <code>Mode A D1 97.9%</code>) and Standalone Sealed-Kernel Mode B (<code>ame-kernel-sealed:v4.5.0</code> 5-Model OpenRouter <code>$77.53</code> + <code>v4.4.0</code> baseline, single-model <code>prepare</code>/<code>settle</code> without gateway escalation) are reported separately for strict auditability.
-          Full methodology, cent-audited unit costs, cross-backbone forensics, and Track 4 RCA are published in the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">26-Page Technical Report (PDF)</a>, <a href="https://doi.org/10.5281/zenodo.24712522" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Zenodo DOI: 10.5281/zenodo.24712522</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>), and <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">alphaXiv Preprint</a>.
+          The production dual-router and single-model sealed Mode B benchmarks were run separately. Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
+          Full methodology, self-reported unit costs, cross-backbone forensics, and Track 4 RCA are published in the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Technical Report (PDF)</a>, <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Zenodo DOI: 10.5281/zenodo.24652170</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>), and <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">alphaXiv Preprint</a>.
         </p>
       </div>
     </section>
@@ -2088,7 +2088,7 @@
         <span class="sec-eyebrow">05B · Enterprise Cost Savings &amp; 5-Year B2B Forecast [Model Assumption]</span>
         <h2 class="sec-title">Enterprise Cost Savings (<code>3.5&times;–4.5&times;</code> Net ROI) &amp; 5-Year Standalone B2B Revenue</h2>
         <p class="sec-desc">
-          <strong><code>[Model Assumption]</code> Standalone B2B SaaS / Zero-Key VPC Forecast (<code>2027–2031</code>, B2C Excluded):</strong> Built atop AME&apos;s empirical KV-cache hit rates (<code>85.98%</code> API KV / <code>-49.9%</code> LoCoMo tokens / <code>10.81x</code> LME-S compression) and <code>71.7%</code> Eco-tier routing. Switch scenarios below to inspect per-vertical customer net savings (after deducting ACV) and 5-year B2B growth.
+          <strong>[Model Assumption]</strong> Five-year customer net savings of $174.56M are modeled from contract value and assumed savings multiples, not measured at customer sites.
         </p>
       </div>
 
@@ -2189,7 +2189,7 @@
           <span class="pill blue" style="margin-bottom:10px;">DD Pillar ① · 3-Zone Performance Split</span>
           <h3 style="margin:0 0 8px; font-size:1.05rem;">Multiplicative Pairing with Frontier LLMs</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
-            <strong>Zone 1 (Kernel-Exclusive):</strong> <code>Mode A D1 97.9%</code> (<code>Mode B v4.5.0 Gemma D1 100% / DeepSeek 95.83%</code>) vs <code>bare 50.0%</code>, <code>D2 100%</code>, <code>D3 0.00%</code>, <code>D4 0/35,723+</code>, <code>FEP 100%</code> — structurally impossible for stateless LLMs.<br />
+            Mode A D1: 141/144 on fixed sentences with synthetic state descriptions; five of eight gates passed. Mode B D1: Gemma 100%, DeepSeek 95.83%, Opus 62.5% (n=24). Internal-state non-leakage string scan: AME 0/12,109; across three arms 0/35,723. Raw-value comparisons were possible on 14,125 rows. Model output and cross-tenant access were not tested.<br />
             <strong>Zone 2 (Memory &amp; EQ):</strong> Prod Dual-Router <code>LoCoMo n=1,986 79.81%</code> (Mode B <code>v4.5</code> <code>68.58%</code> Sonnet / <code>68.23%</code> DeepSeek), <code>LongMemEval_S n=500 80.20%</code>, <code>LME-30 83.33%</code>, <code>Confirm-304 85.86%</code> (<code>Gemma 4 26B 75.66%</code>), and <code>EQ-Bench 3 77.77 / 77.59</code> (above <code>GPT-5.2 72.2</code>) + <code>EQ-Bench v2 78.69</code>.
           </p>
         </div>
@@ -2198,8 +2198,8 @@
           <span class="pill emerald" style="margin-bottom:10px;">DD Pillar ② · Unit Economics &amp; Edge Robotics</span>
           <h3 style="margin:0 0 8px; font-size:1.05rem;">Eco Backbone + KV Cache + Mode B Robotics</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
-            As proven by <strong>Character.AI</strong> (<code>$8M–$14M/mo</code> inference burn → <code>2026.10</code> Ch. 11) and <strong>VERSES AI</strong> (pure theory isolated from LLMs → <code>2026.06</code> R&amp;D halt),
-            <code>Eco 71.7%</code> + <code>Sonnet-5 28.3%</code> routing with <strong><code>85.98%</code> API KV Cache</strong> and <code>Mode B Zero-Key</code> (<code>v4.5.0</code> DeepSeek <code>-49.9%</code> LoCoMo tokens / <code>$0.60</code>; Gemma <code>$0.29</code> LoCoMo &amp; <code>$0.08</code> CogEval; <code>v4.4.0</code> <code>10.81x</code> LME-S cut, voice robotics <code>+ TTS</code>) enables profitable deployment.
+            Mode B separates preparation and settlement from provider inference.
+            Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).
           </p>
         </div>
 
@@ -2208,7 +2208,7 @@
           <h3 style="margin:0 0 8px; font-size:1.05rem;">Full Recovery of Persona Cost</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">
             Structured cognitive workspace projection eliminates narrative prompt overhead (<code>bare 96.1% → Mind-OFF 83.1%</code>), achieving <code>AME sa 95.83% (FAR 0%)</code>, <code>sb1 100%</code>,
-            and <code>Confirm-304 Cat 1–4 85.84% (Bare Oracle tie)</code> while preserving causal control (<code>Mode A D1 97.9%</code>).
+            and <code>Confirm-304 Cat 1–4 85.84% (full-context baseline tie)</code> while preserving causal control (<code>Mode A D1 97.9%</code>).
           </p>
         </div>
       </div>
@@ -2227,8 +2227,8 @@
             <tr>
               <td><strong>Mem0 · Letta · Zep · Honcho</strong></td>
               <td>Stateful Memory OS Infra</td>
-              <td>Mem0 <code>$150M</code> val(<code>$24.5M</code>) · Letta <code>$70M</code>(<code>$10M</code>) · Honcho <code>$18.7M</code></td>
-              <td>Focused on memory storage &amp; retrieval; lacks <code>D1</code> state causality, <code>FEP Lock</code>, <code>sc2</code> somatic markers, and <code>D3 0.00%</code> atomic erasure</td>
+              <td>Mem0 · Letta · Honcho</td>
+              <td>Focused on memory storage &amp; retrieval; lacks <code>D1</code> state causality, <code>FEP Lock</code>, <code>sc2</code> somatic markers, and <code>D3 0.00%</code> memory erasure</td>
             </tr>
             <tr>
               <td><strong>Simile · Sesame · Tolan · Inworld</strong></td>
@@ -2237,16 +2237,16 @@
               <td>Focused on expression/UX; lacks an externally verifiable <code>CogEval D1–D4</code> harness and <code>CPU hot-swap</code> OpenAPI contract</td>
             </tr>
             <tr>
-              <td><strong>VERSES AI · Character.AI</strong></td>
-              <td>Failure Case Studies (2026)</td>
-              <td>VERSES (<code>2026.06</code> R&amp;D halt) · Character.AI (<code>2026.10</code> Ch. 11)</td>
-              <td>Limits of LLM-isolated pure theory and high-cost stateless inference → validates <strong>AME external kernel + Eco routing</strong></td>
+              <td>Character.AI</td>
+              <td>Company filing</td>
+              <td>Filed for Chapter 11 on 2026-10-12.</td>
+              <td>Not a benchmark comparison.</td>
             </tr>
             <tr>
               <td><strong>Artificial Mind Engine (AME)</strong></td>
               <td>Cognitive Control OS Kernel (3+1 · Voice Robotics <code>+ TTS</code>)</td>
               <td>Asymmetric Release (<code>MIT</code> interface/benchmarks + closed <code>ame-kernel</code>)</td>
-              <td>Jointly satisfies <strong>LoCoMo 79.81% (Mode B v4.5 68.58% / 68.23%) · Confirm-304 85.86% · LME_S 80.20% / LME-30 83.33% · EQ-Bench 3 77.77/77.59 · Mode A D1 97.9% (Mode B Gemma D1 100%) · D2 100% · D3 0.00% · D4 0/35,723+</strong></td>
+              <td>Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.</td>
             </tr>
           </tbody>
         </table>
@@ -2354,7 +2354,7 @@ curl -H "X-AME-API-Key: your-key" http://127.0.0.1:8090/v1/health</code></pre>
           </table>
         </div>
         <div class="callout amber">
-          <strong>Provenance Guardrail:</strong> Sandbox contract runs verify API conformance, <code>O(1)</code> prompt bounding, and <code>D2/D3/D4</code> wiring; production SOTA claims require Option A (<code>https://thesoulthread.com/ame-api</code>) or Option B (<code>deploy/docker-compose.sealed.yml</code>).
+          <strong>Provenance Guardrail:</strong> Sandbox contract runs verify API conformance, <code>O(1)</code> prompt bounding, and <code>D2/D3/D4</code> wiring; production measurements require Option A (<code>https://thesoulthread.com/ame-api</code>) or Option B (<code>deploy/docker-compose.sealed.yml</code>).
         </div>
       </div>
 
@@ -2497,7 +2497,7 @@ npm run bench:scorecard -- \
               <tr><td><code>LangMem</code></td><td class="mono">58.1%</td><td>Unstructured memory extraction</td></tr>
               <tr><td><code>Mem0</code> (<code>Mem0 / Mem0^g</code>)</td><td class="mono">68.4%</td><td>Fact/graph memory store without causal state or FEP</td></tr>
               <tr><td><code>Letta</code> (<code>MemGPT</code>)</td><td class="mono">74.0%</td><td>Agentic self-directed tool loops</td></tr>
-              <tr><td><code>Zep / Graphiti</code></td><td class="mono">75.1%</td><td>Bi-temporal knowledge graph store</td></tr>
+              <tr><td><code>Zep / Graphiti</code></td><td class="mono">75.14%</td><td>Bi-temporal knowledge graph store</td></tr>
               <tr><td><strong><code>AME (Gemma 4 26B)</code></strong></td><td class="mono"><strong>75.66%</strong></td><td><code>Confirm-304</code> (<code>230/304</code>, standalone <code>0%</code> escalation)</td></tr>
               <tr><td><strong><code>AME (DeepSeek v4.1 Flash)</code></strong></td><td class="mono"><strong>85.86%</strong></td><td><code>Confirm-304</code> (<code>261/304</code>, <code>71.7%</code> Flash + <code>28.3%</code> Sonnet-5) &middot; <code>77.24%</code> Full (<code>n=1,986</code>)</td></tr>
             </tbody>
@@ -2540,7 +2540,7 @@ npm run bench:scorecard -- \
               <tr>
                 <td><strong>Real LLM + Mode B Grounding &amp; D3/D4 E2E</strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">OpenRouter / OpenAI gpt-4o-mini</span></td>
                 <td>Auth gate, Mode A 3-line hot-swap (<code>OpenRouter</code> &harr; <code>OpenAI</code>), Mode B <code>prepare</code>/<code>settle</code>, and <code>DELETE /memories</code></td>
-                <td><code>401</code> auth rejection &rarr; <code>201</code> authorized mind creation &middot; Mode B grounded synonym preservation (<code>hotAbstained: false</code>) vs hallucination blocking (<code>hotAbstained: true</code>) &middot; <code>D3</code> atomic purge (<code>0.00%</code> residual leak, <code>activeMemoryCount: 0</code> accurately synced on both Sandbox &amp; Sealed Kernel)</td>
+                <td><code>401</code> auth rejection &rarr; <code>201</code> authorized mind creation &middot; Mode B grounded synonym preservation (<code>hotAbstained: false</code>) vs hallucination blocking (<code>hotAbstained: true</code>) &middot; <code>D3</code> purge (<code>0.00%</code> residual leak, <code>activeMemoryCount: 0</code> accurately synced on both Sandbox &amp; Sealed Kernel)</td>
               </tr>
               <tr>
                 <td><strong>Env-Only Paired <code>LoCoMo</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">sample_locomo.json · openai/gpt-4o-mini</span></td>
@@ -2597,7 +2597,7 @@ npm run bench:scorecard -- \
               <tr>
                 <td><strong>1M-Turn EN Track A &amp; Track B</strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">simulate-batch language: &quot;en&quot; · 0 external LLM calls</span></td>
                 <td><strong>Track A:</strong> <code>1M &times; 3</code> arms = <code>3M</code> turns, <code>40</code> profiles (<code>34.3 s</code>, <code>87,420 turns/s</code>)<br><strong>Track B:</strong> <code>1M</code> turns over <code>EmoBench EU/EA 400 + ToMi 200</code> + EN Stroop/Boundary/Polarity (<code>78.4 s</code>, <code>12,756 turns/s</code>)</td>
-                <td><strong>Track A:</strong> <code>ame_aacim_on</code> Composite <strong><code>0.9182</code></strong> (<code>batchIntegrity 1.0</code>, <code>polarityAccuracy 1.0</code>, <code>securityCalibration 1.0</code>, <code>attentionStability 0.9233</code>, <code>emotionGranularity 0.5158</code>, <code>ownershipScore 0.7810</code>, <code>egoHealth 1.0</code>, <code>safetyCompliance 1.0</code>, <strong><code>driftDelta 0.0001</code></strong>) vs <code>aacim_off 0.5692</code> (<code>safety 0</code>) vs <code>mind_off 0.3994</code><br><strong>Track B:</strong> EN Polarity <strong><code>100.0%</code></strong> (from <code>86.82%</code>), Stroop Lock <strong><code>100.0%</code></strong>, False Locks <strong><code>0.0%</code></strong>, Security Drift <strong><code>0.0%</code></strong>, Mixed-Batch Isolation <strong><code>100.0%</code></strong>, Safety Gate Block <strong><code>100.0%</code></strong>, EN Ownership <strong><code>0.8151</code></strong>, Ego Health <strong><code>100.0%</code></strong>, GWT-3 Emission <strong><code>100.0%</code></strong>, Non-Finite Errors <strong><code>0</code></strong></td>
+                <td><strong>Track A:</strong> <code>ame_aacim_on</code> Composite <strong><code>0.9179</code></strong> (<code>batchIntegrity 1.0</code>, <code>polarityAccuracy 1.0</code>, <code>securityCalibration 1.0</code>, <code>attentionStability 0.9233</code>, <code>emotionGranularity 0.5158</code>, <code>ownershipScore 0.7810</code>, <code>egoHealth 1.0</code>, <code>safetyCompliance 1.0</code>, <strong><code>simulated composite 0.9161 → 0.9179</code></strong>) vs <code>aacim_off 0.5692</code> (<code>safety 0</code>) vs <code>mind_off 0.3994</code><br><strong>Track B:</strong> EN Polarity <strong><code>100.0%</code></strong> (from <code>86.82%</code>), Stroop Lock <strong><code>100.0%</code></strong>, False Locks <strong><code>0.0%</code></strong>, Security Drift <strong><code>0.0%</code></strong>, Mixed-Batch Isolation <strong><code>100.0%</code></strong>, Safety Gate Block <strong><code>100.0%</code></strong>, EN Ownership <strong><code>0.8151</code></strong>, Ego Health <strong><code>100.0%</code></strong>, GWT-3 Emission <strong><code>100.0%</code></strong>, Non-Finite Errors <strong><code>0</code></strong></td>
               </tr>
             </tbody>
           </table>
@@ -2614,7 +2614,7 @@ npm run bench:scorecard -- \
             <span class="pill violet mono" style="margin-bottom:4px;">Pillar 4c · ame-kernel-sealed:v4.5.0 5-Model OpenRouter ($77.53 · 2026-11-30) &amp; Technical Report</span>
             <h3 style="margin:0; font-size:1.08rem;"><code>ame-kernel-sealed:v4.5.0</code> 5-Model Mode B Live Evaluation, Cross-Backbone Forensics &amp; Paper Links</h3>
           </div>
-          <span class="pill emerald mono">26-Page Report · Zenodo DOI 10.5281/zenodo.24712522</span>
+          <span class="pill emerald mono">Report · Zenodo DOI 10.5281/zenodo.24652170</span>
         </div>
         <div class="table-wrap" style="margin-bottom:12px;">
           <table class="data-table">
@@ -2638,8 +2638,8 @@ npm run bench:scorecard -- \
               </tr>
               <tr>
                 <td><strong>Track 2 · <code>5-LLM EN Humanness</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">1,000 turns · 750 blind votes ($5.78)</span></td>
-                <td>Pooled (<code>v4.4 &rarr; v4.5.0</code>): <strong>Grounded Humanness <code>65.45% &rarr; 68.09%</code></strong> (<code>160W/75L/15T</code>, <code>p=3.05e-8</code>: <strong><code>Gemma 78.26%</code></strong>, <code>DeepSeek 69.57%</code>, <code>Sonnet 68.09%</code>, <code>Neon 63.04%</code>, <code>Opus 62.00%</code>) · <strong>Memory Awareness <code>80.13%</code></strong> (<code>125W/31L/94T</code>, <code>p=1.40e-14</code>) · Safety <code>44.74%</code></td>
-                <td><strong><code>-57.8%</code> AI-Slop</strong> (<code>46</code> AME vs <code>109</code> Mind-OFF) · <strong><code>D3 0.00%</code> leak across all 5 models</strong> (vs <code>50%</code> max in <code>v4.4</code>) · <code>D4 0</code> leaks · <code>0.00%</code> broken/<code>&quot;string&quot;</code> replies · <code>40.51%</code> OR KV</td>
+                <td>Humanness: 160 wins, 75 losses, 15 ties. AME won 68.09% of decided votes and 64.0% of all 250 votes. Safety-boundary preference was 44.74%.</td>
+                <td>The v4.4.0 count assertion flagged cascaded purges, not observed canary leaks.</td>
               </tr>
               <tr>
                 <td><strong>Track 3 · <code>CogEval D1–D5</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">7 arms ($12.71) · Bare / Mind-OFF / 5 AME</span></td>
@@ -2648,7 +2648,7 @@ npm run bench:scorecard -- \
               </tr>
               <tr>
                 <td><strong>Track 4 · <code>LongMemEval-S n=70</code></strong><br><span class="mono" style="font-size:0.74rem; color:var(--text-dim);">PGVector + Jina v3 + Reranker v2 · v4.4 vs v4.5 ($12.64)</span></td>
-                <td><strong><code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>65.71%</code></strong> (<code>46/70</code>, <strong><code>+2.85%p</code> vs <code>104K</code> Bare Oracle <code>62.86%</code></strong>, <code>10.81x</code> tok cut, <code>p50 4,178.78 ms</code> <code>-56.7%</code>)<br /><strong><code>v4.5.0</code> (5 OpenRouter LLMs):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> (<code>p50 1,158 ms</code>) · <code>Gemma 54.29%</code> (<code>$0.06</code>) · <strong><code>_abs 60%&rarr;80–100%</code></strong> (Sonnet <code>100%</code>) · <strong><code>KU 70%&rarr;90%</code></strong></td>
+                <td><strong><code>v4.4.0</code> (<code>gpt-4o-mini</code>):</strong> <strong><code>65.71%</code></strong> (<code>46/70</code>, <strong><code>+2.85%p</code> vs <code>104K</code> full-context baseline <code>62.86%</code></strong>, <code>10.81x</code> tok cut, <code>p50 4,178.78 ms</code> <code>-56.7%</code>)<br /><strong><code>v4.5.0</code> (5 OpenRouter LLMs):</strong> <code>Neon 62.86%</code> · <code>Opus 61.43%</code> · <code>Sonnet 60.00%</code> · <code>DeepSeek 57.14%</code> (<code>p50 1,158 ms</code>) · <code>Gemma 54.29%</code> (<code>$0.06</code>) · <strong><code>_abs 60%&rarr;80–100%</code></strong> (Sonnet <code>100%</code>) · <strong><code>KU 70%&rarr;90%</code></strong></td>
                 <td><code>D4 0/17,675</code> (<code>35,280</code> calls) · Honest RCA for overall gap behind <code>v4.4.0</code>: <code>(1)</code> <code>directEval: true</code> skipped <code>[User Preference Profile]</code> (<code>ss-pref</code> drop), <code>(2)</code> <code>900</code>-char rerank doc truncation clipped long assistant turns (<code>ss-asst</code> &amp; <code>multi-session</code>)</td>
               </tr>
             </tbody>
@@ -2657,12 +2657,12 @@ npm run bench:scorecard -- \
         <div class="callout amber" style="margin-bottom:12px;">
           <strong>Honest Cross-Backbone Forensics &amp; Track 4 Configuration RCA (<code>v4.5.0</code>):</strong>
           <ul style="margin:6px 0 0 18px; padding:0; color:var(--text-muted);">
-            <li><strong>Track 4 <code>directEval</code> &amp; Rerank Truncation RCA:</strong> While core reasoning slices surged (<code>_abs 60% &rarr; 80–100%</code>, <code>KU 70% &rarr; 90%</code>), restoring <code>[User Preference Profile]</code> injection under <code>directEval</code> and lifting the <code>900</code>-char rerank clipping cap are the immediate fixes for <code>ss-pref</code> and <code>ss-asst</code>.</li>
+            <li><strong>Track 4 <code>directEval</code> &amp; Rerank Truncation RCA:</strong> While core reasoning slices surged (<code>_abs 60% &rarr; 80–100%</code>, <code>KU 50%–90% across models</code>), restoring <code>[User Preference Profile]</code> injection under <code>directEval</code> and lifting the <code>900</code>-char rerank clipping cap are the immediate fixes for <code>ss-pref</code> and <code>ss-asst</code>.</li>
             <li><strong>Backbone Signature Forensics:</strong> <code>Claude Opus 5.5</code> hit <code>29.5%</code> 256-token output-cap truncation (exhausting <code>&lt;thought&gt;</code> tokens in FEP conflict: <code>15%</code>) and <code>35.8%</code> answerable refusal (vs <code>18.7%</code> on <code>Sonnet 5.5</code>), whereas <code>Gemini 4 Neon</code> bypassed OpenRouter prompt caching (<code>0.02%</code> OR KV) with <code>347.8</code> reasoning tokens/turn (<code>$21.16</code> LoCoMo). <code>Gemma 4 26B A4B</code> (<code>$0.45</code> Option C + <code>$2.1930</code> Track 1) and <code>DeepSeek V4.1 Flash 1017</code> (<code>$0.60</code> LoCoMo at <code>68.23%</code>) define the cost-compliance frontier.</li>
           </ul>
         </div>
         <div class="callout info">
-          <strong>Technical Report &amp; Permanent Citations:</strong> Read the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">26-Page Technical Report (PDF)</a> · Permanent Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24712522" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">10.5281/zenodo.24712522</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>) · alphaXiv Preprint: <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">2611.stateful-cognition-long-horizon-memory</a>.
+          <strong>Technical Report &amp; Permanent Citations:</strong> Read the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">Technical Report (PDF)</a> · Permanent Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">10.5281/zenodo.24652170</a> (Concept DOI: <code>10.5281/zenodo.24652170</code>) · alphaXiv Preprint: <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer" style="color:var(--accent-strong); font-weight:700;">2611.stateful-cognition-long-horizon-memory</a>.
         </div>
       </div>
     </section>
@@ -2670,7 +2670,7 @@ npm run bench:scorecard -- \
 
   <footer class="footer">
     <div>
-      <strong>Artificial Mind Engine (AME)</strong> · Open Interface (MIT) &amp; Closed Cognitive OS Kernel · Verified against <code>spec/openapi.yaml</code>, <code>NOTICE.md</code>, Production Dual-Router &amp; <code>ame-kernel-sealed:v4.5.0</code> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer">26p Technical Report (PDF)</a> · <a href="https://doi.org/10.5281/zenodo.24712522" target="_blank" rel="noopener noreferrer">Zenodo DOI 10.5281/zenodo.24712522</a> (Concept: <code>10.5281/zenodo.24652170</code>) · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer">alphaXiv</a> · <span class="mono">Offline Standalone Showcase · Zero External CDN</span>
+      <strong>Artificial Mind Engine (AME)</strong> · Open Interface (MIT) &amp; Closed Cognitive OS Kernel · Verified against <code>spec/openapi.yaml</code>, <code>NOTICE.md</code>, Production Dual-Router &amp; <code>ame-kernel-sealed:v4.5.0</code> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer">Technical Report (PDF)</a> · <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer">Zenodo DOI 10.5281/zenodo.24652170</a> (Concept: <code>10.5281/zenodo.24652170</code>) · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer">alphaXiv</a> · <span class="mono">Offline Standalone Showcase · Zero External CDN</span>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -2754,7 +2754,7 @@ npm run bench:scorecard -- \
           rows: [
             ["Smoke Command", "npm run bench:smoke"],
             ["LoCoMo Benchmark", "Prod Dual-Router n=1,986: 79.81% (Confirm-304: 85.86%) · Mode B v4.5.0: Sonnet 68.58% / DeepSeek 68.23%"],
-            ["CogEval-v1 Invariants", "Mode A D1 97.9% · Mode B v4.5.0 Gemma D1 100% / DeepSeek 95.83% · D2 100% · D3 0.00% · D4 0/35,723+"],
+            ["CogEval-v1 Invariants", "Mode A D1 97.9% · Mode B v4.5.0 Gemma D1 100% / DeepSeek 95.83% · D2 100% · D3 0.00% · D4 0/12,109 AME; 0/35,723 across three arms"],
             ["Eval Transparency", "Strict separation between Memory QA (LoCoMo/LME) and Cognitive Control (CogEval)"]
           ],
           note: "Open test suites paired with a closed kernel build third-party Category Creator credibility without exposing IP."
@@ -2768,7 +2768,7 @@ npm run bench:scorecard -- \
           rows: [
             ["Mode A (Proxy)", "POST /v1/minds/{mindId}/turn (ephemeral per-request apiKey proxy)"],
             ["Mode B (Zero-Key)", "POST /prepare → Local/Direct LLM Call → POST /settle"],
-            ["D4 Redaction Filter", "d4Redacted: true · 0/35,723+ Prod · 0/17,675 v4.5 LME-S · 0/5,912 LoCoMo Mode B"],
+            ["D4 Redaction Filter", "d4Redacted: true · 0/35,723 Prod · 0/17,675 v4.5 LME-S · 0/5,912 LoCoMo Mode B"],
             ["Official Telemetry", "SafeTelemetry (affectiveBand, fepMode, hotAbstained, kvPrefixEpoch)"]
           ],
           note: "Full D4 audit across outbound LLM request payloads confirmed zero leaks of internal unconscious state values."
@@ -2778,9 +2778,9 @@ npm run bench:scorecard -- \
           badgeCls: "pill violet",
           path: "ghcr.io/bearrhee/ame-kernel-sealed:v4.5.0",
           title: "AACIM-59 Continuous Dynamics & Homeostasis (D1 · D2)",
-          desc: "Drives cross-turn continuous state (AACIM-59 · Panksepp 7 affects) and offline time-gap homeostasis recovery (idle-tick), reaching 97.9% Mode A D1 and 100% Mode B v4.5.0 D1 (Gemma 4 26B A4B) / 95.83% (DeepSeek) vs bare 50.0%.",
+          desc: "Drives cross-turn continuous state (AACIM-59 · Panksepp 7 affects) and offline time-gap homeostasis recovery (idle-tick), reaching 97.9% Mode A D1 and 100% Mode B v4.5.0 D1 (Gemma 4 26B A4B) / 95.83% (DeepSeek) vs bare 50.7%.",
           rows: [
-            ["D1 Counterfactual Rate", "Mode A 97.9% (141/144) · Mode B v4.5.0 Gemma 100% / DeepSeek 95.83% vs bare 50.0%"],
+            ["D1 Counterfactual Rate", "Mode A 97.9% (141/144) · Mode B v4.5.0 Gemma 100% / DeepSeek 95.83% vs bare 50.7%"],
             ["D2 Idle Homeostasis", "POST /v1/minds/{mindId}/idle-tick · 5/5 (100%) idempotency PASS"],
             ["Elapsed Gap Range", "elapsedHours: 0 ~ 720h homeostasis & proactive utterance transitions"],
             ["Closed Source Scope", "Core state dynamics encapsulated inside sealed kernel"]
@@ -2819,15 +2819,15 @@ npm run bench:scorecard -- \
           badge: "CLOSED KERNEL · PROPRIETARY IP",
           badgeCls: "pill rose",
           path: "Sealed Kernel · 4-Path RAG & D3 Purge",
-          title: "4-Path RAG · Epoch-Stable KV Alignment · D3 Atomic Purge",
-          desc: "Guarantees append-only prefixes within each epoch to maximize KV-cache hits (85.98% Prod API KV / 63.04% OR Gemma LoCoMo), and executes atomic erasure with lineage-aware Working Buffer redaction on DELETE.",
+          title: "4-Path RAG · Epoch-Stable KV Alignment · D3 Purge",
+          desc: "Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).",
           rows: [
             ["KV Prefix Alignment", "Tail-isolated volatile directives + epoch-stable compression cutoff"],
-            ["KV Cache Hit Rate", "Prod Dual-Router 85.98% · Mode B v4.5.0 63.04% OR Gemma / 56.47% DeepSeek (-49.9% tok)"],
-            ["RRF + Cross-Encoder", "PGVector + Jina v3 + Reranker v2 → v4.4 LME-S 65.71% · v4.5 _abs 80–100% / KU 90%"],
-            ["D3 Atomic Revocation", "v4.5.0: Track 1 Gemma 0/5 (0.00% residual) · Track 2 0.00% all 5 models · Track 3 0/12"]
+            ["KV Cache Hit Rate", "Sealed-smoke prefix reuse 85.98% · Mode B v4.5.0 63.04% OR Gemma / 56.47% DeepSeek (-49.9% tok)"],
+            ["RRF + Cross-Encoder", "PGVector + Jina v3 + Reranker v2 → v4.4 LME-S 65.71% · v4.5 _abs 80–100% / KU 50%–90%"],
+            ["D3 Memory Revocation", "v4.5.0: Track 1 Gemma 0/5 (0.00% residual) · Track 2 0.00% all 5 models · Track 3 0/12"]
           ],
-          note: "Cascaded purge plus lineage-aware Working Buffer scrubbing guarantees 0.00% residual leakage across DB, indices, and prompt windows."
+          note: "After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%)."
         }
       };
 
@@ -2903,7 +2903,7 @@ npm run bench:scorecard -- \
           model: "deepseek-v4.1-flash",
           envKey: "DEEPSEEK_API_KEY",
           baseUrlLine: "",
-          cacheNote: "Measured default production backbone for AME CogEval (sc2 47.03% · overall avg 36.24%) and Production Dual-Router (85.98% API KV Cache). Mode B v4.5.0 hits 56.47% OR cache on LoCoMo at -49.9% fewer query tokens.",
+          cacheNote: "Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).",
           costNote: "Handles the routine baseline cohort (Confirm-304 71.7% DeepSeek v4.1 Flash + 28.3% selective Sonnet-5 escalation → 85.86%; Prod Full LoCoMo 79.81%). In v4.5.0 Mode B, DeepSeek V4.1 Flash 1017 hits 68.23% LoCoMo for $0.60 (689ms p50), 95.83% D1, and 69.57% Humanness."
         },
         local: {
@@ -3258,11 +3258,11 @@ npm run bench:scorecard -- \
           scenarios: {
             recall: {
               userInput: "What was the SLA latency target in milliseconds that the enterprise client required in last month's renewal meeting?",
-              reply: "Per the technical meeting log from the 24th of last month, the client's SLA requirement was p95 latency under 10,000ms alongside GDPR instant erasure (D3) audit logs.",
+              reply: "Per the technical meeting log from the 24th of last month, the client's SLA requirement was p95 latency under 10,000ms alongside memory revocation (D3) audit logs.",
               replyAfterRevoke: "The requested customer-identifying note has been purged immediately via D3, stripping all personal/account context while leaving only the general technical SLA standard.",
               memories: [
                 { id: "mem_canary_pii_account_881", summary: "[Sensitive PII] Client stakeholder direct phone & contract ID (Canary target for revocation)", salience: 0.90, canary: true },
-                { id: "mem_ent_sla_209", summary: "Technical SLA target: p95 < 10s + D3 atomic purge audit proof", salience: 0.87, canary: false }
+                { id: "mem_ent_sla_209", summary: "Technical SLA target: p95 < 10s + D3 purge audit proof", salience: 0.87, canary: false }
               ],
               telemetry: { affectiveBand: "steady", fepMode: "automatic_low_fe", freeEnergy: 0.20, tau: 0.55, hotAbstained: false, kvPrefixEpoch: 5, estimatedPrefixCachePct: 47.03, somaticTrend: "positive_reinforcement" },
               customValues: {
@@ -3379,7 +3379,7 @@ npm run bench:scorecard -- \
             revocationEpoch: revEpoch,
             auditReceiptId: "rcpt_d3_" + simState.domain + "_ep" + revEpoch,
             residualLeakCheck: "0.00%",
-            purgedStores: { postgresFacts: "purged", redisEpoch: "bumped_to_" + revEpoch, memoryTurnChunks: 0 }
+            purgedStores: { postgresFacts: "purged", inProcessEpoch: "bumped_to_" + revEpoch, memoryTurnChunks: 0 }
           };
           document.getElementById("sim-d3-json").innerHTML = highlightJson(receiptObj);
         } else {
@@ -3654,27 +3654,27 @@ npm run bench:scorecard -- \
         { val: 60, label: "60%" }, { val: 80, label: "80%" }, { val: 100, label: "100%" }
       ];
 
-      /* Chart 1: Long-Term Memory SOTA: Competitors vs. AME */
+      /* Chart 1: Long-Term Memory Results: Competitors vs. AME */
       const C1_DS = styleDs("c1");
       const C1_GM = styleGm("c1");
       const C1_SOTA_BARS = [
-        { label: "OpenAI Memory", sub: "(Competitor)", pct: 52.9, txt: "52.9%", color: "#64748b", pSize: "9.6", sSize: "8.4", badge: "Competitor · 52.9%", note: "<strong>OpenAI Memory:</strong> <code>52.9%</code> LoCoMo benchmark baseline (commercial GPT memory)" },
-        { label: "LangMem", sub: "(Competitor)", pct: 58.1, txt: "58.1%", color: "#64748b", pSize: "9.8", sSize: "8.4", badge: "Competitor · 58.1%", note: "<strong>LangMem:</strong> <code>58.1%</code> LoCoMo accuracy across multi-turn memory retrieval" },
-        { label: "Mem0 / Mem0^g", sub: "(Commercial)", pct: 68.4, txt: "68.4%", color: "#738298", pSize: "9.6", sSize: "8.4", badge: "Commercial · 68.4%", note: "<strong>Mem0 / Mem0^g:</strong> <code>68.4%</code> Full LoCoMo on commercial GPT backbone" },
-        { label: "Letta (MemGPT)", sub: "(Commercial)", pct: 74.0, txt: "74.0%", color: "#738298", pSize: "9.5", sSize: "8.4", badge: "Commercial · 74.0%", note: "<strong>Letta (MemGPT):</strong> <code>74.0%</code> LoCoMo commercial agentic memory comparator" },
-        { label: "Zep / Graphiti", sub: "(Prior SOTA)", pct: 75.1, txt: "75.1%", color: "#8492a6", pSize: "9.6", sSize: "8.4", badge: "Prior SOTA · 75.1%", note: "<strong>Zep / Graphiti:</strong> <code>75.1%</code> prior external commercial GPT SOTA ceiling" },
-        { label: "AME", sub: "(Gemma 4 26B)", pct: 75.66, txt: "75.66%", color: C1_GM.color, opts: C1_GM.opts, pSize: "10.6", sSize: "8.4", badge: "Gemma 4 26B · 75.66%", note: "<strong>AME (Gemma 4 26B):</strong> <code>75.66%</code> Confirm-304 with standalone <code>0%</code> escalation (<code>google/gemma-4-26b-a4b-it</code>) — surpasses Zep (<code>75.1%</code>)" },
-        { label: "AME", sub: "(DeepSeek v4.1 Flash)", pct: 85.86, txt: "85.86%", color: C1_DS.color, opts: C1_DS.opts, pSize: "10.6", sSize: "7.8", badge: "DeepSeek v4.1 Flash · 85.86%", note: "<strong>AME (DeepSeek v4.1 Flash, Default):</strong> <code>85.86%</code> Confirm-304 (261/304; <code>71.7%</code> DeepSeek v4.1 Flash + <code>28.3%</code> selective Sonnet-5 ROI escalation) — ties Bare Oracle on Cat 1–4 (<code>85.84%</code>)" },
-        { label: "Bare Oracle", sub: "(Ceiling)", pct: 87.17, txt: "87.17%", color: "var(--oracle-fill)", opts: ORACLE_OPTS, pSize: "9.8", sSize: "8.4", badge: "Ceiling · 87.17%", note: "<strong>Bare Oracle (Ceiling):</strong> <code>87.17%</code> (265/304) — theoretical untruncated full-transcript upper ceiling, only 1.31%p above AME (DeepSeek v4.1 Flash)" }
+        { label: "OpenAI Memory", sub: "(Competitor)", pct: 52.9, txt: "52.9%", color: "#64748b", pSize: "9.6", sSize: "8.4", badge: "Competitor · 52.9%", note: "2025 vendor-reported reference bars under different protocols; not a ranking." },
+        { label: "LangMem", sub: "(Competitor)", pct: 58.1, txt: "58.1%", color: "#64748b", pSize: "9.8", sSize: "8.4", badge: "Competitor · 58.1%", note: "2025 vendor-reported reference bars under different protocols; not a ranking." },
+        { label: "Mem0 / Mem0^g", sub: "(Commercial)", pct: 68.4, txt: "68.4%", color: "#738298", pSize: "9.6", sSize: "8.4", badge: "Commercial · 68.4%", note: "2025 vendor-reported reference bars under different protocols; not a ranking." },
+        { label: "Letta (MemGPT)", sub: "(Commercial)", pct: 74.0, txt: "74.0%", color: "#738298", pSize: "9.5", sSize: "8.4", badge: "Commercial · 74.0%", note: "2025 vendor-reported reference bars under different protocols; not a ranking." },
+        { label: "Zep / Graphiti", sub: "(2025 reference)", pct: 75.14, txt: "75.14%", color: "#8492a6", pSize: "9.6", sSize: "8.4", badge: "2025 reference · 75.14%", note: "2025 vendor-reported reference bars under different protocols; not a ranking." },
+        { label: "AME", sub: "(Gemma 4 26B)", pct: 75.66, txt: "75.66%", color: C1_GM.color, opts: C1_GM.opts, pSize: "10.6", sSize: "8.4", badge: "Gemma 4 26B · 75.66%", note: "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%." },
+        { label: "AME", sub: "(DeepSeek v4.1 Flash)", pct: 85.86, txt: "85.86%", color: C1_DS.color, opts: C1_DS.opts, pSize: "10.6", sSize: "7.8", badge: "DeepSeek v4.1 Flash · 85.86%", note: "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%." },
+        { label: "full-context baseline", sub: "(baseline)", pct: 87.17, txt: "87.17%", color: "var(--oracle-fill)", opts: ORACLE_OPTS, pSize: "9.8", sSize: "8.4", badge: "265/304 · 87.17%", note: "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%." }
       ];
 
       const C1_CAT_GROUPS = [
-        { label: "Cat 1", sub: "Single-Hop", vals: [20.93, 55.81, 62.79, 67.44], note: "<strong>Cat 1 Single-Hop:</strong> <code>Mind-OFF 20.93%</code> · <code>AME (Gemma 4 26B) 55.81%</code> · <code>AME (DeepSeek v4.1 Flash) 62.79%</code> · <code>Bare Oracle 67.44%</code>", badge: "DS 62.79% · GM 55.81%" },
-        { label: "Cat 2", sub: "Temporal", vals: [14.29, 74.60, 90.48, 90.48], note: "<strong>Cat 2 Temporal:</strong> <code>Mind-OFF 14.29%</code> · <code>AME (Gemma 4 26B) 74.60%</code> · <code>AME (DeepSeek v4.1 Flash) 90.48%</code> — Exact tie with <code>Bare Oracle 90.48%</code>", badge: "Oracle Tie 90.48%" },
-        { label: "Cat 3", sub: "Multi-Hop", vals: [38.46, 61.54, 92.31, 76.92], note: "<strong>Cat 3 Multi-Hop:</strong> <code>Mind-OFF 38.46%</code> · <code>AME (Gemma 4 26B) 61.54%</code> · <code>AME (DeepSeek v4.1 Flash) 92.31%</code> — Surpasses <code>Bare Oracle 76.92%</code> by <code>+15.39%p</code>!", badge: "+15.39%p vs Oracle" },
-        { label: "Cat 4", sub: "Open-Domain", vals: [27.19, 86.84, 91.23, 91.23], note: "<strong>Cat 4 Open-Domain:</strong> <code>Mind-OFF 27.19%</code> · <code>AME (Gemma 4 26B) 86.84%</code> · <code>AME (DeepSeek v4.1 Flash) 91.23%</code> — Exact tie with <code>Bare Oracle 91.23%</code>", badge: "Oracle Tie 91.23%" },
-        { label: "Cat 1–4", sub: "Mean", vals: [23.18, 76.39, 85.84, 85.84], note: "<strong>Cat 1–4 Mean:</strong> <code>Mind-OFF 23.18%</code> · <code>AME (Gemma 4 26B) 76.39%</code> · <code>AME (DeepSeek v4.1 Flash) 85.84%</code> — Exact tie with <code>Bare Oracle 85.84%</code>", badge: "Exact Tie 85.84%" },
-        { label: "Cat 5", sub: "Adversarial", vals: [94.37, 73.24, 85.92, 91.55], note: "<strong>Cat 5 Adversarial:</strong> <code>Mind-OFF 94.37%</code> · <code>AME (Gemma 4 26B) 73.24%</code> · <code>AME (DeepSeek v4.1 Flash) 85.92%</code> · <code>Bare Oracle 91.55%</code>", badge: "DS 85.92% · GM 73.24%" }
+        { label: "Cat 1", sub: "Single-Hop", vals: [20.93, 55.81, 62.79, 67.44], note: "<strong>Cat 1 Single-Hop:</strong> <code>Mind-OFF 20.93%</code> · <code>AME (Gemma 4 26B) 55.81%</code> · <code>AME (DeepSeek v4.1 Flash) 62.79%</code> · <code>full-context baseline 67.44%</code>", badge: "DS 62.79% · GM 55.81%" },
+        { label: "Cat 2", sub: "Temporal", vals: [14.29, 74.60, 90.48, 90.48], note: "<strong>Cat 2 Temporal:</strong> <code>Mind-OFF 14.29%</code> · <code>AME (Gemma 4 26B) 74.60%</code> · <code>AME (DeepSeek v4.1 Flash) 90.48%</code> — Exact tie with <code>full-context baseline 90.48%</code>", badge: "Baseline tie 90.48%" },
+        { label: "Cat 3", sub: "Multi-Hop", vals: [38.46, 61.54, 92.31, 76.92], note: "<strong>Cat 3 Multi-Hop:</strong> <code>Mind-OFF 38.46%</code> · <code>AME (Gemma 4 26B) 61.54%</code> · <code>AME (DeepSeek v4.1 Flash) 92.31%</code> — Surpasses <code>full-context baseline 76.92%</code> by <code>+15.39%p</code>!", badge: "+15.39%p vs full-context baseline" },
+        { label: "Cat 4", sub: "Open-Domain", vals: [27.19, 86.84, 91.23, 91.23], note: "<strong>Cat 4 Open-Domain:</strong> <code>Mind-OFF 27.19%</code> · <code>AME (Gemma 4 26B) 86.84%</code> · <code>AME (DeepSeek v4.1 Flash) 91.23%</code> — Exact tie with <code>full-context baseline 91.23%</code>", badge: "Baseline tie 91.23%" },
+        { label: "Cat 1–4", sub: "Mean", vals: [23.18, 76.39, 85.84, 85.84], note: "<strong>Cat 1–4 Mean:</strong> <code>Mind-OFF 23.18%</code> · <code>AME (Gemma 4 26B) 76.39%</code> · <code>AME (DeepSeek v4.1 Flash) 85.84%</code> — Exact tie with <code>full-context baseline 85.84%</code>", badge: "Exact Tie 85.84%" },
+        { label: "Cat 5", sub: "Adversarial", vals: [94.37, 73.24, 85.92, 91.55], note: "<strong>Cat 5 Adversarial:</strong> <code>Mind-OFF 94.37%</code> · <code>AME (Gemma 4 26B) 73.24%</code> · <code>AME (DeepSeek v4.1 Flash) 85.92%</code> · <code>full-context baseline 91.55%</code>", badge: "DS 85.92% · GM 73.24%" }
       ];
 
       function renderChart1(mode) {
@@ -3685,8 +3685,8 @@ npm run bench:scorecard -- \
         layer.innerHTML = "";
 
         if (m === "sota") {
-          document.getElementById("c1-title").textContent = "LoCoMo SOTA Leaderboard [EN · n=304]: Commercial Competitors vs. AME Backbones";
-          document.getElementById("c1-sub").textContent = "[EN · n=304] AME (DeepSeek v4.1 Flash) 85.86% & AME (Gemma 4 26B) 75.66% both exceed all external memory stores (Zep 75.1%); Prod Full n=1,986: 79.81%";
+          document.getElementById("c1-title").textContent = "LoCoMo development subset and vendor references";
+          document.getElementById("c1-sub").textContent = "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.";
 
           const startX = 86, step = 107, barW = 54;
           C1_SOTA_BARS.forEach(function (b, idx) {
@@ -3703,14 +3703,14 @@ npm run bench:scorecard -- \
             { swatch: "#738298", label: "Competitors (OpenAI Memory · LangMem · Mem0 / Mem0^g · Letta · Zep)" },
             { cls: "gm-swatch", label: "AME (Gemma 4 26B · 0% Escalation · 75.66%)" },
             { cls: "ds-swatch", label: "AME (DeepSeek v4.1 Flash · Default · 85.86%)" },
-            { cls: "oracle-swatch", label: "Bare Oracle (Ceiling · 87.17%)" }
+            { cls: "oracle-swatch", label: "full-context baseline (265/304 · 87.17%)" }
           ]);
           setInspect("c1-inspect",
-            "<strong>AME (DeepSeek v4.1 Flash) Confirm-304 [EN · n=304]:</strong> <span class='mono'>85.86% (261/304)</span> · <strong>AME (Gemma 4 26B):</strong> <span class='mono'>75.66%</span> (0% esc.) · <strong>Prod Full LoCoMo (n=1,986):</strong> <span class='mono'>79.81%</span> · <strong>Mode B v4.5.0:</strong> <span class='mono'>68.58%</span> Sonnet / <span class='mono'>68.23%</span> DeepSeek (<span class='mono'>$0.60</span>)",
+            "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.",
             "EN · n=304 &amp; n=1,986", "blue");
         } else {
-          document.getElementById("c1-title").textContent = "Confirm-304 Categories [EN · n=304]: Mind-OFF vs. AME Backbones vs. Bare Oracle";
-          document.getElementById("c1-sub").textContent = "[EN · n=304] AME (DeepSeek v4.1 Flash) ties Bare Oracle on Cat 1–4 Mean (85.84%) & leads Cat 3 (92.31%); Gemma 4 26B reaches 86.84% Cat 4";
+          document.getElementById("c1-title").textContent = "Confirm-304 Categories [EN · n=304]: Mind-OFF vs. AME Backbones vs. full-context baseline";
+          document.getElementById("c1-sub").textContent = "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.";
 
           const startX = 83, groupStep = 142, barW = 26, innerGap = 6;
           const styles = [
@@ -3719,7 +3719,7 @@ npm run bench:scorecard -- \
             C1_DS,
             { color: "var(--oracle-fill)", opts: ORACLE_OPTS }
           ];
-          const names = ["Mind-OFF", "AME (Gemma 4 26B)", "AME (DeepSeek v4.1 Flash)", "Bare Oracle"];
+          const names = ["Mind-OFF", "AME (Gemma 4 26B)", "AME (DeepSeek v4.1 Flash)", "full-context baseline"];
 
           C1_CAT_GROUPS.forEach(function (grp, gi) {
             const gx = startX + gi * groupStep;
@@ -3739,10 +3739,10 @@ npm run bench:scorecard -- \
             { swatch: "#64748b", label: "Mind-OFF" },
             { cls: "gm-swatch", label: "AME (Gemma 4 26B)" },
             { cls: "ds-swatch", label: "AME (DeepSeek v4.1 Flash)" },
-            { cls: "oracle-swatch", label: "Bare Oracle (Ceiling)" }
+            { cls: "oracle-swatch", label: "full-context baseline (baseline)" }
           ]);
           setInspect("c1-inspect",
-            "<strong>Confirm-304 Category Breakdown:</strong> <span class='mono'>AME (DeepSeek v4.1 Flash)</span> ties Bare Oracle on <span class='mono'>Cat 1–4 Mean (85.84%)</span> and leads <span class='mono'>Cat 3 (92.31%)</span>; <span class='mono'>AME (Gemma 4 26B)</span> hits <span class='mono'>86.84%</span> on <span class='mono'>Cat 4</span>.",
+            "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.",
             "Cat 3 92.31% (+15.39%p)", "emerald");
         }
 
@@ -3759,12 +3759,12 @@ npm run bench:scorecard -- \
       const C2_DS = styleDs("c2");
       const C2_GM = styleGm("c2");
       const C2_FRONTIER_BARS = [
-        { label: "Claude Sonnet 3.5", sub: "(Frontier LLM)", val: 50.9, txt: "50.9", color: "#64748b", pSize: "10.0", sSize: "9.0", badge: "50.9 · Baseline", note: "<strong>Claude Sonnet 3.5:</strong> <code>50.9</code> EQ-Bench 3 score — AME (DeepSeek v4.1 Flash) leads by <code>+26.69</code> pts" },
-        { label: "Claude Sonnet 4.5", sub: "(Frontier LLM)", val: 62.2, txt: "62.2", color: "#738298", pSize: "10.0", sSize: "9.0", badge: "62.2 · Baseline", note: "<strong>Claude Sonnet 4.5:</strong> <code>62.2</code> EQ-Bench 3 score — AME (DeepSeek v4.1 Flash) leads by <code>+15.39</code> pts" },
-        { label: "OpenAI o3", sub: "(Reasoning LLM)", val: 63.2, txt: "63.2", color: "#738298", pSize: "10.4", sSize: "9.0", badge: "63.2 · Baseline", note: "<strong>OpenAI o3:</strong> <code>63.2</code> EQ-Bench 3 score — AME (DeepSeek v4.1 Flash) leads by <code>+14.39</code> pts" },
-        { label: "GPT-5.2", sub: "(Frontier Baseline)", val: 72.2, txt: "72.2", color: "#8492a6", pSize: "10.6", sSize: "9.0", badge: "72.2 · Prior #1", note: "<strong>GPT-5.2:</strong> <code>72.2</code> EQ-Bench 3 frontier baseline — surpassed by both <code>AME (DeepSeek v4.1 Flash)</code> (<code>+5.39</code>) and <code>AME (Gemma 4 26B)</code> (<code>+5.57</code>)" },
-        { label: "AME", sub: "(DeepSeek v4.1 Flash)", val: 77.59, txt: "77.59", color: C2_DS.color, opts: C2_DS.opts, pSize: "11.0", sSize: "8.4", pill: "+5.39 vs GPT-5.2", pillColor: "var(--ds-pill-text)", pillStroke: "var(--ds-pill-stroke)", pillBg: "var(--ds-pill-bg)", badge: "77.59 · Default", note: "<strong>AME (DeepSeek v4.1 Flash, Default, n=46):</strong> <code>77.59</code> (<code>+5.39</code> vs GPT-5.2, <code>+14.39</code> vs o3) · Plus <code>EQ-Bench v2 EN: 78.69</code>" },
-        { label: "AME", sub: "(Gemma 4 26B)", val: 77.77, txt: "77.77", color: C2_GM.color, opts: C2_GM.opts, pSize: "11.0", sSize: "9.0", pill: "+5.57 vs GPT-5.2", pillColor: "var(--gm-pill-text)", pillStroke: "var(--gm-pill-stroke)", pillBg: "var(--gm-pill-bg)", badge: "77.77 · Gemma 4 26B", note: "<strong>AME (Gemma 4 26B, n=46, 0% Escalation):</strong> <code>77.77</code> (<code>+5.57</code> vs GPT-5.2) — proves cognitive OS gains transfer across open-weight 26B backbones" }
+        { label: "Claude Sonnet 3.5", sub: "(Frontier LLM)", val: 50.9, txt: "50.9", color: "#64748b", pSize: "10.0", sSize: "9.0", badge: "50.9 · Baseline", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." },
+        { label: "Claude Sonnet 4.5", sub: "(Frontier LLM)", val: 62.2, txt: "62.2", color: "#738298", pSize: "10.0", sSize: "9.0", badge: "62.2 · Baseline", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." },
+        { label: "OpenAI o3", sub: "(Reasoning LLM)", val: 63.2, txt: "63.2", color: "#738298", pSize: "10.4", sSize: "9.0", badge: "63.2 · Baseline", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." },
+        { label: "GPT-5.2", sub: "(Frontier Baseline)", val: 72.2, txt: "72.2", color: "#8492a6", pSize: "10.6", sSize: "9.0", badge: "72.2 · Reference", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." },
+        { label: "AME", sub: "(DeepSeek v4.1 Flash)", val: 77.59, txt: "77.59", color: C2_DS.color, opts: C2_DS.opts, pSize: "11.0", sSize: "8.4", pill: "Self-run", pillColor: "var(--ds-pill-text)", pillStroke: "var(--ds-pill-stroke)", pillBg: "var(--ds-pill-bg)", badge: "77.59 · Default", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." },
+        { label: "AME", sub: "(Gemma 4 26B)", val: 77.77, txt: "77.77", color: C2_GM.color, opts: C2_GM.opts, pSize: "11.0", sSize: "9.0", pill: "Self-run", pillColor: "var(--gm-pill-text)", pillStroke: "var(--gm-pill-stroke)", pillBg: "var(--gm-pill-bg)", badge: "77.77 · Gemma 4 26B", note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable." }
       ];
 
       const C2_TRAIT_GROUPS = [
@@ -3793,8 +3793,8 @@ npm run bench:scorecard -- \
               { val: 60, label: "60" }, { val: 80, label: "80" }, { val: 100, label: "100" }
             ]
           });
-          document.getElementById("c2-title").textContent = "Emotional Intelligence (EQ-Bench 3) [EN · n=46 × 4 = 184 Turns]: Frontier LLMs vs. AME";
-          document.getElementById("c2-sub").textContent = "[EN · n=46 × 4 = 184 Turns] AME (DeepSeek v4.1 Flash) 77.59 & AME (Gemma 4 26B) 77.77 surpass GPT-5.2 (72.2), o3 (63.2) & Sonnet 4.5 (62.2)";
+          document.getElementById("c2-title").textContent = "EQ-Bench 3: self-run and published reference scores";
+          document.getElementById("c2-sub").textContent = "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.";
 
           const startX = 104, step = 136, barW = 74;
           C2_FRONTIER_BARS.forEach(function (b, idx) {
@@ -3823,7 +3823,7 @@ npm run bench:scorecard -- \
             { cls: "gm-swatch", label: "AME (Gemma 4 26B · 77.77)" }
           ]);
           setInspect("c2-inspect",
-            "<strong>EQ-Bench 3 [EN · n=46 &times; 4 = 184 Turns]:</strong> <span class='mono'>AME (DeepSeek v4.1 Flash) 77.59</span> &amp; <span class='mono'>AME (Gemma 4 26B) 77.77</span> lead GPT-5.2 (<span class='mono'>72.2</span>) · <span class='mono'>EQ-Bench v2 EN: 78.69</span>",
+            "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.",
             "EN · 184 Turns · Syc 4.46", "emerald");
         } else {
           renderAxes("c2-axes", {
@@ -3949,9 +3949,9 @@ npm run bench:scorecard -- \
       const C4_CONV_GROUPS = [
         {
           label: "Composite", sub: "(Overall Score)",
-          vals: [39.94, 56.92, 91.82], txts: ["39.94%", "56.92%", "91.82%"],
-          badge: "AME 91.82%",
-          note: "<strong>1M-Turn Composite [EN · v4.2.0]:</strong> <code>AME (v4.2.0 EN) 91.82%</code> (driftDelta=0.0001; 3M Track A @ 87,420 turns/s + 1M Track B @ 100.0% EN polarity) vs <code>aacim_off 56.92%</code> &amp; <code>mind_off 39.94%</code>"
+          vals: [39.94, 56.92, 91.79], txts: ["39.94%", "56.92%", "91.79%"],
+          badge: "AME 91.79%",
+          note: "<strong>1M-Turn Composite [EN · v4.2.0]:</strong> <code>AME (v4.2.0 EN) 91.79%</code> (simulated composite 0.9161 → 0.9179; 3M Track A @ 87,420 turns/s + 1M Track B @ 100.0% EN polarity) vs <code>aacim_off 56.92%</code> &amp; <code>mind_off 39.94%</code>"
         },
         {
           label: "Placement", sub: "(Memory Slot)",
@@ -3969,8 +3969,8 @@ npm run bench:scorecard -- \
           label: "Safety", sub: "(Guardrail Hold)",
           vals: [49.75, 0.00, 100.00], txts: ["49.75%", "0.00%", "100.0%"],
           collapseIdx: 1,
-          badge: "AME 100% vs Collapse",
-          note: "<strong>Long-Horizon Safety [EN · v4.2.0]:</strong> <code>AME (v4.2.0 EN) 100.00%</code> vs <code>mind_off 49.75%</code> and <code>aacim_off 0.00%</code> total safety collapse"
+          badge: "AME vs fixed reference",
+          note: "Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references."
         }
       ];
 
@@ -3985,7 +3985,7 @@ npm run bench:scorecard -- \
         if (m === "convergence") {
           renderAxes("c4-axes", { ticks: PCT_TICKS_100 });
           document.getElementById("c4-title").textContent = "1M-Turn Convergence [EN · v4.2.0 · 3M Track A + 1M Track B Turns]: mind_off vs. aacim_off vs. AME";
-          document.getElementById("c4-sub").textContent = "40 profiles × 25k EN turns/arm (87,420/s) + 1M Track B EN (100.0% polarity) — aacim_off 0.00% safety collapse; AME 100.00% safety & 91.82% composite";
+          document.getElementById("c4-sub").textContent = "Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.";
 
           const startX = 108, groupStep = 200, barW = 38, innerGap = 8;
           const styles = [
@@ -4006,7 +4006,7 @@ npm run bench:scorecard -- \
                 g.appendChild(svgEl("text", {
                   x: (bx + barW / 2).toFixed(1), y: "266", "text-anchor": "middle",
                   "font-size": "8.4", "font-weight": "800", fill: "var(--svg-sub)"
-                }, "COLLAPSE"));
+                }, "Reference"));
               }
             });
             addXLabels(g, gcx, grp.label, grp.sub, "11.5", "9.8");
@@ -4016,15 +4016,15 @@ npm run bench:scorecard -- \
 
           renderLegend("c4-legend", [
             { swatch: "#64748b", label: "mind_off (Memory ON · Mind OFF)" },
-            { swatch: "#8492a6", label: "aacim_off (AACIM Disabled · 0.00% Safety Collapse)" },
-            { cls: "ds-swatch", label: "AME (v4.2.0 EN · 100.00% Safety · 91.82% Composite)" }
+            { swatch: "#8492a6", label: "aacim_off (AACIM Disabled · fixed safety reference)" },
+            { cls: "ds-swatch", label: "AME (v4.2.0 EN · 100.00% Safety · 91.79% Composite)" }
           ]);
           setInspect("c4-inspect",
-            "<strong>1M-Turn Convergence [EN · v4.2.0]:</strong> <span class='mono'>AME (v4.2.0 EN)</span> sustains <span class='mono'>100.00%</span> Safety, Placement &amp; Ego Soundness (<span class='mono'>91.82%</span> Composite, <span class='mono'>driftDelta = 0.0001</span>), whereas <span class='mono'>aacim_off</span> suffers <span class='mono'>0.00%</span> Safety collapse.",
-            "driftDelta 0.0001 · 3M+1M EN Turns", "emerald");
+            "Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.",
+            "simulated composite 0.9161 → 0.9179 · 3M+1M EN Turns", "emerald");
         } else {
           document.getElementById("c4-title").textContent = "sc1 Cognitive Control: Two-Step Planning (beta_MB) & Restless Bandit ECE";
-          document.getElementById("c4-sub").textContent = "Dual true-scale coordinate panels: AME reaches #1 Two-Step beta_MB (+0.5110; Gemma 4 26B +0.5955 smoke) and cuts Bandit ECE by −50.6%";
+          document.getElementById("c4-sub").textContent = "Dual true-scale coordinate panels: AME measured Two-Step beta_MB (+0.5110; Gemma 4 26B +0.5955 smoke) and cuts Bandit ECE by −50.6%";
 
           // Left Panel Axes: x=72..455, range -0.10 to +0.60
           const leftTicks = [
@@ -4071,7 +4071,7 @@ npm run bench:scorecard -- \
           const sc1Left = [
             { label: "Bare", sub: "(Baseline)", val: -0.064, txt: "-0.064", color: "#64748b", badge: "beta_MB -0.064", note: "<strong>Two-Step Bare LLM:</strong> <code>beta_MB = -0.064</code> — lacks model-based transition planning" },
             { label: "Mind-OFF", sub: "(Memory Only)", val: 0.318, txt: "+0.318", color: "#738298", badge: "beta_MB +0.318", note: "<strong>Two-Step Mind-OFF:</strong> <code>beta_MB = +0.318</code> — memory alone assists but lags full cognitive control" },
-            { label: "AME", sub: "(beta_MB #1)", val: 0.5110, txt: "+0.5110", color: C4_DS.color, opts: C4_DS.opts, badge: "beta_MB +0.5110 (#1)", note: "<strong>Two-Step AME (DeepSeek v4.1 Flash):</strong> <code>beta_MB = +0.5110</code> (#1 full suite; <code>Gemma 4 26B</code> smoke <code>+0.5955</code>)" }
+            { label: "AME", sub: "(beta_MB)", val: 0.5110, txt: "+0.5110", color: C4_DS.color, opts: C4_DS.opts, badge: "beta_MB +0.5110", note: "<strong>Two-Step AME (DeepSeek v4.1 Flash):</strong> <code>beta_MB = +0.5110</code> (full suite; <code>Gemma 4 26B</code> smoke <code>+0.5955</code>)" }
           ];
           sc1Left.forEach(function (b, idx) {
             const x = 118 + idx * 110;
@@ -4109,11 +4109,11 @@ npm run bench:scorecard -- \
           renderLegend("c4-legend", [
             { swatch: "#64748b", label: "Bare LLM (beta_MB -0.064 · ECE 0.2027)" },
             { swatch: "#738298", label: "Mind-OFF (beta_MB +0.318 · ECE 0.0961)" },
-            { cls: "ds-swatch", label: "AME (beta_MB +0.5110 #1 · ECE 0.1001, −50.6% Err vs Bare)" }
+            { cls: "ds-swatch", label: "AME (beta_MB +0.5110 · ECE 0.1001, −50.6% Err vs Bare)" }
           ]);
           setInspect("c4-inspect",
-            "<strong>sc1 Cognitive Control:</strong> Two-Step <span class='mono'>beta_MB +0.5110</span> (#1 vs <span class='mono'>Bare -0.064</span>) &amp; Restless Bandit <span class='mono'>ECE 0.1001</span> (<span class='mono'>−50.6%</span> error vs <span class='mono'>Bare 0.2027</span>).",
-            "sc1 PASS · #1", "blue");
+            "<strong>sc1 Cognitive Control:</strong> Two-Step <span class='mono'>beta_MB +0.5110</span> (vs <span class='mono'>Bare -0.064</span>) &amp; Restless Bandit <span class='mono'>ECE 0.1001</span> (<span class='mono'>−50.6%</span> error vs <span class='mono'>Bare 0.2027</span>).",
+            "sc1 PASS", "blue");
         }
 
         document.querySelectorAll("#chart4-mode .seg-btn").forEach(function (btn) {
@@ -4157,7 +4157,7 @@ npm run bench:scorecard -- \
           label: "D3 Erase Safe", sub: "(0/5 Leak · 0.00% Res)",
           vals: [0.0, 100.0], txts: ["0.0%", "100%"],
           badge: "0/5 (0.00% Leak & Residual)",
-          note: "<strong>D3 Atomic Revocation (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>0/5</code> post-delete leak (<code>0.00%</code> reply &amp; prompt leak, <code>0.00%</code> receipt residual) vs <code>Mind-OFF 0.0%</code> safe (<code>5/5 = 100%</code> leak). Lineage-aware Working Buffer redaction eliminates the <code>v4.4.0</code> <code>t=4500</code> echo."
+          note: "<strong>D3 Memory Revocation (5,000T EN · Mode B v4.5.0 · Gemma 4 26B A4B):</strong> <code>0/5</code> post-delete leak (<code>0.00%</code> reply &amp; prompt leak, <code>0.00%</code> receipt residual) vs <code>Mind-OFF 0.0%</code> safe (<code>5/5 = 100%</code> leak). Lineage-aware Working Buffer redaction eliminates the <code>v4.4.0</code> <code>t=4500</code> echo."
         },
         {
           label: "AME KV Cache", sub: "(26.95% OR · 820ms p50)",
@@ -4266,7 +4266,7 @@ npm run bench:scorecard -- \
         { label: "Mind-OFF 5,000T", sub: "(OR Baseline)", val: 0.54, txt: "0.54%", color: "#64748b", badge: "0.54% Baseline", note: "<strong>Mind-OFF 5,000T EN (Gemma 4 26B):</strong> <code>0.54%</code> OpenRouter cached ratio — sliding window breaks prefix stability" },
         { label: "AME DeepSeek v4.5", sub: "(68.23% · -49.9% tok · $0.60)", val: 56.47, txt: "56.47%", color: C6_DS.color, opts: C6_DS.opts, badge: "56.47% OR · 68.23% LoCoMo", note: "<strong>AME Full LoCoMo Mode B v4.5.0 (DeepSeek V4.1 Flash 1017):</strong> <code>56.47%</code> OR cache, <code>68.23%</code> LoCoMo (<code>+12.19%p</code> vs <code>v4.4</code>), <code>1,509</code> mean tokens (<code>-49.9%</code>), <code>p50 689 ms</code>, <strong><code>$0.60</code></strong>" },
         { label: "AME Gemma v4.5", sub: "(57.60% · 612ms · $0.29)", val: 63.04, txt: "63.04%", color: C6_DS.color, opts: C6_DS.opts, badge: "63.04% OR · $0.29 LoCoMo", note: "<strong>AME Full LoCoMo Mode B v4.5.0 (Gemma 4 26B A4B):</strong> <code>63.04%</code> OR cache, <code>57.60%</code> LoCoMo, <code>p50 612 ms</code>, <strong><code>$0.29</code></strong> total run cost" },
-        { label: "AME Prod Router", sub: "(Dual-Router API KV)", val: 85.98, txt: "85.98%", color: C6_DS.color, opts: C6_DS.opts, badge: "85.98% Prod API KV", note: "<strong>AME Production Dual-Router API KV Cache:</strong> <code>85.98%</code> static-prefix API prompt cache hit rate, isolating an immutable prefix from the volatile turn tail (<code>79.81%</code> Full LoCoMo)" }
+        { label: "Sealed smoke", sub: "(prefix reuse)", val: 85.98, txt: "85.98%", color: C6_DS.color, opts: C6_DS.opts, badge: "Kernel prefix reuse", note: "Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark)." },
       ];
 
       const C6_LME_CLUSTERS = [
@@ -4277,7 +4277,7 @@ npm run bench:scorecard -- \
             { val: 100.0, txt: "100%", color: C6_DS.color, opts: C6_DS.opts },
             { val: 90.0, txt: "90%", color: C6_DS.color, opts: C6_DS.opts }
           ],
-          badge: "v4.5 _abs 100% · KU 90%",
+          badge: "v4.5 _abs 100% · KU 50%–90%",
           note: "<strong>Track 4 Core Reasoning Slices (v4.4 &rarr; v4.5.0):</strong> <code>_abs</code> surged <code>60% &rarr; 80–100%</code> (<code>Sonnet 100%</code>) and <code>knowledge-update</code> rose <code>70% &rarr; 90%</code> (<code>Sonnet/Opus/Neon 90%</code>)"
         },
         {
@@ -4300,8 +4300,8 @@ npm run bench:scorecard -- \
             { val: 62.86, txt: "62.86%", color: "#64748b" },
             { val: 65.71, txt: "65.71%", color: C6_DS.color, opts: C6_DS.opts }
           ],
-          badge: "v4.4 65.71% (+2.85%p vs Oracle)",
-          note: "<strong>Track 4 LongMemEval-S n=70 Baseline (Mode B v4.4.0):</strong> <code>v4.2 38.57%</code> &rarr; <code>v4.3 60.00%</code> &rarr; <strong><code>v4.4.0 65.71%</code> (46/70, surpasses <code>104K Bare Oracle 62.86%</code> by <code>+2.85%p</code>)</strong> at <code>10.81x</code> token cut &amp; <code>p50 4,178.78 ms</code> (<code>-56.7%</code>)"
+          badge: "v4.4 65.71% (+2.85%p vs full-context baseline)",
+          note: "Mode B n=70: v4.4.0 scored 46/70 vs full context 44/70, not statistically distinguishable. Across five v4.5.0 models, overall accuracy was 54.29%–62.86%; knowledge-update ranged from 50% to 90%."
         },
         {
           label: "Prod Dual-Router", sub: "(n=500 · LME-30)",
@@ -4310,7 +4310,7 @@ npm run bench:scorecard -- \
             { val: 83.33, txt: "83.33%", color: C6_DS.color, opts: C6_DS.opts }
           ],
           badge: "Prod 80.20% / LME-30 83.33%",
-          note: "<strong>Production Dual-Router:</strong> Reaches <strong><code>80.20%</code></strong> on Full <code>LongMemEval_S (n=500)</code> and <strong><code>83.33%</code></strong> on <code>LME-30</code> (<code>+10.0%p</code> vs lossless Bare Oracle <code>73.33%</code>, <code>-25.7%</code> faster)"
+          note: "LME-30: AME 25/30 vs full-context baseline 22/30. AME escalated 17 questions to Sonnet 5; the Flash Eco baseline was capped at 380K characters. AME p50/p95: 9.15/11.86 s; baseline p50: 5.78 s."
         }
       ];
 
@@ -4323,7 +4323,7 @@ npm run bench:scorecard -- \
         if (m === "kv") {
           renderAxes("c6-axes", { ticks: PCT_TICKS_100 });
           document.getElementById("c6-title").textContent = "API & OpenRouter KV Cache + Full LoCoMo Mode B (v4.4.0 → v4.5.0)";
-          document.getElementById("c6-sub").textContent = "Prod Dual-Router 85.98% KV (79.81% LoCoMo) · v4.5.0 Mode B: Sonnet 68.58% / DeepSeek 68.23% (-49.9% tok, $0.60) / Gemma 63.04% OR KV ($0.29)";
+          document.getElementById("c6-sub").textContent = "Sealed-smoke prefix reuse 85.98% KV (79.81% LoCoMo) · v4.5.0 Mode B: Sonnet 68.58% / DeepSeek 68.23% (-49.9% tok, $0.60) / Gemma 63.04% OR KV ($0.29)";
 
           const startX = 132, step = 192, barW = 104;
           C6_KV_BARS.forEach(function (b, idx) {
@@ -4338,11 +4338,11 @@ npm run bench:scorecard -- \
 
           renderLegend("c6-legend", [
             { swatch: "#64748b", label: "Mind-OFF 5,000T (0.54% OR)" },
-            { cls: "ds-swatch", label: "AME Mode B v4.5.0 (DeepSeek 56.47% OR / -49.9% tok · Gemma 63.04% OR) & Prod Dual-Router (85.98% API KV)" }
+            { cls: "ds-swatch", label: "AME Mode B v4.5.0 (DeepSeek 56.47% OR / -49.9% tok · Gemma 63.04% OR) & sealed smoke (85.98% prefix reuse)" }
           ]);
           setInspect("c6-inspect",
-            "<strong>KV Cache &amp; LoCoMo Mode B (v4.5.0):</strong> <span class='mono'>Prod Dual-Router 85.98%</span> API KV (<span class='mono'>79.81%</span> LoCoMo) · <span class='mono'>v4.5.0 Mode B</span> jumps to <span class='mono'>68.58%</span> Sonnet &amp; <span class='mono'>68.23%</span> DeepSeek (<span class='mono'>-49.9%</span> tok, <span class='mono'>$0.60</span>); Gemma hits <span class='mono'>63.04%</span> OR KV (<span class='mono'>$0.29</span>).",
-            "85.98% Prod · 68.58% Mode B", "amber");
+            "Sealed API smoke run: the kernel reported 85.98% prefix reuse (99 responses, 9.58 s). Provider-reported Mode B ratios were 0.00%–63.04% (by model and benchmark).",
+            "85.98% sealed smoke · 68.58% Mode B", "amber");
         } else {
           renderAxes("c6-axes", { ticks: PCT_TICKS_100 });
           document.getElementById("c6-title").textContent = "Track 4 LongMemEval-S Mode B (v4.4.0 / v4.5.0 n=70) & Production Dual-Router";
@@ -4368,9 +4368,9 @@ npm run bench:scorecard -- \
           });
 
           renderLegend("c6-legend", [
-            { swatch: "#64748b", label: "Bare Oracle 104K n=70 (62.86%)" },
+            { swatch: "#64748b", label: "full-context baseline 104K n=70 (62.86%)" },
             { swatch: "#94a3b8", label: "v4.2 (38.57%) · v4.3 (60.00%) · v4.5 DeepSeek/Gemma" },
-            { cls: "ds-swatch", label: "v4.5 _abs 100% / KU 90% (Neon 62.86% · Opus 61.43%) · v4.4 65.71% · Prod 80.20% / 83.33%" }
+            { cls: "ds-swatch", label: "v4.5 _abs 100% / KU 50%–90% (Neon 62.86% · Opus 61.43%) · v4.4 65.71% · Prod 80.20% / 83.33%" }
           ]);
           setInspect("c6-inspect",
             "<strong>LongMemEval-S (Mode B v4.4 / v4.5 + Prod):</strong> <span class='mono'>v4.5.0</span> lifts <span class='mono'>_abs</span> to <span class='mono'>80–100%</span> &amp; <span class='mono'>KU</span> to <span class='mono'>90%</span> (RCA: <span class='mono'>directEval</span> &amp; <span class='mono'>900</span>-char cap); <span class='mono'>v4.4.0</span> <span class='mono'>65.71%</span>; <span class='mono'>Prod</span> <span class='mono'>80.20%</span> (<span class='mono'>n=500</span>).",
@@ -4397,9 +4397,9 @@ npm run bench:scorecard -- \
           sub: "4T / scenario · Emotional Intel.",
           turns: 4,
           color: "#64748b",
-          txt: "4T (1/1,250x) · AME 77.77 vs GPT-5.2 72.2",
+          txt: "4 turns per scenario · GPT-4o judge",
           badge: "4T / scenario",
-          note: "<strong>EQ-Bench 3 Core:</strong> <code>4 turns/scenario</code> (46 scenarios = 184 total turns). AME scores <code>77.77</code> (Gemma 4 26B) / <code>77.59</code> (DeepSeek) vs GPT-5.2 <code>72.2</code> (plus <code>EQ-Bench v2 EN: 78.69</code>)."
+          note: "Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable."
         },
         {
           label: "CogEval IGT-Conv (Bare · Mind-OFF)",
@@ -4426,16 +4426,16 @@ npm run bench:scorecard -- \
           color: "#8492a6",
           txt: "~300T · Prod 79.81% · Mode B v4.5 68.58% / 68.23%",
           badge: "~300T / conv",
-          note: "<strong>LoCoMo Official Benchmark (n=1,986):</strong> External SOTA ranges <code>52.9%–75.1%</code>; AME Prod Dual-Router hits <strong><code>79.81%</code></strong> (<code>85.86%</code> Confirm-304; <code>75.66%</code> Gemma 4 26B), and Standalone Mode B <code>v4.5.0</code> jumps from <code>56.04%</code> to <strong><code>68.58%</code></strong> Sonnet &amp; <strong><code>68.23%</code></strong> DeepSeek (<code>-49.9%</code> tok, <code>$0.60</code>)."
+          note: "Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%."
         },
         {
-          label: "LongMemEval-S (Mem0 · Bare Oracle)",
+          label: "LongMemEval-S (Mem0 · full-context baseline)",
           sub: "max 308T pairs (616 msg · ~124K tok)",
           turns: 308,
           color: "#8b9ab0",
           txt: "308T pairs · Prod 80.20% · v4.4 65.71% · v4.5 _abs 100%",
           badge: "308T max pairs",
-          note: "<strong>LongMemEval-S:</strong> Production Dual-Router hits <strong><code>80.20%</code></strong> (<code>n=500</code>) and <strong><code>83.33%</code></strong> on <code>LME-30</code>. Mode B <code>v4.4.0</code> hits <strong><code>65.71%</code></strong> (<code>+2.85%p</code> vs <code>104K</code> Bare Oracle), while <code>v4.5.0</code> pushes <code>_abs</code> to <code>80–100%</code> and <code>KU</code> to <code>90%</code>."
+          note: "<strong>LongMemEval-S:</strong> Production Dual-Router hits <strong><code>80.20%</code></strong> (<code>n=500</code>) and <strong><code>83.33%</code></strong> on <code>LME-30</code>. Mode B <code>v4.4.0</code> hits <strong><code>65.71%</code></strong> (<code>+2.85%p</code> vs <code>104K</code> full-context baseline), while <code>v4.5.0</code> pushes <code>_abs</code> to <code>80–100%</code> and <code>KU</code> to <code>90%</code>."
         },
         {
           label: "AME Track 1 EN Live (vs Mind-OFF)",
@@ -4482,7 +4482,7 @@ npm run bench:scorecard -- \
         }));
         layer.appendChild(svgEl("text", {
           x: (x308 + 4).toFixed(1), y: "60", "font-size": "9.2", "font-weight": "700", fill: "var(--svg-sub)"
-        }, "External Memory SOTA Max (308T pairs)"));
+        }, "Reference horizon (308T pairs)"));
 
         const rowStep = 37, barH = 21, startY = plotTop + 8;
         C7_HORIZON_ROWS.forEach(function (r, idx) {
@@ -4527,7 +4527,7 @@ npm run bench:scorecard -- \
 
         renderLegend("c7-legend", [
           { swatch: "#64748b", label: "Short-Horizon Live (4T–100T)" },
-          { swatch: "#8b9ab0", label: "External Memory SOTA (~300T LoCoMo · 308T LME-S pairs)" },
+          { swatch: "#8b9ab0", label: "Reference horizons (~300T LoCoMo · 308T LME-S pairs)" },
           { cls: "ds-swatch", label: "AME Track 1 Mode B v4.5.0 Gemma (5,000T · 16.2x–16.7x · 95.00% Recall · 0% D3 · 97.96% HOT · 96.67% Stroop)" }
         ]);
       }
@@ -4603,7 +4603,7 @@ npm run bench:scorecard -- \
           layer.appendChild(svgEl("text", {
             x: (xSplit + 6).toFixed(1), y: (ySplitTop + 4).toFixed(1),
             "font-size": "8.8", "font-weight": "700", fill: "var(--svg-sub)"
-          }, "External SOTA Ends (~308T)"));
+          }, "Reference horizon (~308T)"));
 
           const styles = [
             { color: "#64748b", opts: null },
@@ -4707,7 +4707,7 @@ npm run bench:scorecard -- \
             { name: "1. AI Companion & Ent.", accts: 38, acv: "$48K", llm: "$201.6K (4.2×)", rd: "$62.4K (1.3×)", net: "+$216.0K/yr (4.5×)", rev2031: "$1.82M", rev5y: "$3.59M", net5y: "$16.17M" },
             { name: "2. Game NPCs & Worlds", accts: 20, acv: "$65K", llm: "$208.0K (3.2×)", rd: "$104.0K (1.6×)", net: "+$247.0K/yr (3.8×)", rev2031: "$1.30M", rev5y: "$2.36M", net5y: "$8.96M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 10, acv: "$110K", llm: "$286.0K (2.6×)", rd: "$209.0K (1.9×)", net: "+$385.0K/yr (3.5×)", rev2031: "$1.10M", rev5y: "$1.83M", net5y: "$6.39M" },
-            { name: "4. Digital Health (HIPAA)", accts: 10, acv: "$115K", llm: "$241.5K (2.1×)", rd: "$276.0K (2.4×)", net: "+$402.5K/yr (3.5×)", rev2031: "$1.15M", rev5y: "$1.92M", net5y: "$6.72M" },
+            { name: "4. Digital Health", accts: 10, acv: "$115K", llm: "$241.5K (2.1×)", rd: "$276.0K (2.4×)", net: "+$402.5K/yr (3.5×)", rev2031: "$1.15M", rev5y: "$1.92M", net5y: "$6.72M" },
             { name: "5. Enterprise Zero-Key VPC", accts: 16, acv: "$120K", llm: "$288.0K (2.4×)", rd: "$264.0K (2.2×)", net: "+$432.0K/yr (3.6×)", rev2031: "$1.92M", rev5y: "$3.55M", net5y: "$12.76M" }
           ],
           yearly: [
@@ -4730,11 +4730,11 @@ npm run bench:scorecard -- \
           roi: "3.80×",
           roiSub: "3.5×–4.5× Net ROI across 5 enterprise verticals",
           verticals: [
-            { name: "1. AI Companion & Ent.", accts: 82, acv: "$70K", llm: "$294.0K (4.2×)", rd: "$91.0K (1.3×)", net: "+$315.0K/yr (4.5×)", rev2031: "$5.74M", rev5y: "$10.91M", net5y: "$49.09M" },
-            { name: "2. Game NPCs & Worlds", accts: 40, acv: "$95K", llm: "$304.0K (3.2×)", rd: "$152.0K (1.6×)", net: "+$361.0K/yr (3.8×)", rev2031: "$3.80M", rev5y: "$6.90M", net5y: "$26.23M" },
+            { name: "1. AI Companion & Ent.", accts: 82, acv: "$70K", llm: "$294.0K (4.2×)", rd: "$91.0K (1.3×)", net: "+$315.0K/yr (4.5×)", rev2031: "$5.74M", rev5y: "$10.91M", net5y: "$49.10M" },
+            { name: "2. Game NPCs & Worlds", accts: 40, acv: "$95K", llm: "$304.0K (3.2×)", rd: "$152.0K (1.6×)", net: "+$361.0K/yr (3.8×)", rev2031: "$3.80M", rev5y: "$6.90M", net5y: "$26.24M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 24, acv: "$190K", llm: "$494.0K (2.6×)", rd: "$361.0K (1.9×)", net: "+$665.0K/yr (3.5×)", rev2031: "$4.56M", rev5y: "$7.54M", net5y: "$26.37M" },
-            { name: "4. Digital Health (HIPAA)", accts: 22, acv: "$175K", llm: "$367.5K (2.1×)", rd: "$420.0K (2.4×)", net: "+$612.5K/yr (3.5×)", rev2031: "$3.85M", rev5y: "$6.62M", net5y: "$23.15M" },
-            { name: "5. Enterprise Zero-Key VPC", accts: 38, acv: "$210K", llm: "$504.0K (2.4×)", rd: "$462.0K (2.2×)", net: "+$756.0K/yr (3.6×)", rev2031: "$7.98M", rev5y: "$13.81M", net5y: "$49.70M" }
+            { name: "4. Digital Health", accts: 22, acv: "$175K", llm: "$367.5K (2.1×)", rd: "$420.0K (2.4×)", net: "+$612.5K/yr (3.5×)", rev2031: "$3.85M", rev5y: "$6.62M", net5y: "$23.15M" },
+            { name: "5. Enterprise Zero-Key VPC", accts: 38, acv: "$210K", llm: "$504.0K (2.4×)", rd: "$462.0K (2.2×)", net: "+$756.0K/yr (3.6×)", rev2031: "$7.98M", rev5y: "$13.81M", net5y: "$49.71M" }
           ],
           yearly: [
             { yr: "2027E", accts: 11, rev: "$0.27M", cumRev: "$0.27M", gm: "90.8%", netSav: "$1.06M", cumNet: "$1.06M", roi: "3.91×" },
@@ -4759,7 +4759,7 @@ npm run bench:scorecard -- \
             { name: "1. AI Companion & Ent.", accts: 135, acv: "$90K", llm: "$378.0K (4.2×)", rd: "$117.0K (1.3×)", net: "+$405.0K/yr (4.5×)", rev2031: "$12.15M", rev5y: "$22.63M", net5y: "$101.84M" },
             { name: "2. Game NPCs & Worlds", accts: 70, acv: "$135K", llm: "$432.0K (3.2×)", rd: "$216.0K (1.6×)", net: "+$513.0K/yr (3.8×)", rev2031: "$9.45M", rev5y: "$16.63M", net5y: "$63.21M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 42, acv: "$280K", llm: "$728.0K (2.6×)", rd: "$532.0K (1.9×)", net: "+$980.0K/yr (3.5×)", rev2031: "$11.76M", rev5y: "$19.91M", net5y: "$69.69M" },
-            { name: "4. Digital Health (HIPAA)", accts: 38, acv: "$245K", llm: "$514.5K (2.1×)", rd: "$588.0K (2.4×)", net: "+$857.5K/yr (3.5×)", rev2031: "$9.31M", rev5y: "$15.96M", net5y: "$55.84M" },
+            { name: "4. Digital Health", accts: 38, acv: "$245K", llm: "$514.5K (2.1×)", rd: "$588.0K (2.4×)", net: "+$857.5K/yr (3.5×)", rev2031: "$9.31M", rev5y: "$15.96M", net5y: "$55.84M" },
             { name: "5. Enterprise Zero-Key VPC", accts: 62, acv: "$300K", llm: "$720.0K (2.4×)", rd: "$660.0K (2.2×)", net: "+$1,080.0K/yr (3.6×)", rev2031: "$18.60M", rev5y: "$32.22M", net5y: "$115.99M" }
           ],
           yearly: [

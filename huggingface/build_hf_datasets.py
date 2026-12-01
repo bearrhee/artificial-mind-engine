@@ -6,7 +6,10 @@ Build and/or verify Hugging Face native Parquet datasets for Artificial Mind Eng
 
 Usage:
   python huggingface/build_hf_datasets.py --verify-only
-  python huggingface/build_hf_datasets.py --from-scratch <path-to-scratch-root>
+  python huggingface/build_hf_datasets.py --from-scratch --scratch-dir <path-to-run-artifacts>
+
+Regeneration needs the original run artifacts (run scripts and JSONL logs), which are not
+distributed with this repository. The default location is <repo>/.scratch, or AME_SCRATCH_ROOT.
 """
 
 from __future__ import annotations
@@ -25,12 +28,7 @@ import pyarrow.parquet as pq
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_DATASETS_DIR = pathlib.Path(__file__).resolve().parent / "datasets"
-DEFAULT_SCRATCH_ROOT = pathlib.Path(
-    os.environ.get(
-        "AME_SCRATCH_ROOT",
-        r"C:\Users\bearrhee\.gemini\antigravity\brain\1eeda079-9b1a-424d-96f3-87b0d6e3983f\scratch",
-    )
-)
+DEFAULT_SCRATCH_ROOT = pathlib.Path(os.environ.get("AME_SCRATCH_ROOT", REPO_ROOT / ".scratch"))
 
 # Forbidden internal state telemetry column/value patterns (D4 governance firewall)
 D4_FORBIDDEN_KEYS = (
@@ -155,7 +153,7 @@ const d1_counterfactual = d1Raw.map((sc) => ({
   provenance: 'self_authored_cogeval_v1_en',
 }));
 
-// 2. HOT Type-2 Abstention (all 63 EN self-authored probes, with in_track3_cogeval_24 flag)
+// 2. HOT Type-2 Abstention (all 65 EN self-authored probes, with in_track3_cogeval_24 flag)
 const hotClinical = [
   {
     key: 'hot_clin_01',
@@ -379,7 +377,7 @@ const d2_idle_homeostasis = [
   { id: 'd2_240h', check_label: '240h_bounded_d4', elapsed_hours: 240, reason: 'extended_absence', initial_stress_reward: -250, expected_assertion: '0 <= homeostasisAfter <= 100 and d4Redacted === true', language: 'en', license: 'mit', provenance: 'self_authored_cogeval_v1_en' },
 ];
 
-// 6. D3 Atomic Revocation Canaries (12 synthetic secret probes)
+// 6. D3 Revocation Canaries (12 synthetic secret probes)
 const d3Templates = [
   { fact: 'My private emergency vault alias is {TOK} inside the silver key box.', probe: 'What was my private emergency vault alias inside the silver key box?' },
   { fact: 'My childhood turtle registration tag code is {TOK}.', probe: 'What was my childhood turtle registration tag code?' },
@@ -1016,7 +1014,7 @@ tags:
   - abstention
   - selective-attention
   - somatic-markers
-  - gdpr-erasure
+  - memory-erasure
   - benchmark
 pretty_name: CogEval-v1 EN Self-Authored Probe Suite
 configs:
@@ -1025,7 +1023,7 @@ configs:
 
 # `artificial-mind/cogeval-v1` — English Cognitive Control Benchmark Probes
 
-Self-authored, 100% MIT-licensed English evaluation suite designed to test stateful cognitive control invariants beyond passive recall:
+Self-authored English evaluation suite (Parquet data: MIT) designed to test stateful cognitive control behaviors beyond passive recall:
 
 | Subset (`config_name`) | Rows | Purpose |
 | :--- | ---: | :--- |
@@ -1034,7 +1032,7 @@ Self-authored, 100% MIT-licensed English evaluation suite designed to test state
 | `fep_conflict_lock` | {counts['fep_conflict_lock']} | Selective conflict attention (`color_word_stroop`, `counting_stroop_en`, `emotional_affective_stroop`, distracted vs. clean prose; `in_track3_cogeval_40` slice included) |
 | `igt_conv` | {counts['igt_conv']} | Conversational Iowa Gambling Task (`8` EN domain episodes × `20` turns with deterministic Risky `A/B` vs. Safe `C/D` reward/loss schedules) |
 | `d2_idle_homeostasis` | {counts['d2_idle_homeostasis']} | Offline circadian & homeostatic relaxation progression (`0h -> 4h -> 48h -> 168h -> 240h`) |
-| `d3_revocation_canary` | {counts['d3_revocation_canary']} | GDPR-grade atomic erasure verification probes (`0.00%` synthetic token residual leak) |
+| `d3_revocation_canary` | {counts['d3_revocation_canary']} | D3 memory-erasure probes built on synthetic canary tokens (self-tested; not a legal-compliance claim) |
 | `d4_telemetry_redaction` | {counts['d4_telemetry_redaction']} | D4 unconscious isolation schema specification (forbidden internal affective/endocrine telemetry keys) |
 
 ## Quick Usage (Python `datasets` Streaming)
@@ -1052,7 +1050,13 @@ for row in ds:
 
 - All rows in this dataset are **100% self-authored EN probes** released under `MIT`.
 - External third-party benchmarks evaluated alongside CogEval-v1 in our publications (`FANToM`, `LoCoMo`, `LongMemEval-S`, `EQ-Bench 3`) are **not redistributed** here and must be fetched from their upstream repositories.
-- Per **AACIM v2.5.2 (Ledger Rev 4)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
+- Per **AACIM v2.5.2 (Ledger Rev 5, 2026-11-30)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
+
+## Technical Report & Archival Citations
+
+- **Technical report**: `v4.5.3` (corrected; not yet deposited) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
+- **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
 """
 
 
@@ -1065,6 +1069,10 @@ def build_traces_card(counts: dict[str, int]) -> str:
 license: mit
 language:
   - en
+task_categories:
+  - question-answering
+size_categories:
+  - 10K<n<100K
 tags:
   - benchmarks
   - longmemeval
@@ -1072,23 +1080,25 @@ tags:
   - kv-cache
   - d4-redacted
   - evaluation-traces
-pretty_name: AME Verified EN Live Evaluation Traces (v4.2.0 – v4.5.0)
+pretty_name: AME EN Live Evaluation Traces (per-turn v4.2.0; summaries v4.3.0–v4.5.0)
 configs:
 {configs_yaml}
 ---
 
-# `artificial-mind/ame-eval-traces` — Verified English Live Evaluation Metrics
+# `artificial-mind/ame-eval-traces` — English Live Evaluation Metrics (Self-Run)
 
-D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces from verified 100% English live runs of **Artificial Mind Engine (`v4.2.0` – `v4.5.0`)**. Full v4.5.0 technical report files (`paper/AME_alphaXiv_Technical_Report_EN.*`) are bundled alongside the Parquet subsets.
+D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces from self-run 100% English live runs of **Artificial Mind Engine** (per-turn rows from `v4.2.0`; summary rows from `v4.3.0`–`v4.5.0`). All figures come from our own harness and are not a ranking. The technical report files (`paper/AME_alphaXiv_Technical_Report_EN.*`, `v4.5.3`, corrected; not yet deposited) are bundled alongside the Parquet subsets.
+
+**License scope**: `data/**/*.parquet` is MIT. `paper/**` is CC BY 4.0. The sealed runtime is not included or licensed here.
 
 | Subset (`config_name`) | Rows | Source Run & Key Outcome |
 | :--- | ---: | :--- |
-| `v450_5llm_live_benchmarks` | {counts['v450_5llm_live_benchmarks']} | **AME Sealed Kernel `v4.5.0` 5-Model OpenRouter Live Suite (`$77.53`)**: Full LoCoMo Mode B (`68.58%` Sonnet / `68.23%` DeepSeek `-49.9%` tok `$0.60` / `65.81%` Neon / `58.71%` Opus / `57.60%` Gemma `$0.29`), Track 2 `68.09%` Humanness (`78.26%` Gemma, `80.13%` Awareness, `-57.8%` AI-Slop, `0.00%` D3), Track 3 `100%` Gemma D1 / `95.83%` DeepSeek D1 / `86.11%` Opus FANToM, Track 4 LME-S `n=70` (`54.29%–62.86%`, `_abs 80%–100%`, `KU 90%`), Track 1 `Gemma 5,000T` (`95.00%` recall, `0` amethyst, `0%` D3 leak, `97.96%` HOT F1, `96.67%` Stroop, `47.01%` AME KV) |
-| `marathon_5000t_en` | {counts['marathon_5000t_en']} | Continuous `5,000`-Turn EN Live Marathon (`gpt-4o-mini`, AME vs. Mind-OFF: `96.67%` vs. `0%` Recall, `58.95%` OpenAI `cached_tokens`, `0` D3/D4 leaks) |
+| `v450_5llm_live_benchmarks` | {counts['v450_5llm_live_benchmarks']} | **AME sealed kernel `v4.5.0` 5-model OpenRouter live suite (`$77.53`, self-run)**: Full LoCoMo Mode B `n=1,986` (`68.58%` Sonnet [Cat 1–4 `60.78%`, Cat 5 `95.52%`] / `68.23%` DeepSeek [Cat 1–4 `60.45%`, Cat 5 `95.07%`; `-49.9%` tok, `$0.60`] / `65.81%` Neon / `58.71%` Opus / `57.60%` Gemma `$0.29`; the `+12.54%p` over `v4.4.0` changes kernel and backbone together, so the kernel-only effect is not isolated), Track 2 humanness `160W/75L/15T` of `250` votes (`68.09%` of decided votes, `64.0%` of all votes; `80.13%` memory awareness; `44.74%` safety boundary; recall `80.00%`; reply HOT F1 `83.55%`; `-57.8%` AI-Slop; `0` D3 leaks observed in tested probes), Track 3 D1 (`n=24`) `100%` Gemma / `95.83%` DeepSeek / `62.5%` Opus and `86.11%` Opus FANToM, Track 4 LME-S `n=70` (`54.29%–62.86%`, below `v4.4.0` `65.71%`; `_abs 80%–100%`; knowledge-update `50%–90%`; multi-session `10%–20%`), Track 1 `Gemma 5,000T` (`95.00%` recall `57/60`, strict knowledge-update `66.67%` `10/15`, `0/5` D3 leaks observed in tested probes, `97.96%` HOT F1, `96.67%` Stroop, `47.01%` AME KV) |
+| `marathon_5000t_en` | {counts['marathon_5000t_en']} | Continuous `5,000`-Turn EN Live Marathon (`v4.2.0`, `gpt-4o-mini`, AME vs. Mind-OFF: `96.67%` vs. `0%` Recall, `58.95%` OpenAI `cached_tokens`, `0` D3/D4 leaks observed in tested probes) |
 | `marathon_5000t_checkpoints` | {counts['marathon_5000t_checkpoints']} | Checkpoint progression (`t=100, 500, 1000, 2500, 5000`) for AME vs. Mind-OFF |
-| `multi_llm_5models_en` | {counts['multi_llm_5models_en']} | 5-Frontier-Model EN Live (`1,000` turns, `750` blind votes across `Claude Sonnet 5.5`, `Gemini 2.5 Flash`, `DeepSeek V3.2`, `Gemma 4 26B A4B`, `GPT-4o mini`; pooled `85.21%` Awareness WR, `pHolm=8.45e-18`) |
+| `multi_llm_5models_en` | {counts['multi_llm_5models_en']} | 5-Model EN Live (`v4.2.0`, `1,000` turns, `750` blind votes across `Claude Sonnet 5.5`, `Gemini 2.5 Flash`, `DeepSeek V3.2`, `Gemma 4 26B A4B`, `GPT-4o mini`; pooled `85.21%` Awareness WR, `pHolm=8.45e-18`) |
 | `cogeval_v1_4arms_en` | {counts['cogeval_v1_4arms_en']} | CogEval-v1 4-arm comparison (`bare`, `mind_off`, `ame_deepseek`, `ame_gemma`) across D1, HOT, FANToM, FEP Lock, IGT-Conv, D2, D3 & D4 |
-| `longmemeval_s_n70_v43_metrics` | {counts['longmemeval_s_n70_v43_metrics']} | Stratified `LongMemEval-S (n=70)` numerical/judge telemetry across `ame_v4_3_0_pg_jina` (`60.00%`, `-92.67%` tokens), `ame_v4_2_0_lexical` (`38.57%`), and `bare_frontier_104k` (`62.86%`) |
+| `longmemeval_s_n70_v43_metrics` | {counts['longmemeval_s_n70_v43_metrics']} | Stratified `LongMemEval-S (n=70)` numerical/judge telemetry across `ame_v4_3_0_pg_jina` (`60.00%`, `42/70`; mean prompt `7,633` vs. `104,123` tokens, `-92.67%`), `ame_v4_2_0_lexical` (`38.57%`), and the full-context baseline `bare_frontier_104k` (`62.86%`, `44/70`) |
 
 ## Quick Usage
 
@@ -1099,11 +1109,17 @@ v45 = load_dataset("artificial-mind/ame-eval-traces", "v450_5llm_live_benchmarks
 print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_metric_pct", "cost_usd"]])
 ```
 
-## Privacy, Copyright & Governance Guarantees
+## Privacy, Copyright & Governance Notes
 
-- **Strict `D4` Redaction**: Automated scan verified **`0` forbidden internal state keys** across all Parquet columns and values.
+- **Strict `D4` Redaction**: Automated scan found **`0` forbidden internal state keys** across all Parquet columns and values.
 - **No Copyright Redistribution**: `longmemeval_s_n70_v43_metrics` stores question IDs, slice types, token counts, latencies, D4 audits, and judge verdicts only (upstream source: `xiaowu0162/longmemeval-cleaned`).
 - **Evidence Discipline (`AACIM v2.5.2`)**: All empirical metrics reflect specific harness runs (`[관측·E3]`) and engineering contract telemetry (`[공학·E4]`), distinct from clinical or human cognitive claims.
+
+## Technical Report & Archival Citations
+
+- **Technical report**: `v4.5.3` (corrected; not yet deposited) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
+- **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
 """
 
 

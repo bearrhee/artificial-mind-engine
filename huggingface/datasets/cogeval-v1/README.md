@@ -11,7 +11,7 @@ tags:
   - abstention
   - selective-attention
   - somatic-markers
-  - gdpr-erasure
+  - memory-erasure
   - benchmark
 pretty_name: CogEval-v1 EN Self-Authored Probe Suite
 configs:
@@ -47,7 +47,7 @@ configs:
 
 # `artificial-mind/cogeval-v1` — English Cognitive Control Benchmark Probes
 
-Self-authored, 100% MIT-licensed English evaluation suite designed to test stateful cognitive control invariants beyond passive recall:
+Self-authored English evaluation suite (Parquet data: MIT) designed to test stateful cognitive control behaviors beyond passive recall:
 
 | Subset (`config_name`) | Rows | Purpose |
 | :--- | ---: | :--- |
@@ -56,7 +56,7 @@ Self-authored, 100% MIT-licensed English evaluation suite designed to test state
 | `fep_conflict_lock` | 58 | Selective conflict attention (`color_word_stroop`, `counting_stroop_en`, `emotional_affective_stroop`, distracted vs. clean prose; `in_track3_cogeval_40` slice included) |
 | `igt_conv` | 8 | Conversational Iowa Gambling Task (`8` EN domain episodes × `20` turns with deterministic Risky `A/B` vs. Safe `C/D` reward/loss schedules) |
 | `d2_idle_homeostasis` | 5 | Offline circadian & homeostatic relaxation progression (`0h -> 4h -> 48h -> 168h -> 240h`) |
-| `d3_revocation_canary` | 12 | GDPR-grade atomic erasure verification probes (`0.00%` synthetic token residual leak) |
+| `d3_revocation_canary` | 12 | D3 memory-erasure probes built on synthetic canary tokens (self-tested; not a legal-compliance claim) |
 | `d4_telemetry_redaction` | 61 | D4 unconscious isolation schema specification (forbidden internal affective/endocrine telemetry keys) |
 
 ## Quick Usage (Python `datasets` Streaming)
@@ -74,18 +74,10 @@ for row in ds:
 
 - All rows in this dataset are **100% self-authored EN probes** released under `MIT`.
 - External third-party benchmarks evaluated alongside CogEval-v1 in our publications (`FANToM`, `LoCoMo`, `LongMemEval-S`, `EQ-Bench 3`) are **not redistributed** here and must be fetched from their upstream repositories.
-- Per **AACIM v2.5.2 (Ledger Rev 4)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
-
-## Enterprise Cost Savings & 5-Year B2B Forecast (`[Model Assumption]`)
-
-| Standalone B2B Metric (`2027–2031`, B2C Excluded) | Conservative | **Base (Target)** | Upside |
-| :--- | ---: | ---: | ---: |
-| `5Y` Cumulative B2B Revenue | `$13.25M` | **`$45.77M`** (`$25.93M` 2031E ARR) | `$107.36M` |
-| `5Y` Customer Net Savings (After ACV) | `$51.00M` | **`$174.56M`** (`$98.43M/yr` in 2031E) | `$406.57M` |
-| Net Customer ROI (`2031E`) / Gross Margin | `3.83x` / `91.0%` | **`3.80x` (`3.5x–4.5x` by vertical)** / **`91.2%`** | `3.77x` / `91.2%` |
+- Per **AACIM v2.5.2 (Ledger Rev 5, 2026-11-30)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
 
 ## Technical Report & Archival Citations
 
-- **Zenodo `v4.5.2` Version DOI**: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Technical report**: `v4.5.3` (corrected; not yet deposited) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)

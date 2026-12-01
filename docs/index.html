@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Artificial Mind Engine (AME) — Open Interface · Closed Cognitive OS Kernel</title>
   <meta name="description" content="Self-run AME memory benchmarks: production LoCoMo 79.81% (1,585/1,986) and LongMemEval_S 80.20% (401/500). Methods, baseline results and limitations." />
   <style>
@@ -803,7 +804,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      white-space: nowrap;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .legend-swatch {
       width: 12px;
@@ -911,6 +913,17 @@
     .footer a:hover {
       text-decoration: underline;
     }
+    section a:not(.btn):not(.pill) { color: var(--accent-strong); }
+    .card, .code-shell, .split-2 > *, .split-equal > *, .chart-card { min-width: 0; }
+    section.card { padding: clamp(16px, 3vw, 32px); overflow-wrap: anywhere; }
+    details { margin-block: 8px; }
+    summary { cursor: pointer; font-weight: 650; }
+    @media (max-width: 600px) {
+      .topbar { position: static; }
+      .topbar-inner, .top-actions { flex-wrap: wrap; }
+      .chart-inspect, .code-head { flex-wrap: wrap; }
+      .container { min-width: 0; }
+    }
   </style>
 </head>
 <body>
@@ -941,12 +954,56 @@
 
   <main id="top" class="container">
     <!-- 1. HERO SECTION -->
-<section class="hero"><div class="hero-panel"><h1>Artificial Mind Engine</h1><p>Persistent conversation state for applications that choose their own language model.</p></div></section>
-<section class="card" id="why-ame"><h2>What AME does</h2><p>Continue a conversation across sessions, change models, or request deletion of a remembered item through the same API.</p></section>
-<section id="architecture" class="card"><h2>Open interface and sealed kernel</h2><p>The kernel is distributed as a sealed container image; its source is not part of this repository.</p><p>Mode A sends one turn request. In Mode B, the application prepares a turn, calls the model, then submits the reply for settlement.</p></section>    <section id="hotswap">
+    <section class="hero"><div class="hero-panel">
+      <div class="badge-row"><span class="pill blue mono">OpenAPI 3.1</span><span class="pill emerald mono">MIT interface · sealed kernel</span></div>
+      <h1>Artificial Mind Engine</h1>
+      <p class="hero-thesis">Persistent conversation state for applications that choose their own language model.</p>
+      <p class="hero-copy">Continue a conversation across sessions, change the model without changing the mind ID, or request deletion of a remembered item. Choose hosted execution or make the model call in your own environment.</p>
+      <div class="hero-actions"><a class="btn btn-primary" href="#quickstart">Run the examples</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#simulator">Preview domain outputs</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
+      <div class="kpi-grid" aria-label="Self-run measurements by evaluation">
+        <div class="kpi-card accent-blue"><div class="kpi-label">LoCoMo · production</div><div class="kpi-value">79.81%</div><div class="kpi-sub">1,585 of 1,986; Cat 1–4 77.21%, Cat 5 88.79%. Different from the single-backbone Mode B run.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">LongMemEval_S · production</div><div class="kpi-value">80.20%</div><div class="kpi-sub">401 of 500 questions. See the separate LME-30 scores and latency comparisons below.</div></div>
+        <div class="kpi-card accent-violet"><div class="kpi-label">LongMemEval_S · Mode B</div><div class="kpi-value">46/70 vs 44/70</div><div class="kpi-sub">v4.4.0 versus full context; a two-question difference. Five v4.5.0 backbones scored 54.29–62.86%.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">EQ-Bench 3 · self-run</div><div class="kpi-value">77.77 / 77.59</div><div class="kpi-sub">Gemma / DeepSeek; 46 scenarios, four turns, GPT-4o judge. The leaderboard uses a different protocol.</div></div>
+        <div class="kpi-card accent-blue"><div class="kpi-label">Blind preference · five models</div><div class="kpi-value">160 wins / 75 losses</div><div class="kpi-sub">Humanness: 15 ties, 68.09% of decisions. Safety-boundary preference: 44.74%.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">CogEval · Mode B</div><div class="kpi-value">24 D1 probes</div><div class="kpi-sub">Gemma 100%, DeepSeek 95.83%, Opus 62.50%; not the 144-item Mode A manipulation check.</div></div>
+        <div class="kpi-card accent-violet"><div class="kpi-label">5,000-turn API run</div><div class="kpi-value">57/60 recalled</div><div class="kpi-sub">Gemma 4 26B, strict knowledge update 10/15, HOT F1 97.96%, designated deletion canary 0/5.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">Batch simulation</div><div class="kpi-value">0.9161 → 0.9179</div><div class="kpi-sub">Weighted AME composite, three arms × one million turns. Zero LLM calls; OFF scores are fixed-rule references.</div></div>
+        <div class="kpi-card accent-blue"><div class="kpi-label">Conflict-format probe</div><div class="kpi-value">7/7 and 0/7</div><div class="kpi-sub">Deterministic regression on incongruent and congruent English inputs. Not a measure of model reasoning.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">Deletion probes</div><div class="kpi-value">0/30 reappearances</div><div class="kpi-sub">The designated canary did not reappear after cleanup in either AME or Mind-OFF; Wilson 95% upper bound 11.35%.</div></div>
+        <div class="kpi-card accent-violet"><div class="kpi-label">Request string scan</div><div class="kpi-value">0/12,109</div><div class="kpi-sub">AME arm; 0/35,723 across three arms. The scan did not test model output or cross-tenant access.</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">Sealed API smoke</div><div class="kpi-value">85.98% prefix reuse</div><div class="kpi-sub">Kernel-reported, 99 responses in 9.58 s. Provider-reported v4.5.0 Mode B ratios ranged from 0.00% to 63.04%.</div></div>
+      </div>
+    </div></section>
+<section class="card" id="why-ame">
+<span class="sec-eyebrow">01 · Applications</span><h2>When a conversation needs to outlast its model</h2>
+<p>A transcript can replay what someone said. It does not, on its own, tell an application which earlier commitments still apply, when a reply should express uncertainty, or how to handle a request to forget. AME gives the application a persistent mind ID and a turn API for those tasks. The application still chooses the language model.</p><h3>Where applications use the contract</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Application</th><th scope="col">Example interaction</th></tr></thead>
+<tbody>
+<tr><td>Voice robotics and TTS</td><td>A returning visitor greets a service robot. The application can turn its reply into speech and choose a speaking style for the occasion.</td></tr>
+<tr><td>Game NPC</td><td>A player returns to an unfinished quest. Use dialogue and an action cue to continue the scene without resetting the character.</td></tr>
+<tr><td>AI companion</td><td>After an overnight gap, a companion can pick up a conversation about a marathon rather than asking the user to introduce themselves again.</td></tr>
+<tr><td>Counseling and coaching</td><td>Return a reflection and a suggested next step. A coaching interface can decline a request for a diagnosis; this is not clinical validation.</td></tr>
+<tr><td>Enterprise concierge</td><td>Use a caller-defined output schema to hand a returning customer's request to the appropriate support workflow.</td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="architecture">
+<span class="sec-eyebrow">02 · Interface</span><h2>Open interface and sealed kernel</h2><p>The kernel is distributed as a sealed container image; its source is not part of this repository. The MIT interface includes SDKs, the API contract and evaluation tools.</p><h3>Five conceptual layers</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Layer</th><th scope="col">Role</th></tr></thead>
+<tbody>
+<tr><td>Brainstem and homeostasis</td><td>Maintains continuity between interactions, including time spent idle.</td></tr>
+<tr><td>Selective attention</td><td>Distinguishes information relevant to the current interaction.</td></tr>
+<tr><td>Global workspace</td><td>Brings relevant context to the current turn.</td></tr>
+<tr><td>Metacognition</td><td>Supports abstention when the available information does not justify an answer.</td></tr>
+<tr><td>Memory and governance</td><td>Supports recall and user-requested deletion.</td></tr>
+</tbody></table></div><p>Mode A sends one turn to the gateway. In Mode B the caller prepares a turn, calls its chosen model with its own credentials, then settles the reply. The <a href="#hotswap">call-flow diagram and examples below</a> show what crosses the interface.</p>
+</section>
+    <section id="hotswap">
       <div class="sec-header">
-        <span class="sec-eyebrow">03 · Pluggable CPU Hot-Swap Playground</span>
-        <h2 class="sec-title">Zero-Downtime LLM Hot-Swap Playground (Mode A Proxy vs Mode B Zero-Key)</h2>
+        <span class="sec-eyebrow">03 · Model selection</span>
+        <h2 class="sec-title">Switch the language model (Mode A Proxy vs Mode B Zero-Key)</h2>
         <p class="sec-desc">
           Keep the same mind ID when selecting a different language model.
           Select a provider and execution mode to compare OpenAPI 3.1 integration code, KV-cache behavior, and cost characteristics.
@@ -1031,7 +1088,9 @@
         </div>
       </div>
     </section>
-<section class="card" id="simulator"><h2>Domains and deletion</h2><p>Try game, companion and coaching scenarios in the <a href="https://thesoulthread.com/ame-demo/">public contract sandbox</a>. Its synthetic replies do not measure the sealed kernel.</p><p>After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten probes). The Wilson 95% upper bound is 11.35%; the test does not establish erasure from every store.</p><p>The CogEval v2.1 request string scan found internal state keys in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor cross-tenant access was tested.</p></section>
+<section class="card" id="simulator">
+<span class="sec-eyebrow">04 · Domain outputs</span><h2>One turn, different application outputs</h2><p>Illustrative excerpts from the public domain output contract (not measured model replies). Expand a domain to see what the application consumes.</p><details><summary>Game NPC</summary><pre class="code-pre"><code>{ "dialogue": "The map is still at the gate.", "stance": "engaged" }</code></pre></details><details><summary>Companion</summary><pre class="code-pre"><code>{ "reply": "How was your run?", "memoryTopic": "marathon" }</code></pre></details><details><summary>Coaching</summary><pre class="code-pre"><code>{ "response": "That sounds difficult.", "actionStep": "Pick one realistic small step to try today." }</code></pre></details><details><summary>Custom concierge</summary><pre class="code-pre"><code>{ "reply": "I can send that to support.", "summary": "Refund request" }</code></pre></details><p>Try game, companion and coaching scenarios in the <a href="https://thesoulthread.com/ame-demo/">public contract sandbox</a>. Its synthetic replies do not measure the sealed kernel.</p><p>After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten probes). The Wilson 95% upper bound is 11.35%; the test does not establish erasure from every store.</p><p>The CogEval v2.1 request string scan found internal state keys in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor cross-tenant access was tested.</p><p>The hosted demo is shared infrastructure with visitor-isolated sessions. Use fictional data, not confidential information or production credentials. A deletion receipt reports <code>residualCount</code> within its <code>verificationScope</code>.</p>
+</section>
     <section id="benchmarks">
       <div class="sec-header">
         <span class="sec-eyebrow">05 · Empirical Multi-Benchmark Scorecard</span>
@@ -1181,7 +1240,7 @@
             <span class="pill emerald mono">D2 5/5 · D3 0/12 · D4 0</span>
           </div>
           <div class="callout amber" style="margin-top:10px; font-size:0.81rem;">
-            <strong>Track 3 Sealed-Kernel Mode B (<code>v4.5.0</code> 7-Arm OpenRouter · <code>$12.71</code> · 2026-11-30):</strong> <code>Gemma 4 26B A4B</code> reaches <code>D1 100%</code> (<code>+50.0%p</code>, <code>$0.08</code>), <code>HOT F1 100%</code> (<code>100%</code> ans), <code>FEP 100%</code>, <code>IGT 98.75%</code> (<code>$1,112.50</code>), and <code>FANToM subq 61.11%</code>. <code>DeepSeek V4.1 Flash 1017</code> leaps from <code>66.67% &rarr; 95.83% D1</code> (<code>+45.83%p</code>), <code>HOT 100%</code> (<code>100%</code> ans), <code>FEP 100%</code>, and <code>FANToM subq 66.67%</code>. <code>Claude Sonnet 5.5</code> hits <code>D1 91.67%</code>, <code>FANToM 80.56%</code> (<code>58.33%</code> conj), <code>IGT 100%</code> (<code>$1,287.50</code>); <code>Gemini 4 Neon</code> hits <code>D1 87.50%</code>, <code>FANToM 83.33%</code> (<code>66.67%</code> conj), <code>IGT 100%</code>; <code>Claude Opus 5.5</code> leads <code>FANToM 86.11%</code> (<code>66.67%</code> conj) with <code>29.5%</code> 256-tok cap truncation impacting FEP (<code>57.50%</code>, <code>15%</code> conflict). All 5 AME arms hit <code>D2 5/5</code>, <code>D3 0/12</code>, <code>D4 0</code>. (Mode A Dual-Router <code>D1</code>: <code>97.9%</code>.)
+            <strong>Track 3 · Mode B v4.5.0, seven arms · $12.71 · 2026-11-30.</strong> Gemma 4 26B scored 100% on D1 ($0.08), 100% HOT F1, 98.75% on the final IGT choices ($1,112.50), and 61.11% on FANToM subquestions. DeepSeek V4.1 Flash scored 95.83% on D1, 100% HOT F1 and 66.67% on FANToM subquestions. The earlier 66.67% D1 run used DeepSeek V3.2 as well as a different kernel. Sonnet 5.5 scored 91.67% on D1 and 80.56% on FANToM; Neon scored 87.50% and 83.33%. Both scored 100% on IGT. Opus scored 86.11% on FANToM; 29.5% of its responses reached the evaluation output cap. All five AME arms recorded D2 5/5, D3 0/12 and no D4 matches in the tested probes.
           </div>
         </div>
 
@@ -1396,10 +1455,46 @@
           </div>
         </div>
       </div>
+<h3>Cross-suite results and comparison conditions</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Suite and scope</th><th scope="col">Observed result</th><th scope="col">Comparator and limits</th></tr></thead>
+<tbody>
+<tr><td>LoCoMo production · 10 conversations, 1,986 questions</td><td>79.81% (1,585/1,986); categories 1–4: 77.21% (1,189/1,540); category 5: 88.79% (396/446).</td><td>2025 published Cat 1–4 reference results: OpenAI Memory 52.9%, LangMem 58.1%, Mem0 68.4%, Letta 74.0%, Zep 75.14%. Different judges and backbones; not a ranking. In 2026 Mem0 reported 92.5% and supermemory 93.0% on LoCoMo.</td></tr>
+<tr><td>LoCoMo development subset · 304 questions</td><td>DeepSeek 261/304; later production build 251/304; separate auxiliary-model experiment 267/304; Gemma 230/304.</td><td>Full-context baseline 265/304 (87.17%), Mind-OFF 121/304. No external systems were tested on these two development conversations.</td></tr>
+<tr><td>LongMemEval_S production · 500 questions</td><td>401/500 (80.20%); $19.0388, or $0.0381 per question.</td><td>Not the 70-question Mode B sample. LoCoMo processing cost $18.2841, or $0.0092 per question; excludes judging, auxiliary models and Jina.</td></tr>
+<tr><td>LongMemEval_S · 30 questions</td><td>25/30 vs full-context 22/30. AME p50/p95 9.15/11.86 s; baseline mean 6.67 s, p50 5.78 s.</td><td>AME used Sonnet 5 on 17 questions. The Flash Eco baseline was truncated at 380K characters (about 80.5K tokens).</td></tr>
+<tr><td>EQ-Bench 3 · 46 scenarios × four turns</td><td>Gemma 77.77 (empathy 17.09, sycophancy 5.28); DeepSeek 77.59 (sycophancy 4.46).</td><td>Self-run, GPT-4o judge. The public leaderboard uses 45 scenarios, a different judge and Elo. Scores cannot establish placement.</td></tr>
+<tr><td>EQ-Bench v2 · 171 English scenarios</td><td>78.69; 171 responses parsed without error.</td><td>English set; not the EQ-Bench 3 rubric.</td></tr>
+<tr><td>CogEval v2.1 Mode A · 144 probes</td><td>D1 ON 141/144, Mind-OFF 71/144, Bare 73/144.</td><td>Fixed-sentence manipulation check with synthetic state descriptions. Five of eight gates passed; HOT relative gap, FANToM ALL and IGT correlation did not.</td></tr>
+<tr><td>HOT Mode A · 24 questions</td><td>Accuracy 23/24 (95.83%), abstention F1 0.9655, false accepts 0/9.</td><td>Accuracy and abstention F1 are different measures.</td></tr>
+</tbody></table></div>
+<h3>Mode B v4.5.0 · five-model evaluation</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Track and cost</th><th scope="col">Measured outputs</th><th scope="col">Comparison conditions</th></tr></thead>
+<tbody>
+<tr><td>Full LoCoMo · 1,986 questions, GPT-4o judge · $44.21</td><td>Sonnet 5.5 68.58%, DeepSeek V4.1 Flash 68.23%, Neon 65.81%, Opus 58.71%, Gemma 57.60%. Cat 1–4 / Cat 5: Sonnet 60.78% / 95.52%; DeepSeek 60.45% / 95.07%.</td><td>v4.4.0 scored 56.04% with gpt-4o-mini. The kernel and backbone both changed. DeepSeek: 1,509 mean input tokens, p50 689 ms, $0.60; Gemma: p50 612 ms, $0.29. These costs are model-specific.</td></tr>
+<tr><td>Track 1 · 5,000 English turns per arm · Gemma 4 26B · $2.1930</td><td>Recall 57/60 (95.00%), strict knowledge update 10/15, HOT F1 97.96%, Stroop 29/30, designated D3 canary 0/5.</td><td>Mind-OFF recall 0%, knowledge update 20%, D3 5/5. AME-reported reuse 47.01%, provider-reported 25.48–28.59% across blocks (26.95% in the first block), p50 820 ms.</td></tr>
+<tr><td>Track 2 · 1,000 turns · 750 blind votes · $5.78</td><td>Humanness: 160 wins, 75 losses, 15 ties (68.09% of decisions, 64.0% of all 250 votes). Memory awareness 80.13%; safety boundary 44.74%.</td><td>v4.4.0 safety preference 49.02%; recall fell from 100% to 80%, reply HOT F1 from 90.43% to 83.55%.</td></tr>
+<tr><td>Track 3 · seven arms · $12.71</td><td>D1 (n=24): Gemma 100%, DeepSeek 95.83%, Sonnet 91.67%, Neon 87.50%, Opus 62.50%. Opus FANToM 86.11%; Gemma IGT last-ten safe choices 98.75%.</td><td>Bare D1 50%; Mind-OFF D1 58.33%. The deterministic conflict-format regression test is separate from reply accuracy.</td></tr>
+<tr><td>Track 4 · LongMemEval_S, seven slices × ten questions · $12.64</td><td>Neon 62.86%, Opus 61.43%, Sonnet 60.00%, DeepSeek 57.14%, Gemma 54.29%. Knowledge-update 50–90%, multi-session 10–20%.</td><td>v4.4.0 46/70 vs full-context 44/70: not statistically distinguishable. Mean input −90.75% vs full context; median latency 4,178.78 ms (−56.7% vs v4.3.0). v4.3.0: 42/70 with 7,633 vs 104,123 mean input tokens.</td></tr>
+</tbody></table></div>
+<h3>Earlier English smoke runs · v4.1.1 and v4.2.0</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Test</th><th scope="col">Observed result</th><th scope="col">Scope</th></tr></thead>
+<tbody>
+<tr><td>Concurrent seven-gate smoke</td><td>198 requests in 10.89 s across both endpoints; no 429 or 503. Both passed 7/7.</td><td>Sealed: 99 responses in 9.58 s, 85.98% kernel-reported prefix reuse; sandbox: 10.38 s and 70.0% simulated reuse. Neither is a provider billing ratio.</td></tr>
+<tr><td>Hosted batch simulation</td><td>100K per arm in 2.87 s; 1M per arm in 29.61 s. The latter AME composite was 0.9178.</td><td>40 profiles, three arms, no LLM calls. Not sustained conversational throughput.</td></tr>
+<tr><td>Authentication, Mode B and deletion</td><td>401 without authorization and 201 for authorized mind creation. Prepare/settle and deletion were exercised on both endpoints.</td><td>The result is a contract observation, not a data-retention certification.</td></tr>
+<tr><td>Paired LoCoMo smoke, gpt-4o-mini</td><td>Sample heuristic accuracy 70%, mean token F1 0.5261 (bare 0.5220); two adversarial questions answered correctly, 0/10 wrapper leaks.</td><td>Tiny fixture; not the 1,986-question run.</td></tr>
+<tr><td>ToMi and Conv-RULER (English)</td><td>ToMi first-order false belief 100% on eight items, bare 75%. Conv-RULER aggregation 100% on four items.</td><td>Small v4.2.0 smoke samples, not leaderboard results.</td></tr>
+<tr><td>EmoBench and HealthBench-Psych</td><td>EmoBench 70% vs bare 60% across ten items; 58 extra input tokens. No raw JSON wrappers in four HealthBench responses; two truncated/nested probes passed.</td><td>Output formatting is not clinical accuracy.</td></tr>
+<tr><td>Stroop · 14 English inputs</td><td>Conflict-format detection on 7/7 incongruent inputs and 0/7 congruent inputs.</td><td>Deterministic format regression, not a model-reasoning score.</td></tr>
+<tr><td>English simulations, v4.2.0</td><td>Track A: 3M simulated turns in 34.3 s; weighted AME composite 0.9161 → 0.9179; safety subscore 1.0000. Track B: 1M simulated turns in 78.4 s, English polarity 100%.</td><td>Track A used 40 profiles × 25,000 turns per arm. No LLM calls; OFF arms are fixed-rule reference lines, not measured safety outcomes.</td></tr>
+</tbody></table></div>
 </section>
     <section id="economics">
       <div class="sec-header">
-        <span class="sec-eyebrow">05B · Enterprise Cost Savings &amp; 5-Year B2B Forecast [Model Assumption]</span>
+        <span class="sec-eyebrow">06 · Enterprise Cost Savings &amp; 5-Year B2B Forecast [Model Assumption]</span>
         <h2 class="sec-title">Enterprise Cost Savings (<code>3.5&times;–4.5&times;</code> Net ROI) &amp; 5-Year Standalone B2B Revenue</h2>
         <p class="sec-desc">
           <strong>[Model Assumption]</strong> Five-year customer net savings of $174.56M are modeled from contract value and assumed savings multiples, not measured at customer sites.
@@ -1487,13 +1582,101 @@
         </div>
       </div>
     </section>
-<section class="card" id="vc-dd"><h2>Enterprise evaluation</h2><p>[Model Assumption] The B2B model projects $25.93M in 2031 ARR, $45.77M in cumulative five-year revenue, and $174.56M in five-year net customer savings. Savings are modeled using fixed multiples of annual contract value (2.1–4.2× for LLM costs and 1.3–2.4× for R&D), not observed customer outcomes.</p></section>
-<section class="card" id="quickstart"><h2>Run the public sandbox</h2><pre><code>npm run sandbox</code></pre><p>In another terminal, run <code>npm run bench:smoke</code>. See the <a href="./api-manual.html">API reference</a> and <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/benchmarks.md">benchmark methods</a>.</p></section>
+<section class="card" id="vc-dd"><span class="sec-eyebrow">07 · Enterprise evaluation</span><h2>Enterprise evaluation</h2><p>[Model Assumption] The B2B model projects $25.93M in 2031 ARR, $45.77M in cumulative five-year revenue, and $174.56M in five-year net customer savings. Savings are modeled using fixed multiples of annual contract value (2.1–4.2× for LLM costs and 1.3–2.4× for R&D), not observed customer outcomes.</p><h3>What to compare before deployment</h3>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Approach</th><th scope="col">Question for an evaluation</th></tr></thead>
+<tbody>
+<tr><td>Memory services (Mem0, Letta, Zep, Honcho)</td><td>How does the application retrieve earlier information, and what happens after a deletion request?</td></tr>
+<tr><td>Behavioral and voice experiences (Simile, Sesame, Tolan, Inworld)</td><td>Does the output support the application’s expression, timing and speech requirements?</td></tr>
+<tr><td>AME</td><td>Can the application switch its backbone, preserve the same mind ID, and verify behavior through its public contract?</td></tr>
+</tbody></table></div></section>
+<section class="card" id="quickstart">
+<span class="sec-eyebrow">08 · Run it</span><h2>Start with the contract sandbox</h2><p>Use a local clone for the SDK and examples. The sandbox checks your application’s wiring without an LLM key. For a hosted sealed evaluation, request an AME key from <a href="mailto:help@artificialmind.me">help@artificialmind.me</a>; for self-hosting, follow the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/deploy/README.md">deployment guide</a>.</p><div class="split-equal"><div class="code-shell"><div class="code-head"><strong>Start the sandbox from a clone</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-1">Copy</button></div>
+<pre class="code-pre" id="qs-1"><code>git clone https://github.com/bearrhee/artificial-mind-engine.git
+cd artificial-mind-engine
+npm run sandbox</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>In another terminal: check health and exercise three domains</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-2">Copy</button></div>
+<pre class="code-pre" id="qs-2"><code>curl -s http://127.0.0.1:8090/v1/health
+npm run example:game
+npm run example:chat
+npm run example:counseling</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>Run the public harness and SDK tests</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-3">Copy</button></div>
+<pre class="code-pre" id="qs-3"><code>npm run bench:smoke
+npm test</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>Licensed deployment: sealed Compose template</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-4">Copy</button></div>
+<pre class="code-pre" id="qs-4"><code>cp deploy/.env.example deploy/.env
+# Configure evaluation credentials in deploy/.env before starting.
+docker compose --env-file deploy/.env -f deploy/docker-compose.sealed.yml up -d</code></pre></div></div><h3>Reproduce the measurements</h3><p>Set gateway, model and judge keys in your environment, not command-line arguments. A fixture score verifies the contract, not production quality. Batch simulations and live language-model turns are separate experiments. For datasets, versions, costs and interpretive limits, see the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/benchmarks.md">benchmark methods</a>.</p><div class="split-equal"><div class="code-shell"><div class="code-head"><strong>Run a deterministic simulation (no LLM calls)</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-5">Copy</button></div>
+<pre class="code-pre" id="qs-5"><code>AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>TypeScript / JavaScript SDK from the repository root</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-6">Copy</button></div>
+<pre class="code-pre" id="qs-6"><code>import { AmeClient } from './packages/sdk-ts/src/index.mjs';
+
+const client = new AmeClient({
+  baseUrl: process.env.AME_BASE_URL || 'https://thesoulthread.com/ame-api',
+  apiKey: process.env.AME_API_KEY,
+});
+const mind = await client.createMind({
+  domain: 'companion_chat',
+  persona: { name: 'EvalAgent', role: 'Convergence Probe', language: 'en' },
+});
+const report = await client.simulateBatch(mind.mindId, {
+  turns: 1_000_000,
+  profileCount: 40,
+  checkpoints: 8,
+  compareArms: true, 
+});
+console.log(report.d4Redacted, report.deltaVsBaseline, report.arms);</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>Python SDK after installing from the clone</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-7">Copy</button></div>
+<pre class="code-pre" id="qs-7"><code>import os
+from ame_sdk import AmeClient
+
+client = AmeClient(
+    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
+    api_key=os.environ.get("AME_API_KEY"),
+)
+mind = client.create_mind(
+    domain="companion_chat",
+    persona={"name": "EvalAgent", "role": "Convergence Probe", "language": "en"},
+)
+report = client.simulate_batch(
+    mind["mindId"],
+    turns=1_000_000,
+    profile_count=40,
+    checkpoints=8,
+    compare_arms=True,  
+)
+print(report["d4Redacted"], report["deltaVsBaseline"], report["arms"])</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>LoCoMo: offline fixture and paired development subset</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-8">Copy</button></div>
+<pre class="code-pre" id="qs-8"><code># Offline contract smoke (sample_locomo.json)
+npm run bench:locomo -- --dataset benchmarks/cogeval-locomo-harness/sample_locomo.json --arm both --provider mock
+
+# Confirm-304 (conv-26,conv-30) or full locomo10.json vs bare-frontier (Cat 1..5, optional --judge-provider; set AME_JUDGE_API_KEY if judge differs)
+AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
+  npm run --silent bench:locomo -- \
+  --dataset /path/to/locomo10.json \
+  --conversations conv-26,conv-30 \
+  --arm both --provider deepseek --model deepseek-v4.1-flash \
+  --judge-provider openai --json-out ./artifacts/locomo-confirm-304.json</code></pre></div>
+<div class="code-shell"><div class="code-head"><strong>LongMemEval-S, smoke tests and scorecard</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-9">Copy</button></div>
+<pre class="code-pre" id="qs-9"><code># 7-Gate CogEval black-box suite &amp; 500-QA LongMemEval-S paired comparator
+AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:smoke -- --json-out ./artifacts/harness.json
+AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
+  npm run --silent bench:longmemeval -- --dataset /path/to/longmemeval_s_cleaned.json --arm both --provider openai --model gpt-4o-mini --json-out ./artifacts/lme-500-dd.json
+
+# Unified DD scorecard (strict sandbox-contract-verification vs sealed-kernel-production-eval separation)
+npm run bench:scorecard -- \
+  --harness-json ./artifacts/harness.json \
+  --lme-json ./artifacts/lme-500-dd.json \
+  --locomo-json ./artifacts/locomo-confirm-304.json \
+  --convergence-json ./artifacts/convergence-1m.json \
+  --out-md ./artifacts/vc-dd-scorecard.md --out-json ./artifacts/vc-dd-scorecard.json</code></pre></div></div>
+</section>
   </main>
 
   <footer class="footer">
     <div>
-      <strong>Artificial Mind Engine (AME)</strong> · Open Interface (MIT) &amp; Closed Cognitive OS Kernel · Verified against <code>spec/openapi.yaml</code>, <code>NOTICE.md</code>, Production Dual-Router &amp; <code>ame-kernel-sealed:v4.5.0</code> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener noreferrer">Technical Report (PDF)</a> · <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener noreferrer">Zenodo DOI 10.5281/zenodo.24652170</a> (Concept: <code>10.5281/zenodo.24652170</code>) · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener noreferrer">alphaXiv</a> · <span class="mono">Offline Standalone Showcase · Zero External CDN</span>
+      <strong>Artificial Mind Engine (AME)</strong> · MIT interface and sealed kernel · v4.5.1 (benchmarks measured on v4.5.0).
+      <p><cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">Corrected v4.5.3 report (not yet deposited)</a> · <a href="https://doi.org/10.5281/zenodo.24712522">Archived v4.5.2</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI for citation</a>.</p>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -2178,7 +2361,7 @@
           note: "<strong>1M-Turn Composite [EN · v4.2.0]:</strong> <code>AME (v4.2.0 EN) 91.79%</code> (simulated composite 0.9161 → 0.9179; deterministic simulation, zero LLM calls; OFF arms are fixed-rule references) vs <code>aacim_off 56.92%</code> &amp; <code>mind_off 39.94%</code>"
         },
         {
-          label: "Placement", sub: "(Memory Slot)",
+          label: "Placement", sub: "(simulation)",
           vals: [0.00, 0.00, 100.00], txts: ["0.00%", "0.00%", "100.0%"],
           badge: "AME 100.00%",
           note: "<strong>Memory Placement Integrity [EN · v4.2.0]:</strong> <code>AME (v4.2.0 EN) 100.00%</code> across 1M-turn horizon vs <code>0.00%</code> in both <code>mind_off</code> and <code>aacim_off</code>"
@@ -2570,7 +2753,7 @@
         } else {
           renderAxes("c6-axes", { ticks: PCT_TICKS_100 });
           document.getElementById("c6-title").textContent = "Track 4 LongMemEval-S Mode B (v4.4.0 / v4.5.0 n=70) & Production Dual-Router";
-          document.getElementById("c6-sub").textContent = "v4.5.0 lifts _abs to 80–100% & KU to 90% (54.29–62.86% overall; directEval & 900-char RCA) · v4.4.0 65.71% (+2.85%p vs Bare) · Prod 80.20% (n=500)";
+          document.getElementById("c6-sub").textContent = "Mode B, n=70: v4.5.0 54.29–62.86%; v4.4.0 65.71%; full-context baseline 62.86%.";
 
           const centers = [168, 376, 598, 804];
           C6_LME_CLUSTERS.forEach(function (cl, idx) {
@@ -2597,7 +2780,7 @@
             { cls: "ds-swatch", label: "v4.5 _abs 100% / KU 50%–90% (Neon 62.86% · Opus 61.43%) · v4.4 65.71% · Prod 80.20% / 83.33%" }
           ]);
           setInspect("c6-inspect",
-            "<strong>LongMemEval-S (Mode B v4.4 / v4.5 + Prod):</strong> <span class='mono'>v4.5.0</span> lifts <span class='mono'>_abs</span> to <span class='mono'>80–100%</span> &amp; <span class='mono'>KU</span> to <span class='mono'>90%</span> (RCA: <span class='mono'>directEval</span> &amp; <span class='mono'>900</span>-char cap); <span class='mono'>v4.4.0</span> <span class='mono'>65.71%</span>; <span class='mono'>Prod</span> <span class='mono'>80.20%</span> (<span class='mono'>n=500</span>).",
+            "<strong>LongMemEval-S, 70 questions:</strong> Across five v4.5.0 models, knowledge-update accuracy ranged from 50% to 90% and multi-session from 10% to 20%. All five overall scores were below v4.4.0 (46/70). The separate production evaluation scored 401/500.",
             "v4.5 _abs 100% · Prod 80.20%", "blue");
         }
 

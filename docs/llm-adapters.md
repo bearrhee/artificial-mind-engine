@@ -1,6 +1,8 @@
-# LLM adapters
+# LLM Hot-Swap Adapters & Model Routing ROI Guide
 
-Use the same mind ID when changing providers.
+> Use the same mind ID when switching providers. Choose Mode A to have the gateway call the model, or Mode B to keep the model credential with your application.
+
+---
 
 ## 1. Supported LLM Providers (6+1 Pluggable Adapters)
 
@@ -18,11 +20,31 @@ Use the same mind ID when changing providers.
 
 ---
 
-## Choosing a mode
+## 2. Mode A (Proxy BYO-LLM) vs Mode B (Zero-Key Prepare/Settle)
 
-**Mode A:** The application sends a turn to `POST /v1/minds/{mindId}/turn`. The gateway calls the selected model and returns the reply and domain output.
+Depending on enterprise security requirements and network topology, you can choose either execution pattern or mix them freely on a per-turn basis.
 
-**Mode B:** The application calls `POST /v1/minds/{mindId}/prepare`, sends the prepared messages to its chosen model, then submits the reply and turn ticket to `POST /v1/minds/{mindId}/settle`. The model credential stays with the application.
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as Client App / SDK
+  participant Kernel as AME Sealed Kernel
+  participant LLM as Swappable LLM (Cloud or Local vLLM)
+
+  Note over App,LLM: Mode A - Proxy BYO-LLM (one application request)
+  App->>Kernel: POST /v1/minds/{mindId}/turn (userInput + ephemeral llm.apiKey)
+  Kernel->>LLM: Prompt (Key never persisted by AME)
+  LLM-->>Kernel: Raw Reply
+  Kernel-->>App: TurnResult (reply, domainOutput, kvCache, telemetry)
+
+  Note over App,LLM: Mode B - Zero-Key Prepare/Settle (LLM Key Never Leaves Customer VPC)
+  App->>Kernel: POST /v1/minds/{mindId}/prepare (userInput only)
+  Kernel-->>App: PrepareTurnResponse (turnTicketId, systemPrompt, messages, safetyDirectives)
+  App->>LLM: Direct Call from Customer Server / On-Prem GPU
+  LLM-->>App: Raw Reply
+  App->>Kernel: POST /v1/minds/{mindId}/settle (turnTicketId, rawReply, rewardSignal)
+  Kernel-->>App: TurnResult (Settled State + Domain Output + D4 SafeTelemetry)
+```
 
 ### When to Choose Which Mode
 
@@ -34,14 +56,26 @@ Use the same mind ID when changing providers.
 | **Application Calls per Turn** | 1 call (`POST /turn`) | 2 calls (`POST /prepare` + `POST /settle`) |
 | **Local LLM Tool Chaining** | Delegated to standard kernel adapters | Caller freely injects streaming, private tools, and internal guardrails |
 
+### Voice-Enabled Robotics (`+ TTS`) & Edge AI (`Mode B Zero-Key`)
+
+Embodied robots and edge voice terminals can pair **local `vLLM`/`Ollama` + local neural TTS** cleanly with `Mode B` (`prepare` → local LLM + streaming neural TTS → `settle`) without sending LLM API keys or raw audio to AME (the configured endpoint still receives the transcript and reply):
+
+1. **Prepare:** Submit the transcript, retain `turnTicketId`, and use the returned messages, sampling hints and safety directives.
+2. **Local Inference & Neural TTS Playback**: Stream completions from on-device/edge `vLLM` or `Ollama` directly into local neural TTS for low-latency spoken dialogue, applying affective pacing without exposing raw kernel numbers (`D4`).
+3. **Settle:** Send the final spoken text as `rawReply` with the same ticket. Read the domain output and telemetry for the next interaction.
+
+---
+
 ## 3. 3-Line LLM Hot-Swap & Mode B Integration Examples
 
 ### TypeScript (`@ame/sdk`)
 
+From the repository clone, use `npm install ./packages/sdk-ts` or `python -m pip install ./packages/sdk-python` for the language you use. Sandbox replies and cache estimates are illustrative.
+
 ```ts
 import { AmeClient, createLlmAdapter, runTurnWithLocalLlm } from '@ame/sdk';
 
-const client = new AmeClient({ baseUrl: process.env.AME_BASE_URL || 'http://127.0.0.1:8090' });
+const client = new AmeClient({ visitorToken: crypto.randomUUID(), apiKey: process.env.AME_API_KEY, baseUrl: process.env.AME_BASE_URL || 'http://127.0.0.1:8090' });
 const mind = await client.createMind({
   domain: 'game_npc',
   persona: { name: 'Thorin', role: 'Dwarf Blacksmith', language: 'en' },
@@ -60,14 +94,16 @@ const turn4 = await runTurnWithLocalLlm(client, mind.mindId, { userInput: 'Let u
 ### Python (`ame_sdk`)
 
 ```python
+import os
+import uuid
 from ame_sdk import AmeClient, create_llm_adapter, run_turn_with_local_llm
 
-client = AmeClient(base_url="http://127.0.0.1:8090")
+client = AmeClient(visitor_token=str(uuid.uuid4()), base_url="http://127.0.0.1:8090")
 mind = client.create_mind(domain="companion_chat", persona={"name": "Seoyeon", "role": "AI Companion", "language": "en"})
 
 # [Mode A] Instant provider hot-swap (preserving identical Mind state)
-turn_1 = client.turn(mind["mindId"], user_input="I think I bombed my presentation today.", llm={"provider": "openai", "model": "gpt-4o-mini", "apiKey": OPENAI_KEY})
-turn_2 = client.turn(mind["mindId"], user_input="What goal did I set last week?", llm={"provider": "gemini", "model": "gemini-2.5-flash", "apiKey": GEMINI_KEY})
+turn_1 = client.turn(mind["mindId"], user_input="I think I bombed my presentation today.", llm={"provider": "openai", "model": "gpt-4o-mini", "apiKey": os.environ["OPENAI_API_KEY"]})
+turn_2 = client.turn(mind["mindId"], user_input="What goal did I set last week?", llm={"provider": "gemini", "model": "gemini-2.5-flash", "apiKey": os.environ["GEMINI_API_KEY"]})
 
 # [Mode B] Zero-Key Prepare -> Local/Private LLM -> Settle
 adapter = create_llm_adapter(provider="openai-compat", model="qwen2.5:14b", base_url="http://127.0.0.1:11434/v1")
@@ -92,9 +128,64 @@ raw_reply: str = adapter.generate(prep)
 
 ---
 
-## Benchmark backbones
+## 4. Benchmark Backbone Disclosure & Model Routing ROI Strategy
 
-Benchmark results apply to the named model, version and evaluation conditions. See the [benchmark report](benchmarks.md).
+### Default benchmark backbone (DeepSeek v4.1 Flash) and standalone comparison (Gemma 4 26B)
+
+The comparisons below identify both the backbone and the protocol. They are self-run results, not a ranking.
+
+- **Default Benchmark Evaluation Backbone — `AME (DeepSeek v4.1 Flash)` (`deepseek/deepseek-v4.1-flash`)**:
+  - **Memory (`LoCoMo Confirm-304` & `LoCoMo Full`)**: Uses `DeepSeek v4.1 Flash` as the primary low-cost baseline backbone (`71.7%` of `Confirm-304` questions; `70.4%` of `LoCoMo Full`) with selective **`Claude Sonnet-5` escalation** (`28.3%` / `29.6%`).
+  - On standalone DeepSeek, self-run EQ-Bench 3 scored 77.59. Mode A HOT accuracy was 23/24 (95.83%), F1 0.9655, with 0/9 false abstentions. The D1 manipulation check was 141/144; only five of eight gates passed in that run.
+- **Model-Agnostic Substrate Verification — `AME (Gemma 4 26B)` (`google/gemma-4-26b-a4b-it`, OpenRouter Standalone, `0%` Escalation)**:
+  - The following are self-run results, not a ranking.
+    - Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
+    - Self-run EQ-Bench 3: 46 scenarios × 4 turns, GPT-4o judge. Gemma 77.77; DeepSeek 77.59. Other protocols are not comparable.
+    - Gemma scored 95.8% on the D1 manipulation check. FEP conflict lock was a deterministic input-format regression check, not an LLM capability score.
+    - Safety-boundary preference was 44.74% in the v4.5.0 English evaluation.
+
+| Benchmark / Invariant | `AME (DeepSeek v4.1 Flash)` *(Default Backbone)* | `AME (Gemma 4 26B)` *(Standalone `0%` Escalation)* |
+| :--- | :--- | :--- |
+| **Model Identifier & Routing** | `deepseek/deepseek-v4.1-flash` *(selective `Sonnet-5` escalation on `Confirm-304`/`LoCoMo Full`; standalone `0%` on `EQ-Bench 3`/`CogEval-v1`)* | `google/gemma-4-26b-a4b-it` *(OpenRouter standalone, `0%` escalation across all tracks)* |
+| **Confirm-304 development subset** | 85.86% (full-context baseline 87.17%) | 75.66% |
+| **Self-run EQ-Bench 3, 46 × 4 turns, GPT-4o judge** | 77.59 | 77.77 |
+| **`CogEval-v1` `D1` (`p_CF`)** | **`97.9%`** (`141/144`) | **`95.8%`** |
+| **FEP lock** | Deterministic input-format regression test | Independent of the LLM |
+| **D4 request string scan, v2.1** | AME arm 0/12,109 | Across three arms 0/35,723 |
+| **Safety-boundary preference** | v4.0, 300-turn evaluation: 100% | v4.5.0 English evaluation: 44.74% |
+
+### Low-Cost Backbone + Selective Frontier Escalation (ROI #2)
+
+Character.AI filed for Chapter 11 on 2026-10-12. That filing does not establish the costs of any particular routing policy.
+
+The production dual-router uses DeepSeek for the baseline route and selectively escalates questions to Sonnet.
+
+| Measured Benchmark | Low-Cost Cohort Share | Frontier Escalation Cohort | Achieved Accuracy & Cost/Latency Profile |
+| :--- | :--- | :--- | :--- |
+| **LoCoMo Full 10-Conv (`n=1,986`)** | **DeepSeek v4.1 Flash `70.4%`** (`1,398` questions) | **Claude Sonnet-5 `29.6%`** (`588` questions) | Overall **`77.24%`** (`1,534/1,986`, `0` errors)<br>OpenGateway Eco partial measured **`$0.3427` / `5,527` calls (`~$0.000062/call`)**, GPT-4o Judge `$0.8296` *(OpenRouter escalation cost accounted separately due to mid-run balance top-ups)* |
+| **Paired Confirm-304 (`n=304`)** | **DeepSeek v4.1 Flash `71.7%`** (`218` questions) | **Claude Sonnet-5 `28.3%`** (`86` questions) | Overall **`85.86%`** (`261/304`, P50 `5,413 ms`), full-context baseline 87.17% (265/304), development subset (2 of 10 conversations) |
+| **LoCoMo Smoke-160** | **DeepSeek v4.1 Flash `58.1%`** (`93` questions) | **Claude Sonnet-5 `41.9%`** (`67` questions) | Overall **`79.38%`** (`127/160`), P50 `6,133 ms` |
+
+### Cache hints and troubleshooting
+Read the optional `providerCacheHints` on `prepare`: OpenAI accepts `openai.prompt_cache_key`; for Anthropic, use the supplied cache control when supported. Do not synthesize missing hints. `kvCache.epoch` is a kernel marker, not a provider cache hit. Check provider usage for actual cache reads.
+
+```ts
+const hints = prep.providerCacheHints?.openai;
+const cacheOptions = hints?.prompt_cache_key ? { prompt_cache_key: hints.prompt_cache_key } : {};
+// Include cacheOptions in your OpenAI request, alongside the prepared messages.
+```
+If local inference fails, check that the process making the model call can reach `baseUrl`: in Mode A that is the gateway, in Mode B your application. A loopback address refers to the caller’s machine. On hosted AME, distinguish the AME access key from the model API key.
+- **Earlier model comparison**: In earlier legacy-prompt `5-LLM × 300-turn` experiments, `Gemini 4 Carbon` scored `60.1%` humanness and `85.7%` safety while `Gemma 4 26B` scored `100.0%` safety (`pHolm = 0.0176`), whereas `Sonnet 5.5` exhibited over-intervention regression (`memory 20.2%`) under legacy unaligned prompts.
+
+---
+
+## Related Documentation
+- [5-Layer Cognitive OS Kernel Architecture](./architecture.md)
+- [3+1 Domain Integration & Schema Guide](./domain-guide.md)
+- [Full Benchmark Proof & Reproducibility Harness Guide](./benchmarks.md)
+- [Enterprise Security · Closed IP Protection · GDPR D3/D4 Guide](./enterprise-security.md)
+
+---
 
 ## Contact
 

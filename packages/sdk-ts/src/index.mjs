@@ -58,7 +58,7 @@ function parseRetryAfterMs(headerValue) {
   if (!trimmed || !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return null;
   const seconds = Number(trimmed);
   if (!Number.isFinite(seconds) || seconds < 0) return null;
-  return Math.min(MAX_RETRY_DELAY_MS, Math.round(seconds * 1000));
+  return Math.round(seconds * 1000);
 }
 
 function isHtmlBody(value) {
@@ -91,7 +91,7 @@ export class AmeApiError extends Error {
  */
 export class AmeClient {
   /**
-   * @param {{ baseUrl?: string, apiKey?: string, authMode?: 'x-api-key' | 'bearer', fetchImpl?: typeof fetch, maxRetries?: number, retryBaseDelayMs?: number }} [options]
+   * @param {{ baseUrl?: string, apiKey?: string, authMode?: 'x-api-key' | 'bearer', fetchImpl?: typeof fetch, maxRetries?: number, retryBaseDelayMs?: number, maxRetryAfterMs?: number, timeoutMs?: number, visitorToken?: string }} [options]
    */
   constructor({
     baseUrl = getEnv('AME_BASE_URL') || 'http://127.0.0.1:8090',
@@ -100,6 +100,9 @@ export class AmeClient {
     fetchImpl = globalThis.fetch,
     maxRetries = 3,
     retryBaseDelayMs = 150,
+    maxRetryAfterMs = 60_000,
+    timeoutMs = 180_000,
+    visitorToken,
   } = {}) {
     if (typeof fetchImpl !== 'function') {
       throw new TypeError('AmeClient requires a valid fetch implementation');
@@ -113,6 +116,11 @@ export class AmeClient {
     if (typeof retryBaseDelayMs !== 'number' || !Number.isFinite(retryBaseDelayMs) || retryBaseDelayMs < 0) {
       throw new RangeError('AmeClient retryBaseDelayMs must be a non-negative finite number');
     }
+    if (!Number.isFinite(maxRetryAfterMs) || maxRetryAfterMs < 0 || maxRetryAfterMs > 60_000) throw new RangeError('maxRetryAfterMs must be between 0 and 60000');
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2147483647) throw new RangeError('Invalid timeoutMs');
+    this.maxRetryAfterMs = maxRetryAfterMs;
+    this.timeoutMs = timeoutMs;
+    this.visitorToken = visitorToken;
     this.baseUrl = stripTrailingSlash(baseUrl);
     this.apiKey = apiKey || undefined;
     this.authMode = authMode;
@@ -130,7 +138,7 @@ export class AmeClient {
   _computeRetryDelayMs(attempt, retryAfterHeader = null) {
     const retryAfterMs = parseRetryAfterMs(retryAfterHeader);
     if (retryAfterMs !== null) {
-      return retryAfterMs;
+      return Math.min(retryAfterMs, this.maxRetryAfterMs);
     }
     const expDelay = this.retryBaseDelayMs * (2 ** attempt);
     const jitter = Math.random() * expDelay * 0.25;
@@ -150,6 +158,7 @@ export class AmeClient {
     const headers = {
       Accept: 'application/json',
     };
+    if (this.visitorToken) headers['X-AME-Visitor-Token'] = this.visitorToken;
     if (this.apiKey) {
       if (this.authMode === 'bearer') {
         headers.Authorization = `Bearer ${this.apiKey}`;
@@ -157,7 +166,7 @@ export class AmeClient {
         headers['X-AME-API-Key'] = this.apiKey;
       }
     }
-    if (options?.idempotencyKey) {
+    if (String(options?.idempotencyKey ?? '').trim()) {
       headers['Idempotency-Key'] = String(options.idempotencyKey);
     }
 
@@ -167,11 +176,13 @@ export class AmeClient {
       serializedBody = JSON.stringify(body);
     }
 
-    for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
+    const retries = method === 'GET' || method === 'DELETE' || headers['Idempotency-Key'] ? this.maxRetries : 0;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
       /** @type {RequestInit} */
       const init = {
         method,
-        headers: { ...headers },
+        headers,
+        signal: AbortSignal.timeout(this.timeoutMs),
       };
       if (serializedBody !== undefined) {
         init.body = serializedBody;
@@ -181,7 +192,7 @@ export class AmeClient {
       try {
         res = await this.fetchImpl(url, init);
       } catch (err) {
-        if (err?.name === 'AbortError' || attempt >= this.maxRetries) {
+        if (err?.name === 'AbortError' || attempt >= retries) {
           throw err;
         }
         await sleep(this._computeRetryDelayMs(attempt));
@@ -193,7 +204,9 @@ export class AmeClient {
       if (contentType.includes('application/json')) {
         try {
           parsedBody = await res.json();
-        } catch {
+        } catch (err) {
+          if (init.signal.aborted) throw init.signal.reason;
+          if (res.ok) throw err;
           parsedBody = null;
         }
       } else {
@@ -208,10 +221,12 @@ export class AmeClient {
       }
 
       if (!res.ok) {
-        if (RETRYABLE_HTTP_STATUSES.has(res.status) && attempt < this.maxRetries) {
+        if (RETRYABLE_HTTP_STATUSES.has(res.status) && attempt < retries) {
           const retryAfter = getResponseHeader(res, 'retry-after');
-          await sleep(this._computeRetryDelayMs(attempt, retryAfter));
-          continue;
+          if ((parseRetryAfterMs(retryAfter) ?? 0) <= this.maxRetryAfterMs) {
+            await sleep(this._computeRetryDelayMs(attempt, retryAfter));
+            continue;
+          }
         }
         const errObj = typeof parsedBody === 'object' && parsedBody !== null ? parsedBody : null;
         const htmlBody = isHtmlBody(parsedBody);
@@ -220,7 +235,7 @@ export class AmeClient {
           errObj?.error ||
           (!htmlBody && typeof parsedBody === 'string' && parsedBody) ||
           `AME API request failed: ${method} ${path} (${res.status})`;
-        const code = errObj?.code || errObj?.error || `HTTP_${res.status}`;
+        const code = errObj?.code || errObj?.error?.toUpperCase?.() || `HTTP_${res.status}`;
         throw new AmeApiError(message, {
           status: res.status,
           code,
@@ -369,28 +384,13 @@ function extractLastUserInput(prep) {
   return '';
 }
 
-function extractActiveMemorySnippet(prep) {
-  const sys = String(prep?.systemPrompt || '');
-  const marker = '[Active Memory Context';
-  const idx = sys.indexOf(marker);
-  if (idx === -1) return '';
-  const tail = sys.slice(idx);
-  const endIdx = tail.indexOf('\n[');
-  const block = endIdx === -1 ? tail : tail.slice(0, endIdx);
-  const lines = block
-    .split('\n')
-    .map((l) => l.trim())
-    .filter((l) => l.startsWith('- '));
-  return lines.length > 0 ? lines.map((l) => l.slice(2)).join(' / ') : '';
-}
-
 function generateMockKoreanReply(prep, model) {
   const domain = prep?.domain || 'companion_chat';
   const userInput = extractLastUserInput(prep);
   const directives = Array.isArray(prep?.safetyDirectives) ? prep.safetyDirectives : [];
   const contract = prep?.domainOutputContract || {};
   const contractFields = Array.isArray(contract.fields) ? contract.fields : [];
-  const memorySnippet = extractActiveMemorySnippet(prep);
+  const memorySnippet = (prep?.memoryRefs || []).map(ref => ref.summary).filter(Boolean).join(' / ');
 
   const isAbstain = Boolean(prep?.hotAbstention?.shouldAbstain);
   const isFepLocked = Boolean(prep?.fepThoughtLock?.locked);
@@ -524,14 +524,12 @@ async function parseJsonResponse(res, provider) {
  *
  * @param {import('../types/index.d.ts').PrepareTurnResponse} prep
  * @param {string} provider
+ * @param {{ supportsExtendedRetention?: boolean }} [options] Enable only for compatible models.
  * @returns {import('../types/index.d.ts').ApplyCacheHintsResult}
  */
-export function applyCacheHints(prep, provider) {
+export function applyCacheHints(prep, provider, { supportsExtendedRetention = false } = {}) {
   const hints = prep?.providerCacheHints || {};
-  const promptCacheKey =
-    hints.promptCacheKey ||
-    prep?.promptCacheKey ||
-    (prep?.mindId ? `ame:${prep.mindId}:ep${prep.kvCacheEpoch ?? 1}` : undefined);
+  const promptCacheKey = hints.promptCacheKey || prep?.promptCacheKey;
   const staticPrefixHash = hints.staticPrefixHash;
   const normalized = String(provider || '').toLowerCase();
 
@@ -544,7 +542,7 @@ export function applyCacheHints(prep, provider) {
 
   if (normalized === 'anthropic') {
     const { systemText } = splitSystemAndConversation(prep || {});
-    const cacheControl = hints.anthropic?.cache_control || { type: 'ephemeral' };
+    const cacheControl = hints.anthropic?.cache_control || hints.anthropic?.systemCacheControl || { type: 'ephemeral' };
     if (systemText) {
       systemBlocks = [{ type: 'text', text: systemText, cache_control: cacheControl }];
     }
@@ -558,7 +556,11 @@ export function applyCacheHints(prep, provider) {
     normalized === 'openrouter' ||
     normalized === 'openai-compat'
   ) {
-    const oaiKey = hints.openai?.prompt_cache_key || hints.deepseek?.prefixCacheKey || promptCacheKey;
+    const providerKey = normalized === 'deepseek' ? hints.deepseek?.prefixCacheKey
+      : normalized === 'openrouter' ? hints.openrouter?.prompt_cache_key
+      : normalized === 'openai-compat' ? hints.vllm?.prefixCacheKey : hints.openai?.prompt_cache_key;
+    const oaiKey = providerKey || promptCacheKey;
+    if (supportsExtendedRetention && normalized === 'openai' && hints.openai?.prompt_cache_retention) bodyPatch.prompt_cache_retention = hints.openai.prompt_cache_retention;
     if (oaiKey) {
       bodyPatch.prompt_cache_key = oaiKey;
     }
@@ -616,6 +618,7 @@ function extractUsageMetrics(provider, data) {
  *   baseUrl?: string,
  *   temperature?: number,
  *   maxTokens?: number,
+ *   supportsExtendedRetention?: boolean,
  *   fetchImpl?: typeof fetch
  * }} config
  */
@@ -626,6 +629,7 @@ export function createLlmAdapter({
   baseUrl,
   temperature,
   maxTokens,
+  supportsExtendedRetention = false,
   fetchImpl = globalThis.fetch,
 }) {
   if (!provider) {
@@ -682,6 +686,12 @@ export function createLlmAdapter({
           max_tokens: effectiveMaxTokens,
           temperature: effectiveTemp,
         };
+        const index = prep.providerCacheHints?.anthropic?.historyBreakpointIndex;
+        if (Number.isInteger(index) && prep.messages[index] && prep.messages[index].role !== 'system') {
+          const position = prep.messages.slice(0, index).filter(m => m.role !== 'system').length;
+          const message = conversation[position];
+          message.content = [{ type: 'text', text: message.content, cache_control: { type: 'ephemeral' } }];
+        }
         if (cacheHints?.systemBlocks?.length) {
           body.system = cacheHints.systemBlocks;
         } else if (systemText) {
@@ -753,7 +763,7 @@ export function createLlmAdapter({
       ) {
         const endpoint = normalizeChatCompletionsEndpoint(baseUrl || DEFAULT_BASE_URLS[provider]);
         const hasCacheHints = Boolean(prep?.providerCacheHints || prep?.promptCacheKey);
-        const cacheHints = hasCacheHints ? applyCacheHints(prep, provider) : null;
+        const cacheHints = hasCacheHints ? applyCacheHints(prep, provider, { supportsExtendedRetention }) : null;
         /** @type {Record<string, string>} */
         const headers = {
           'Content-Type': 'application/json',
@@ -838,6 +848,7 @@ export async function runTurnWithLocalLlm(
       ? generated
       : generated?.text ?? generated?.rawReply ?? generated?.content ?? '';
 
+  if (typeof rawReply !== 'string' || !rawReply.trim()) throw new Error('Empty provider reply; not settled');
   const providerUsed =
     (typeof generated === 'object' && generated?.providerUsed) ||
     adapter.provider ||

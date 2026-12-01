@@ -6,7 +6,7 @@
  * when available or direct HTTP fetch fallback) across 100K–1M turns and multiple profiles,
  * verifying:
  *   1. `/v1/health` engineMode (`sealed-kernel` vs `sandbox-contract`)
- *   2. `d4Redacted === true` and 0 forbidden unconscious/endocrine key leaks
+ *   2. `d4Redacted === true` and no unexpected public telemetry fields
  *   3. `driftBounded === true` across checkpoints
  *   4. `ame_aacim_on` outperforming `aacim_off` and `mind_off`
  */
@@ -16,52 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AmeApiError, AmeClient } from '../../packages/sdk-ts/src/index.mjs';
 
-const FORBIDDEN_INTERNAL_KEYS = new Set([
-  'cautionscore',
-  'positivescore',
-  'homeostasis',
-  'hormones',
-  'endocrine',
-  'cortisol',
-  'dopamine',
-  'serotonin',
-  'oxytocin',
-  'norepinephrine',
-  'aacim59',
-  'internalvectors',
-  'unconsciousstate',
-  'rastonic01',
-  'lcphasic01',
-  'vagaltone01',
-  'pagmode',
-  'opioidwithdrawal01',
-  'panksepp7',
-  'panicgrief',
-  'seekingpassion01',
-  'lustpassion01',
-  'hormonevector',
-  'rawendocrine',
-  'unconsciousvector',
-  'latentbeliefs',
-  'precisionfloor',
-  'surpriseema',
-  'surprise_ema',
-  'poolpressure',
-  'conceptpool',
-  'shadowpool',
-  'archetypetension',
-  'egocoherence01',
-  'individuationself01',
-  'gutstakes',
-  'somaticweights',
-  'idimpulse',
-  'superegonorm',
-  'egodefense',
-  'earnedsecurity01',
-  'habituationboredom01',
-  'internalmarkers',
-  'rawstatevector',
-]);
+import { outsidePublicSurface } from './public_telemetry.mjs';
 
 function round4(value) {
   return Math.round(value * 10000) / 10000;
@@ -204,9 +159,9 @@ function collectD4AuditOnResponse(response, auditState) {
         }
       }
       for (const [k, v] of Object.entries(value)) {
-        if (FORBIDDEN_INTERNAL_KEYS.has(k.toLowerCase())) {
+        if (outsidePublicSurface(value, k)) {
           auditState.forbiddenKeyLeakCount += 1;
-          auditState.forbiddenKeyPaths.push(k);
+          auditState.forbiddenKeyPaths.push('undocumented field');
         }
         walk(v);
       }
@@ -482,7 +437,7 @@ export async function runBatchConvergence(options = {}) {
   const seed = options.seed ?? 1337;
   const compareArms = options.compareArms ?? true;
 
-  const client = new AmeClient({ baseUrl, apiKey });
+  const client = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl, apiKey });
   const d4Audit = {
     apiCalls: 0,
     telemetryObjectsChecked: 0,

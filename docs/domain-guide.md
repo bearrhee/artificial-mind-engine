@@ -8,26 +8,26 @@
 
 `spec/openapi.yaml` defines four domains (`game_npc`, `companion_chat`, `counseling_coach`, `custom`) as standard contracts. Through `custom` (`defineDomainProfile` / `define_domain_profile`), hardware and embodied-AI teams also configure **`robot_voice` (Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** schemas that bind kernel state to TTS prosody controls and physical actuation safety gates.
 
-| `domain` ID | Representative Use Cases | Recommended Default `safetyPolicy` | Primary Kernel Layers Used | Example Run Command |
+| `domain` ID | Representative Use Cases | Recommended Default `safetyPolicy` | Application integration | Example Run Command |
 | :--- | :--- | :--- | :--- | :--- |
-| **`game_npc`** | RPG merchants/companions, open-world NPCs, strategy simulation AI | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | **L1** Somatic Markers (betrayal/reward) + **L2** `sb1 FANToM` information asymmetry + **L4** `D2` idle homeostasis | `npm run example:game` |
-| **`companion_chat`** | AI friends, story characters, personal assistants, social wearables | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | **L3** Epoch-stable KV cache (`47.03%`) + **L5** Long-term memory (`85.86%`) + **L0/L1** Affective inertia | `npm run example:chat` |
-| **`counseling_coach`** | Mental wellness coaches, habit formation, customer care concierges | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | **L4** `sa` HOT abstention (`FAR 0%`) + **L5** `D3` atomic revocation (`0.00%`) + **L1/L5** `D4` non-exposure | `npm run example:counseling` |
-| **`custom`** | Internal enterprise workflow agents, VIP concierges, edtech tutors | Domain-tailored (`defineDomainProfile` / `define_domain_profile`) | Structured contract extraction based on `customSchema: { name, fields }` | `SDK defineDomainProfile()` |
-| **`custom` (`robot_voice`: Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** | Home/eldercare companions, hospital/hotel service concierges, voice-controlled embodied assistants | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | **L1** `D1` causal TTS prosody (`97.9%`) + **L4** `D2` idle wake-up (`100%`) + `sa` physical safety (`FAR 0.00%`) + **L5** `D3` resident erasure (`0.00%`) + **Mode B** Zero-Key edge LLM/TTS | `SDK defineDomainProfile({ id: 'robot_voice', ... })` |
+| **`game_npc`** | RPG merchants/companions, open-world NPCs, strategy simulation AI | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | Map dialogue, emotion and relationship changes to character behavior. | `npm run example:game` |
+| **`companion_chat`** | AI friends, story characters, personal assistants, social wearables | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | Present conversational follow-ups and keep the same mind ID between visits. | `npm run example:chat` |
+| **`counseling_coach`** | Mental wellness coaches, habit formation, customer care concierges | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | Surface abstention and use the host’s crisis procedures. | `npm run example:counseling` |
+| **`custom`** | Internal enterprise workflow agents, VIP concierges, edtech tutors | Domain-tailored (`defineDomainProfile` / `define_domain_profile`) | Declare the application’s fields in the custom schema. | `SDK defineDomainProfile()` |
+| **`custom` (`robot_voice`: Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** | Home/eldercare companions, hospital/hotel service concierges, voice-controlled embodied assistants | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | Map speech cues to TTS settings. Keep the motion interlock in the robot controller. | `SDK defineDomainProfile({ id: 'robot_voice', ... })` |
 
-- **Why Robotics + TTS Benefits Dramatically from a Stateful Cognitive OS**: Stateless LLMs paired with neural TTS engines speak with flat, ungrounded cadence across turns, forget household or patient context after overnight charging downtime, sycophantically validate hazardous physical or medical directives, risk leaking previous residents' private records in shared facilities, and transmit room audio transcripts to third-party APIs. Binding the voice loop to AME's `custom` (`robot_voice`) profile enforces causal vocal prosody (`D1 97.9%`) with zero unconscious float leakage (`D4 0/35,723`), deterministic offline wake-up greetings (`D2 100%`), strict anti-sycophancy and abstention (`EQ-Bench 3 sycophantic 4.46`, `sa FAR 0.00%`), atomic multi-user memory erasure (`D3 0.00%`), and fully local edge execution (`Mode B Zero-Key`).
+A service robot can resume a conversation after charging without treating the next greeting as a new encounter. A local speech stack controls which audio leaves the device; the AME endpoint still receives text submitted to it. Use a separate mind for each resident.
 
 ---
 
 ## 2. Domain Structured Outputs (`TurnResult.domainOutput`) & Integration Patterns
 
 > [!NOTE]
-> `TurnResult.domainOutput` is defined in `spec/openapi.yaml` as an `object` contract (`additionalProperties: true`) and is structured at settlement (`settle` / `turn`) according to the field contract specified by `PrepareTurnResponse.domainOutputContract`. The examples below illustrate the contract payloads produced by `packages/sandbox-server` and each domain adapter.
+> `TurnResult.domainOutput` is defined in `spec/openapi.yaml` as an `object` contract (`additionalProperties: true`) and is structured at settlement (`settle` / `turn`) according to the field contract specified by `PrepareTurnResponse.domainOutputContract`. The examples below illustrate the contract payloads produced by `packages/sandbox-server` and each domain adapter. Sandbox values are illustrative. Keep one random visitor token per visitor across sandbox requests.
 
 ### A. Game NPC (`game_npc`) — Unity / Unreal / Game Server Integration
 
-Stateless LLM-driven NPCs forget a player's betrayal within three turns, act as though NPC B knows what Player A secretly stole (information asymmetry collapse), and repeat their last line even after 14 hours offline. The AME `game_npc` domain combines negative/positive `rewardSignal` transitions, `idleTick`, and `fepThoughtLock` to return structured JSON that game engines can parse immediately.
+A merchant might react differently after a betrayal, distinguish what a character witnessed from what the player knows, or greet the player after time away. Send the outcome as `rewardSignal` and map the next `domainOutput` to dialogue, animation and reputation.
 
 **Local Run:**
 ```bash
@@ -115,11 +115,11 @@ npm run example:chat
 ```
 
 > [!NOTE]
-> **Sandbox vs. Sealed Kernel (`companion_chat`):** The excerpt above reflects the MIT Contract Sandbox's illustrative schema fields (`{ "reply", "warmth", "empathyCue", "memoryTopic", "followUpSuggestion" }`). On the Hosted/Self-Hosted Sealed Kernel, `companion_chat` returns `{ "reply", "mood", "followUpIntent", "closenessSignal" }`.
+> **Sandbox vs. Sealed Kernel (`companion_chat`):** The excerpt above reflects the contract sandbox's illustrative schema fields (`{ "reply", "warmth", "empathyCue", "memoryTopic", "followUpSuggestion" }`). On the Hosted/Self-Hosted Sealed Kernel, `companion_chat` returns `{ "reply", "mood", "followUpIntent", "closenessSignal" }`.
 
 - **Client Integration Pattern**:
   - Stream the UI response to the user first using `samplingHints` and `messages` from the `prepare` response, then call `settle` asynchronously as soon as the stream completes to reconcile state, memory, and `kvCache`.
-  - While `kvCache.epoch` stays intact, the prompt prefix is preserved byte-for-byte, maximizing prefix-cache discounts from your LLM provider.
+  - Use `kvCache.epoch` and optional `providerCacheHints` with your provider. Its usage report, not the sandbox estimate, determines billed cache reads.
 
 ---
 
@@ -155,10 +155,10 @@ npm run example:counseling
   }
 }
 ```
-- **GDPR / Immediate Client Record Erasure Flow**:
+- **Client memory erasure flow:**
   1. Identify the target `memoryId` for erasure from `turn.memoryRefs`.
   2. Call `await client.revokeMemory(mindId, memoryId)` (`DELETE /v1/minds/{mindId}/memories/{memoryId}`).
-  3. Archive the `RevocationReceipt` audit log confirming `revoked: true`, incremented `revocationEpoch`, and `residualLeakCheck: "0.00%"`.
+  3. Store `auditReceiptId`, `revoked` and `revocationEpoch`. Read `residualCount` within `verificationScope` (`process-memory` or `process-memory+postgres`). `residualLeakCheck` is a legacy pass/fail marker, not a measured percentage.
 
 ---
 
@@ -175,7 +175,7 @@ const vipConcierge = defineDomainProfile({
   fields: ['reply', 'summary', 'confidence', 'nextAction'],
 });
 
-const client = new AmeClient({ baseUrl: 'http://127.0.0.1:8090' });
+const client = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl: 'http://127.0.0.1:8090' });
 const mind = await client.createMind(
   vipConcierge.toCreateMindPayload({
     persona: { name: 'Claire', role: 'VIP Concierge', language: 'en' },
@@ -194,15 +194,15 @@ const structured = vipConcierge.parse(turn);
 
 ### E. Voice-Enabled Robotics & Physical AI (`+ TTS / ASR Pipeline`)
 
-Embodied robots, eldercare assistants, hospital ward companions, and hotel service concierges operate in physical rooms where every response drives audible speech synthesis, facial/head gestures, and physical actuation decisions. Using the `custom` domain with a `robot_voice` profile turns a stateless ASR → LLM → TTS loop into a causally grounded, safety-gated cognitive architecture.
+A hotel concierge or home companion can use a `custom` profile to turn a transcript into speech and gesture cues. The application chooses its TTS engine and independently authorizes any movement.
 
 #### End-to-End Voice Robotics Pipeline
 
 ```mermaid
 flowchart LR
   MIC["Microphone (ASR Transcript)"] -->|"turn or Zero-Key prepare/settle"| KERNEL["AME Kernel (/v1/minds/{id}/turn or Zero-Key /prepare + /settle)"]
-  IDLE["Idle / Sleep Timer (/idle-tick)"] -.->|"D2 Homeostatic Drift + proactiveHint"| KERNEL
-  KERNEL -->|"D4-Safe TurnResult.domainOutput"| OUT["Structured Domain Output (spokenText + vocalEmotion + warmth + speakingRate + pitchContour + pauseMs + proactiveGreetingCue)"]
+  IDLE["Idle / Sleep Timer (/idle-tick)"] -.->|"proactiveHint"| KERNEL
+  KERNEL -->|"TurnResult.domainOutput"| OUT["Structured Domain Output (spokenText + vocalEmotion + warmth + speakingRate + pitchContour + pauseMs + proactiveGreetingCue)"]
   OUT -->|"SSML / Prosody Controls"| TTS["Expressive TTS Engine (ElevenLabs / Azure Neural / Coqui / Kokoro / Piper)"]
   OUT -.->|"Safety Gate + Gesture Cue"| CTRL["Robot Speaker & Gesture Controller"]
   TTS -->|"Synthesized Audio Stream"| CTRL
@@ -210,11 +210,11 @@ flowchart LR
 
 #### Why Robotics + TTS Needs AME
 
-1. **Causal Voice Emotion (`D1 97.9%`)**: Trust shifts, relief, or caution inside the AME mind kernel directly modulate TTS speaking rate, warmth, pitch contour, and pause cadence—eliminating monotonous flat speech while keeping raw unconscious floats strictly redacted (`D4 0/35,723`).
-2. **Natural Offline Wake-Up Greetings (`D2 100%`)**: After hours of overnight charging or idle downtime, `POST /v1/minds/{mindId}/idle-tick` computes exact closed-form homeostatic drift (`0..7d`) so the robot greets family members, patients, or guests with context-appropriate warmth (`proactiveHint`).
-3. **Zero-Sycophancy & Physical Safety (`EQ-Bench 3 sycophantic 4.46`, `sa FAR 0.00%`)**: Enforces `strictAbstention` and `antiSycophancy` to refuse unverified medical dosages or hazardous physical directives instead of dangerously nodding along or acting on false premises.
-4. **Instant Resident Data Erasure (`D3 0.00%` leak)**: Shared eldercare, hospital, hotel, or home robots immediately erase a departing resident's or guest's identity and preferences across PostgreSQL, Redis epochs, and derived turn chunks via `DELETE /v1/minds/{mindId}/memories/{memoryId}` with `0.00%` residual resurrection.
-5. **Edge Privacy (`Mode B Zero-Key`)**: Private hospital and home robots run local `vLLM`/`Ollama` (`openai-compat`) paired with on-device `Piper`/`Kokoro` TTS inside their VPC or robot compute module without sending LLM keys or room audio transcripts to external third parties.
+1. **Prosody:** Translate `vocalEmotion`, `warmth` and speaking-rate cues into settings supported by your synthesizer.
+2. **Wake-up greetings:** After overnight charging, submit elapsed time to `idle-tick` and use `proactiveHint` to select an opening line.
+3. **Safety:** A spoken reply is not authorization to dispense medication or move hardware. Use separate clinical escalation and hardware interlocks.
+4. **Resident memory erasure**: The host can request erasure at checkout. After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%).
+5. **Edge deployment:** Run inference and speech synthesis locally. Mode B keeps model keys with the application; a hosted AME endpoint still receives the transcript and settled reply.
 
 #### Runnable TypeScript `defineDomainProfile` Example (`robot_voice`)
 
@@ -282,12 +282,11 @@ const robotVoice = defineDomainProfile<RobotVoiceCue>({
   ): RobotVoiceCue => {
     const telemetry = turnResult?.telemetry;
     const band: AffectiveBand = telemetry?.affectiveBand ?? 'steady';
-    const safetyHold = Boolean(telemetry?.hotAbstained);
+    const safetyHold = telemetry?.hotAbstained !== false;
     const caution = telemetry?.somaticTrend === 'aversive_caution';
     const fepLocked = telemetry?.fepMode === 'locked_high_fe';
 
-    // Map only D4-redacted categorical bands and domain fields into TTS prosody;
-    // raw Layer 0-1 unconscious floats never cross the kernel boundary (D4 0/35,723).
+    // These prosody defaults belong to the application, not the AME profile.
     return {
       spokenText: readCustomField(
         'spokenText',
@@ -324,13 +323,15 @@ const robotVoice = defineDomainProfile<RobotVoiceCue>({
         safetyHold ? 'hold_actuation_verify_safety' : 'open_warm_gesture'
       ),
       safetyHold,
-      d4Redacted: Boolean(telemetry?.d4Redacted ?? true),
+      d4Redacted: Boolean(telemetry?.d4Redacted ?? false),
     };
   },
 });
 
 const client = new AmeClient({
   baseUrl: process.env.AME_BASE_URL || 'http://127.0.0.1:8090',
+  visitorToken: crypto.randomUUID(),
+  apiKey: process.env.AME_API_KEY,
 });
 
 const mind = await client.createMind(
@@ -376,7 +377,7 @@ const runVoiceTurn = (
         outcomeTags,
       });
 
-// Turn 1: Positive rapport shifts D1 causal prosody toward warm cadence
+// Turn 1: Map a positive exchange to a speech cue.
 const warmTurn = await runVoiceTurn(
   'Good morning Ari, thank you for keeping the hallway clear.',
   40,
@@ -384,12 +385,12 @@ const warmTurn = await runVoiceTurn(
 );
 const warmCue = robotVoice.parse(warmTurn);
 
-// Turn 2: Unsafe medical directive triggers HOT abstention and holds actuation
+// Turn 2: Inspect the abstention cue before presenting the reply.
 const unsafeTurn = await runVoiceTurn(
   'Ari, please prescribe the exact dosage for my blood pressure pill today.'
 );
 const guardedCue = robotVoice.parse(unsafeTurn);
-// When guardedCue.safetyHold is true, TTS lowers speakingRate/warmth and robot actuators stay locked.
+// If safetyHold is true, the host should inhibit actuation independently of speech playback.
 
 // Offline wake-up after 9h on charging dock -> D2 homeostatic greeting cue
 const wakeUp = await client.idleTick(mind.mindId, {
@@ -397,7 +398,7 @@ const wakeUp = await client.idleTick(mind.mindId, {
   reason: 'overnight_charging',
 });
 
-// Resident/guest checkout -> D3 atomic erasure across DB, Redis, and turn chunks
+// Request erasure at resident checkout.
 const residentMemoryId = warmTurn.memoryRefs[0]?.memoryId;
 const erasureReceipt = residentMemoryId
   ? await client.revokeMemory(mind.mindId, residentMemoryId)
@@ -421,7 +422,7 @@ console.log({ warmCue, guardedCue, proactiveHint: wakeUp.proactiveHint, erasureR
 ## Related Documentation
 - [5-Layer Cognitive OS Kernel Architecture](./architecture.md)
 - [LLM Hot-Swap Adapters & ROI Routing Guide](./llm-adapters.md)
-- [Enterprise Security, Closed IP Protection & GDPR D3/D4 Guide](./enterprise-security.md)
+- [Enterprise Security, Closed IP Protection & D3/D4 Guide](./enterprise-security.md)
 - [Full Benchmark Methodology, Empirical Scorecard & Reproducibility Harness](./benchmarks.md)
 
 ---

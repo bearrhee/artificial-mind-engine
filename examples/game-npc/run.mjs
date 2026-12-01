@@ -105,7 +105,7 @@ function printTurnReport(label, slot, turn) {
 }
 
 async function main() {
-  const client = new AmeClient({ baseUrl: BASE_URL, apiKey: API_KEY });
+  const client = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl: BASE_URL, apiKey: API_KEY });
 
   let health;
   try {

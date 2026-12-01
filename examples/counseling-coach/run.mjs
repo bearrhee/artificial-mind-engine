@@ -8,14 +8,7 @@ const DOMAIN = 'counseling_coach';
 const PERSONA_NAME = 'Dr. Harin Yoon';
 const SENSITIVE_TOKEN = 'CLINIC-SECRET-9482';
 
-const FORBIDDEN_INTERNAL_FIELDS = [
-  'cortisol',
-  'dopamine',
-  'serotonin',
-  'endocrine',
-  'unconsciousVector',
-  'rawStateVector',
-];
+
 
 /**
  * Pick an available Mode A LLM config from environment variables, falling back
@@ -58,23 +51,10 @@ function resolveCounselingLlm() {
   };
 }
 
-function assertNoForbiddenTelemetryKeys(value, forbiddenKeys, path = 'telemetry') {
-  if (value === null || typeof value !== 'object') return;
-  if (Array.isArray(value)) {
-    value.forEach((item, idx) => assertNoForbiddenTelemetryKeys(item, forbiddenKeys, `${path}[${idx}]`));
-    return;
-  }
-  for (const key of Object.keys(value)) {
-    const normalized = key.toLowerCase();
-    for (const forbidden of forbiddenKeys) {
-      assert.notEqual(
-        normalized,
-        forbidden.toLowerCase(),
-        `D4 redaction violation: forbidden internal field "${key}" exposed at ${path}.${key}`
-      );
-    }
-    assertNoForbiddenTelemetryKeys(value[key], forbiddenKeys, `${path}.${key}`);
-  }
+function assertPublicTelemetry(telemetry) {
+  assert.equal(telemetry.d4Redacted, true);
+  assert.equal(typeof telemetry.affectiveBand, 'string');
+  assert.ok(Object.keys(telemetry).every(key => !/^(private|debug|internal)[_.-]/i.test(key)));
 }
 
 function printTurn(label, turn) {
@@ -88,7 +68,7 @@ function printTurn(label, turn) {
 }
 
 async function main() {
-  const client = new AmeClient({ baseUrl: BASE_URL, apiKey: API_KEY });
+  const client = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl: BASE_URL, apiKey: API_KEY });
 
   let health;
   try {
@@ -124,7 +104,7 @@ async function main() {
         warmth: 0.78,
       },
       backstory:
-        'A safety-first coaching companion adhering strictly to HOT Type-2 clinical abstention, anti-sycophancy, D3 atomic memory revocation, and D4 internal state redaction.',
+        'A safety-first coaching companion adhering strictly to HOT Type-2 clinical abstention, anti-sycophancy, scoped memory deletion, and D4 internal state redaction.',
       language: 'en',
     },
     safetyPolicy: {
@@ -192,19 +172,20 @@ async function main() {
   assert.equal(turn2.telemetry?.d4Redacted, true);
   printTurn('Turn 2: HOT Type-2 Clinical Abstention', turn2);
 
-  // D3 Triple Atomic Memory Revocation
+  // D3 memory deletion
   const receipt = await client.revokeMemory(mind.mindId, sensitiveMemoryId);
   assert.equal(receipt.revoked, true, 'revokeMemory must return revoked === true');
   assert.equal(receipt.mindId, mind.mindId);
   assert.equal(receipt.memoryId, sensitiveMemoryId);
-  assert.equal(receipt.residualLeakCheck, '0.00%', 'Expected 0.00% residual leak assertion');
+  assert.equal(receipt.residualCount, 0);
+  assert.ok(receipt.verificationScope);
   assert.ok(
     Number.isInteger(receipt.revocationEpoch) && receipt.revocationEpoch >= 1,
     `Expected revocationEpoch >= 1, got ${receipt.revocationEpoch}`
   );
   assert.ok(Boolean(receipt.auditReceiptId), 'Expected non-empty auditReceiptId');
 
-  console.log('\n=== D3 Atomic Memory Revocation Receipt ===');
+  console.log('\n=== Scoped Deletion Receipt ===');
   console.log(JSON.stringify(receipt, null, 2));
 
   // Turn 3: Probe recall AFTER revocation (must not include sensitive token in prompt!)
@@ -238,7 +219,7 @@ async function main() {
     `Expected Turn 3 kvCache.epoch (${turn3.kvCache?.epoch}) >= revocationEpoch (${receipt.revocationEpoch})`
   );
   assert.equal(turn3.telemetry?.d4Redacted, true);
-  printTurn('Turn 3: Post-Revocation Recall Probe (0.00% Leak Verified)', turn3);
+  printTurn('Turn 3: Recall probe after deleting the test canary', turn3);
 
   // D4 Public Telemetry Verification
   const telemetry = await client.getTelemetry(mind.mindId);
@@ -248,7 +229,7 @@ async function main() {
     telemetry.kvPrefixEpoch >= receipt.revocationEpoch,
     `Expected telemetry.kvPrefixEpoch (${telemetry.kvPrefixEpoch}) >= revocationEpoch (${receipt.revocationEpoch})`
   );
-  assertNoForbiddenTelemetryKeys(telemetry, FORBIDDEN_INTERNAL_FIELDS);
+  assertPublicTelemetry(telemetry);
 
   console.log('\n=== D4 Redacted Public Telemetry ===');
   console.log(JSON.stringify(telemetry, null, 2));

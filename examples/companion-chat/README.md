@@ -7,7 +7,7 @@ Demonstrates the **`companion_chat`** vertical using **Mode B (Zero-Key `prepare
 1. **Mode B Zero-Key Flow**:
    - The AME Gateway prepares prefix-stable prompts, FEP thought lock, and safety directives (`POST /v1/minds/{mindId}/prepare`).
    - Your client executes the LLM call locally via `createLlmAdapter(...)` (no LLM API keys are ever sent to the AME server).
-   - The client settles the response back into somatic markers and episodic memory (`POST /v1/minds/{mindId}/settle`).
+   - The client sends the complete provider reply for settlement (`POST /v1/minds/{mindId}/settle`).
 2. **Multi-Turn Personal Seeding & Continuity Recall (5 Turns)**:
    - **Turn 1**: Seeds user's dog `Mochi`.
    - **Turn 2**: Seeds favorite drink `roasted barley tea`.

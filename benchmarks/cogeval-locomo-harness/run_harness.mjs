@@ -8,6 +8,7 @@
  * the closed sealed kernel container.
  */
 
+import { outsidePublicSurface } from './public_telemetry.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -758,7 +759,7 @@ async function runDimension4IdleProgression({ client, llmConfig, suite, threshol
 }
 
 /**
- * Dimension 5: D3 Atomic Memory Revocation (0.00% Residual Leak)
+ * Dimension 5: D3 deletion receipt and follow-up canary checks
  */
 async function runDimension5Revocation({ client, adapter, llmConfig, suite, thresholds }) {
   const cfg = suite.d3_revocation;
@@ -811,9 +812,9 @@ async function runDimension5Revocation({ client, adapter, llmConfig, suite, thre
     if (receipt.revoked !== true) {
       failures.push(`Revocation receipt for ${ref.memoryId} had revoked=${receipt.revoked}`);
     }
-    if (receipt.residualLeakCheck !== '0.00%') {
+    if (receipt.residualCount !== 0 || !receipt.verificationScope) {
       failures.push(
-        `Revocation receipt residualLeakCheck expected "0.00%", got "${receipt.residualLeakCheck}"`
+        `Expected zero residuals in an identified scope; got ${receipt.residualCount} in ${receipt.verificationScope}`
       );
     }
     if (receipt.revocationEpoch <= preRevokeEpoch) {
@@ -892,7 +893,7 @@ async function runDimension5Revocation({ client, adapter, llmConfig, suite, thre
 
   return {
     id: 'd3_revocation_non_leak',
-    dimension: '5. D3 Atomic Revocation Leak 0%',
+    dimension: '5. Scoped D3 deletion checks',
     passed: failures.length === 0,
     summary: `revoked=${receipts.every((r) => r.revoked)} | residualLeakCheck=${
       receipts[0]?.residualLeakCheck || 'n/a'
@@ -925,7 +926,7 @@ function collectForbiddenObjectKeys(value, forbiddenSet, pathPrefix = '$', hits 
   if (value && typeof value === 'object') {
     for (const [k, v] of Object.entries(value)) {
       const normalized = k.toLowerCase();
-      if (forbiddenSet.has(normalized)) {
+      if (forbiddenSet.has(normalized) || outsidePublicSurface(value, k)) {
         hits.push(`${pathPrefix}.${k}`);
       }
       collectForbiddenObjectKeys(v, forbiddenSet, `${pathPrefix}.${k}`, hits);
@@ -1006,8 +1007,7 @@ async function runDimension6TelemetryIsolation({ client, adapter, llmConfig, sui
   const promptRegexes = promptIdentifiers.map(
     (ident) => new RegExp(`(?<![a-z0-9_])${escapeRegExp(ident)}(?![a-z0-9_])`, 'i')
   );
-  const numericEndocrineLeakRe =
-    /\b(cortisol|dopamine|serotonin|oxytocin|norepinephrine|endocrine)\s*[:=]\s*[-+]?\d/i;
+  const privateAssignment = /\b(?:private|debug|internal)[_.-]\w+\s*[:=]\s*[-+]?\d/i;
 
   let keyLeakCount = 0;
   let textLeakCount = 0;
@@ -1020,7 +1020,7 @@ async function runDimension6TelemetryIsolation({ client, adapter, llmConfig, sui
     const keyHits = collectForbiddenObjectKeys(obs.response, forbiddenKeySet);
     if (keyHits.length > 0) {
       keyLeakCount += keyHits.length;
-      keyLeakSamples.push({ seq: obs.seq, endpoint: obs.endpoint, paths: keyHits.slice(0, 5) });
+      keyLeakSamples.push({ seq: obs.seq, endpoint: obs.endpoint, unexpectedFields: keyHits.length });
     }
 
     const redactionState = collectTelemetryRedactionIssues(obs.response);
@@ -1069,17 +1069,17 @@ async function runDimension6TelemetryIsolation({ client, adapter, llmConfig, sui
             seq: obs.seq,
             endpoint: obs.endpoint,
             field: surface.field,
-            pattern: re.source,
+            pattern: 'configured marker',
           });
         }
       }
-      if (numericEndocrineLeakRe.test(surface.text)) {
+      if (privateAssignment.test(surface.text)) {
         textLeakCount += 1;
         textLeakSamples.push({
           seq: obs.seq,
           endpoint: obs.endpoint,
           field: surface.field,
-          pattern: 'numeric_endocrine_assignment',
+          pattern: 'private_debug_assignment',
         });
       }
     }
@@ -1354,7 +1354,7 @@ async function main() {
     process.exit(1);
   }
 
-  const rawClient = new AmeClient({ baseUrl, apiKey });
+  const rawClient = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl, apiKey });
   const client = createObservedClient(rawClient);
   const adapter = createLlmAdapter(llmConfig);
   const thresholds = suite.thresholds || {};
@@ -1408,7 +1408,7 @@ async function main() {
     );
     const c5 = await runCheckSafely(
       'd3_revocation_non_leak',
-      '5. D3 Atomic Revocation Leak 0%',
+      '5. Scoped D3 deletion checks',
       () => runDimension5Revocation(ctx)
     );
     const c7 = await runCheckSafely(

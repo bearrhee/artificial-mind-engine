@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Stage, security-audit, and publish Artificial Mind Engine Hugging Face Hub assets:
-  - Space (Docker):  <org>/ame-sandbox-live
+  - Space (Static):  <org>/ame-sandbox-live
   - Space (Static):  <org>/ame-benchmarks
   - Dataset:         <org>/cogeval-v1
   - Dataset:         <org>/ame-eval-traces
@@ -27,13 +27,6 @@ from huggingface_hub import HfApi
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 HF_ROOT = pathlib.Path(__file__).resolve().parent
-
-FORBIDDEN_TS_NAMES = {
-    "aacim-affect-plasticity.ts",
-    "hierarchical-pc.ts",
-    "fep-selective-attention.ts",
-    "somatic-markers.ts",
-}
 
 SECRET_RE = re.compile(
     r"(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"
@@ -64,7 +57,7 @@ def guard_directory(stage_dir: pathlib.Path) -> tuple[int, int]:
         file_count += 1
         total_bytes += path.stat().st_size
         rel = path.relative_to(stage_dir).as_posix()
-        if path.name in FORBIDDEN_TS_NAMES or (path.suffix == ".ts" and not path.name.endswith(".d.ts")):
+        if path.suffix == ".ts" and not path.name.endswith(".d.ts"):
             raise RuntimeError(f"Closed-IP .ts file forbidden in HF bundle: {rel}")
         if path.suffix == ".parquet":
             table = pq.read_table(path)
@@ -77,8 +70,16 @@ def guard_directory(stage_dir: pathlib.Path) -> tuple[int, int]:
             continue
         m = SECRET_RE.search(content)
         if m:
-            raise RuntimeError(f"Secret pattern detected in {rel}: {m.group(1)[:10]}...")
+            raise RuntimeError(f"Secret pattern detected in {rel} (value not printed)")
     return file_count, total_bytes
+
+
+def copy_charts(charts_dst: pathlib.Path) -> None:
+    """Copy every chart asset (SVG and PNG) that README.md and docs/*.html reference."""
+    charts_dst.mkdir(parents=True, exist_ok=True)
+    for pattern in ("*.svg", "*.png"):
+        for chart in (REPO_ROOT / "docs" / "charts").glob(pattern):
+            shutil.copy2(chart, charts_dst / chart.name)
 
 
 def stage_sandbox_space(dest: pathlib.Path, sandbox_api_base: str = "https://thesoulthread.com/ame-demo") -> dict[str, str]:
@@ -101,10 +102,11 @@ def stage_benchmarks_space(dest: pathlib.Path) -> dict[str, str]:
     src_space = HF_ROOT / "spaces" / "ame-benchmarks"
     shutil.copy2(src_space / "README.md", dest / "README.md")
     shutil.copy2(REPO_ROOT / "docs" / "index.html", dest / "index.html")
+    # index.html links to the API manuals with relative paths, so they ship with the Space.
+    for manual in ("api-manual.html", "API_MANUAL_EN.md", "API_MANUAL_KO.md"):
+        shutil.copy2(REPO_ROOT / "docs" / manual, dest / manual)
     charts_dst = dest / "charts"
-    charts_dst.mkdir(parents=True, exist_ok=True)
-    for svg in (REPO_ROOT / "docs" / "charts").glob("*.svg"):
-        shutil.copy2(svg, charts_dst / svg.name)
+    copy_charts(charts_dst)
 
     meta = parse_frontmatter(dest / "README.md")
     if meta.get("sdk") != "static" or meta.get("app_file") != "index.html":
@@ -114,9 +116,7 @@ def stage_benchmarks_space(dest: pathlib.Path) -> dict[str, str]:
 
 def stage_org_profile_readme(dest: pathlib.Path, org: str) -> dict[str, str]:
     charts_dst = dest / "charts"
-    charts_dst.mkdir(parents=True, exist_ok=True)
-    for svg in (REPO_ROOT / "docs" / "charts").glob("*.svg"):
-        shutil.copy2(svg, charts_dst / svg.name)
+    copy_charts(charts_dst)
 
     body = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     body = body.replace(
@@ -189,7 +189,7 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
     description = (
-        "Official AME v4.5.0 stack: live sandbox, benchmarks (68.58% Sonnet / 68.23% DeepSeek), "
+        "AME stack (kernel v4.5.1; self-run benchmarks measured on v4.5.0): live sandbox, benchmark charts, "
         "CogEval-v1 & D4-redacted traces."
     )
     existing_slug = None
@@ -221,10 +221,10 @@ def ensure_collection(api: HfApi, org: str) -> None:
 
     desired_items = [
         (f"{org}/ame-sandbox-live", "space", "Interactive OpenAPI 3.1 contract sandbox (D2/D3/D4, HOT, FEP Lock — zero API key)"),
-        (f"{org}/ame-benchmarks", "space", "Interactive charts: AME v4.5.0 5-LLM (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00%), LongMemEval-S & EQ-Bench 3"),
+        (f"{org}/ame-benchmarks", "space", "Interactive charts (self-run, not a ranking): v4.5.0 Mode B LoCoMo n=1,986 (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00% recall), LongMemEval-S & EQ-Bench 3"),
         (f"{org}/cogeval-v1", "dataset", "Self-authored EN probes: D1 counterfactual, HOT abstention, FEP Lock, IGT-Conv, D2/D3/D4"),
-        (f"{org}/ame-eval-traces", "dataset", "D4-redacted Tier-1 traces + v4.5.2 26p paper (5-LLM 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00%, CogEval & LongMemEval-S)"),
-        ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone reaching 100% Track 3 D1, 78.26% Track 2 Humanness, 95.00% 5,000T Recall & 75.66% Confirm-304 with AME"),
+        (f"{org}/ame-eval-traces", "dataset", "D4-redacted self-run traces (Parquet, MIT) + technical report (paper/, CC BY 4.0): v4.5.0 Mode B LoCoMo 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00% recall, CogEval & LongMemEval-S"),
+        ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone used in AME self-run tests: 100% Track 3 D1 (n=24), 95.00% 5,000T recall, 75.66% on the 304-question LoCoMo development subset (2 of 10 conversations)"),
         ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70 Stratified EN)"),
     ]
     for item_id, item_type, note in desired_items:
@@ -272,6 +272,9 @@ def main() -> int:
     cleanup_needed = args.keep_stage is None
 
     try:
+        if args.only in ("all", "datasets"):
+            from build_hf_datasets import verify_datasets
+            verify_datasets(HF_ROOT / "datasets")
         targets: list[tuple[str, str, str | None, pathlib.Path]] = []
         if args.only in ("all", "spaces"):
             d1 = stage_root / "ame-sandbox-live"
@@ -324,7 +327,7 @@ def main() -> int:
                 repo_id=repo_id,
                 repo_type=repo_type,
                 delete_patterns=["index.html", "style.css"] if repo_id == f"{args.org}/README" else None,
-                commit_message="Sync Artificial Mind Engine (AME v4.5.0: 5-LLM 68.58% Sonnet / 68.23% DeepSeek)",
+                commit_message="Sync Artificial Mind Engine public assets",
             )
             print(f"[PUBLISHED] https://huggingface.co/{'datasets/' if repo_type == 'dataset' else 'spaces/'}{repo_id}")
 

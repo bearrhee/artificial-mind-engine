@@ -1,180 +1,348 @@
 # Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)
 
-> **버전:** `v4.5.1` (`OpenAPI 3.1`) · **운영 게이트웨이:** `https://thesoulthread.com/ame-api` · **무키 샌드박스:** `https://thesoulthread.com/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
+> **버전:** `API 1.1.0 / Kernel 4.5.1` (`OpenAPI 3.1`) · **운영 게이트웨이:** `https://thesoulthread.com/ame-api` · **무키 샌드박스:** `https://thesoulthread.com/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
 
-AME는 **무상태 LLM(Stateless CPU)** 위에서 장기 기억·인과적 감정(D1)·오프라인 항상성(D2)·원자적 망각(D3)·무의식 방화벽(D4)·KV Prefix 캐시 정렬을 OS 불변량으로 강제하는 **Stateful Cognitive OS Kernel**입니다.
+AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.
 
-B2B 고객사를 위한 **Mode B (Zero-Key `Prepare → Direct Stream → Async Settle`)** 아키텍처는 **고객사의 LLM API 키를 AME 서버로 단 한 번도 전송하지 않고**, LLM 응답 스트리밍 경로에서도 **AME 추가 지연 0ms**를 보장합니다.
+Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME는 스트림 전에 프롬프트를 준비합니다. 스트림이 끝나면 응답을 정산합니다.
 
 ---
 
 ## 1. Mode B (Zero-Key) 아키텍처 흐름도
 
-![AME B2B Mode B (Zero-Key) 아키텍처 흐름도 (Light Editorial)](./charts/ame_mode_b_api_flow_ko.svg)
-
-<details>
-<summary>다크 테마 원본 흐름도 보기 (Dark Reference Diagram)</summary>
-
-![AME B2B Mode B (Zero-Key) 아키텍처 흐름도 (Dark)](./charts/ame_mode_b_api_flow_dark_ko.png)
-
-</details>
-
 ### 3단계 실행 루프
 
-1. **Step 1 — `POST /v1/minds/{mindId}/prepare` (동기 ~20–80ms, LLM 키 미전송)**
-   - 고객사 서버가 `userInput`, `rewardSignal`, `outcomeTags`만 전송합니다.
-   - AME 커널은 기억 인출(4-Path Hybrid RAG), FEP 갈등 잠금(`fepThoughtLock`), HOT 기권(`hotAbstention`), 신체 표지(`somaticHint`), 바이트 고정 **`Static Prefix(systemPrompt)` + `Volatile Tail(<system-reminder>)` + `promptCacheKey` + `providerCacheHints`** 패키지를 반환합니다.
-2. **Step 2 — 고객 선택 LLM 직접 SSE 스트리밍 호출 (AME 추가 지연 0ms)**
-   - 고객사 서버가 자체 보관 중인 LLM API 키(OpenAI, Anthropic Claude, Gemini, DeepSeek, 사내 vLLM/Ollama)로 직접 SSE 스트리밍을 호출하여 유저에게 즉시 토큰을 전달합니다.
-3. **Step 3 — `POST /v1/minds/{mindId}/settle` (응답 완료 후 비동기)**
-   - 스트림이 끝난 뒤 백그라운드에서 `turnTicketId`, `rawReply`, `usage`(`promptTokens`, `completionTokens`, `cachedTokens`)를 전송해 장기 기억·감정·D3/KV 에포크·사용량을 갱신합니다.
+1. `userInput`으로 `/prepare`를 호출합니다. 응답에는 메시지, `systemPrompt`, 캐시 힌트와 `turnTicketId`가 들어 있습니다.
+2. 고객사 서버가 공급자에서 직접 스트림을 받습니다. 스트리밍 경로에는 AME가 없습니다.
+3. 완료된 비어 있지 않은 답변과 티켓, 토큰 사용량을 `/settle`로 보냅니다. **같은 Mind의 다음 `/prepare`는 앞선 `/settle`이 끝난 뒤 호출합니다.** `409 ticket_revision_stale`이면 다시 준비하고 새 답변을 생성합니다. 이전 답변을 새 티켓에 보내지 않습니다.
 
 ---
 
-## 2. 서버 환경 · 인증 · 멱등성 · 레이트 리밋
+## 2. 서버 환경 및 인증 · 멱등성 · 레이트 리밋
 
 | 환경 | Base URL | 용도 | 인증 |
 | :--- | :--- | :--- | :--- |
 | **Production B2B SaaS** | `https://thesoulthread.com/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
-| **Hosted Keyless Sandbox** | `https://thesoulthread.com/ame-demo` | OpenAPI 3.1 계약 검증 · 라이브 데모 | 무인증(또는 테스트 키) |
+| **호스팅 샌드박스** | `https://thesoulthread.com/ame-demo` | 공유 데모입니다. 개인정보를 입력하지 마세요. | 공개 |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | `npm run sandbox` 로컬 통합 테스트 | 선택(`AME_API_KEY`) |
 
-- **인증 헤더:** `X-AME-API-Key: <YOUR_AME_API_KEY>` 또는 `Authorization: Bearer <YOUR_AME_API_KEY>`를 동일하게 지원합니다.
-- **멱등성 (`Idempotency-Key`):** `POST` 요청 시 `Idempotency-Key: <uuid>`를 전달하면 재시도 시 중복 실행을 방지합니다.
-- **레이트 리밋 헤더:** 응답의 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `429` 시 `Retry-After`를 확인합니다(`@ame/sdk`, `ame_sdk` 자동 재시도 내장).
+수정된 샌드박스 콘솔은 브라우저별 무작위 `X-AME-Visitor-Token`을 보냅니다. 스크립트에서는 `visitorToken`(TS) 또는 `visitor_token`(Python)에 임의 UUID를 지정하고 다음 호출에도 유지하세요. 토큰이 없으면 목록은 비어 있고 다른 방문자의 Mind를 조회하거나 삭제할 수 없습니다. 샌드박스 `GET /`는 HTML이며 모의 응답과 캐시 추정치는 예시입니다.
+
+### 인증 헤더 (모두 동일하게 지원)
+
+```http
+X-AME-API-Key: <YOUR_AME_API_KEY>
+```
+
+또는 표준 Bearer 헤더:
+
+```http
+Authorization: Bearer <YOUR_AME_API_KEY>
+```
+
+### 멱등성 (`Idempotency-Key`) 및 레이트 리밋 헤더
+
+- `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/simulate-batch`의 각 논리 POST에 `Idempotency-Key`를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 `409 idempotency_key_reuse`입니다.
+- 재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 `X-Idempotent-Replay: true`를 포함합니다.
+- 분당 제한을 켜면 `X-RateLimit-Limit`과 `X-RateLimit-Remaining`이 붙습니다. `Retry-After`가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.
+- JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. `userInput`, `rawReply`, `backstory`는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.
+- `eventTimestampIso`와 `occurredAt`에는 `Z` 또는 오프셋을 포함한 날짜·시각을 씁니다. 유닉스 에포크부터 현재 시각 이후 366일까지 허용합니다. 생략하면 Mind 시계를 사용합니다.
 
 ---
 
-## 3. 전체 API 엔드포인트 명세 (`spec/openapi.yaml` 기준 15개 오퍼레이션)
+SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 재시도합니다. 요청 시간 제한은 기본 180초(`timeoutMs` / `timeout`), 서버 지연 상한은 기본 60초(`maxRetryAfterMs` / `max_retry_after`)입니다. 서버가 이보다 긴 대기를 요구하면 조기 재시도하지 않고 오류를 반환합니다.
+
+## 3. API 엔드포인트
 
 | 메서드 & 경로 | 인증 | 설명 |
 | :--- | :---: | :--- |
+| `GET /` | 공개 | 서비스·버전·프로브 경로 |
 | `GET /v1/health` | 공개 | 게이트웨이 상태, 엔진 모드(`sealed-kernel` / `sandbox-contract`), 버전(`4.5.1`) 조회 |
 | `GET /v1/livez` | 공개 | 경량 Liveness 프로브 (`{ ok: true, status: "alive" }`) |
-| `GET /v1/readyz` | 공개 | 스토리지·커널 Readiness 프로브 (`{ ok: true, status: "ready" }`) |
-| `GET /v1/usage` | 필수 | 테넌트 누적 턴, `promptTokens`/`completionTokens`/`cachedTokens` 및 캐시 절감률 조회 |
-| `GET /v1/minds` | 필수 | Mind 목록 페이지네이션 조회 (`?limit=50&offset=0`) |
-| `POST /v1/minds` | 필수 | 도메인(`game_npc`, `companion_chat`, `counseling_coach`, `custom`)별 Mind 인스턴스 생성 |
+| `GET /v1/readyz` | 공개 | 준비 상태·저장소·프로세스 누적 `persistFailures` / `readFailures` |
+| `GET /v1/usage` | 필수 | 테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값 |
+| `GET /v1/minds` | 필수 | 페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략 |
+| `POST /v1/minds` | 필수 | 테넌트 할당량 내 Mind 생성 |
 | `GET /v1/minds/{mindId}` | 필수 | 단일 Mind 메타데이터 및 `SafeTelemetry` 조회 |
-| `DELETE /v1/minds/{mindId}` | 필수 | Mind 인스턴스 및 연관 상태 영구 삭제 |
+| `DELETE /v1/minds/{mindId}` | 필수 | Mind 삭제 후 검사 범위를 명시한 영수증 반환 |
 | `POST /v1/minds/{mindId}/prepare` | 필수 | **Mode B 1단계**: 프롬프트 패키지 + `providerCacheHints` + `turnTicketId` 발급 |
 | `POST /v1/minds/{mindId}/settle` | 필수 | **Mode B 2단계**: LLM 원문 응답 및 `usage` 정산 → 기억·감정·도메인 JSON 반영 |
-| `POST /v1/minds/{mindId}/turn` | 필수 | **Mode A (Proxy)**: 1회 요청으로 prepare → 일시적 LLM 호출(키 미저장) → settle 수행 |
+| `POST /v1/minds/{mindId}/turn` | 필수 | Mode A: 한 요청으로 준비·공급자 호출·정산 |
 | `POST /v1/minds/{mindId}/idle-tick` | 필수 | **D2**: 오프라인 공백 시간(`0..720h`) 동안의 일주기/항상성 전이 및 `proactiveHint` 생성 |
-| `DELETE /v1/minds/{mindId}/memories/{memoryId}` | 필수 | **D3**: Postgres + Redis 에포크 + 파생 기억 3중 원자적 소거 및 `0.00%` 누출 검증 영수증 발급 |
+| `DELETE /v1/minds/{mindId}/memories/{memoryId}` | 필수 | 지정한 기억을 삭제하고 검사 범위가 있는 영수증을 반환 |
 | `GET /v1/minds/{mindId}/telemetry` | 필수 | **D4**: 무의식 내부 벡터가 엄격히 차단(`d4Redacted: true`)된 안전 텔레메트리 스냅샷 |
-| `POST /v1/minds/{mindId}/simulate-batch` | 필수 | LLM 호출 0회로 100K–1M 턴 결정론적 수렴 벤치마크 실행 |
+| `POST /v1/minds/{mindId}/simulate-batch` | 필수 | LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님 |
 
 ---
 
-## 4. 실전 SDK & cURL 연동 예제 (`@ame/sdk`, `ame_sdk`, `applyCacheHints`)
+## 4. 핵심 페이로드
 
-### 4.1 TypeScript (`@ame/sdk`) Mode B SSE 스트리밍
+### 4.1 로컬 봉인 게이트웨이의 실제 `/prepare` 응답
 
-```ts
-import { AmeClient, applyCacheHints } from '@ame/sdk';
+로컬 봉인 게이트웨이 응답의 주요 필드입니다. 식별자와 캐시 값은 요청마다 다르며, 프롬프트 원문과 기억 문맥은 생략했습니다.
 
-const ame = new AmeClient({
-  baseUrl: 'https://thesoulthread.com/ame-api',
-  apiKey: process.env.AME_API_KEY, // <YOUR_AME_API_KEY>
-  authMode: 'bearer',
-});
-
-export async function runModeBTurnSSE(mindId: string, userInput: string, onToken: (t: string) => void) {
-  const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prep-${Date.now()}` });
-  const cacheHints = applyCacheHints(prep, 'openai');
-
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, // <YOUR_LLM_API_KEY>
+```json
+{
+  "turnTicketId": "tkt_example",
+  "mindId": "mind_example",
+  "domain": "companion_chat",
+  "providerCacheHints": {
+    "promptCacheKey": "example-prefix-0",
+    "staticPrefixHash": "example-prefix-hash",
+    "openai": {
+      "prompt_cache_key": "example-prefix-0",
+      "prompt_cache_retention": "24h"
     },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      stream: true,
-      stream_options: { include_usage: true },
-      temperature: prep.samplingHints.temperature ?? 0.7,
-      max_tokens: prep.samplingHints.maxTokens ?? 512,
-      messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages],
-      ...cacheHints.bodyPatch,
-    }),
-  });
-
-  let fullReply = '';
-  let sseBuffer = '';
-  let usage;
-  const decoder = new TextDecoder();
-  const processLine = (rawLine: string) => {
-    const line = rawLine.trim();
-    if (!line.startsWith('data: ') || line === 'data: [DONE]') return;
-    const evt = JSON.parse(line.slice(6));
-    const delta = evt.choices?.[0]?.delta?.content;
-    if (delta) {
-      fullReply += delta;
-      onToken(delta);
+    "anthropic": {
+      "cache_control": {
+        "type": "ephemeral",
+        "ttl": "1h"
+      },
+      "systemCacheControl": {
+        "type": "ephemeral",
+        "ttl": "1h"
+      },
+      "historyBreakpointIndex": null
+    },
+    "gemini": {
+      "cachedContentHint": "example-prefix-0",
+      "systemInstructionHash": "example-prefix-hash"
+    },
+    "deepseek": {
+      "prefixCacheKey": "example-prefix-0"
+    },
+    "openrouter": {
+      "prompt_cache_key": "example-prefix-0",
+      "stickyProviderRecommended": true
+    },
+    "vllm": {
+      "prefixCacheKey": "example-prefix-0"
     }
-    if (evt.usage) {
-      usage = {
-        promptTokens: evt.usage.prompt_tokens,
-        completionTokens: evt.usage.completion_tokens,
-        cachedTokens: evt.usage.prompt_tokens_details?.cached_tokens ?? 0,
-      };
-    }
-  };
-  for await (const chunk of res.body as AsyncIterable<Uint8Array>) {
-    sseBuffer += decoder.decode(chunk, { stream: true });
-    const lines = sseBuffer.split('\n');
-    sseBuffer = lines.pop() ?? '';
-    for (const line of lines) processLine(line);
   }
-  sseBuffer += decoder.decode();
-  if (sseBuffer.trim()) processLine(sseBuffer);
-
-  void ame.settle(mindId, {
-    turnTicketId: prep.turnTicketId,
-    rawReply: fullReply,
-    providerUsed: 'openai',
-    modelUsed: 'gpt-4o-mini',
-    usage,
-  });
 }
 ```
 
-### 4.2 Python (`ame_sdk`) Mode B
+### 4.2 `/settle` 요청
 
-```python
-import os
-from ame_sdk import AmeClient, create_llm_adapter, run_turn_with_local_llm
-
-client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
-    api_key=os.environ["AME_API_KEY"],  # <YOUR_AME_API_KEY>
-    auth_mode="bearer",
-)
-mind = client.create_mind(
-    domain="companion_chat",
-    persona={"name": "서연", "role": "AI 동반자", "language": "ko"},
-)
-adapter = create_llm_adapter(
-    provider="openai",
-    model="gpt-4o-mini",
-    api_key=os.environ["OPENAI_API_KEY"],  # <YOUR_LLM_API_KEY>
-)
-result = run_turn_with_local_llm(client, mind["mindId"], "안녕 서연아!", adapter)
+```json
+{
+  "turnTicketId": "tkt_example",
+  "rawReply": "Let me check our active memories carefully.",
+  "providerUsed": "openai",
+  "modelUsed": "gpt-4o-mini",
+  "usage": {
+    "promptTokens": 420,
+    "completionTokens": 28,
+    "cachedTokens": 310
+  }
+}
 ```
 
 ---
 
-## 5. 프로바이더별 KV Prefix Cache & GDPR D3/D4 가이드
+## 5. 실전 연동 예제
 
-| 프로바이더 | 적용 필드 / 헤더 | 효과 |
+SDK는 npm·PyPI에 게시하지 않았습니다. 레지스트리 이름 대신 검토한 저장소의 로컬 경로에서 SDK를 설치합니다. 애플리케이션 디렉터리에서 실행합니다.
+
+```bash
+git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+```
+
+### 5.1 cURL 빠른 검증
+
+```bash
+export AME_BASE_URL="https://thesoulthread.com/ame-api"
+export AME_API_KEY="<YOUR_AME_API_KEY>"
+
+CREATE_KEY=$(node -p "crypto.randomUUID()")
+TURN_KEY=$(node -p "crypto.randomUUID()")
+MIND_ID=$(curl -fsS -X POST "$AME_BASE_URL/v1/minds" \
+  -H "Authorization: Bearer $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $CREATE_KEY" \
+  -d '{
+    "domain": "companion_chat",
+    "persona": { "name": "Aria", "role": "AI Companion", "language": "en" }
+  }' | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)")
+
+PREP=$(curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \
+  -H "X-AME-API-Key: $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: prepare-$TURN_KEY" \
+  -d '{ "userInput": "Do you remember my favorite tea?" }')
+
+TICKET_ID=$(echo "$PREP" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)")
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/settle" \
+  -H "X-AME-API-Key: $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: settle-$TICKET_ID" \
+  -d "{
+    \"turnTicketId\": \"$TICKET_ID\",
+    \"rawReply\": \"Let me check our active memories carefully.\",
+    \"providerUsed\": \"openai\",
+    \"modelUsed\": \"gpt-4o-mini\",
+    \"usage\": { \"promptTokens\": 420, \"completionTokens\": 28, \"cachedTokens\": 310 }
+  }"
+```
+
+```bash
+# Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p "crypto.randomUUID()")
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "Authorization: Bearer $AME_API_KEY" -H 'Content-Type: application/json' \
+  -H "Idempotency-Key: turn-$TURN_KEY" \
+  -d '{"userInput":"Hello","llm":{"provider":"mock","model":"mock"}}'
+```
+
+### 5.2 TypeScript: 공급자 SSE와 Mind별 직렬 큐
+
+이 예제는 워커 하나에서 완성된 답변을 정산 성공까지 보관합니다. 같은 Mind의 다음 턴은 `/prepare` 전에 보류된 티켓·본문·멱등 키 그대로 정산을 재전송합니다. 재전송이 실패하면 새 턴을 시작하지 않습니다. `404 TICKET_NOT_FOUND`이면 보류 항목을 지우고 이전 턴의 정산을 확인할 수 없다고 알립니다. 쓰지 않은 티켓이 만료됐다면 그 턴은 반영되지 않았지만, 성공 응답만 유실됐다면 이미 반영됐을 수 있습니다. 준비나 스트림 실패는 해당 호출만 거절합니다. 여러 워커나 재시작에 걸쳐 복구하려면 보류 항목을 영속 저장하고 Mind별로 직렬 처리하세요.
+
+```ts
+import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
+
+const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map<string, Promise<void>>();
+const pending = new Map<string, { body: SettleTurnRequest; idempotencyKey: string }>();
+
+async function settlePending(mindId: string) {
+  const entry = pending.get(mindId);
+  if (!entry) return;
+  try {
+    await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
+  } catch (error) {
+    if (error instanceof AmeApiError && error.status === 404 && error.code === 'TICKET_NOT_FOUND') {
+      pending.delete(mindId);
+      throw new Error(`Turn ${entry.body.turnTicketId}: ticket unavailable; commit not confirmed`, { cause: error });
+    }
+    throw error; // Keep the exact body and key for the next attempt.
+  }
+  pending.delete(mindId);
+}
+
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) => void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(async () => {
+    await settlePending(mindId);
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    pending.set(mindId, { idempotencyKey: `settle-${prep.turnTicketId}`, body: {
+      turnTicketId: prep.turnTicketId, rawReply: fullReply, providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage } });
+    await settlePending(mindId);
+  });
+  queues.set(mindId, next);
+  return next.finally(() => { if (queues.get(mindId) === next) queues.delete(mindId); });
+}
+```
+
+### 5.3 Python: 동기 Mode B (SSE 아님)
+
+```python
+import os
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
+
+ame = AmeClient(base_url="https://thesoulthread.com/ame-api", api_key=os.environ["AME_API_KEY"])
+mind = ame.create_mind(domain="companion_chat", persona={"name": "Aria", "role": "Companion"},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind["mindId"], user_input="Do you remember my favorite tea?", idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider="openai", model="gpt-4o-mini", api_key=os.environ["OPENAI_API_KEY"])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError("Empty completion; not settled")
+ame.settle(mind["mindId"], turn_ticket_id=prep["turnTicketId"], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key="settle-" + prep["turnTicketId"])
+```
+
+### 5.4 Fastify: 5.2의 함수로 스트리밍
+
+```js
+app.post('/api/chat/:mindId/stream', async (request, reply) => {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) => {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {"message":"Turn did not complete"}\n\n');
+  }
+});
+```
+
+---
+
+## 6. 프로바이더별 KV Prefix Cache 적용 가이드
+
+캐시 힌트 적용 여부는 공급자와 모델에 따라 다릅니다.
+
+| 프로바이더 | 적용 필드 / 헤더 | 설명 |
 | :--- | :--- | :--- |
-| **OpenAI** | `body.prompt_cache_key = prep.providerCacheHints.openai.prompt_cache_key` | 동일 Mind·에포크 샤드 고정으로 Prefix 캐시 적중률 극대화 |
-| **Anthropic Claude** | `system = [{ type: "text", text: prep.systemPrompt, cache_control: { type: "ephemeral" } }]` | 정적 시스템 프리픽스 입력 비용 최대 90% 절감 |
-| **DeepSeek / OpenRouter / vLLM** | `body.prompt_cache_key = prep.promptCacheKey` | 자동 프리픽스 캐싱(`56%–85.98%`) |
-| **Google Gemini** | `providerCacheHints.gemini.systemInstructionHash` / `cachedContent` | 불변 `systemInstruction` 컨텍스트 캐싱 |
+| OpenAI | `openai.prompt_cache_key`, `openai.prompt_cache_retention` | 장기 보존을 지원하는 모델에서만 supportsExtendedRetention(TS) 또는 supports_extended_retention(Python) 옵션을 켭니다. |
+| Anthropic | `anthropic.cache_control`, `anthropic.historyBreakpointIndex` | 정적 시스템 블록에 캐시 지시를 적용합니다. 기록 중단점이 있으면 사용합니다. |
+| DeepSeek / OpenRouter / vLLM | `deepseek.prefixCacheKey`, `openrouter.prompt_cache_key`, `vllm.prefixCacheKey` | 공급자별 지원 여부를 확인합니다. 힌트는 캐시 적중 측정값이 아닙니다. |
+| Google Gemini | `gemini.cachedContentHint`, `gemini.systemInstructionHash` | 식별자만 반환합니다. 명시적 캐시에는 고객이 공급자의 `cachedContents` 리소스를 생성합니다. |
 
-- **OpenAPI 전체 스펙:** [`spec/openapi.yaml`](../spec/openapi.yaml)
-- **엔터프라이즈 보안 & D3/D4:** [`docs/enterprise-security.md`](./enterprise-security.md)
-- **문의:** [help@artificialmind.me](mailto:help@artificialmind.me)
+---
+
+## 7. 오류·삭제 영수증·사용량
+
+`error`는 소문자 코드입니다. `code`는 같은 코드의 대문자 별칭입니다. 분당 제한 응답은 `retryAfterSec`와 `retryAfterSeconds`를 함께 반환합니다.
+
+| HTTP | 코드 | 대응 |
+|---|---|---|
+| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | 스키마·시각·필드 길이·URL을 확인합니다. |
+| `401` | `UNAUTHORIZED` | 인증 키를 확인합니다. |
+| `404` | `NOT_FOUND` / `MIND_NOT_FOUND` / `MEMORY_NOT_FOUND` / `TICKET_NOT_FOUND` | 경로와 테넌트를 확인합니다. 티켓이 만료되었거나 소비되었을 수 있습니다. |
+| `409` | `TICKET_REVISION_STALE` / `IDEMPOTENCY_INVALIDATED` | 현재 상태로 다시 준비합니다. |
+| `409` | `IDEMPOTENCY_KEY_REUSE` | 원래 본문을 쓰거나 새 작업에 다른 키를 사용합니다. |
+| `413` | `BAD_REQUEST` | 본문을 1 MiB 이하로 줄입니다. |
+| `429` | `RATE_LIMITED` / `MIND_QUOTA_EXCEEDED` / `PENDING_TICKET_QUOTA_EXCEEDED` | 배치 슬롯 또는 분당 제한 해제를 기다립니다. Mind 할당량이면 기존 Mind를 삭제합니다. 대기 티켓은 테넌트당 최대 50개입니다. 먼저 정산합니다. |
+| `429` | `MIND_QUOTA_UNAVAILABLE` | 저장소에서 할당량을 확인하지 못했습니다. 준비 상태를 확인한 뒤 재시도합니다. |
+| `500` | `INTERNAL_ERROR` / `MIND_DELETE_INCOMPLETE` | 오류를 삭제 영수증으로 취급하지 않습니다. |
+| `502` | `UPSTREAM_LLM_ERROR` / `UPSTREAM_LLM_EMPTY` | 재시도 전에 공급자 상태를 확인합니다. |
+| `503` | `AUTH_NOT_CONFIGURED` / `DATABASE_UNREACHABLE` / `SESSION_CAPACITY_BUSY` | 인증 설정·준비 상태·세션 용량을 확인합니다. |
+
+- 삭제 요청은 해당 Mind 또는 기억을 서비스에서 지웁니다. 영수증은 인증이나 외부 감사가 아닙니다.
+- Mind 또는 기억 삭제 영수증의 `residualCount`는 `verificationScope` 범위 내 잔여 건수입니다. 범위는 `process-memory` 또는 `process-memory+postgres`입니다. 호환 필드 `residualLeakCheck`는 성공·실패 표지이며 측정 비율이 아닙니다. 백업·복제본·다른 프로세스·공급자 저장소는 검사 대상이 아닙니다. Mind 삭제 후 테넌트 사용량은 Mind 식별자 없이 남습니다.
+- D4는 `TurnResult.telemetry`와 `/telemetry`에서 내부 벡터를 제외합니다. 응답에 `d4Redacted: true`를 표시합니다.
+- `/usage`는 `totalMinds`, `totalTurns`(정산 턴과 프록시 턴의 합), `totalPromptTokens`, `totalCompletionTokens`, `totalCachedTokens`를 반환합니다. `estimatedCacheHitPct`는 비용 절감률이 아니라 토큰 비율입니다. 생성·정산 성공은 영속 저장 확인이 아닙니다. `/v1/readyz`의 프로세스 누적 `persistFailures`를 확인합니다.

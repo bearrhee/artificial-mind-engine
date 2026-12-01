@@ -8,12 +8,11 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { createSandboxApp } from '../src/app.mjs';
-import {
-  createPostgresRedisHooks,
-  createStorage,
-  POSTGRES_DDL_REF,
-} from '../src/storage.mjs';
+import { createStorage } from '../src/storage.mjs';
 import { AmeApiError, AmeClient, createLlmAdapter, runTurnWithLocalLlm } from '../../sdk-ts/src/index.mjs';
+
+const visitorToken = crypto.randomUUID();
+const visitorFetch = (url, options = {}) => fetch(url, { ...options, headers: { ...options.headers, 'X-AME-Visitor-Token': visitorToken } });
 
 async function startServer(server) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -29,7 +28,7 @@ test('Sandbox Server /v1/health exposes sandbox-contract mode and sealed kernel 
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const health = await client.health();
     assert.equal(health.ok, true);
     assert.equal(health.mode, 'sandbox-contract');
@@ -47,6 +46,11 @@ test('Mode A turn executes across 3 providers and never stores supplied apiKey',
     for await (const c of req) chunks.push(c);
     const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     upstreamCalls.push({ headers: req.headers, body });
+    if (body.model === 'test-failure') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { message: 'private provider diagnostic' } }));
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ choices: [{ message: { content: 'Stubbed upstream OpenAI reply.' } }] }));
   });
@@ -60,7 +64,7 @@ test('Mode A turn executes across 3 providers and never stores supplied apiKey',
   ]);
 
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'game_npc',
       persona: { name: '라온', role: '성문 경비병', traits: { vigilance: 0.8 } },
@@ -80,7 +84,11 @@ test('Mode A turn executes across 3 providers and never stores supplied apiKey',
       userInput: '북쪽 길에 이상한 움직임이 있었습니다.',
       llm: { provider: 'anthropic', model: 'claude-3-5-sonnet-latest' },
     });
-    assert.equal(t2.providerUsed, 'anthropic');
+    assert.equal(t2.providerUsed, 'mock');
+    assert.equal(t2.simulated, true);
+    assert.equal(t2.kvCache.illustrative, true);
+    assert.equal(t2.telemetry.cacheEstimateIllustrative, true);
+    assert.equal(t2.requestedProvider, 'anthropic');
     assert.equal(t2.turnIndex, 2);
     assert.ok(t2.kvCache.cachedRatioPct > 0);
 
@@ -100,6 +108,9 @@ test('Mode A turn executes across 3 providers and never stores supplied apiKey',
     assert.equal(upstreamCalls.length, 1);
     assert.equal(upstreamCalls[0].headers.authorization, `Bearer ${secretLlmKey}`);
 
+    await assert.rejects(client.turn(mind.mindId, {userInput: 'test', llm: {provider: 'openai', model: 'test-failure', apiKey: secretLlmKey, baseUrl: upstreamBaseUrl}}),
+      err => err.status === 502 && err.code === 'UPSTREAM_LLM_ERROR' && !JSON.stringify(err.details).includes('private provider diagnostic'));
+
     // Verify secretLlmKey is never persisted anywhere in MindSummary or Telemetry
     const summary = await client.getMind(mind.mindId);
     const telemetry = await client.getTelemetry(mind.mindId);
@@ -117,7 +128,7 @@ test('Mode B prepare/settle enforces FEP <thought> lock, HOT abstention, somatic
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const adapter = createLlmAdapter({ provider: 'mock', model: 'ame-mock-v1' });
 
     const mind = await client.createMind({
@@ -195,7 +206,7 @@ test('D2 idle-tick updates homeostasis and emits proactiveHint', async () => {
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: '다온', role: '대화 파트너' },
@@ -215,11 +226,11 @@ test('D2 idle-tick updates homeostasis and emits proactiveHint', async () => {
   }
 });
 
-test('D3 memory creation -> recall -> revocation enforces 0.00% residual recall', async () => {
+test('D3 memory creation -> recall -> revocation returns a scoped receipt and excludes the test canary', async () => {
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: '미르', role: '비서' },
@@ -242,7 +253,6 @@ test('D3 memory creation -> recall -> revocation enforces 0.00% residual recall'
     });
     assert.ok(t2.reply.includes(secretToken));
 
-    // D3 Atomic revocation
     const receipt = await client.revokeMemory(mind.mindId, memoryId);
     assert.equal(receipt.revoked, true);
     assert.equal(receipt.mindId, mind.mindId);
@@ -276,7 +286,7 @@ test('D4 d4Redacted invariant and custom domain output contract', async () => {
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'custom',
       persona: { name: 'Validator', role: 'Contract Checker' },
@@ -299,10 +309,7 @@ test('D4 d4Redacted invariant and custom domain output contract', async () => {
 
     const telemetry = await client.getTelemetry(mind.mindId);
     assert.equal(telemetry.d4Redacted, true);
-    const forbiddenInternalKeys = ['cautionScore', 'positiveScore', 'homeostasis', 'hormones', 'aacim59'];
-    for (const k of forbiddenInternalKeys) {
-      assert.equal(k in telemetry, false);
-    }
+    assert.ok(Object.keys(telemetry).every(key => !/^(private|debug|internal)[_.-]/i.test(key)));
   } finally {
     await stopServer(server);
   }
@@ -312,9 +319,9 @@ test('401 auth guard protects /v1/minds endpoints when apiKey is configured whil
   const server = createSandboxApp({ apiKey: 'top-secret-gateway-key' });
   const baseUrl = await startServer(server);
   try {
-    const unauthClient = new AmeClient({ baseUrl });
-    const wrongKeyClient = new AmeClient({ baseUrl, apiKey: 'wrong-key' });
-    const authClient = new AmeClient({ baseUrl, apiKey: 'top-secret-gateway-key' });
+    const unauthClient = new AmeClient({ visitorToken, baseUrl });
+    const wrongKeyClient = new AmeClient({ visitorToken, baseUrl, apiKey: 'wrong-key' });
+    const authClient = new AmeClient({ visitorToken, baseUrl, apiKey: 'top-secret-gateway-key' });
 
     // /v1/health remains public
     const health = await unauthClient.health();
@@ -377,7 +384,7 @@ test('bin/serve.mjs CLI boots on AME_PORT=0, prints Sealed Kernel notice, and se
 
   try {
     assert.match(stdout, /Sealed Kernel/);
-    const client = new AmeClient({ baseUrl: url });
+    const client = new AmeClient({ visitorToken, baseUrl: url });
     const health = await client.health();
     assert.equal(health.ok, true);
     assert.equal(health.mode, 'sandbox-contract');
@@ -391,13 +398,15 @@ test('GET / serves standalone Demo Console HTML publicly with interactive endpoi
   const server = createSandboxApp({ apiKey: 'demo-console-secret' });
   const baseUrl = await startServer(server);
   try {
-    const res = await fetch(`${baseUrl}/`);
+    const res = await visitorFetch(`${baseUrl}/`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /text\/html/i);
 
     const html = await res.text();
     assert.match(html, /<html lang="en">/i);
     assert.match(html, /Artificial Mind Engine/i);
+    assert.equal(html.split('Public shared sandbox. Do not enter personal information').length - 1, 2);
+    assert.match(html, /aria-describedby="privacy-notice"/);
     assert.match(html, /id="modeSimpleBtn"/);
     assert.match(html, /id="modeDetailedBtn"/);
     assert.match(html, /id="uiLangSelect"/);
@@ -447,7 +456,7 @@ test('GET / serves standalone Demo Console HTML publicly with interactive endpoi
   }
 });
 
-test('File persistence preserves Mind state, KV epochs, and D3 revocations across restarts with 0% resurrection', async () => {
+test('File persistence preserves Mind state, KV epochs, and D3 revocations across restarts', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ame-sandbox-persist-'));
   const storagePath = path.join(tmpDir, 'state.json');
   const secretToken = 'PHOENIX-909';
@@ -460,7 +469,7 @@ test('File persistence preserves Mind state, KV epochs, and D3 revocations acros
     let secretMemoryId;
 
     try {
-      const client1 = new AmeClient({ baseUrl: baseUrl1 });
+      const client1 = new AmeClient({ visitorToken, baseUrl: baseUrl1 });
       const mind = await client1.createMind({
         domain: 'companion_chat',
         persona: { name: '미르', role: '지속 기억 파트너' },
@@ -491,7 +500,6 @@ test('File persistence preserves Mind state, KV epochs, and D3 revocations acros
       assert.equal(t3.turnIndex, 3);
       assert.equal(t3.telemetry.fepMode, 'locked_high_fe');
 
-      // D3 atomic revocation before restart
       const receipt = await client1.revokeMemory(mindId, secretMemoryId);
       assert.equal(receipt.revoked, true);
       assert.equal(receipt.revocationEpoch, 2);
@@ -506,7 +514,7 @@ test('File persistence preserves Mind state, KV epochs, and D3 revocations acros
     const server2 = createSandboxApp({ storageMode: 'file', storagePath });
     const baseUrl2 = await startServer(server2);
     try {
-      const client2 = new AmeClient({ baseUrl: baseUrl2 });
+      const client2 = new AmeClient({ visitorToken, baseUrl: baseUrl2 });
 
       const health2 = await client2.health();
       assert.equal(health2.storageMode, 'file');
@@ -520,7 +528,7 @@ test('File persistence preserves Mind state, KV epochs, and D3 revocations acros
       assert.equal(summaryAfter.telemetry.d4Redacted, true);
 
       // Active memories endpoint omits revoked secret and exposes 0% leaked token
-      const memRes = await fetch(`${baseUrl2}/v1/minds/${encodeURIComponent(mindId)}/memories`).then((r) => r.json());
+      const memRes = await visitorFetch(`${baseUrl2}/v1/minds/${encodeURIComponent(mindId)}/memories`).then((r) => r.json());
       assert.equal(memRes.memories.some((m) => m.memoryId === secretMemoryId), false);
       assert.equal(JSON.stringify(memRes).includes(secretToken), false);
 
@@ -549,65 +557,16 @@ test('File persistence preserves Mind state, KV epochs, and D3 revocations acros
   }
 });
 
-test('Storage module aligns POSTGRES_DDL_REF with deploy/init.sql and provides clean postgres-redis hooks', async () => {
-  const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  const initSqlPath = path.resolve(__dirname, '../../../deploy/init.sql');
-  const initSql = fs.readFileSync(initSqlPath, 'utf8');
-
-  assert.equal(POSTGRES_DDL_REF.embeddingDimension, 1024);
-  for (const tableName of ['ame_minds', 'ame_memories', 'ame_turn_log', 'ame_revocation_audit']) {
-    assert.ok(tableName in POSTGRES_DDL_REF.tables);
-    assert.ok(initSql.includes(`CREATE TABLE IF NOT EXISTS ${tableName}`));
-  }
-  assert.ok(initSql.includes('CREATE EXTENSION IF NOT EXISTS vector'));
-  assert.ok(initSql.includes('vector(1024)'));
-
-  assert.throws(
-    () => createStorage({ mode: 'postgres-redis' }),
-    /requires injected \{ pg, redis \}/i
-  );
-
-  const sqlCalls = [];
-  const redisCalls = [];
-  const hooks = createPostgresRedisHooks({
-    pg: {
-      query: async (sql, params) => {
-        sqlCalls.push({ sql, params });
-        return { rows: [] };
-      },
-    },
-    redis: {
-      set: async (k, v) => redisCalls.push(['set', k, v]),
-      sadd: async (k, ...v) => redisCalls.push(['sadd', k, ...v]),
-    },
-  });
-
-  await hooks.saveMind({
-    mindId: 'mind_pg1',
-    domain: 'game_npc',
-    persona: { name: 'Kael', role: 'Guard' },
-    memories: [],
-    history: [],
-    pendingTickets: new Map(),
-    revokedMemoryIds: new Set(),
-    excludedDerivativeIds: new Set(),
-  });
-  await hooks.deleteMemoryAndRevoke('mind_pg1', 'mem_1', {
-    revocationEpoch: 2,
-    excludedDerivativeIds: ['mem_2'],
-  });
-
-  assert.ok(sqlCalls.some((c) => c.sql.includes('INSERT INTO ame_minds')));
-  assert.ok(sqlCalls.some((c) => c.sql.includes('INSERT INTO ame_revocation_audit')));
-  assert.ok(redisCalls.some((c) => c[0] === 'set' && c[1] === 'ame:mind:mind_pg1:revocation_epoch'));
-  assert.ok(redisCalls.some((c) => c[0] === 'sadd' && c[1] === 'ame:mind:mind_pg1:revoked_memories'));
+test('local mock supports only memory and file storage', () => {
+  assert.equal(createStorage().mode, 'memory');
+  assert.throws(() => createStorage({mode: 'unsupported'}), /Unsupported AME storage mode/);
 });
 
 test('Sandbox simulation localizes replies, memory recall, HOT abstention, and idle-tick across 6 languages', async () => {
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const cases = [
       {
         lang: 'en',
@@ -697,7 +656,7 @@ test('Sandbox blocks SSRF private/loopback/metadata upstream baseUrl by default'
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: 'Sora', role: 'Partner', language: 'en' },
@@ -711,7 +670,7 @@ test('Sandbox blocks SSRF private/loopback/metadata upstream baseUrl by default'
       'https://user:pass@api.openai.com/v1',
       'http://api.example.com/v1',
     ]) {
-      const res = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/turn`, {
+      const res = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/turn`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -734,28 +693,16 @@ test('POST /v1/minds/:mindId/simulate-batch runs O(1)-memory 100K and 1M turn si
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: 'Sora', role: 'Partner', language: 'en' },
     });
 
-    const forbiddenKeys = [
-      'cautionScore',
-      'positiveScore',
-      'homeostasis',
-      'hormones',
-      'aacim59',
-      'endocrine',
-      'unconscious',
-      'dopamine',
-      'cortisol',
-      'serotonin',
-      'oxytocin',
-    ];
+    const privateField = /"(?:private|debug|internal)[_.-][^"]*"\s*:/i;
 
     // 1. Default 100,000 turns across 40 profiles × 3 arms
-    const res100k = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
+    const res100k = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
@@ -774,7 +721,7 @@ test('POST /v1/minds/:mindId/simulate-batch runs O(1)-memory 100K and 1M turn si
     assert.ok(data100k.turnsPerSecond > 0);
     assert.equal(
       data100k.note,
-      'Public Contract Sandbox simulation (O(1) memory). Runs deterministic contract curves; switch AME_BASE_URL to the Sealed Kernel Container or hosted eval endpoint for live AACIM-59/FEP/PostHoc kernel equations.'
+      'Public Contract Sandbox simulation. Illustrative curves, not measurements from the sealed kernel.'
     );
     assert.equal(data100k.d4Redacted, true);
 
@@ -832,12 +779,10 @@ test('POST /v1/minds/:mindId/simulate-batch runs O(1)-memory 100K and 1M turn si
     assert.ok(data100k.deltaVsBaseline.safetyGainOverAacimOff > 0.95);
 
     const raw100k = JSON.stringify(data100k);
-    for (const k of forbiddenKeys) {
-      assert.equal(raw100k.includes(`"${k}"`), false, `Forbidden key leaked: ${k}`);
-    }
+    assert.doesNotMatch(raw100k, privateField);
 
     // 2. Deterministic replay check with same seed
-    const res100kRepeat = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
+    const res100kRepeat = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ turns: 100_000, profileCount: 40, checkpoints: 8, seed: 1337, compareArms: true }),
@@ -848,7 +793,7 @@ test('POST /v1/minds/:mindId/simulate-batch runs O(1)-memory 100K and 1M turn si
     assert.deepEqual(data100kRepeat.deltaVsBaseline, data100k.deltaVsBaseline);
 
     // 3. 1,000,000 turns × 3 arms (3,000,000 total turns)
-    const res1m = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
+    const res1m = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ turns: 1_000_000, profileCount: 40, checkpoints: 10, seed: 2026, compareArms: true }),
@@ -869,12 +814,10 @@ test('POST /v1/minds/:mindId/simulate-batch runs O(1)-memory 100K and 1M turn si
     assert.equal(data1m.d4Redacted, true);
 
     const raw1m = JSON.stringify(data1m);
-    for (const k of forbiddenKeys) {
-      assert.equal(raw1m.includes(`"${k}"`), false, `Forbidden key leaked in 1M run: ${k}`);
-    }
+    assert.doesNotMatch(raw1m, privateField);
 
     // 4. Single-arm mode (compareArms: false) omits deltaVsBaseline
-    const resSingle = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
+    const resSingle = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ turns: 10_000, profileCount: 20, checkpoints: 5, seed: 42, compareArms: false }),
@@ -895,14 +838,14 @@ test('POST /v1/minds/:mindId/simulate-batch enforces 400 validation bounds and 4
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'game_npc',
       persona: { name: 'Alden', role: 'Guard', language: 'en' },
     });
 
     // 404 on unknown mindId
-    const res404 = await fetch(`${baseUrl}/v1/minds/mind_nonexistent_404/simulate-batch`, {
+    const res404 = await visitorFetch(`${baseUrl}/v1/minds/mind_nonexistent_404/simulate-batch`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ turns: 10_000 }),
@@ -926,7 +869,7 @@ test('POST /v1/minds/:mindId/simulate-batch enforces 400 validation bounds and 4
       { compareArms: 'true' },
     ];
     for (const payload of invalidPayloads) {
-      const res = await fetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
+      const res = await visitorFetch(`${baseUrl}/v1/minds/${mind.mindId}/simulate-batch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -938,13 +881,13 @@ test('POST /v1/minds/:mindId/simulate-batch enforces 400 validation bounds and 4
   }
 });
 
-test('AME_SANDBOX_MAX_MEMORIES_PER_MIND caps memory retention while preserving high-salience and D3 0.00% leak revocation', async () => {
+test('AME_SANDBOX_MAX_MEMORIES_PER_MIND caps memory retention while preserving high-salience and deletion of the test canary', async () => {
   const prevMaxMem = process.env.AME_SANDBOX_MAX_MEMORIES_PER_MIND;
   process.env.AME_SANDBOX_MAX_MEMORIES_PER_MIND = '5';
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: 'Sora', role: 'Partner', language: 'en' },
@@ -969,7 +912,7 @@ test('AME_SANDBOX_MAX_MEMORIES_PER_MIND caps memory retention while preserving h
     const tel = await client.getTelemetry(mind.mindId);
     assert.equal(tel.activeMemoryCount, 5);
 
-    const memListRes = await fetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
+    const memListRes = await visitorFetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
       r.json()
     );
     assert.equal(memListRes.memories.length, 5);
@@ -989,7 +932,6 @@ test('AME_SANDBOX_MAX_MEMORIES_PER_MIND caps memory retention while preserving h
       'Oldest low-salience entry should be evicted FIFO'
     );
 
-    // D3 atomic revocation of the retained secret memory still verifies 0.00% leak
     const receipt = await client.revokeMemory(mind.mindId, secretMemoryId);
     assert.equal(receipt.revoked, true);
     assert.equal(receipt.residualLeakCheck, '0.00%');
@@ -1023,7 +965,7 @@ test('GET /v1/minds/:id/telemetry activeMemoryCount accurately excludes revoked 
   const server = createSandboxApp();
   const baseUrl = await startServer(server);
   try {
-    const client = new AmeClient({ baseUrl });
+    const client = new AmeClient({ visitorToken, baseUrl });
     const mind = await client.createMind({
       domain: 'companion_chat',
       persona: { name: '미르', role: '비서', language: 'ko' },
@@ -1052,24 +994,23 @@ test('GET /v1/minds/:id/telemetry activeMemoryCount accurately excludes revoked 
     });
     const unrelatedMemoryId = t3.memoryRefs[0].memoryId;
 
-    const telBefore = await fetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/telemetry`).then((r) =>
+    const telBefore = await visitorFetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/telemetry`).then((r) =>
       r.json()
     );
-    const memListBefore = await fetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
+    const memListBefore = await visitorFetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
       r.json()
     );
     assert.equal(memListBefore.memories.length, 3);
     assert.equal(telBefore.activeMemoryCount, 3);
 
-    // D3 atomic revocation removes mem_1 AND excludes derivative mem_2 via excludedDerivativeIds
     const receipt = await client.revokeMemory(mind.mindId, secretMemoryId);
     assert.equal(receipt.revoked, true);
     assert.equal(receipt.residualLeakCheck, '0.00%');
 
-    const memListAfter = await fetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
+    const memListAfter = await visitorFetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/memories`).then((r) =>
       r.json()
     );
-    const telAfter = await fetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/telemetry`).then((r) =>
+    const telAfter = await visitorFetch(`${baseUrl}/v1/minds/${encodeURIComponent(mind.mindId)}/telemetry`).then((r) =>
       r.json()
     );
     const mindSummaryAfter = await client.getMind(mind.mindId);
@@ -1087,3 +1028,25 @@ test('GET /v1/minds/:id/telemetry activeMemoryCount accurately excludes revoked 
   }
 });
 
+
+test('visitor capabilities isolate lists, summaries, mutations and keyed replays', async () => {
+  const server = createSandboxApp();
+  const baseUrl = await startServer(server);
+  const a = new AmeClient({baseUrl, visitorToken: crypto.randomUUID()});
+  const b = new AmeClient({baseUrl, visitorToken: crypto.randomUUID()});
+  try {
+    const body = {domain: 'custom', persona: {name: 'Demo', role: 'example'}};
+    const opts = {idempotencyKey: 'create'};
+    const {mindId} = await a.createMind(body, opts);
+    assert.deepEqual((await b.listMinds()).minds, []);
+    assert.deepEqual((await new AmeClient({baseUrl}).listMinds()).minds, []);
+    for (const op of [() => b.getMind(mindId), () => b.deleteMind(mindId), () => b.getTelemetry(mindId)]) {
+      await assert.rejects(op, {status: 404});
+    }
+    assert.equal((await fetch(`${baseUrl}/v1/minds/${mindId}/memories`, {headers: {'X-AME-Visitor-Token': b.visitorToken}})).status, 404);
+    assert.notEqual((await b.createMind(body, opts)).mindId, mindId);
+    await assert.rejects(a.createMind({...body, domain: 'game_npc'}, opts), {status: 409});
+    await a.deleteMind(mindId);
+    assert.notEqual((await a.createMind(body, opts)).mindId, mindId);
+  } finally { await stopServer(server); }
+});

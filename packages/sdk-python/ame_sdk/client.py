@@ -20,6 +20,10 @@ _MAX_RETRY_DELAY_SECONDS = 5.0
 _NUMERIC_RETRY_AFTER_RE = re.compile(r"^(?:\d+(?:\.\d+)?|\.\d+)$")
 
 _LLM_KEY_MAP: dict[str, str] = {
+    "provider_order": "providerOrder",
+    "allow_fallbacks": "allowFallbacks",
+    "prompt_cache_key": "promptCacheKey",
+    "sampling_hints": "samplingHints",
     "provider": "provider",
     "model": "model",
     "api_key": "apiKey",
@@ -52,6 +56,11 @@ _TURN_KEY_MAP: dict[str, str] = {
     "directEval": "directEval",
     "prompt_cache_key": "promptCacheKey",
     "promptCacheKey": "promptCacheKey",
+    "event_timestamp_iso": "eventTimestampIso",
+    "occurred_at": "occurredAt",
+    "voice_examples": "voiceExamples",
+    "surfacing_mode": "surfacingMode",
+    "speaker": "speaker",
     "metadata": "metadata",
 }
 
@@ -66,6 +75,11 @@ _PREPARE_KEY_MAP: dict[str, str] = {
     "directEval": "directEval",
     "prompt_cache_key": "promptCacheKey",
     "promptCacheKey": "promptCacheKey",
+    "event_timestamp_iso": "eventTimestampIso",
+    "occurred_at": "occurredAt",
+    "voice_examples": "voiceExamples",
+    "surfacing_mode": "surfacingMode",
+    "speaker": "speaker",
     "metadata": "metadata",
 }
 
@@ -91,6 +105,7 @@ _SETTLE_KEY_MAP: dict[str, str] = {
 }
 
 _USAGE_KEY_MAP: dict[str, str] = {
+    "latency_ms": "latencyMs",
     "prompt_tokens": "promptTokens",
     "promptTokens": "promptTokens",
     "completion_tokens": "completionTokens",
@@ -128,6 +143,7 @@ class AmeApiError(Exception):
     ) -> None:
         self.status_code = int(status_code)
         self.message = str(message)
+        self.code = (body.get("code") or str(body.get("error", "")).upper()) if isinstance(body, dict) else None
         self.body = body
         self.endpoint = str(endpoint)
         detail = (
@@ -154,17 +170,14 @@ def _normalize_provider_name(provider: str) -> str:
 
 def _normalize_llm_config(llm: Mapping[str, Any]) -> dict[str, Any]:
     """Normalize snake_case LLM config fields to canonical OpenAPI LlmProviderConfig."""
-    normalized: dict[str, Any] = {}
-    # Process snake_case first so canonical camelCase keys win if both are supplied.
-    ordered_items = sorted(llm.items(), key=lambda item: item[0] in _LLM_KEY_MAP and item[0] == _LLM_KEY_MAP[item[0]])
-    for raw_key, value in ordered_items:
-        if value is None:
-            continue
-        canonical_key = _LLM_KEY_MAP.get(raw_key, raw_key)
-        if canonical_key == "provider":
-            normalized[canonical_key] = _normalize_provider_name(str(value))
-        else:
-            normalized[canonical_key] = value
+    normalized = _normalize_mapping_keys(llm, _LLM_KEY_MAP)
+    if "provider" in normalized:
+        normalized["provider"] = _normalize_provider_name(str(normalized["provider"]))
+    if isinstance(normalized.get("samplingHints"), Mapping):
+        normalized["samplingHints"] = _normalize_mapping_keys(normalized["samplingHints"], {
+            "max_tokens": "maxTokens", "top_p": "topP", "min_p": "minP",
+            "presence_penalty": "presencePenalty", "frequency_penalty": "frequencyPenalty",
+        })
     return normalized
 
 
@@ -214,7 +227,7 @@ def _get_header(headers: Any, name: str) -> str | None:
 
 
 def _parse_retry_after_seconds(header_value: str | None) -> float | None:
-    """Parse a numeric Retry-After seconds header, capped at _MAX_RETRY_DELAY_SECONDS."""
+    """Parse a numeric Retry-After seconds header."""
     if header_value is None:
         return None
     cleaned = str(header_value).strip()
@@ -226,7 +239,7 @@ def _parse_retry_after_seconds(header_value: str | None) -> float | None:
         return None
     if not math.isfinite(seconds) or seconds < 0.0:
         return None
-    return min(_MAX_RETRY_DELAY_SECONDS, seconds)
+    return seconds
 
 
 def _is_html_body(raw_text: str) -> bool:
@@ -242,10 +255,12 @@ class AmeClient:
         self,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout: float = 30.0,
+        timeout: float = 180.0,
         max_retries: int = 3,
         retry_base_delay: float = 0.15,
         auth_mode: str = "x-api-key",
+        max_retry_after: float = 60.0,
+        visitor_token: str | None = None,
     ) -> None:
         validated_max_retries = _validate_int_param(max_retries, "max_retries", minimum=0)
         if isinstance(retry_base_delay, bool) or not isinstance(retry_base_delay, (int, float)):
@@ -260,6 +275,12 @@ class AmeClient:
         self.base_url = str(resolved_base).rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("AME_API_KEY")
         self.auth_mode = auth_mode
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("timeout must be positive and finite")
+        if not 0 <= max_retry_after <= 60:
+            raise ValueError("max_retry_after must be between 0 and 60 seconds")
+        self.max_retry_after = max_retry_after
+        self.visitor_token = visitor_token
         self.timeout = float(timeout)
         self.max_retries = validated_max_retries
         self.retry_base_delay = resolved_retry_base_delay
@@ -276,7 +297,7 @@ class AmeClient:
     def _compute_retry_delay(self, attempt: int, retry_after_header: str | None = None) -> float:
         retry_after = _parse_retry_after_seconds(retry_after_header)
         if retry_after is not None:
-            return retry_after
+            return min(self.max_retry_after, retry_after)
         exp_delay = self.retry_base_delay * (2**attempt)
         jitter = random.uniform(0.0, exp_delay * 0.25)
         return min(_MAX_RETRY_DELAY_SECONDS, exp_delay + jitter)
@@ -304,10 +325,13 @@ class AmeClient:
             else:
                 headers["X-AME-API-Key"] = self.api_key
 
-        if idempotency_key:
+        if self.visitor_token:
+            headers["X-AME-Visitor-Token"] = self.visitor_token
+        if idempotency_key and idempotency_key.strip():
             headers["Idempotency-Key"] = str(idempotency_key)
 
-        for attempt in range(self.max_retries + 1):
+        retries = self.max_retries if method in ("GET", "DELETE") or "Idempotency-Key" in headers else 0
+        for attempt in range(retries + 1):
             req = urllib.request.Request(
                 url,
                 data=data,
@@ -338,7 +362,8 @@ class AmeClient:
                 finally:
                     exc.close()
 
-                if exc.code in _RETRYABLE_HTTP_STATUSES and attempt < self.max_retries:
+                if (exc.code in _RETRYABLE_HTTP_STATUSES and attempt < retries
+                        and (_parse_retry_after_seconds(retry_after_header) or 0) <= self.max_retry_after):
                     time.sleep(self._compute_retry_delay(attempt, retry_after_header))
                     continue
 
@@ -362,11 +387,11 @@ class AmeClient:
                         else:
                             error_message = raw_error
                 raise AmeApiError(exc.code, error_message, body=parsed_body, endpoint=path) from exc
-            except urllib.error.URLError as exc:
-                if attempt < self.max_retries:
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if attempt < retries:
                     time.sleep(self._compute_retry_delay(attempt))
                     continue
-                raise AmeApiError(0, f"Transport error: {exc.reason}", body=None, endpoint=path) from exc
+                raise AmeApiError(0, f"Transport error: {getattr(exc, 'reason', exc)}", body=None, endpoint=path) from exc
 
         raise AmeApiError(0, "Request failed after retries", body=None, endpoint=path)
 
@@ -424,6 +449,8 @@ class AmeClient:
                 "persona": dict(persona),
             }
 
+        if isinstance(payload.get("persona"), Mapping):
+            payload["persona"] = _normalize_mapping_keys(payload["persona"], {"voice_examples": "voiceExamples", "timezone_offset_minutes": "timezoneOffsetMinutes"})
         if "customSchema" in payload and isinstance(payload["customSchema"], Mapping):
             payload["customSchema"] = normalize_custom_schema(payload["customSchema"])
         if "safetyPolicy" in payload and isinstance(payload["safetyPolicy"], Mapping):
@@ -454,6 +481,11 @@ class AmeClient:
         *,
         reward_signal: float | None = None,
         outcome_tags: Sequence[str] | None = None,
+        event_timestamp_iso: str | None = None,
+        occurred_at: str | None = None,
+        voice_examples: Sequence[str] | None = None,
+        surfacing_mode: str | None = None,
+        speaker: str | None = None,
         direct_eval: bool | None = None,
         prompt_cache_key: str | None = None,
         metadata: Mapping[str, Any] | None = None,
@@ -485,6 +517,16 @@ class AmeClient:
             payload["rewardSignal"] = float(reward_signal)
         if outcome_tags is not None:
             payload["outcomeTags"] = [str(tag) for tag in outcome_tags]
+        if event_timestamp_iso is not None:
+            payload["eventTimestampIso"] = event_timestamp_iso
+        if occurred_at is not None:
+            payload["occurredAt"] = occurred_at
+        if voice_examples is not None:
+            payload["voiceExamples"] = voice_examples
+        if surfacing_mode is not None:
+            payload["surfacingMode"] = surfacing_mode
+        if speaker is not None:
+            payload["speaker"] = speaker
         if direct_eval is not None:
             payload["directEval"] = bool(direct_eval)
         if prompt_cache_key is not None:
@@ -506,6 +548,11 @@ class AmeClient:
         *,
         reward_signal: float | None = None,
         outcome_tags: Sequence[str] | None = None,
+        event_timestamp_iso: str | None = None,
+        occurred_at: str | None = None,
+        voice_examples: Sequence[str] | None = None,
+        surfacing_mode: str | None = None,
+        speaker: str | None = None,
         direct_eval: bool | None = None,
         prompt_cache_key: str | None = None,
         metadata: Mapping[str, Any] | None = None,
@@ -528,6 +575,16 @@ class AmeClient:
             payload["rewardSignal"] = float(reward_signal)
         if outcome_tags is not None:
             payload["outcomeTags"] = [str(tag) for tag in outcome_tags]
+        if event_timestamp_iso is not None:
+            payload["eventTimestampIso"] = event_timestamp_iso
+        if occurred_at is not None:
+            payload["occurredAt"] = occurred_at
+        if voice_examples is not None:
+            payload["voiceExamples"] = voice_examples
+        if surfacing_mode is not None:
+            payload["surfacingMode"] = surfacing_mode
+        if speaker is not None:
+            payload["speaker"] = speaker
         if direct_eval is not None:
             payload["directEval"] = bool(direct_eval)
         if prompt_cache_key is not None:
@@ -552,6 +609,9 @@ class AmeClient:
         outcome_tags: Sequence[str] | None = None,
         provider_used: str | None = None,
         model_used: str | None = None,
+        event_timestamp_iso: str | None = None,
+        occurred_at: str | None = None,
+        speaker: str | None = None,
         usage: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
@@ -581,6 +641,12 @@ class AmeClient:
             payload["providerUsed"] = _normalize_provider_name(provider_used)
         elif "providerUsed" in payload and payload["providerUsed"] is not None:
             payload["providerUsed"] = _normalize_provider_name(str(payload["providerUsed"]))
+        if event_timestamp_iso is not None:
+            payload["eventTimestampIso"] = event_timestamp_iso
+        if occurred_at is not None:
+            payload["occurredAt"] = occurred_at
+        if speaker is not None:
+            payload["speaker"] = speaker
         if model_used is not None:
             payload["modelUsed"] = str(model_used)
         if usage is not None:
@@ -627,7 +693,7 @@ class AmeClient:
         )
 
     def revoke_memory(self, mind_id: str, memory_id: str) -> dict[str, Any]:
-        """DELETE /v1/minds/{mindId}/memories/{memoryId} — D3 triple atomic memory revocation."""
+        """DELETE /v1/minds/{mindId}/memories/{memoryId} — Request a scoped memory deletion receipt."""
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
         encoded_memory = _encode_path_segment(memory_id, "memory_id")
         return self._request("DELETE", f"/v1/minds/{encoded_mind}/memories/{encoded_memory}")
@@ -647,6 +713,7 @@ class AmeClient:
         checkpoints: int = 8,
         seed: int = 1337,
         compare_arms: bool = True,
+        language: str | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """POST /v1/minds/{mindId}/simulate-batch — Deterministic multi-arm batch convergence simulation."""
@@ -665,6 +732,8 @@ class AmeClient:
                 "compareArms": compare_arms,
             }
 
+        if language is not None:
+            payload["language"] = language
         if "turns" in payload:
             payload["turns"] = _validate_int_param(
                 payload["turns"], "turns", minimum=1, maximum=1_000_000

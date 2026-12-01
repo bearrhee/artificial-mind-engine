@@ -650,7 +650,7 @@ test('AmeClient retries transient 502/504 and TypeError network errors up to max
   assert.equal(netCalls.length, 3);
 });
 
-test('AmeClient honors numeric Retry-After seconds header and caps delay at 5000ms', async () => {
+test('AmeClient honors numeric Retry-After seconds header and uses the configured server-delay cap', async () => {
   const { fetchImpl, calls } = makeMockTextOrJsonFetch((_url, _init, attempt) => {
     if (attempt === 1) {
       return {
@@ -676,7 +676,9 @@ test('AmeClient honors numeric Retry-After seconds header and caps delay at 5000
   assert.equal(res.ok, true);
   assert.equal(calls.length, 2);
   assert.ok(elapsedMs >= 45, `Expected Retry-After (~60ms) wait, got ${elapsedMs}ms`);
-  assert.equal(client._computeRetryDelayMs(0, '999'), 5000);
+  assert.equal(client._computeRetryDelayMs(0, '999'), 60_000);
+  assert.equal(client._computeRetryDelayMs(0, '30'), 30_000);
+  assert.equal(new AmeClient({ maxRetryAfterMs: 9000 })._computeRetryDelayMs(0, '30'), 9000);
   assert.equal(client._computeRetryDelayMs(0, '1.25'), 1250);
 });
 
@@ -777,22 +779,24 @@ test('AmeClient supports bearer auth, idempotencyKey, listMinds, deleteMind, get
 test('applyCacheHints and runTurnWithLocalLlm propagate providerCacheHints and usage metrics', async () => {
   const prepWithHints = makeSamplePrep({
     turnTicketId: 'tkt_cache_1',
-    promptCacheKey: 'ame:mind_abc:ep1',
+    promptCacheKey: 'sample-prefix',
     providerCacheHints: {
-      promptCacheKey: 'ame:mind_abc:ep1',
+      promptCacheKey: 'sample-prefix',
       staticPrefixHash: 'deadbeef1234',
-      openai: { prompt_cache_key: 'ame:mind_abc:ep1' },
-      anthropic: { cache_control: { type: 'ephemeral' } },
-      gemini: { cachedContent: 'cachedContents/gem-1', cachedContentHint: 'ame:mind_abc:ep1' },
-      deepseek: { prefixCacheKey: 'ame:mind_abc:ep1' },
+      openai: { prompt_cache_key: 'sample-prefix', prompt_cache_retention: '24h' },
+      anthropic: { systemCacheControl: { type: 'ephemeral', ttl: '1h' } },
+      gemini: { cachedContent: 'cachedContents/gem-1', cachedContentHint: 'sample-prefix' },
+      deepseek: { prefixCacheKey: 'sample-prefix' },
     },
   });
 
-  const oaiHints = applyCacheHints(prepWithHints, 'openai');
-  assert.equal(oaiHints.bodyPatch.prompt_cache_key, 'ame:mind_abc:ep1');
+  assert.equal(applyCacheHints(prepWithHints, 'openai').bodyPatch.prompt_cache_retention, undefined);
+  const oaiHints = applyCacheHints(prepWithHints, 'openai', { supportsExtendedRetention: true });
+  assert.equal(oaiHints.bodyPatch.prompt_cache_key, 'sample-prefix');
 
+  assert.equal(oaiHints.bodyPatch.prompt_cache_retention, '24h');
   const antHints = applyCacheHints(prepWithHints, 'anthropic');
-  assert.equal(antHints.systemBlocks[0].cache_control.type, 'ephemeral');
+  assert.deepEqual(antHints.systemBlocks[0].cache_control, { type: 'ephemeral', ttl: '1h' });
 
   const gemHints = applyCacheHints(prepWithHints, 'gemini');
   assert.equal(gemHints.bodyPatch.cachedContent, 'cachedContents/gem-1');
@@ -852,7 +856,7 @@ test('applyCacheHints and runTurnWithLocalLlm propagate providerCacheHints and u
     idempotencyKey: 'idem-turn-1',
   });
 
-  assert.equal(llmCalls[0].prompt_cache_key, 'ame:mind_abc:ep1');
+  assert.equal(llmCalls[0].prompt_cache_key, 'sample-prefix');
   assert.equal(ameCalls[0].body.directEval, true);
   assert.equal(ameCalls[0].headers['Idempotency-Key'], 'idem-turn-1:prepare');
   assert.deepEqual(ameCalls[1].body.usage, {
@@ -869,7 +873,7 @@ test('Sandbox server parity: /v1/livez, /v1/readyz, Bearer auth, providerCacheHi
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}`;
   try {
-    const client = new AmeClient({ baseUrl, apiKey: 'sandbox-key-v451', authMode: 'bearer' });
+    const client = new AmeClient({ baseUrl, visitorToken: crypto.randomUUID(), apiKey: 'sandbox-key-v451', authMode: 'bearer' });
     const h = await client.health();
     assert.equal(h.version, '4.5.1');
     assert.equal((await client.livez()).status, 'alive');
@@ -914,4 +918,32 @@ test('Sandbox server parity: /v1/livez, /v1/readyz, Bearer auth, providerCacheHi
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('503 retries require a nonblank idempotency key for POST', async () => {
+  for (const key of [undefined, ' ', 'logical-turn']) {
+    const { fetchImpl, calls } = makeMockJsonFetch(() => ({status: 503, json: {error: 'busy', code: 'BUSY'}}));
+    const client = new AmeClient({fetchImpl, maxRetries: 1, retryBaseDelayMs: 0});
+    await assert.rejects(client.createMind({}, {idempotencyKey: key}), {code: 'BUSY'});
+    assert.equal(calls.length, key?.trim() ? 2 : 1);
+  }
+});
+
+test('a server delay beyond the retry budget returns the error without resending', async () => {
+  const {fetchImpl, calls} = makeMockTextOrJsonFetch(() => ({status: 429, headers: {'Retry-After': '30'}, json: {code: 'RATE_LIMITED'}}));
+  const client = new AmeClient({fetchImpl, maxRetryAfterMs: 0});
+  await assert.rejects(client.getMind('test'), {code: 'RATE_LIMITED'});
+  assert.equal(calls.length, 1);
+});
+
+test('Anthropic history breakpoint indexes original messages before system filtering', async () => {
+  const {fetchImpl, calls} = makeMockJsonFetch(() => ({json: {content: [{type: 'text', text: 'ok'}]}}));
+  const adapter = createLlmAdapter({provider: 'anthropic', model: 'example', apiKey: 'test', fetchImpl});
+  const prep = makeSamplePrep({messages: [{role: 'system', content: 'setup'}, {role: 'user', content: 'cached'}, {role: 'assistant', content: 'uncached'}],
+    providerCacheHints: {anthropic: {systemCacheControl: {type: 'ephemeral', ttl: '1h'}, historyBreakpointIndex: 1}}});
+  await adapter.generate(prep);
+  assert.equal(calls[0].body.system[0].cache_control.ttl, '1h');
+  assert.equal(calls[0].body.messages[0].content[0].text, 'cached');
+  assert.equal(calls[0].body.messages[1].content, 'uncached');
+  assert.equal(prep.messages[1].content, 'cached');
 });

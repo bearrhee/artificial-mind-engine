@@ -4,6 +4,8 @@ Zero-dependency Python 3.10+ SDK (standard library only) implementing the full A
 
 ## Installation
 
+The SDK is not published on PyPI. From a reviewed clone of this repository:
+
 ```bash
 pip install -e packages/sdk-python
 ```
@@ -24,7 +26,10 @@ from ame_sdk import (
     define_domain_profile,
 )
 
-client = AmeClient(base_url="http://127.0.0.1:8090", api_key="your-ame-key")
+from uuid import uuid4
+
+# Reuse this visitor token to access the same Minds on the local contract sandbox.
+client = AmeClient(base_url="http://127.0.0.1:8090", visitor_token=str(uuid4()))
 
 # Built-in preset or builder
 npc_profile = build_game_npc_profile(name="Kaelen", role="Guild Quartermaster")
@@ -43,7 +48,7 @@ custom_mind = client.create_mind(custom_profile)
 
 ### Mode A — Proxy BYO-LLM (`client.turn`)
 
-AME prepares cognitive state, invokes the chosen provider per request (without storing your LLM key), and settles the turn atomically:
+AME prepares cognitive state, invokes the chosen provider per request (without storing your LLM key), and settles the turn:
 
 ```python
 result = client.turn(
@@ -96,12 +101,13 @@ result = run_turn_with_local_llm(
   ```python
   tick = client.idle_tick(mind["mindId"], elapsed_hours=12.5, reason="overnight_rest")
   ```
-- **D3 Atomic Memory Revocation (`revoke_memory`)**: Purge a memory atomically across store, cache epoch, and derivatives with `residualLeakCheck == "0.00%"`:
+- **Scoped memory revocation (`revoke_memory`)**: Check the number of remaining references in the reported scope (not backups or provider storage):
   ```python
   receipt = client.revoke_memory(mind["mindId"], memory_id)
-  assert receipt["revoked"] is True and receipt["residualLeakCheck"] == "0.00%"
+  assert receipt["revoked"] is True and receipt["residualCount"] == 0
+  print(receipt["verificationScope"])
   ```
-- **D4 Telemetry Isolation (`get_telemetry`)**: Inspect `affectiveBand`, `fepMode`, `freeEnergy`, `kvPrefixEpoch`, and `revocationEpoch` with `d4Redacted == True` and zero raw unconscious/endocrine internal state vectors leaked:
+- **D4 Telemetry Isolation (`get_telemetry`)**: Inspect `affectiveBand`, `fepMode`, `freeEnergy`, `kvPrefixEpoch`, and `revocationEpoch` with `d4Redacted == True` in the documented public response:
   ```python
   telemetry = client.get_telemetry(mind["mindId"])
   assert telemetry["d4Redacted"] is True

@@ -21,21 +21,7 @@ import {
 
 const DEFAULT_DATASET_URL = new URL('./sample_longmemeval.json', import.meta.url);
 
-const FORBIDDEN_INTERNAL_KEYS = new Set([
-  'cautionscore',
-  'positivescore',
-  'homeostasis',
-  'hormones',
-  'endocrine',
-  'cortisol',
-  'dopamine',
-  'serotonin',
-  'oxytocin',
-  'norepinephrine',
-  'aacim59',
-  'internalvectors',
-  'unconsciousstate',
-]);
+import { outsidePublicSurface } from './public_telemetry.mjs';
 
 const ABSTENTION_REPLY_PATTERNS = [
   /\b(did not|didn't|never|wasn't|were not|haven't|has not)\s+(mention|state|specify|provide|share|tell|discuss|say)\b/i,
@@ -64,7 +50,7 @@ export function printUsage() {
     '  --arm <mode>           Evaluation arm: ame-gateway | bare-frontier | both (default: both)',
     '  --provider <name>      LLM provider: mock | openai | anthropic | gemini | deepseek | openrouter | openai-compat (default: AME_LLM_PROVIDER or mock)',
     '  --model <name>         LLM model name (default: AME_LLM_MODEL or mock-eval-v1)',
-    '  --api-key <key>        LLM API key (default: AME_LLM_API_KEY)',
+    '  --api-key <key>        Prefer AME_LLM_API_KEY in the environment (avoid secrets in argv)',
     '  --base-url <url>       Upstream LLM base URL override (default: AME_LLM_BASE_URL)',
     '  --ame-base-url <url>   AME Gateway URL (default: AME_BASE_URL or http://127.0.0.1:8090)',
     '  --ame-api-key <key>    AME Gateway X-AME-API-Key (default: AME_API_KEY or dev-sandbox-key)',
@@ -350,7 +336,7 @@ function allGoldClausesPresent(normPred, gold) {
     .map((p) => normalizeAnswerText(p))
     .filter((p) => p.length >= 2);
   if (parts.length < 2) return false;
-  return parts.every((part) => normPred.includes(part));
+  return parts.every((part) => (` ${normPred} `).includes(` ${part} `));
 }
 
 export function scoreAnswer(item, reply, hotAbstained = false) {
@@ -365,7 +351,7 @@ export function scoreAnswer(item, reply, hotAbstained = false) {
   const containsMatch =
     !abstentionExpected &&
     normGold.length > 0 &&
-    (normPred.includes(normGold) || allGoldClausesPresent(normPred, gold));
+    ((` ${normPred} `).includes(` ${normGold} `) || allGoldClausesPresent(normPred, gold));
   const tokenF1 = computeTokenF1(pred, gold);
 
   const correct = abstentionExpected
@@ -504,7 +490,7 @@ function collectD4AuditOnResponse(response, auditState) {
         }
       }
       for (const [k, v] of Object.entries(value)) {
-        if (FORBIDDEN_INTERNAL_KEYS.has(k.toLowerCase())) {
+        if (outsidePublicSurface(value, k)) {
           auditState.forbiddenKeyLeakCount += 1;
         }
         walk(v);
@@ -887,7 +873,7 @@ async function runAmeGatewayArm({
   adapter,
   llmConfig,
 }) {
-  const rawClient = new AmeClient({ baseUrl: ameBaseUrl, apiKey: ameApiKey });
+  const rawClient = new AmeClient({ visitorToken: crypto.randomUUID(), baseUrl: ameBaseUrl, apiKey: ameApiKey });
   const client = createD4ObservedClient(rawClient);
   const health = await client.health();
 

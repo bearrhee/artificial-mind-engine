@@ -6,40 +6,21 @@ services:
     environment:
       AME_PORT: "8090"
       AME_API_KEY: ${AME_API_KEY:-}
-      AME_LICENSE_KEY: ${AME_LICENSE_KEY:-}
-      AME_MODE: sealed-kernel
-      AME_D4_STRICT_REDACTION: "true"
-      AME_LOG_LEVEL: ${AME_LOG_LEVEL:-info}
       DATABASE_URL: postgresql://${POSTGRES_USER:-ame}:${POSTGRES_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-ame}
       AME_DATABASE_URL: postgresql://${POSTGRES_USER:-ame}:${POSTGRES_PASSWORD:-}@postgres:5432/${POSTGRES_DB:-ame}
-      REDIS_URL: redis://redis:6379/0
-      AME_REDIS_URL: redis://redis:6379/0
-      AME_SEMANTIC_RAG_ENABLED: ${AME_SEMANTIC_RAG_ENABLED:-1}
-      AME_EMBEDDING_PROVIDER: ${AME_EMBEDDING_PROVIDER:-}
-      AME_EMBEDDING_API_KEY: ${AME_EMBEDDING_API_KEY:-}
-      AME_EMBEDDING_MODEL: ${AME_EMBEDDING_MODEL:-jina-embeddings-v3}
-      AME_EMBEDDING_DIM: ${AME_EMBEDDING_DIM:-1024}
-      AME_EMBEDDING_BASE_URL: ${AME_EMBEDDING_BASE_URL:-}
-      AME_RERANK_PROVIDER: ${AME_RERANK_PROVIDER:-}
-      AME_RERANK_API_KEY: ${AME_RERANK_API_KEY:-}
-      AME_RERANK_MODEL: ${AME_RERANK_MODEL:-jina-reranker-v2-base-multilingual}
-      AME_RERANK_BASE_URL: ${AME_RERANK_BASE_URL:-}
-      JINA_API_KEY: ${JINA_API_KEY:-}
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     healthcheck:
       test:
         - CMD-SHELL
         - >-
           if command -v curl >/dev/null 2>&1; then
-          curl -fsS http://127.0.0.1:8090/v1/health >/dev/null;
+          curl -fsS http://127.0.0.1:8090/v1/readyz >/dev/null;
           elif command -v wget >/dev/null 2>&1; then
-          wget -q -O /dev/null http://127.0.0.1:8090/v1/health;
+          wget -q -O /dev/null http://127.0.0.1:8090/v1/readyz;
           elif command -v node >/dev/null 2>&1; then
-          node -e "require('http').get('http://127.0.0.1:8090/v1/health',(r)=>process.exit(r.statusCode>=200&&r.statusCode<300?0:1)).on('error',()=>process.exit(1))";
+          node -e "require('http').get('http://127.0.0.1:8090/v1/readyz',(r)=>process.exit(r.statusCode>=200&&r.statusCode<300?0:1)).on('error',()=>process.exit(1))";
           else
           exit 1;
           fi
@@ -57,7 +38,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-ame}
     volumes:
       - ame_postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
@@ -66,19 +46,5 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - ame_redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
-    restart: unless-stopped
-
 volumes:
   ame_postgres_data:
-  ame_redis_data:

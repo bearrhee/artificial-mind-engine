@@ -145,7 +145,7 @@ function answerFromReceivedPrompt(messages) {
     }
   } else {
     question = lastUser.replace(/^\[[^\]]+\]\s*/, '').trim();
-    const marker = '[Active Memory Context';
+    const marker = 'Demo notes:';
     const idx = sysMsg.indexOf(marker);
     if (idx !== -1) {
       const tail = sysMsg.slice(idx);
@@ -597,8 +597,10 @@ test('CLI pipeline: run_harness.mjs + longmemeval_frontier_runner.mjs + dd_score
         ameGateway: { ...lmeReport.ameGateway, health: { ...lmeReport.ameGateway.health, mode: 'sealed-kernel' } },
       },
     });
-    assert.equal(sealedFake.summary.verificationScope.tier, 'sealed-kernel-production-eval');
-    assert.equal(sealedFake.summary.overallVerdict, 'ALL_MEASURED_GATES_PASSED');
+    assert.equal(sealedFake.summary.verificationScope.tier, 'mixed-evidence');
+    assert.equal(sealedFake.summary.verificationScope.artifacts.longMemEval, 'sealed-kernel-production-eval');
+    assert.equal(sealedFake.summary.verificationScope.artifacts.harness, 'sealed-kernel-smoke');
+    assert.equal(sealedFake.summary.overallVerdict, 'REVIEW_INDIVIDUAL_ARTIFACTS');
   } finally {
     await Promise.all([stopServer(sandbox), stopServer(llmStub)]);
     await fs.rm(tmpDir, { recursive: true, force: true });
@@ -912,8 +914,8 @@ test('Unified 4-input CLI pipeline: harness + LongMemEval + LoCoMo + Convergence
         health: { ...convergenceReport.health, mode: 'sealed-kernel' },
       },
     });
-    assert.equal(sealedAll.summary.verificationScope.tier, 'sealed-kernel-production-eval');
-    assert.equal(sealedAll.summary.overallVerdict, 'ALL_MEASURED_GATES_PASSED');
+    assert.equal(sealedAll.summary.verificationScope.tier, 'mixed-evidence');
+    assert.equal(sealedAll.summary.overallVerdict, 'REVIEW_INDIVIDUAL_ARTIFACTS');
 
     // 2) Mixing even one sandbox-contract report (e.g., convergenceReport) downgrades tier
     const mixedTier = generateDdScorecard({
@@ -927,8 +929,8 @@ test('Unified 4-input CLI pipeline: harness + LongMemEval + LoCoMo + Convergence
       },
       convergenceReport,
     });
-    assert.equal(mixedTier.summary.verificationScope.tier, 'sandbox-contract-verification');
-    assert.equal(mixedTier.summary.overallVerdict, 'SANDBOX_GATES_PASSED_SEALED_EVAL_PENDING');
+    assert.equal(mixedTier.summary.verificationScope.tier, 'mixed-evidence');
+    assert.equal(mixedTier.summary.overallVerdict, 'REVIEW_INDIVIDUAL_ARTIFACTS');
   } finally {
     await Promise.all([stopServer(sandbox), stopServer(llmStub)]);
     await fs.rm(tmpDir, { recursive: true, force: true });
@@ -1199,4 +1201,17 @@ test('scoreLocomoAnswer and abstention matchers recognize "That detail is unknow
   assert.equal(lmeScore.abstentionExpected, true);
   assert.equal(lmeScore.abstained, true);
   assert.equal(lmeScore.correct, true);
+});
+
+test('LongMemEval local heuristic distinguishes 12 from 120', () => {
+  assert.equal(scoreLmeAnswer({answer: '12'}, '120').correct, false);
+  assert.equal(scoreLmeAnswer({answer: '12'}, 'There are 12 items.').correct, true);
+});
+
+test('D4 checks the published telemetry surface without a catalog of internal names', async () => {
+  const { outsidePublicSurface } = await import('../public_telemetry.mjs');
+  const telemetry = { affectiveBand: 'steady', d4Redacted: true };
+  assert.equal(outsidePublicSurface(telemetry, 'freeEnergy'), false);
+  assert.equal(outsidePublicSurface(telemetry, 'unlistedTestField'), true);
+  assert.equal(outsidePublicSurface({}, 'debug_test_marker'), true);
 });

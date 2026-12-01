@@ -199,18 +199,35 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 ### 5.2 TypeScript: 공급자 SSE와 Mind별 직렬 큐
 
-이 큐는 애플리케이션 워커 하나에서 동작합니다. 같은 Mind는 같은 워커로 보내거나 공유 큐를 사용합니다. 정산 중 전송 오류가 나면 새 턴을 받기 전에 같은 티켓·본문·키로 재시도합니다.
+이 예제는 워커 하나에서 완성된 답변을 정산 성공까지 보관합니다. 같은 Mind의 다음 턴은 `/prepare` 전에 보류된 티켓·본문·멱등 키 그대로 정산을 재전송합니다. 재전송이 실패하면 새 턴을 시작하지 않습니다. `404 TICKET_NOT_FOUND`이면 보류 항목을 지우고 이전 턴의 정산을 확인할 수 없다고 알립니다. 쓰지 않은 티켓이 만료됐다면 그 턴은 반영되지 않았지만, 성공 응답만 유실됐다면 이미 반영됐을 수 있습니다. 준비나 스트림 실패는 해당 호출만 거절합니다. 여러 워커나 재시작에 걸쳐 복구하려면 보류 항목을 영속 저장하고 Mind별로 직렬 처리하세요.
 
 ```ts
-import { AmeClient, applyCacheHints } from '@ame/sdk';
+import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
 const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map<string, Promise<void>>();
+const pending = new Map<string, { body: SettleTurnRequest; idempotencyKey: string }>();
+
+async function settlePending(mindId: string) {
+  const entry = pending.get(mindId);
+  if (!entry) return;
+  try {
+    await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
+  } catch (error) {
+    if (error instanceof AmeApiError && error.status === 404 && error.code === 'TICKET_NOT_FOUND') {
+      pending.delete(mindId);
+      throw new Error(`Turn ${entry.body.turnTicketId}: ticket unavailable; commit not confirmed`, { cause: error });
+    }
+    throw error; // Keep the exact body and key for the next attempt.
+  }
+  pending.delete(mindId);
+}
 
 export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) => void) {
   const previous = queues.get(mindId) ?? Promise.resolve();
-  const next = previous.then(async () => {
+  const next = previous.catch(() => {}).then(async () => {
+    await settlePending(mindId);
     const key = randomUUID();
     const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
     const hints = applyCacheHints(prep, 'openai');
@@ -244,13 +261,12 @@ export function streamModeBTurn(mindId: string, userInput: string, onDelta: (tex
     }
     if (buffer.trim()) line(buffer);
     if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
-    await ame.settle(mindId, { turnTicketId: prep.turnTicketId, rawReply: fullReply,
-      providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage }, { idempotencyKey: `settle-${prep.turnTicketId}` });
+    pending.set(mindId, { idempotencyKey: `settle-${prep.turnTicketId}`, body: {
+      turnTicketId: prep.turnTicketId, rawReply: fullReply, providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage } });
+    await settlePending(mindId);
   });
-  // A failed call rejects its caller, but does not poison this Mind's queue.
-  const tail = next.catch(() => {});
-  queues.set(mindId, tail);
-  return next.finally(() => { if (queues.get(mindId) === tail) queues.delete(mindId); });
+  queues.set(mindId, next);
+  return next.finally(() => { if (queues.get(mindId) === next) queues.delete(mindId); });
 }
 ```
 

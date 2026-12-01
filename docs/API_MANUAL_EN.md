@@ -199,18 +199,35 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 ### 5.2 TypeScript: provider SSE, serialized per Mind
 
-Run this queue on one application worker; route the same Mind to that worker or use a shared queue. For a transport failure during settlement, retry the same ticket, body and key before accepting a new turn.
+On one worker, this queue keeps a completed reply pending until settlement succeeds. Before preparing another turn for the same Mind, it resends the original ticket, body and idempotency key. If replay fails, the new turn does not start. A `404 TICKET_NOT_FOUND` clears the pending entry and reports the unconfirmed turn: an expired unused ticket was not committed, but a lost success response may mean the ticket was already consumed. A prepare or stream failure rejects only that call. To recover across workers or restarts, persist pending entries and serialize access to them per Mind.
 
 ```ts
-import { AmeClient, applyCacheHints } from '@ame/sdk';
+import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
 const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map<string, Promise<void>>();
+const pending = new Map<string, { body: SettleTurnRequest; idempotencyKey: string }>();
+
+async function settlePending(mindId: string) {
+  const entry = pending.get(mindId);
+  if (!entry) return;
+  try {
+    await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
+  } catch (error) {
+    if (error instanceof AmeApiError && error.status === 404 && error.code === 'TICKET_NOT_FOUND') {
+      pending.delete(mindId);
+      throw new Error(`Turn ${entry.body.turnTicketId}: ticket unavailable; commit not confirmed`, { cause: error });
+    }
+    throw error; // Keep the exact body and key for the next attempt.
+  }
+  pending.delete(mindId);
+}
 
 export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) => void) {
   const previous = queues.get(mindId) ?? Promise.resolve();
-  const next = previous.then(async () => {
+  const next = previous.catch(() => {}).then(async () => {
+    await settlePending(mindId);
     const key = randomUUID();
     const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
     const hints = applyCacheHints(prep, 'openai');
@@ -244,13 +261,12 @@ export function streamModeBTurn(mindId: string, userInput: string, onDelta: (tex
     }
     if (buffer.trim()) line(buffer);
     if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
-    await ame.settle(mindId, { turnTicketId: prep.turnTicketId, rawReply: fullReply,
-      providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage }, { idempotencyKey: `settle-${prep.turnTicketId}` });
+    pending.set(mindId, { idempotencyKey: `settle-${prep.turnTicketId}`, body: {
+      turnTicketId: prep.turnTicketId, rawReply: fullReply, providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage } });
+    await settlePending(mindId);
   });
-  // A failed call rejects its caller, but does not poison this Mind's queue.
-  const tail = next.catch(() => {});
-  queues.set(mindId, tail);
-  return next.finally(() => { if (queues.get(mindId) === tail) queues.delete(mindId); });
+  queues.set(mindId, next);
+  return next.finally(() => { if (queues.get(mindId) === next) queues.delete(mindId); });
 }
 ```
 

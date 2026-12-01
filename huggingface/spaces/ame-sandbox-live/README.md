@@ -26,21 +26,19 @@ Welcome to the official **Hugging Face Static Space** for **Artificial Mind Engi
 
 ## What You Can Test Here (Zero API Key Required)
 
-This Space renders the interactive **MIT Open Interface Console** (`packages/sandbox-server/src/demo-ui.html`) backed by the live public OpenAPI 3.1 contract sandbox (`https://thesoulthread.com/ame-demo`). You can also self-host locally via `deploy/Dockerfile.sandbox`:
+This Space renders the interactive **MIT Open Interface Console** (`packages/sandbox-server/src/demo-ui.html`) backed by the live public OpenAPI 3.1 contract sandbox (`https://thesoulthread.com/ame-demo`). You can also self-host locally with the public demo deployment template:
 
 1. **Pre-populated 1-Click Scenario Presets** — test deterministic cognitive invariants immediately:
    - **D3 memory erasure:** Seed a test canary, request deletion, then check whether it returns.
    - **HOT Type-2 Abstention (`FAR 0%`)**: Test unverifiable medical/future predictions vs. grounded recall.
-   - **FEP Conflict Deliberation Lock**: Contrast conflict/high free-energy turns (`locked: true`, `<thought>` lock) against calm turns (`locked: false`).
-   - **D2 Offline Homeostasis**: Step `idle-tick` (`0h -> 48h -> 168h`) and inspect neutral absence framing + free-energy relaxation.
+   - **Conflict probes:** Compare answers to conflicting and ordinary inputs.
+   - **Idle time:** Submit an `idle-tick` and compare the next reply.
    - **D4 internal-state scan:** Inspect request telemetry for forbidden internal keys.
 2. **Domain Profiles**: `companion_chat`, `game_npc`, `counseling_coach`, and `custom`.
 3. **Full OpenAPI 3.1 Explorer**: Inspect schemas (`spec/openapi.yaml`) across `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/memories/{id}`, `/telemetry`, and `/simulate-batch`.
 
 ## Provenance & Scope Disclosure
 
-- **Runtime boundary:** This static Space serves the interface. The contract sandbox runs at `https://thesoulthread.com/ame-demo`. Its synthetic responses are not sealed-kernel measurements.
-- **Evidence Tier Separation (`AACIM v2.5.2`)**: Software architecture constants and telemetry contracts here are engineering specifications (`[공학·E4]`); Tier-1 live LLM benchmarks are reported in [`artificial-mind/ame-benchmarks`](https://huggingface.co/spaces/artificial-mind/ame-benchmarks) and [`artificial-mind/ame-eval-traces`](https://huggingface.co/datasets/artificial-mind/ame-eval-traces); human psychological hypotheses (such as `P9` reflection-to-attention feedback) are tracked separately as unverified research proposals (`[가정·E4]`).
 
 ## Enterprise Cost Savings & 5-Year B2B Forecast (`[Model Assumption]`)
 

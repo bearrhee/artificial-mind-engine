@@ -28,13 +28,6 @@ from huggingface_hub import HfApi
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 HF_ROOT = pathlib.Path(__file__).resolve().parent
 
-FORBIDDEN_TS_NAMES = {
-    "aacim-affect-plasticity.ts",
-    "hierarchical-pc.ts",
-    "fep-selective-attention.ts",
-    "somatic-markers.ts",
-}
-
 SECRET_RE = re.compile(
     r"(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|hf_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"
 )
@@ -64,7 +57,7 @@ def guard_directory(stage_dir: pathlib.Path) -> tuple[int, int]:
         file_count += 1
         total_bytes += path.stat().st_size
         rel = path.relative_to(stage_dir).as_posix()
-        if path.name in FORBIDDEN_TS_NAMES or (path.suffix == ".ts" and not path.name.endswith(".d.ts")):
+        if path.suffix == ".ts" and not path.name.endswith(".d.ts"):
             raise RuntimeError(f"Closed-IP .ts file forbidden in HF bundle: {rel}")
         if path.suffix == ".parquet":
             table = pq.read_table(path)
@@ -279,6 +272,9 @@ def main() -> int:
     cleanup_needed = args.keep_stage is None
 
     try:
+        if args.only in ("all", "datasets"):
+            from build_hf_datasets import verify_datasets
+            verify_datasets(HF_ROOT / "datasets")
         targets: list[tuple[str, str, str | None, pathlib.Path]] = []
         if args.only in ("all", "spaces"):
             d1 = stage_root / "ame-sandbox-live"

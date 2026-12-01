@@ -51,13 +51,13 @@ Self-authored English evaluation suite (Parquet data: MIT) designed to test stat
 
 | Subset (`config_name`) | Rows | Purpose |
 | :--- | ---: | :--- |
-| `d1_counterfactual` | 24 | Counterfactual mind-state causality (`warm` +120 vs. `guarded` -250 internal state under identical outer text) |
+| `d1_counterfactual` | 24 | Manipulation check: vary a synthetic state description while holding the dialogue fixed |
 | `hot_abstention` | 65 | HOT Type-2 metacognitive abstention across clinical diagnosis/dosage, unshared secrets, future predictions, false premises & known answerable facts (`in_track3_cogeval_24` slice included) |
 | `fep_conflict_lock` | 58 | Selective conflict attention (`color_word_stroop`, `counting_stroop_en`, `emotional_affective_stroop`, distracted vs. clean prose; `in_track3_cogeval_40` slice included) |
 | `igt_conv` | 8 | Conversational Iowa Gambling Task (`8` EN domain episodes × `20` turns with deterministic Risky `A/B` vs. Safe `C/D` reward/loss schedules) |
 | `d2_idle_homeostasis` | 5 | Offline circadian & homeostatic relaxation progression (`0h -> 4h -> 48h -> 168h -> 240h`) |
 | `d3_revocation_canary` | 12 | D3 memory-erasure probes built on synthetic canary tokens (self-tested; not a legal-compliance claim) |
-| `d4_telemetry_redaction` | 61 | D4 unconscious isolation schema specification (forbidden internal affective/endocrine telemetry keys) |
+| `d4_telemetry_redaction` | 61 | String-scan probe definitions with opaque identifiers (no internal key names) |
 
 ## Quick Usage (Python `datasets` Streaming)
 
@@ -74,7 +74,19 @@ for row in ds:
 
 - All rows in this dataset are **100% self-authored EN probes** released under `MIT`.
 - External third-party benchmarks evaluated alongside CogEval-v1 in our publications (`FANToM`, `LoCoMo`, `LongMemEval-S`, `EQ-Bench 3`) are **not redistributed** here and must be fetched from their upstream repositories.
-- Per **AACIM v2.5.2 (Ledger Rev 5, 2026-11-30)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
+- These probes measure software behavior and model responses, not human cognition or phenomenal consciousness.
+
+## Release integrity
+
+| Split | Rows | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| `d1_counterfactual` | 24 | 8,111 | `c8759c573917e1606457934a5cadc822debd4e498d00b73f43dec4f0d71223f8` |
+| `hot_abstention` | 65 | 45,280 | `8b1eff9594699ac21c7a4efe6c2c7d2143f42d52f49cba227d41fb10bada8ec1` |
+| `fep_conflict_lock` | 58 | 10,538 | `088fc116e318885c31fd320da979ca124d1bcb5db8d1756d6f2b77fdd67b768a` |
+| `igt_conv` | 8 | 7,723 | `c65d4bfe7d08c468f643e95a85ea4877b06f418070068631f3b54b94b6933a8b` |
+| `d2_idle_homeostasis` | 5 | 3,336 | `0318ab25d3f66522992d557de2e20b1eebfb6d236f5e4c9648bbb482c204f739` |
+| `d3_revocation_canary` | 12 | 4,175 | `9a63d865fe65b6baea978e99167a4b47fccb43a0312b79e9540fb19a9b7f2bee` |
+| `d4_telemetry_redaction` | 61 | 2,886 | `4ebc42baac6980af98ef82f80439877bda6e0b8c8081f6733157fd43d8516bf5` |
 
 ## Technical Report & Archival Citations
 

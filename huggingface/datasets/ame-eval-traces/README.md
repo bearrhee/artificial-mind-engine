@@ -54,7 +54,7 @@ D4-redacted per-turn, per-checkpoint, per-model, and per-item evaluation traces 
 | `marathon_5000t_checkpoints` | 10 | Checkpoint progression (`t=100, 500, 1000, 2500, 5000`) for AME vs. Mind-OFF |
 | `multi_llm_5models_en` | 10 | 5-Model EN Live (`v4.2.0`, `1,000` turns, `750` blind votes across `Claude Sonnet 5.5`, `Gemini 2.5 Flash`, `DeepSeek V3.2`, `Gemma 4 26B A4B`, `GPT-4o mini`; pooled `85.21%` Awareness WR, `pHolm=8.45e-18`) |
 | `cogeval_v1_4arms_en` | 4 | CogEval-v1 4-arm comparison (`bare`, `mind_off`, `ame_deepseek`, `ame_gemma`) across D1, HOT, FANToM, FEP Lock, IGT-Conv, D2, D3 & D4 |
-| `longmemeval_s_n70_v43_metrics` | 210 | Stratified `LongMemEval-S (n=70)` numerical/judge telemetry across `ame_v4_3_0_pg_jina` (`60.00%`, `42/70`; mean prompt `7,633` vs. `104,123` tokens, `-92.67%`), `ame_v4_2_0_lexical` (`38.57%`), and the full-context baseline `bare_frontier_104k` (`62.86%`, `44/70`) |
+| `longmemeval_s_n70_v43_metrics` | 210 | Stratified `LongMemEval-S (n=70)` numerical/judge telemetry across the v4.3.0 AME run (`60.00%`, `42/70`; mean prompt `7,633` vs. `104,123` tokens, `-92.67%`), the v4.2.0 AME run (`38.57%`), and the full-context baseline (`62.86%`, `44/70`) |
 
 ## Quick Usage
 
@@ -67,9 +67,20 @@ print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_
 
 ## Privacy, Copyright & Governance Notes
 
-- **Strict `D4` Redaction**: Automated scan found **`0` forbidden internal state keys** across all Parquet columns and values.
+- **Strict `D4` Redaction**: The public per-turn table omits private state telemetry. Verification checks the exact reviewed release files. The separate D4 definitions are test inputs, not observed leaks.
 - **No Copyright Redistribution**: `longmemeval_s_n70_v43_metrics` stores question IDs, slice types, token counts, latencies, D4 audits, and judge verdicts only (upstream source: `xiaowu0162/longmemeval-cleaned`).
 - **Evidence Discipline (`AACIM v2.5.2`)**: All empirical metrics reflect specific harness runs (`[관측·E3]`) and engineering contract telemetry (`[공학·E4]`), distinct from clinical or human cognitive claims.
+
+## Release integrity
+
+| Split | Rows | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| `marathon_5000t_en` | 10,000 | 56,103 | `4cdff317e36a7581581db82cd30a96fa4ab561894ef08904164f07566aa2b34d` |
+| `marathon_5000t_checkpoints` | 10 | 7,106 | `c6a565d628e1d10dd6cc822ce4a745a3857caf41c1db034f588f9d4fe5dd3c0a` |
+| `multi_llm_5models_en` | 10 | 7,288 | `334a44398943c1243f12b087f47bedd33398ca8a7e03fda40519340f7bcd1225` |
+| `cogeval_v1_4arms_en` | 4 | 7,431 | `d2555ee9ed0688fb4062c4e3896afa78f865540dfbdb1d3a148ff4b15cb97bc5` |
+| `longmemeval_s_n70_v43_metrics` | 210 | 9,722 | `86dd42598dc8a3b76eeb688d094af8aa0a6255595360adec5dd0a5aa68c78e9e` |
+| `v450_5llm_live_benchmarks` | 42 | 15,365 | `74c10e98f9b57cb90646f441185b623ff4cbb55ab5bb4fd912d12b36288a02cc` |
 
 ## Technical Report & Archival Citations
 

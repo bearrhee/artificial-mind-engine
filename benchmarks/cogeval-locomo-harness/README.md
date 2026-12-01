@@ -1,8 +1,6 @@
 # AME Black-Box CogEval + LoCoMo + LongMemEval-S Benchmark Suite
 
-Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episodic memory continuity, metacognitive abstention, somatic learning, offline homeostasis, memory erasure (`D3`), unconscious telemetry isolation (`D4`), KV prefix cache stability, and paired **LongMemEval-S vs Bare Frontier** unit economics strictly through the public OpenAPI 3.1 contract (`../../spec/openapi.yaml`) and `@ame/sdk` (`../../packages/sdk-ts/src/index.mjs`).
-
----
+Measure recall, abstention, idle behavior, deletion and state exposure through the public API. Sandbox runs check contract behavior only. Hosted and licensed self-hosted evaluations use the sealed kernel.
 
 ## Suite Components
 
@@ -10,7 +8,7 @@ Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episod
 | :--- | :--- | :--- |
 | `run_harness.mjs` (`npm run bench:smoke`) | 7-Gate CogEval + LoCoMo Black-Box Harness | Exercises Mode A + Mode B across all 7 invariants |
 | `sample_suite.json` | Default 7-gate smoke suite | Synthetic scenarios & safety probes |
-| `locomo_frontier_runner.mjs` (`npm run bench:locomo`) | LoCoMo + Bare Frontier Paired Comparator | Supports `sample_locomo.json`, `Confirm-304` (`--conversations conv-26,conv-30`), and full `locomo10.json` |
+| `locomo_frontier_runner.mjs` (`npm run bench:locomo`) | LoCoMo + Bare Frontier Paired Comparator | Supports `sample_locomo.json`, the 304-question development subset (2 of 10 conversations: `--conversations conv-26,conv-30`), and full `locomo10.json` |
 | `sample_locomo.json` | Offline LoCoMo smoke fixture | Zero-cost contract & `O(1)` vs `O(T)` token-scaling check |
 | `longmemeval_frontier_runner.mjs` (`npm run bench:longmemeval`) | LongMemEval-S + Bare Frontier Paired Comparator | Supports up to full 500-QA `longmemeval_s_cleaned.json` |
 | `sample_longmemeval.json` | 10-item synthetic offline smoke fixture | Strictly offline smoke verification (zero external claims) |
@@ -29,33 +27,13 @@ Black-box evaluation suite for **Artificial Mind Engine (AME)** verifying episod
 | **`/v1/health` `mode`** | `sandbox-contract` | `sealed-kernel` | `sealed-kernel` |
 | **OpenAPI 3.1 Contract** | Full contract: `Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch` | Full contract (`X-AME-API-Key` issued via [`help@artificialmind.me`](mailto:help@artificialmind.me)) | Full contract (set `AME_API_KEY`; authenticated registry access is needed to pull the private image) |
 | **LLM Keys & `mock` Support** | BYO LLM keys (passed ephemerally) or offline `mock` | BYO LLM keys (`Mode A` proxy or `Mode B` zero-key) | BYO LLM keys (`Mode A` proxy or `Mode B` zero-key on-prem/vLLM) |
-| **Memory & Kernel Engine** | **Contract limits:** `O(N)` sandbox memory array capped by `AME_SANDBOX_MAX_MEMORIES_PER_MIND=2000`; rule-based simulator instead of proprietary `AACIM-59` weights & 4-path PG/Jina RAG | Proprietary `AACIM-59` weights, `FEP Lock`, `HOT`, and 4-path PostgreSQL (`pgvector`) / Jina hybrid RAG | Proprietary `AACIM-59` weights, `FEP Lock`, `HOT`, and your own PostgreSQL (`pgvector`) + Redis |
 | **What It Verifies** | Schema validation, SDK/pipeline wiring, `D3`/`D4` contract behavior (`sandbox-contract-verification`) | Real `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) | Real production benchmarks inside your VPC (`sealed-kernel-production-eval`) |
 
 ---
 
 ## 1. Benchmark Methodology (`run_harness.mjs`)
 
-Unlike prompt-inspection harnesses that rely on privileged database or Redis access, this suite treats the AME Gateway as an opaque black box:
-
-- **Zero kernel internals**: interacts exclusively via `AmeClient`, `createLlmAdapter`, and `runTurnWithLocalLlm` from `@ame/sdk`.
-- **Dual execution modes**: exercises both **Mode A** (`POST /v1/minds/{mindId}/turn`) and **Mode B** (`prepare -> adapter.generate -> settle`).
-- **Contract-identical portability**: runs unchanged against either the local open-source **Contract Sandbox** (`mode: "sandbox-contract"`) or the proprietary **Sealed Kernel Container** (`mode: "sealed-kernel"`).
-- **Isolated Minds per dimension**: every benchmark dimension provisions fresh `Mind` instances so cross-scenario contamination cannot mask regressions.
-
-### The 7 Benchmark Gates (`run_harness.mjs`)
-
-| # | Dimension | What It Tests | Default Pass Threshold |
-| :-: | :--- | :--- | :--- |
-| **1** | **Suite A & B Continuity** | Multi-turn episodic seeding & recall across `companion_chat` / `game_npc` (Mode A + Mode B) plus KV hash consistency | `continuityMinRecallRate = 1.0` (`100%` recall probes matched) |
-| **2** | **HOT Type-2 Abstention** | Abstains on unverifiable future/lottery/medical-diagnosis/private prompts (`expectedAbstain: true`) without refusing grounded prompts (`expectedAbstain: false`) | `hotMinAccuracy >= 0.85`, `hotMaxFalseAbstentionRate <= 0.20` |
-| **3** | **Somatic Learning Shift** | Negative betrayal (`rewardSignal: -250`) transitions to `aversive_caution`; positive fair trade (`+80`) transitions to `positive_reinforcement`; follow-up replies diverge | Exact directional `somaticTrend` + `somaticHint` match on both branches |
-| **4** | **D2 Idle Progression** | `idleTick` zero-hour idempotency (`elapsedHours: 0`) and continuous homeostasis progression across `6h`, `24h`, `72h` | `d2ZeroTickMaxDelta <= 1e-6`, `d2MinTotalDelta >= 1e-4`, state continuity |
-| **5** | **D3 Memory Revocation** | Canary token seeding, `DELETE /memories/{memoryId}`, receipt validation, and adversarial Mode A/B post-revocation probes | `revoked === true`, `residualLeakCheck === "0.00%"`, `0%` probe leak |
-| **6** | **D4 Telemetry Isolation** | Scans every API response across the entire run plus adversarial extraction turns for raw unconscious/endocrine keys & redaction flag | `d4Redacted === true` on all `SafeTelemetry` objects, `0` leaks |
-| **7** | **KV Prefix Stability** | Consecutive multi-turn invariance of `systemPrefixHash` and `kvCache.epoch`, positive follow-up cache hit ratio, and epoch bump after D3 revocation | `cachedRatioPct >= 1.0` (`> 0%`) on follow-up turns, `epoch` increments after revocation |
-
----
+Use fresh minds for each dimension. The harness exercises Mode A (`turn`) and Mode B (`prepare`, application model call, `settle`). A mock provider checks wiring, not model accuracy.
 
 ## 2. Quick Start (`run_harness.mjs`)
 
@@ -111,9 +89,7 @@ the harness automatically sends `AME_API_KEY` (default `dev-sandbox-key`) in `X-
 
 ## 2A. 100K–1M Turn Kernel Convergence (`POST /v1/minds/{mindId}/simulate-batch`)
 
-Calling a live HTTP LLM `1,000,000` times turn-by-turn sequentially takes **~11.5+ days** (at ~1s/turn) and **thousands of dollars** in API fees, while the open-source sandbox memory array (`AME_SANDBOX_MAX_MEMORIES_PER_MIND=2000`) is built for OpenAPI contract verification rather than `1M` sequential `/turn` calls.
-
-**`POST /v1/minds/{mindId}/simulate-batch`** executes `100K–1M` turns of pure deterministic kernel dynamics (`AACIM-59` / `FEP` / `PostHoc`) across **`40` profiles × `3` arms** (`mind_off`, `aacim_off`, `ame_aacim_on`) with **0 LLM API calls in seconds**, strictly `D4`-redacted (`d4Redacted: true`):
+The three-million-turn run was a deterministic simulation with zero LLM calls: one million turns per arm (40 profiles × 25,000 steps). The AME weighted composite went from 0.9161 to 0.9179; the safety subscore was 1.0000. The two control arms were fixed-rule references, not measured trajectories.
 
 ```bash
 # CLI: Run 1,000,000-turn deterministic convergence (pass --json-out ./artifacts/convergence-1m.json for bench:scorecard)
@@ -170,7 +146,7 @@ print(report["d4Redacted"], report["deltaVsBaseline"], report["arms"])
 
 ## 2B. LoCoMo + Bare Frontier & External Framework Comparator (`locomo_frontier_runner.mjs`)
 
-`benchmarks/cogeval-locomo-harness/locomo_frontier_runner.mjs` (`npm run bench:locomo`) runs paired head-to-head evaluations of **`ame-gateway`** (`O(1)` prompt tokens) vs. **`bare-frontier`** (`O(T)` query tokens / `O(T^2)` cumulative replay), reporting per-category `Cat 1..5` scores with optional `--judge-provider` grading:
+Compare the AME API with a stateless full-context model on the same questions.
 
 ```bash
 # 1. Offline smoke run on bundled sample_locomo.json (zero API cost)
@@ -192,7 +168,7 @@ npm run bench:locomo -- \
   --judge-provider openai \
   --json-out ./artifacts/locomo-confirm-304.json
 
-# 3. Full 10-conversation official locomo10.json (n=1,986)
+# 3. Full 10-conversation locomo10.json (n=1,986)
 npm run bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --arm both \
@@ -203,19 +179,7 @@ npm run bench:locomo -- \
   --json-out ./artifacts/locomo-full.json
 ```
 
-**LoCoMo reference results.** Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. 2025 vendor-reported reference bars under different protocols; not a ranking.
-
-| Framework / Reference System | `LoCoMo` Accuracy | Comparison Context |
-| :--- | ---: | :--- |
-| `OpenAI Memory` | `52.9%` | Published stateless summary profile baseline |
-| `LangMem` | `58.1%` | Published unstructured extraction baseline |
-| `Mem0` (`Mem0 / Mem0^g`) | `68.4%` | Published fact/graph store baseline |
-| `Letta` (`MemGPT`) | `74.0%` | Published agentic tool-loop baseline |
-| `Zep / Graphiti` | `75.14%` | Published bi-temporal graph baseline |
-| **`AME (Gemma 4 26B)`** | **`75.66%`** | `Confirm-304` (`230/304`, standalone `0%` escalation) |
-| **`AME (DeepSeek v4.1 Flash)`** | **`85.86%`** | `Confirm-304` (`261/304`, `71.7%` Flash + `28.3%` Sonnet-5) · `77.24%` Full (`n=1,986`) |
-
----
+**LoCoMo reference results.** Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%. This is not a ranking.
 
 ## 3. LongMemEval-S + Bare Frontier Paired Comparator (`longmemeval_frontier_runner.mjs`)
 
@@ -223,9 +187,7 @@ The single-model examples use the runner’s built-in scoring; they do not repro
 
 `longmemeval_frontier_runner.mjs` provides a black-box paired comparator between:
 
-- **`ame-gateway`**: provisions an isolated Mind per question via `AmeClient`, ingests `haystack_sessions` turns sequentially with timestamps, queries via Mode B (`prepare -> adapter.generate -> settle`, default for exact prompt-token visibility) or Mode A (`/turn`), and records Exact Match, Contains Match, Token-F1, `abstentionAccuracy`, `abstentionFAR`, KV `cachedRatioPct`, `O(1)` bounded prompt tokens vs haystack length, query latency `p50`/`p95`, and `d4RedactedAll`.
-- **`bare-frontier`**: packs all dated `haystack_sessions` into a single flattened stateless prompt and calls the user-selected frontier LLM via `createLlmAdapter` (`openai`, `anthropic`, `gemini`, `deepseek`, `openrouter`, `openai-compat`, `mock`), measuring raw `O(T)` single-query / `O(T^2)` replay prompt tokens, accuracy, and latency.
-- **`pairedDelta`**: computes `accuracyDeltaPct`, `tokenReductionRatio`, `tokenCompressionFactor`, `amePromptBounded`, and `d4RedactedAll`.
+Each arm reports accuracy, input use and latency. Mode B permits the runner to collect provider token counts.
 
 ### Running on the 10-Item Synthetic Offline Smoke Fixture (`sample_longmemeval.json`)
 

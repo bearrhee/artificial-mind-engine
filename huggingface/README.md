@@ -7,7 +7,7 @@ The organization publishes the MIT interface, packaging and Parquet datasets. Fi
 | Asset Type | Repository ID | Source Contents | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Organization Card** | [`artificial-mind/README`](https://huggingface.co/artificial-mind) | Root `README.md` + `docs/charts/*.{svg,png}` (with rewritten Hub/GitHub links) | Organization main profile page mirrored from GitHub `README.md` |
-| **Static Space (Live UI)** | [`artificial-mind/ame-sandbox-live`](https://huggingface.co/spaces/artificial-mind/ame-sandbox-live) | `huggingface/spaces/ame-sandbox-live/README.md` + `packages/sandbox-server/src/demo-ui.html` (`window.__AME_API_BASE__ = https://thesoulthread.com/ame-demo`) + `spec/openapi.yaml` | Zero-key, zero-sleep interactive OpenAPI 3.1 Console connected to live public sandbox (`deploy/Dockerfile.sandbox` for local self-hosting) |
+| **Static Space (Live UI)** | [`artificial-mind/ame-sandbox-live`](https://huggingface.co/spaces/artificial-mind/ame-sandbox-live) | `huggingface/spaces/ame-sandbox-live/README.md` + `packages/sandbox-server/src/demo-ui.html` + `spec/openapi.yaml` | Zero-key, zero-sleep interactive OpenAPI 3.1 Console connected to live public sandbox |
 | **Static Space** | [`artificial-mind/ame-benchmarks`](https://huggingface.co/spaces/artificial-mind/ame-benchmarks) | `huggingface/spaces/ame-benchmarks/README.md` + `docs/index.html` + chart assets and the three API manual files | Zero-cost interactive chart explorer & live SVG showcase |
 | **Dataset (Parquet)** | [`artificial-mind/cogeval-v1`](https://huggingface.co/datasets/artificial-mind/cogeval-v1) | `huggingface/datasets/cogeval-v1/` (7 Parquet subsets) | Self-authored EN cognitive control probes (`D1`, `HOT`, `FEP`, `IGT-Conv`, `D2`, `D3`, `D4`) |
 | **Dataset (Parquet)** | [`artificial-mind/ame-eval-traces`](https://huggingface.co/datasets/artificial-mind/ame-eval-traces) | Six Parquet subsets and `paper/` | Per-turn traces and versioned benchmark summaries. Technical report v4.5.3 (corrected; not yet deposited); concept DOI `10.5281/zenodo.24652170`. |
@@ -19,12 +19,14 @@ The organization publishes the MIT interface, packaging and Parquet datasets. Fi
 ## Local Verification (Dry Run — No Token Required)
 
 ```bash
-# Validate committed files. Regeneration requires unpublished run artifacts: --from-scratch --scratch-dir <path>.
+# Verify the row counts, byte sizes and SHA-256 digests of the reviewed release.
 python huggingface/build_hf_datasets.py --verify-only
 
 # 2. Stage both Spaces, both datasets and the organization card locally, verify YAML frontmatter, Parquet readability & Closed-IP/Secret guard
 python huggingface/publish_to_hf.py --org artificial-mind --dry-run
 ```
+
+To rebuild into a separate directory, use `python huggingface/build_hf_datasets.py --from-scratch --out-dir <directory>` with PyArrow 26.0.1. D4 identifiers are generated locally. The other splits are copied unchanged from the committed release; to use another copy of those reviewed public inputs, set `AME_DATASET_INPUT_DIR` to its `datasets` directory. No raw run logs are needed.
 
 ## Live Publish (Requires `artificial-mind` Org & Write `HF_TOKEN`)
 
@@ -36,4 +38,4 @@ python huggingface/publish_to_hf.py --org artificial-mind --dry-run
 HF_TOKEN=hf_xxx python huggingface/publish_to_hf.py --org artificial-mind
 ```
 
-When `HF_TOKEN` is set in GitHub Actions Secrets, pushing changes under `huggingface/`, the selected docs and chart assets, `paper/`, `packages/sandbox-server/`, `packages/sdk-ts/`, or `spec/openapi.yaml` automatically runs [`.github/workflows/sync-huggingface.yml`](../.github/workflows/sync-huggingface.yml).
+When automatic publication is enabled, the public Hub assets are synchronized from this repository.

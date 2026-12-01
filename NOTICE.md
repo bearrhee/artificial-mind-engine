@@ -10,5 +10,5 @@
    - Black-box verification & governance benchmark harness (`benchmarks/cogeval-locomo-harness`)
 
 2. **Proprietary Closed-Kernel Scope (All Rights Reserved — Excluded from Source Repository)**:
-   - The compiled/sealed `ame-kernel` runtime (`ghcr.io/bearrhee/ame-kernel-sealed:latest` or Managed API) containing proprietary cognitive kernel implementations (AACIM-59 continuous state dynamics, FEP selective `<thought>` lock, Rescorla-Wagner concave somatic markers, 3-tier hybrid RAG + epoch-stable KV-cache alignment, `D3` in-process state purge + PostgreSQL transaction + derivative turn-chunk purge, and `D4` unconscious-conscious firewall) remains closed-source proprietary intellectual property.
+   - The kernel is distributed as a sealed container image; its source is not part of this repository.
    - Use of the sealed container image or hosted API requires a separate commercial or evaluation license agreement.

@@ -25,34 +25,25 @@
     .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace; }
   </style>
 
-  <!-- Canvas & Outer Editorial Card -->
   <rect x="0" y="0" width="1600" height="760" fill="#f1f5f9" />
   <rect x="16" y="16" width="1568" height="728" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
 
-  <!-- Subtle Flow Grid Zone -->
   <rect x="438" y="128" width="690" height="548" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="6 4" />
 
-  <!-- Header -->
   <text x="52" y="64" font-size="25" font-weight="800" fill="#0f172a" letter-spacing="-0.3">AME B2B Mode B (Zero-Key) 아키텍처 흐름도</text>
-  <text x="52" y="94" font-size="14.5" font-weight="500" fill="#475569">고객사 LLM 키 외부 유출 0% · 커널 IP 100% 은닉 · SSE 스트리밍 추가 지연 0ms</text>
+  <text x="52" y="94" font-size="14.5" font-weight="500" fill="#475569">애플리케이션이 선택한 모델을 직접 호출합니다.</text>
 
   <rect x="1152" y="42" width="396" height="38" rx="19" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4" />
-  <text x="1350" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">Mode B · Prepare → Direct Stream → Async Settle</text>
+  <text x="1350" y="66" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">Mode B · Prepare → Stream → Settle</text>
 
-  <!-- Connector Paths (Strict non-overlapping vertical lanes) -->
-  <!-- 1. Sync POST /prepare -->
   <path d="M 418 282 L 468 282 L 468 182 L 1140 182" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-blue)" />
 
-  <!-- 3. Async Dashed POST /settle -->
   <path d="M 418 332 L 488 332 L 488 284 L 1140 284" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-dasharray="8 6" stroke-linejoin="round" marker-end="url(#arrow-indigo)" />
 
-  <!-- 1-Resp. Return Package from AME Sealed SaaS to Customer Server -->
   <path d="M 1148 358 L 1106 358 L 1106 418 L 426 418" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-teal)" />
 
-  <!-- 2. Direct SSE Streaming Call to Customer-Selected LLM -->
   <path d="M 418 468 L 468 468 L 468 584 L 1140 584" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-violet)" />
 
-  <!-- Left Node: Customer Character-Chat Server -->
   <g filter="url(#card-shadow)">
     <rect x="52" y="246" width="366" height="252" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4" />
     <rect x="52" y="246" width="366" height="10" rx="5" fill="#2563eb" />
@@ -65,20 +56,18 @@
     <text x="235" y="460" text-anchor="middle" font-size="13" font-weight="500" fill="#475569">외부 LLM 키 고객사 단독 보관</text>
   </g>
 
-  <!-- Top-Right Node: AME Sealed SaaS -->
   <g filter="url(#card-shadow)">
     <rect x="1148" y="138" width="400" height="248" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.4" />
     <rect x="1148" y="138" width="400" height="10" rx="5" fill="#059669" />
     <rect x="1172" y="166" width="224" height="26" rx="13" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1" />
-    <text x="1284" y="184" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">AME SEALED SAAS · D1–D4</text>
+    <text x="1284" y="184" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">AME API</text>
     <text x="1348" y="234" text-anchor="middle" font-size="23" font-weight="800" fill="#0f172a">AME Sealed SaaS</text>
-    <text x="1348" y="266" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">(커널 IP 100% 은닉)</text>
+    <text x="1348" y="266" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">봉인 커널</text>
     <line x1="1178" y1="294" x2="1518" y2="294" stroke="#a7f3d0" stroke-width="1.2" />
     <text x="1348" y="324" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065f46" class="mono">https://thesoulthread.com/ame-api/v1</text>
-    <text x="1348" y="352" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">AACIM-59 · FEP · HOT · D3/D4</text>
+    <text x="1348" y="352" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">공개 턴 API</text>
   </g>
 
-  <!-- Bottom-Right Node: Customer-Selected LLM -->
   <g filter="url(#card-shadow)">
     <rect x="1148" y="482" width="400" height="196" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.4" />
     <rect x="1148" y="482" width="400" height="10" rx="5" fill="#7c3aed" />
@@ -87,47 +76,41 @@
     <text x="1348" y="574" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">고객 선택 LLM</text>
     <text x="1348" y="606" text-anchor="middle" font-size="14.8" font-weight="700" fill="#6d28d9">(OpenAI · Claude · DeepSeek · 사내 vLLM)</text>
     <line x1="1178" y1="628" x2="1518" y2="628" stroke="#ddd6fe" stroke-width="1.2" />
-    <text x="1348" y="654" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">고객 키 직접 SSE 스트리밍 · Prefix KV 캐시 적중</text>
+    <text x="1348" y="654" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">고객 인증 정보로 직접 스트리밍</text>
   </g>
 
-  <!-- Middle Callout Boxes -->
-  <!-- Box 1: Step 1 Sync Prepare -->
   <g filter="url(#pill-shadow)">
     <rect x="524" y="144" width="522" height="74" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
     <circle cx="552" cy="181" r="14" fill="#2563eb" />
     <text x="552" y="186" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">1</text>
-    <text x="795" y="175" text-anchor="middle" font-size="16.5" font-weight="800" fill="#1e3a8a">1. POST /prepare (동기 ~20-80ms)</text>
+    <text x="795" y="175" text-anchor="middle" font-size="16.5" font-weight="800" fill="#1e3a8a">1. POST /prepare</text>
     <text x="795" y="200" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">userInput · rewardSignal · outcomeTags (LLM 키 미전송)</text>
   </g>
 
-  <!-- Box 3: Step 3 Async Settle -->
   <g filter="url(#pill-shadow)">
     <rect x="524" y="242" width="522" height="78" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 4" />
     <circle cx="552" cy="281" r="14" fill="#4f46e5" />
     <text x="552" y="286" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">3</text>
-    <text x="795" y="274" text-anchor="middle" font-size="16.5" font-weight="800" fill="#312e81">3. 응답 완료 후 비동기 /settle</text>
-    <text x="795" y="300" text-anchor="middle" font-size="13.5" font-weight="600" fill="#475569">(기억·감정·D3·에포크·usage 갱신)</text>
+    <text x="795" y="274" text-anchor="middle" font-size="16.5" font-weight="800" fill="#312e81">3. 스트림 종료 후 POST /settle</text>
+    <text x="795" y="300" text-anchor="middle" font-size="13.5" font-weight="600" fill="#475569">응답과 턴 티켓 제출</text>
   </g>
 
-  <!-- Box 1-Resp: PrepareTurnResponse Package -->
   <g filter="url(#pill-shadow)">
     <rect x="496" y="362" width="578" height="106" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" />
-    <text x="785" y="391" text-anchor="middle" font-size="15.5" font-weight="800" fill="#065f46" class="mono">Static Prefix(systemPrompt) +</text>
-    <text x="785" y="418" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a" class="mono">Volatile Tail(&lt;system-reminder&gt;) + promptCacheKey</text>
-    <text x="785" y="446" text-anchor="middle" font-size="12.8" font-weight="600" fill="#475569">(+ providerCacheHints: OpenAI / Anthropic / Gemini / DeepSeek)</text>
+    <text x="785" y="391" text-anchor="middle" font-size="15.5" font-weight="800" fill="#065f46" class="mono">준비 응답</text>
+    <text x="785" y="418" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a" class="mono">선택한 모델에 보낼 메시지</text>
+    <text x="785" y="446" text-anchor="middle" font-size="12.8" font-weight="600" fill="#475569">응답 제출용 턴 티켓</text>
   </g>
 
-  <!-- Box 2: Step 2 Direct SSE Call -->
   <g filter="url(#pill-shadow)">
     <rect x="524" y="542" width="522" height="82" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
     <circle cx="552" cy="583" r="14" fill="#7c3aed" />
     <text x="552" y="588" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">2</text>
     <text x="795" y="576" text-anchor="middle" font-size="16.5" font-weight="800" fill="#4c1d95">2. SSE 스트리밍 직접 호출</text>
-    <text x="795" y="603" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9">(AME 추가 지연 0ms)</text>
+    <text x="795" y="603" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9">고객 애플리케이션 → 모델</text>
   </g>
 
-  <!-- Footer Invariant Strip -->
   <line x1="52" y1="700" x2="1548" y2="700" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="52" y="724" font-size="13" font-weight="600" fill="#475569">불변 경계: Static Prefix 바이트 고정 → 프로바이더 KV 캐시 재사용 극대화 · D4 무의식 벡터 프롬프트 누출 0건</text>
-  <text x="1548" y="724" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a" class="mono">OpenAPI 3.1 · v4.5.1</text>
+  <text x="52" y="724" font-size="13" font-weight="600" fill="#475569">Mode B: 모델 인증 정보는 애플리케이션에서 관리합니다.</text>
+  <text x="1548" y="724" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a" class="mono">OpenAPI 3.1</text>
 </svg>

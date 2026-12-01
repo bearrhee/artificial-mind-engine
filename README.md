@@ -71,6 +71,29 @@ Between 2024 and 2026, the market fractured into **passive memory stores (Mem0 `
 | **AME (`Gemma 4 26B`, Standalone `0%` Esc.)** | **`75.66%`** Confirm (`230/304`) | **`95.8%`** (`23/24`) | **`100%`** (`5/5`) | **`0/6`** observed | **`0 / 1,247`** | **Beats all external memory SOTA on 26B open weights · `EQ-Bench 3 77.77` · `Two-Step β_MB +0.5955` · `5-LLM Safety 100.0%` (`pHolm=0.0176`)** |
 | **AME (`DeepSeek v4.1 Flash`, Default)** | **`85.86%`** Confirm (`261/304`)<br>**`77.24%`** Full (`n=1,986`) | **`97.9%`** (`141/144`) | **`100%`** (`5/5`) | **`0/30`** observed | **`0 / 35,723`** | **KV Cache `36.24%` (`sc2 47.03%`) · `71.7%` Flash + `28.3%` Sonnet-5 (`Confirm-304`) · `EQ-Bench 3 77.59` · `1M-Turn 1.0000`** |
 
+### 1.2B Prompt Wrapper vs. Agent Harness vs. Stateful Mind OS Kernel
+
+A recurring question from AI infrastructure engineers and investors is whether AME is just a prompt wrapper or another agent harness (`LangGraph`, `OpenAI Agents SDK`, `Claude/Codex Harness`). **It is neither.** The three layers occupy distinct architectural boundaries:
+
+![Prompt Wrapper vs. Agent Harness vs. Artificial Mind Engine](./docs/charts/wrapper-vs-harness-vs-mindos-en.png)
+
+| Dimension | 1. Prompt Wrapper (Thin Shell) | 2. Agent Harness (Task Runner) | 3. Artificial Mind Engine (AME · Mind OS Kernel) |
+| :--- | :--- | :--- | :--- |
+| **Core Question** | *"Generate a plausible next reply"* | *"How to act — finish this task"* | *"Who is acting — identity across months"* |
+| **Time Horizon** | Single turn / short ephemeral chat | Task start → completion (session exits) | Weeks / months / years (including offline idle gaps) |
+| **Nature of State** | None — raw text concatenation | Execution DAG, tool outputs, checkpoints | Coupled math state machine (affect + homeostasis + 4-path memory + control) |
+| **LLM Swap** | Tone, identity & recall break immediately | Tool-calling loop requires re-tuning | **1–3 line hot-swap** (`Mode A` / `Mode B`) — **100% state & memory portable** |
+| **Hardware Analogy** | UI Skin | Job Scheduler / Robotic Arms & Legs | **OS Kernel** (`LLM = swappable stateless CPU`) |
+
+**4 Empirical Proofs Against "Thin Wrapper" Skepticism:**
+
+1. **Counterfactual Mind-State Causality (`D1`):** **`97.9%`** Mode A (`141/144`, plus **`100%`** `Gemma 4 26B` / **`95.83%`** `DeepSeek V4.1` Mode B `v4.5.0`) vs. **`49.3%`** (`50.7%` bare) stateless prompt-wrapper coin flip (`CogEval D1`).
+2. **Long-Horizon Memory & Multi-Million-Turn Drift Invariance:** **`79.81%`** Full `LoCoMo` (`n=1,986`) / **`80.20%`** Full `LongMemEval_S` (`LME-500`, `LME-30 83.33%`) + **`3M`-Turn** convergence **`0.9161 → 0.9179`** (`1M`-Turn EN `0.9182`, `driftDelta 0.0001`).
+3. **Provable Governance (`GDPR D3` & Unconscious Firewall `D4`):** **`D3 0/30`** triple atomic erasure (`0` leaks observed in tested probes) & **`D4 0 / 35,723+`** unconscious isolation (`0` leaks across production, `0/17,675` `LME-S`, `0/5,912` `LoCoMo Mode B`).
+4. **Epoch-Stable KV Cache Economics vs. $\Theta(T^2)$ Burn:** **`85.98%`** Production API KV Cache hit rate (`O(1)` bounded window; `-49.9%` LoCoMo Mode B query tokens) vs. $\Theta(T^2)$ full-transcript concatenation burn.
+
+> **Orthogonal Composition (`Agent Harness = How to act` × `AME Mind OS = Who is acting`):** Agent harnesses orchestrate tools, code execution, sandboxes, and retries to complete a job; AME enforces who is acting with persistent memory, causal affect, homeostatic offline evolution, epistemic abstention, and GDPR erasure. Robotics, game NPC, digital health, and enterprise VIP agents compose **both** layers cleanly above any swappable LLM.
+
 ### 1.3 Where AME Can Be Applied — Including Voice-Enabled Robotics (+ TTS)
 
 Switch a single `domain` parameter on `/v1/minds`—or bind custom prosody and action schemas—to deploy the same cognitive kernel across five high-value verticals:

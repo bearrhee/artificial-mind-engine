@@ -51,6 +51,27 @@ flowchart LR
 > [!NOTE]
 > **IP Protection Boundary Principle**: This repository (`artificial-mind-engine`) releases only the OpenAPI 3.1 contract (`spec/openapi.yaml`), SDKs, local sandbox simulator, domain templates, and black-box verification harness under the MIT License. The 5-layer cognitive kernel's internal state-transition equations, weight matrices, calibration constants, and persistence schema implementations reside exclusively inside the sealed proprietary runtime (`ame-kernel`).
 
+### 1.1 Architectural Boundary: Prompt Wrapper vs. Agent Harness vs. Mind OS Kernel
+
+AME is neither a thin prompt wrapper nor a tool-calling agent harness (`LangGraph`, `OpenAI Agents SDK`, `Claude/Codex Harness`, `Google ADK`, `Llama Stack`). It operates as an orthogonal OS kernel layer beneath any agent harness and above any swappable LLM CPU.
+
+![Prompt Wrapper vs. Agent Harness vs. Artificial Mind Engine](./charts/wrapper-vs-harness-vs-mindos-en.png)
+
+| Dimension | 1. Prompt Wrapper (Thin Shell) | 2. Agent Harness (Task Runner) | 3. Artificial Mind Engine (AME · Mind OS Kernel) |
+| :--- | :--- | :--- | :--- |
+| **Core Question** | *"Generate a plausible next reply"* | *"How to act — finish this task"* | *"Who is acting — identity across months"* |
+| **Time Horizon** | Single turn / short ephemeral chat | Task start → completion (session exits) | Weeks / months / years (including offline idle gaps) |
+| **Nature of State** | None — raw text concatenation | Execution DAG, tool outputs, checkpoints | Coupled math state machine (affect + homeostasis + 4-path memory + control) |
+| **LLM Swap** | Tone, identity & recall break immediately | Tool-calling loop requires re-tuning | **1–3 line hot-swap** (`Mode A` / `Mode B`) — **100% state & memory portable** |
+| **Hardware Analogy** | UI Skin | Job Scheduler / Robotic Arms & Legs | **OS Kernel** (`LLM = swappable stateless CPU`) |
+
+**10-Second VC & Infra Engineer Rebuttal (4 Empirical Proofs):**
+- **`D1` Causality (`97.9%` vs. `49.3%`):** Prompt wrappers hit a `49.3%` (`50.7%` bare) counterfactual coin flip; AME reaches **`97.9%`** Mode A (`141/144`) and **`100%` `Gemma 4 26B` / `95.83%` `DeepSeek V4.1`** Mode B (`v4.5.0`).
+- **Memory & Multi-Million-Turn Stability (`LoCoMo 79.81%` / `LME-500 80.20%` + `3M-Turn 0.9161 → 0.9179`):** Bounded `O(1)` working memory eliminates Lost-in-the-Middle drift (`1M`-Turn EN `0.9182`, `driftDelta 0.0001`).
+- **Audited Governance (`GDPR D3 0/30` & `D4 0/35,723+`):** Triple atomic erasure (`0` leaks observed in tested probes) and hard unconscious-metric isolation (`0` leaks across `35,723+` calls).
+- **Unit Economics (`KV Cache 85.98%` vs. $\Theta(T^2)$):** Byte-immutable static prefix + epoch-stable window sustain **`85.98%`** Production API KV hits instead of quadratic transcript burn.
+- **Orthogonal Composition:** **`Agent Harness = How to act`** (tools, code, retries) **+** **`AME Mind OS = Who is acting`** (memory, affect, abstention, erasure) compose cleanly above any LLM.
+
 ---
 
 ## 2. 5-Layer Mind OS Kernel Structure & Invariant Contracts (Layer 0 – Layer 5)

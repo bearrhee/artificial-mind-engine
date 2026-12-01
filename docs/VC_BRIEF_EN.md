@@ -21,6 +21,23 @@
 | **Bare Frontier Oracle** | Raw GPT / Claude with full transcript | In-context recall (`87.17%` on `n=304`) | $\Theta(T^2)$ token cost explosion; `50.7%` coin-flip on counterfactual mind-state causality (`D1`); `6.98x` persona overhead & abstention drop (`96.1% → 83.1%`); incapable of `D2`/`D3`/`D4` |
 | **Artificial Mind Engine (`AME`)** | **Open Interface (MIT) + Sealed Kernel (Proprietary)** | **Full-Stack Memory + Cognitive OS Kernel** | **Hot-swaps any LLM (`DeepSeek v4.1 Flash` / `Gemma 4 26B` / `OpenAI` / `Anthropic` / `Gemini` / `vLLM`)** while enforcing `D1–D4`, `FEP Lock`, `HOT` abstention, `sc1/sc2` control, and KV-cache alignment |
 
+### 1.1 Why AME Is Neither a Thin Prompt Wrapper Nor an Agent Harness
+
+![Prompt Wrapper vs. Agent Harness vs. Artificial Mind Engine](./charts/wrapper-vs-harness-vs-mindos-en.png)
+
+| Dimension | 1. Prompt Wrapper (Thin Shell) | 2. Agent Harness (Task Runner) | 3. Artificial Mind Engine (AME · Mind OS Kernel) |
+| :--- | :--- | :--- | :--- |
+| **Core Question** | *"Generate a plausible next reply"* | *"How to act — finish this task"* | *"Who is acting — identity across months"* |
+| **Time Horizon** | Single turn / short ephemeral chat | Task start → completion (session exits) | Weeks / months / years (including offline idle gaps) |
+| **Nature of State** | None — raw text concatenation | Execution DAG, tool outputs, checkpoints | Coupled math state machine (affect + homeostasis + 4-path memory + control) |
+| **LLM Swap** | Tone, identity & recall break immediately | Tool-calling loop requires re-tuning | **1–3 line hot-swap** (`Mode A` / `Mode B`) — **100% state & memory portable** |
+| **Hardware Analogy** | UI Skin | Job Scheduler / Robotic Arms & Legs | **OS Kernel** (`LLM = swappable stateless CPU`) |
+
+**10-Second VC & Infra Engineer Rebuttal:**
+- **Not a Prompt Wrapper (`D1 97.9%` vs. `49.3%` & `KV Cache 85.98%` vs. $\Theta(T^2)$):** Wrappers fail counterfactual causality (`49.3%` coin flip) and explode tokens at $\Theta(T^2)$; AME enforces `97.9%` Mode A `D1` (`100%` Gemma Mode B) and **`85.98%` Production API KV Cache** via byte-immutable prefix alignment.
+- **Proven Scale & Compliance (`LoCoMo 79.81%` / `LME-500 80.20%` + `3M-Turn 0.9161 → 0.9179` & `GDPR D3 0/30` / `D4 0/35,723+`):** Sustains multi-million-turn stability (`driftDelta 0.0001`) alongside audited triple atomic erasure (`0/30`) and unconscious firewall isolation (`0/35,723+`).
+- **Complementary to Agent Harnesses (`How to act` × `Who is acting`):** Harnesses (`OpenAI Agents SDK`, `Claude Harness`, `LangGraph`, `Google ADK`, `Llama Stack`) execute tools and task DAGs; AME supplies the orthogonal `Who is acting` stateful kernel underneath them.
+
 ---
 
 ## 2. Verified Empirical Proof (Tier 1 Measured)

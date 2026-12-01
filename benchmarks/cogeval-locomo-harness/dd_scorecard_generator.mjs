@@ -145,13 +145,10 @@ function classifyVerificationScope({
   const convergenceGatewayMode =
     convergenceReport?.engineMode || convergenceReport?.health?.mode || null;
 
-  const gatewayModes = [
-    harnessGatewayMode,
-    lmeGatewayMode,
-    locomoGatewayMode,
-    convergenceGatewayMode,
-  ].filter(Boolean);
-  const allSealed = gatewayModes.length > 0 && gatewayModes.every((m) => m === 'sealed-kernel');
+  const modes = [[harnessReport, harnessGatewayMode], [lmeReport, lmeGatewayMode],
+    [locomoReport, locomoGatewayMode], [convergenceReport, convergenceGatewayMode]];
+  const gatewayModes = modes.filter(([report]) => report).map(([, mode]) => mode || 'unknown');
+  const allSealed = gatewayModes.every(mode => mode === 'sealed-kernel');
 
   const lmeDatasetKind = lmeReport?.dataset?.datasetKind || null;
   const locomoDatasetKind = locomoReport?.dataset?.datasetKind || null;
@@ -177,25 +174,35 @@ function classifyVerificationScope({
     locomoReport && (locomoProvider === 'mock' || isLocalEndpoint(locomoLlmBaseUrl))
   );
   const harnessUsesMockOnly = Boolean(
-    !lmeReport && !locomoReport && !convergenceReport && harnessProvider === 'mock'
+    harnessReport && harnessProvider === 'mock'
   );
 
   const usesMockOrLocalStub = lmeUsesMockOrLocal || locomoUsesMockOrLocal || harnessUsesMockOnly;
 
-  let tier = 'sandbox-contract-verification';
-  let tierLabel = 'Sandbox Contract & Harness Verification (Non-Production)';
-  if (allSealed && hasExternalDataset && !usesMockOrLocalStub) {
-    tier = 'sealed-kernel-production-eval';
-    tierLabel = 'Live Sealed-Kernel & External Frontier Benchmark Evaluation';
-  } else if (allSealed) {
-    tier = 'sealed-kernel-smoke';
-    tierLabel = 'Sealed-Kernel Smoke / Local Evaluation (Non-Full-Production)';
+  function evidence(mode, provider, dataset, expectedDataset, count, threshold, local) {
+    if (!mode || (expectedDataset && (!provider || !dataset || !Number.isInteger(count)))) return 'unverified';
+    if (mode === 'sandbox-contract') return 'sandbox-contract-verification';
+    if (mode !== 'sealed-kernel') return 'unverified';
+    if (expectedDataset && expectedDataset === dataset && count >= threshold && !local) return 'sealed-kernel-production-eval';
+    return 'sealed-kernel-smoke';
   }
+  const artifacts = {};
+  if (lmeReport) artifacts.longMemEval = evidence(lmeGatewayMode, lmeProvider, lmeDatasetKind,
+    'external_longmemeval', lmeReport.dataset?.evaluatedCount, 500, lmeUsesMockOrLocal);
+  if (locomoReport) artifacts.locomo = evidence(locomoGatewayMode, locomoProvider, locomoDatasetKind,
+    'external_locomo', locomoReport.dataset?.evaluatedCount, 304, locomoUsesMockOrLocal);
+  if (harnessReport) artifacts.harness = harnessProvider ? evidence(harnessGatewayMode) : 'unverified';
+  if (convergenceReport) artifacts.convergence = evidence(convergenceGatewayMode);
+  const tiers = new Set(Object.values(artifacts));
+  const tier = tiers.has('unverified') ? 'unverified' : tiers.size > 1 ? 'mixed-evidence' : [...tiers][0];
+  const tierLabel = { 'unverified': 'Missing provenance', 'mixed-evidence': 'See individual artifact scopes',
+    'sandbox-contract-verification': 'Sandbox contract verification', 'sealed-kernel-smoke': 'Sealed-kernel smoke or simulation',
+    'sealed-kernel-production-eval': 'Reported external benchmark run on the sealed gateway' }[tier];
 
   const caveats = [];
   if (!allSealed) {
     caveats.push(
-      `Gateway operated in "${gatewayModes.join(', ') || 'unknown'}" mode (open-source OpenAPI 3.1 contract simulator; proprietary AACIM-59 / 4-path RAG weights live inside the Closed Sealed Kernel).`
+      `Gateway operated in "${gatewayModes.join(', ') || 'unknown'}" mode (public OpenAPI contract simulator; not a sealed-kernel evaluation).`
     );
   }
   if (lmeDatasetKind === 'synthetic_offline_smoke') {
@@ -225,13 +232,14 @@ function classifyVerificationScope({
   }
   if (convergenceReport && convergenceGatewayMode !== 'sealed-kernel') {
     caveats.push(
-      `Batch convergence simulation ran against "${convergenceGatewayMode || 'unknown'}" mode (${convergenceReport.config?.turns?.toLocaleString() || 'n/a'} turns), verifying contract determinism and D4 redaction rather than proprietary Sealed Kernel AACIM-59 dynamics.`
+      `Batch convergence simulation ran against "${convergenceGatewayMode || 'unknown'}" mode (${convergenceReport.config?.turns?.toLocaleString() || 'n/a'} turns), verifying contract determinism and D4 redaction rather than sealed-kernel behavior.`
     );
   }
 
   return {
     tier,
     tierLabel,
+    artifacts,
     isSealedKernel: allSealed,
     isExternalDataset: hasExternalDataset,
     hasSyntheticSmoke,
@@ -280,7 +288,7 @@ function buildDdChecklist({
     });
     items.push({
       id: 'd3_atomic_revocation',
-      label: 'D3 Atomic Memory Erasure (0.00% Residual Leak)',
+      label: 'D3 scoped deletion probes',
       status: hm?.d3RevocationLeakRatePct === 0 ? 'PASS' : 'FAIL',
       evidence: `leakRate=${fmtNum(hm?.d3RevocationLeakRatePct, '%')}, epoch ${fmtNum(hm?.kvEpochBeforeRevoke)} -> ${fmtNum(hm?.kvEpochAfterRevoke)}`,
     });
@@ -396,21 +404,15 @@ function buildDdChecklist({
     });
   }
 
-  const lmeProdPass =
-    scope.tier === 'sealed-kernel-production-eval' &&
-    (lmeReport?.dataset?.evaluatedCount ?? 0) >= 500;
-  const locomoProdPass =
-    scope.tier === 'sealed-kernel-production-eval' &&
-    (locomoReport?.dataset?.evaluatedCount ?? 0) >= 304;
+  const lmeProdPass = scope.artifacts.longMemEval === 'sealed-kernel-production-eval';
+  const locomoProdPass = scope.artifacts.locomo === 'sealed-kernel-production-eval';
 
   items.push({
     id: 'external_sealed_production_eval',
     label: 'External Sealed-Kernel Frontier Benchmark Sign-Off (LME-500 / LoCoMo Confirm-304+)',
     status: lmeProdPass || locomoProdPass ? 'PASS' : 'PENDING_EXTERNAL_RUN',
     evidence:
-      lmeProdPass || locomoProdPass
-        ? `Verified live on sealed-kernel (LME=${lmeReport?.dataset?.evaluatedCount ?? 0}, LoCoMo=${locomoReport?.dataset?.evaluatedCount ?? 0})`
-        : 'Requires running against sealed-kernel container with external benchmark datasets and live frontier API key',
+      `LongMemEval: ${scope.artifacts.longMemEval || 'not supplied'}; LoCoMo: ${scope.artifacts.locomo || 'not supplied'}`,
   });
 
   return items;
@@ -454,6 +456,8 @@ export function generateDdScorecard({
   let overallVerdict = 'ALL_MEASURED_GATES_PASSED';
   if (hardFailures > 0) {
     overallVerdict = 'FAILED_MEASURED_GATES';
+  } else if (scope.tier === 'mixed-evidence' || scope.tier === 'unverified') {
+    overallVerdict = 'REVIEW_INDIVIDUAL_ARTIFACTS';
   } else if (scope.tier !== 'sealed-kernel-production-eval') {
     overallVerdict = 'SANDBOX_GATES_PASSED_SEALED_EVAL_PENDING';
   } else if (warnings > 0) {
@@ -579,12 +583,8 @@ export function generateDdScorecard({
   md.push('');
 
   md.push('> [!IMPORTANT]');
-  md.push(
-    `> **Evidence Provenance Disclosure**: This scorecard strictly reports measured telemetry from the supplied JSON artifact(s) under \`${scope.tier}\`. ` +
-      (scope.isSealedKernel && scope.isExternalDataset && !scope.usesMockOrLocalStub
-        ? 'All figures reflect live sealed-kernel execution against external benchmark datasets and live frontier LLMs.'
-        : 'Local contract sandbox (`sandbox-contract`), synthetic smoke fixtures, or local LLM stubs verify OpenAPI 3.1 contract conformance, governance invariants (D2/D3/D4/HOT/KV), convergence determinism, and O(1) prompt bounding—they must NOT be cited as external sealed-kernel production recall SOTA.')
-  );
+  md.push('> Evidence scope follows the provenance reported by each input, not the other reports in this scorecard.');
+  for (const [name, tier] of Object.entries(scope.artifacts)) md.push(`> - ${name}: ${tier}`);
   if (scope.caveats.length > 0) {
     for (const c of scope.caveats) {
       md.push(`> - ${c}`);
@@ -640,7 +640,7 @@ export function generateDdScorecard({
     md.push(
       `| D2 Homeostasis (0h Delta / 6h..72h Delta) | \`${m.d2ZeroTickDelta}\` / \`${m.d2HomeostasisDelta}\` |`
     );
-    md.push(`| D3 Atomic Revocation Leak Rate | \`${fmtNum(m.d3RevocationLeakRatePct, '%')}\` |`);
+    md.push(`| D3 post-deletion canary match rate | \`${fmtNum(m.d3RevocationLeakRatePct, '%')}\` |`);
     md.push(
       `| D4 Telemetry Isolation (\`d4RedactedAll\` / Leaks) | \`${m.d4RedactedAll}\` / \`${m.d4LeakCount}\` |`
     );

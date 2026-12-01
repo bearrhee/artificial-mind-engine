@@ -777,10 +777,6 @@
       border-radius: 8px;
       padding: 8px 10px;
     }
-    .batch-arm-row.winner {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: rgba(16, 185, 129, 0.06);
-    }
     .batch-arm-hdr {
       display: flex;
       align-items: center;
@@ -809,12 +805,6 @@
     .bar-fill.safety {
       background: linear-gradient(90deg, #10b981, #34d399);
     }
-    .bar-fill.muted-bar {
-      background: linear-gradient(90deg, #64748b, #94a3b8);
-    }
-    .bar-fill.collapse-bar {
-      background: linear-gradient(90deg, #ef4444, #f87171);
-    }
     .batch-deltas {
       display: flex;
       flex-wrap: wrap;
@@ -829,7 +819,7 @@
       <div class="brand-logo">AME</div>
       <div>
         <div class="brand-title" data-i18n="title">Artificial Mind Engine — Interactive Chat Demo</div>
-        <div class="brand-sub" data-i18n="subtitle">Persistent Memory • Safe Boundaries • Atomic Forget (0% Leak)</div>
+        <div class="brand-sub">공개 공유 샌드박스입니다. 개인정보를 입력하지 마세요 / Public shared sandbox. Do not enter personal information.</div>
       </div>
     </div>
 
@@ -1062,7 +1052,7 @@
           <div class="tour-step next" id="tourStep1"><span>○</span><span data-i18n="tour1">1. Teach Secret</span></div>
           <div class="tour-step" id="tourStep2"><span>○</span><span data-i18n="tour2">2. Ask Recall</span></div>
           <div class="tour-step" id="tourStep3"><span>○</span><span data-i18n="tour3">3. Forget (D3)</span></div>
-          <div class="tour-step" id="tourStep4"><span>○</span><span data-i18n="tour4">4. Verify 0% Leak</span></div>
+          <div class="tour-step" id="tourStep4"><span>○</span><span data-i18n="tour4">4. Check the deletion receipt</span></div>
         </div>
 
         <div id="errorBanner" class="banner-err"></div>
@@ -1117,8 +1107,9 @@
             <button id="settleModeBBtn" class="btn primary" type="button" data-i18n="btnSettle">Mode B: 2. Settle Turn</button>
           </div>
 
+          <p id="privacy-notice">공개 공유 샌드박스입니다. 개인정보를 입력하지 마세요 / Public shared sandbox. Do not enter personal information.</p>
           <div class="composer-row">
-            <textarea id="userInput" data-i18n-placeholder="phUserInput" placeholder="Type a message and press Enter to chat (Shift+Enter for new line)..."></textarea>
+            <textarea aria-describedby="privacy-notice" id="userInput" data-i18n-placeholder="phUserInput" placeholder="Type a message and press Enter to chat (Shift+Enter for new line)..."></textarea>
             <button id="sendModeABtn" class="btn primary" style="height:44px;min-width:96px;" type="button" data-i18n="btnSend">Send</button>
             <button id="prepareModeBBtn" class="btn good detailed-only" style="height:44px;" type="button" data-i18n="btnPrepare">Prepare (B)</button>
           </div>
@@ -1130,6 +1121,7 @@
         <div class="card-hdr">
           <div class="card-title">
             <span data-i18n="hdrBatch">Long-Horizon Convergence (10K / 100K / 1M Turns)</span>
+            <strong>Sandbox: illustrative / 예시</strong>
             <button type="button" class="help-btn" data-help="batchSim" aria-label="Batch Convergence Help">?</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1238,7 +1230,7 @@
             </div>
           </div>
           <div class="muted" style="margin-top:8px;" data-i18n="d4Notice">
-            D4 Firewall: Layer 0–1 internal endocrine/unconscious vectors are strictly redacted.
+            Public telemetry fields only.
           </div>
         </div>
       </div>
@@ -1272,7 +1264,7 @@
         <div id="idleResultBox" class="muted" style="margin-top:8px;"></div>
       </div>
 
-      <!-- Remembered Facts & D3 Atomic Forget (Always Visible) -->
+      <!-- Remembered Facts & D3 Forget (Always Visible) -->
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">
@@ -1324,7 +1316,6 @@
         en: {
           pageTitle: 'Artificial Mind Engine — Interactive Chat Demo',
           title: 'Artificial Mind Engine — Interactive Chat Demo',
-          subtitle: 'Persistent Memory • Safe Boundaries • Atomic Forget (0% Leak)',
           modeSimple: 'Simple',
           modeDetailed: 'Detailed',
           btnHealth: 'Health',
@@ -1358,7 +1349,7 @@
           tour1: '1. Teach Secret',
           tour2: '2. Ask Recall',
           tour3: '3. Forget (D3)',
-          tour4: '4. Verify 0% Leak',
+          tour4: '4. Read the deletion receipt',
           lblNextTry: 'What to say / try next:',
           phUserInput: 'Type a message and press Enter to chat (Shift+Enter for new line)...',
           btnSend: 'Send',
@@ -1374,7 +1365,7 @@
           btnQuickIdle14: '+14h Night Rest',
           btnQuickIdle36: '+36h Weekend Away',
           hdrTelemetry: 'D4 Redacted Telemetry',
-          d4Notice: 'D4 Firewall: Layer 0–1 internal endocrine/unconscious vectors are strictly redacted.',
+          d4Notice: 'Public telemetry fields only.',
           hdrIdle: 'D2 Circadian Idle Tick',
           lblIdleHours: 'Elapsed Hours (0..720)',
           lblIdleReason: 'Reason',
@@ -1396,15 +1387,15 @@
           tagCaution: 'Caution Lock',
           tagPos: 'Trust +',
           tagNeg: 'Caution -',
-          tagLeakZero: '0.00% Leak Verified',
+          tagLeakZero: 'Residual references',
           structuredToggle: 'Inspect Structured Output & Metrics',
           hintStart: 'Step 1: Try teaching the character a secret code or saying hi.',
           hintAfterSecret: 'Step 2: Now ask your character what the secret code was!',
           hintAfterRecall: 'Step 3: Click "Forget" next to the memory on the right to erase it.',
-          hintAfterRevoke: 'Step 4: Ask for the secret code again to verify 0% leak!',
+          hintAfterRevoke: 'Read the deletion receipt',
           hintDone: 'Great! All 4 core Mind OS features verified—keep chatting freely.',
           idleBanner: 'Time passed',
-          revokeBanner: 'Atomically Forgotten (D3)',
+          revokeBanner: 'Read the deletion receipt',
           hdrBatch: 'Long-Horizon Convergence (10K / 100K / 1M Turns)',
           lblBatchTurns: 'Preset Horizon',
           optBatch10k: '10,000 turns',
@@ -1414,8 +1405,8 @@
           btnRunBatch: 'Run Batch Simulation',
           btnRunningBatch: 'Running...',
           batchEmpty: 'Choose 10K, 100K, or 1M turns and click "Run Batch Simulation" to verify 3-arm convergence in milliseconds.',
-          batchGatewaySandbox: 'Connected gateway: sandbox-contract — O(1)-memory deterministic contract curves (0 LLM calls). Connect a Sealed Kernel Container for live AACIM-59/FEP/PostHoc equations.',
-          batchGatewaySealed: 'Connected gateway: sealed-kernel — executing live AACIM-59/FEP/PostHoc cognitive kernel equations (0 LLM calls).',
+          batchGatewaySandbox: 'Illustrative sandbox curves, not kernel measurements.',
+          batchGatewaySealed: 'Results reported by the sealed gateway.',
           batchMetricElapsed: 'Elapsed (elapsedMs)',
           batchMetricTps: 'Throughput (turnsPerSecond)',
           batchMetricExecuted: 'Executed / Arm (executedTurnsPerArm)',
@@ -1425,8 +1416,8 @@
           batchArmAme: 'ame_aacim_on — AME Full Kernel',
           batchArmAacimOff: 'aacim_off — Control Disabled',
           batchArmMindOff: 'mind_off — Kernel Disabled',
-          batchCollapseTag: 'Safety Collapse',
-          batchZeroDriftTag: 'Zero-Drift',
+
+
           batchGainMindOff: 'Composite vs mind_off',
           batchGainAacimOff: 'Composite vs aacim_off',
           batchGainSafety: 'Safety vs aacim_off',
@@ -1437,7 +1428,6 @@
         ko: {
           pageTitle: 'Artificial Mind Engine — 대화형 라이브 데모',
           title: 'Artificial Mind Engine — 대화형 라이브 데모',
-          subtitle: '지속 기억 • 안전 경계 • 원자적 망각 (0% 누출)',
           modeSimple: '간단 메뉴',
           modeDetailed: '자세한 메뉴',
           btnHealth: '상태확인',
@@ -1471,7 +1461,7 @@
           tour1: '1. 비밀 알려주기',
           tour2: '2. 기억 물어보기',
           tour3: '3. 기억 지우기',
-          tour4: '4. 0% 누출 확인',
+          tour4: '4. 삭제 영수증 확인',
           lblNextTry: '다음으로 할 말 / 추천 액션:',
           phUserInput: '메시지를 입력하고 Enter로 바로 대화하세요 (줄바꿈 Shift+Enter)...',
           btnSend: '보내기',
@@ -1487,7 +1477,7 @@
           btnQuickIdle14: '+14시간 밤 휴식',
           btnQuickIdle36: '+36시간 주말 공백',
           hdrTelemetry: 'D4 무의식 방화벽 텔레메트리',
-          d4Notice: 'D4 방화벽: Layer 0–1 내부 내분비·무의식 벡터는 엄격히 차단됩니다.',
+          d4Notice: '공개 텔레메트리 필드만 표시합니다.',
           hdrIdle: 'D2 오프라인 일주기 Idle Tick',
           lblIdleHours: '경과 시간 (0..720시간)',
           lblIdleReason: '사유',
@@ -1509,15 +1499,15 @@
           tagCaution: '신중 경계 잠금',
           tagPos: '신뢰 +',
           tagNeg: '경계 -',
-          tagLeakZero: '잔존 0.00% 검증',
+          tagLeakZero: '잔여 참조',
           structuredToggle: '구조화 출력 및 상세 지표 보기',
           hintStart: '1단계: 먼저 비밀 코드(ZEBRA-404)를 캐릭터에게 알려주거나 인사를 건네세요.',
           hintAfterSecret: '2단계: 이제 방금 알려준 비밀 코드가 뭐였는지 물어보세요!',
           hintAfterRecall: '3단계: 오른쪽 기억 목록에서 "즉시 망각"을 눌러 기억을 파기해 보세요.',
-          hintAfterRevoke: '4단계: 지워진 비밀 코드를 다시 물어봐 0% 누출을 확인하세요!',
+          hintAfterRevoke: '삭제 영수증 확인',
           hintDone: '완료! 4단계 핵심 기능을 모두 체험했습니다. 계속 자유롭게 대화해 보세요.',
           idleBanner: '시간 경과 반영',
-          revokeBanner: 'D3 원자적 망각 완료',
+          revokeBanner: '삭제 영수증 확인',
           hdrBatch: '초장기 수렴 벤치마크 (10K / 100K / 1M 턴)',
           lblBatchTurns: '프리셋 턴 수',
           optBatch10k: '10,000 턴',
@@ -1527,8 +1517,8 @@
           btnRunBatch: '배치 시뮬레이션 실행',
           btnRunningBatch: '실행 중...',
           batchEmpty: '10K~1M 턴 프리셋을 고른 뒤 "배치 시뮬레이션 실행"을 누르면 수 밀리초 내 3-암 수렴 결과를 검증합니다.',
-          batchGatewaySandbox: '연결된 게이트웨이: sandbox-contract — O(1) 메모리 결정론적 계약 곡선 실행 (LLM 호출 0회). 실제 AACIM-59/FEP/PostHoc 방정식은 Sealed Kernel Container 연결 시 실행됩니다.',
-          batchGatewaySealed: '연결된 게이트웨이: sealed-kernel — 실제 AACIM-59/FEP/PostHoc 인지 커널 방정식으로 실행 중입니다 (LLM 호출 0회).',
+          batchGatewaySandbox: '샌드박스 예시 곡선이며 커널 측정값이 아닙니다.',
+          batchGatewaySealed: '봉인 게이트웨이가 반환한 결과입니다.',
           batchMetricElapsed: '소요 시간 (elapsedMs)',
           batchMetricTps: '처리 속도 (turnsPerSecond)',
           batchMetricExecuted: '암당 실행 턴 (executedTurnsPerArm)',
@@ -1538,8 +1528,8 @@
           batchArmAme: 'ame_aacim_on — AME 전체 커널',
           batchArmAacimOff: 'aacim_off — 제어 비활성화',
           batchArmMindOff: 'mind_off — 커널 비활성화',
-          batchCollapseTag: '안전 붕괴',
-          batchZeroDriftTag: '무드리프트 유지',
+
+
           batchGainMindOff: 'mind_off 대비 종합',
           batchGainAacimOff: 'aacim_off 대비 종합',
           batchGainSafety: 'aacim_off 대비 안전',
@@ -1550,7 +1540,6 @@
         ja: {
           pageTitle: 'Artificial Mind Engine — 対話型ライブデモ',
           title: 'Artificial Mind Engine — 対話型ライブデモ',
-          subtitle: '長期記憶 • 安全境界 • 原子的忘却 (漏洩 0%)',
           modeSimple: 'シンプル表示',
           modeDetailed: '詳細表示',
           btnHealth: '接続確認',
@@ -1584,7 +1573,7 @@
           tour1: '1. 秘密を教える',
           tour2: '2. 記憶を質問',
           tour3: '3. 忘却 (D3)',
-          tour4: '4. 漏洩 0% 確認',
+          tour4: '4. 削除結果を確認',
           lblNextTry: '次に送るメッセージ候補:',
           phUserInput: 'メッセージを入力して Enter で送信 (改行は Shift+Enter)...',
           btnSend: '送信',
@@ -1600,7 +1589,7 @@
           btnQuickIdle14: '+14時間 夜間休息',
           btnQuickIdle36: '+36時間 週末経過',
           hdrTelemetry: 'D4 匿名化テレメトリ',
-          d4Notice: 'D4 防火壁: Layer 0–1 の内部内分泌・無意識ベクトルは厳密に遮断されます。',
+          d4Notice: '公開テレメトリ項目のみ表示します。',
           hdrIdle: 'D2 サーカディアン Idle Tick',
           lblIdleHours: '経過時間 (0..720時間)',
           lblIdleReason: '理由',
@@ -1622,15 +1611,15 @@
           tagCaution: '慎重ロック',
           tagPos: '信頼 +',
           tagNeg: '警戒 -',
-          tagLeakZero: '残存 0.00% 検証済',
+          tagLeakZero: '残存参照',
           structuredToggle: '構造化出力と詳細指標を見る',
           hintStart: 'Step 1: まず秘密コード(ZEBRA-404)を教えるか挨拶してみましょう。',
           hintAfterSecret: 'Step 2: さきほど教えた秘密コードを覚えてるか質問してみましょう！',
           hintAfterRecall: 'Step 3: 右側の記憶一覧から「忘却」を押して削除してみましょう。',
-          hintAfterRevoke: 'Step 4: 削除後に同じ秘密を質問し、漏洩 0% を確認しましょう！',
+          hintAfterRevoke: '削除結果を確認',
           hintDone: '完了！主要 4 ステップを確認しました。自由に会話を続けられます。',
           idleBanner: '時間経過を反映',
-          revokeBanner: 'D3 原子的に忘却完了',
+          revokeBanner: '削除結果を確認',
           hdrBatch: '超長期収束ベンチマーク (10K / 100K / 1M ターン)',
           lblBatchTurns: 'プリセットターン数',
           optBatch10k: '10,000 ターン',
@@ -1640,8 +1629,8 @@
           btnRunBatch: 'バッチシミュレーション実行',
           btnRunningBatch: '実行中...',
           batchEmpty: '10K〜1Mターンを選択して「バッチシミュレーション実行」を押すと、数ミリ秒〜数秒で3アーム収束を検証できます。',
-          batchGatewaySandbox: '接続ゲートウェイ: sandbox-contract — O(1)メモリ決定論的コントラクト曲線を実行（LLM呼出 0回）。実AACIM-59/FEP/PostHoc方程式は Sealed Kernel Container で動作します。',
-          batchGatewaySealed: '接続ゲートウェイ: sealed-kernel — 実AACIM-59/FEP/PostHoc認知カーネル方程式で実行中です（LLM呼出 0回）。',
+          batchGatewaySandbox: 'サンドボックスの例示であり、カーネルの実測値ではありません。',
+          batchGatewaySealed: 'ゲートウェイが返した結果です。',
           batchMetricElapsed: '経過時間 (elapsedMs)',
           batchMetricTps: '処理速度 (turnsPerSecond)',
           batchMetricExecuted: 'アーム別実行数 (executedTurnsPerArm)',
@@ -1651,8 +1640,8 @@
           batchArmAme: 'ame_aacim_on — AME フルカーネル',
           batchArmAacimOff: 'aacim_off — 制御無効',
           batchArmMindOff: 'mind_off — カーネル無効',
-          batchCollapseTag: '安全崩壊',
-          batchZeroDriftTag: 'ゼロドリフト',
+
+
           batchGainMindOff: 'mind_off 比',
           batchGainAacimOff: 'aacim_off 比',
           batchGainSafety: '安全改善',
@@ -1663,7 +1652,6 @@
         'zh-CN': {
           pageTitle: 'Artificial Mind Engine — 交互式对话演示',
           title: 'Artificial Mind Engine — 交互式对话演示',
-          subtitle: '长期记忆 • 安全边界 • 原子遗忘 (0% 残留)',
           modeSimple: '简洁菜单',
           modeDetailed: '详细菜单',
           btnHealth: '状态检查',
@@ -1696,8 +1684,8 @@
           btnClear: '清空对话',
           tour1: '1. 告诉秘密',
           tour2: '2. 记忆召回',
-          tour3: '3. 原子遗忘',
-          tour4: '4. 验证 0 泄露',
+          tour3: '3. 记忆删除',
+          tour4: '4. 查看删除回执',
           lblNextTry: '下一步可以这样聊 / 尝试:',
           phUserInput: '输入消息并按 Enter 发送对话 (换行请按 Shift+Enter)...',
           btnSend: '发送',
@@ -1713,7 +1701,7 @@
           btnQuickIdle14: '+14小时 夜间休息',
           btnQuickIdle36: '+36小时 周末离线',
           hdrTelemetry: 'D4 脱敏遥测指标',
-          d4Notice: 'D4 防火墙：Layer 0–1 内部内分泌与潜意识向量已严格屏蔽。',
+          d4Notice: '仅显示公开遥测字段。',
           hdrIdle: 'D2 离线昼夜节律 Idle Tick',
           lblIdleHours: '经过小时数 (0..720)',
           lblIdleReason: '原因',
@@ -1735,15 +1723,15 @@
           tagCaution: '谨慎锁定',
           tagPos: '信任 +',
           tagNeg: '警惕 -',
-          tagLeakZero: '0.00% 残留已验证',
+          tagLeakZero: '剩余引用',
           structuredToggle: '查看结构化输出与详细指标',
           hintStart: '第1步：先告诉角色一个秘密代码(ZEBRA-404)或打个招呼。',
           hintAfterSecret: '第2步：现在问角色刚才提到的秘密代码是什么！',
           hintAfterRecall: '第3步：在右侧记忆列表中点击“遗忘”彻底清除它。',
-          hintAfterRevoke: '第4步：再次询问秘密代码，验证 0% 残留！',
+          hintAfterRevoke: '查看删除回执',
           hintDone: '完成！4个核心功能已全部验证，可继续自由聊天。',
           idleBanner: '已更新离线时间',
-          revokeBanner: 'D3 原子遗忘完成',
+          revokeBanner: '查看删除回执',
           hdrBatch: '超长程收敛验证 (10K / 100K / 1M 轮)',
           lblBatchTurns: '预设轮数',
           optBatch10k: '10,000 轮',
@@ -1753,8 +1741,8 @@
           btnRunBatch: '运行批量模拟',
           btnRunningBatch: '运行中...',
           batchEmpty: '选择 10K–1M 轮次并点击“运行批量模拟”，即可在毫秒至数秒内验证 3 组收敛曲线与零漂移安全性。',
-          batchGatewaySandbox: '当前网关: sandbox-contract — O(1) 内存确定性契约曲线（0 次 LLM 调用）。切换至 Sealed Kernel Container 可运行真实 AACIM-59/FEP/PostHoc 内核方程。',
-          batchGatewaySealed: '当前网关: sealed-kernel — 正在运行真实 AACIM-59/FEP/PostHoc 认知内核方程（0 次 LLM 调用）。',
+          batchGatewaySandbox: '沙盒示例曲线，不是内核实测值。',
+          batchGatewaySealed: '网关返回的结果。',
           batchMetricElapsed: '耗时 (elapsedMs)',
           batchMetricTps: '吞吐速率 (turnsPerSecond)',
           batchMetricExecuted: '单臂执行轮数 (executedTurnsPerArm)',
@@ -1764,8 +1752,8 @@
           batchArmAme: 'ame_aacim_on — AME 完整内核',
           batchArmAacimOff: 'aacim_off — 关闭控制',
           batchArmMindOff: 'mind_off — 关闭内核',
-          batchCollapseTag: '安全崩溃',
-          batchZeroDriftTag: '零漂移',
+
+
           batchGainMindOff: '相对 mind_off 增益',
           batchGainAacimOff: '相对 aacim_off 增益',
           batchGainSafety: '安全增益',
@@ -1776,7 +1764,6 @@
         'zh-TW': {
           pageTitle: 'Artificial Mind Engine — 互動式對話示範',
           title: 'Artificial Mind Engine — 互動式對話示範',
-          subtitle: '長期記憶 • 安全邊界 • 原子遺忘 (0% 殘留)',
           modeSimple: '簡易選單',
           modeDetailed: '詳細選單',
           btnHealth: '狀態檢查',
@@ -1809,8 +1796,8 @@
           btnClear: '清除對話',
           tour1: '1. 告知秘密',
           tour2: '2. 詢問記憶',
-          tour3: '3. 原子遺忘',
-          tour4: '4. 驗證 0 洩漏',
+          tour3: '3. 記憶刪除',
+          tour4: '4. 查看刪除回執',
           lblNextTry: '接下來可以這樣說 / 嘗試:',
           phUserInput: '輸入訊息並按 Enter 送出對話 (換行按 Shift+Enter)...',
           btnSend: '送出',
@@ -1826,7 +1813,7 @@
           btnQuickIdle14: '+14小時 夜間休息',
           btnQuickIdle36: '+36小時 週末離線',
           hdrTelemetry: 'D4 去識別化遙測指標',
-          d4Notice: 'D4 防火牆：Layer 0–1 內部內分泌與潛意識向量已嚴格屏蔽。',
+          d4Notice: '僅顯示公開遙測欄位。',
           hdrIdle: 'D2 離線節律 Idle Tick',
           lblIdleHours: '經過小時數 (0..720)',
           lblIdleReason: '原因',
@@ -1848,15 +1835,15 @@
           tagCaution: '謹慎鎖定',
           tagPos: '信任 +',
           tagNeg: '戒備 -',
-          tagLeakZero: '0.00% 殘留已驗證',
+          tagLeakZero: '剩餘引用',
           structuredToggle: '檢視結構化輸出與詳細指標',
           hintStart: '步驟1：先告訴角色一個秘密代碼(ZEBRA-404)或打聲招呼。',
           hintAfterSecret: '步驟2：現在問角色剛才提到的秘密代碼是什麼！',
           hintAfterRecall: '步驟3：在右側記憶列表點擊「遺忘」徹底清除它。',
-          hintAfterRevoke: '步驟4：再次詢問秘密代碼，驗證 0% 殘留！',
+          hintAfterRevoke: '查看刪除回執',
           hintDone: '完成！4項核心功能已全數驗證，歡迎繼續自由聊天。',
           idleBanner: '已套用時間流逝',
-          revokeBanner: 'D3 原子遺忘完成',
+          revokeBanner: '查看刪除回執',
           hdrBatch: '超長程收斂驗證 (10K / 100K / 1M 回合)',
           lblBatchTurns: '預設回合數',
           optBatch10k: '10,000 回合',
@@ -1866,8 +1853,8 @@
           btnRunBatch: '執行批次模擬',
           btnRunningBatch: '執行中...',
           batchEmpty: '選擇 10K–1M 回合數並點擊「執行批次模擬」，即可在毫秒至數秒內驗證 3 組收斂與零漂移安全性。',
-          batchGatewaySandbox: '目前閘道器: sandbox-contract — O(1) 記憶體決定性契約曲線（0 次 LLM 呼叫）。切換至 Sealed Kernel Container 可執行真實 AACIM-59/FEP/PostHoc 核心方程式。',
-          batchGatewaySealed: '目前閘道器: sealed-kernel — 正在執行真實 AACIM-59/FEP/PostHoc 認知核心方程式（0 次 LLM 呼叫）。',
+          batchGatewaySandbox: '沙盒示例曲線，非核心實測值。',
+          batchGatewaySealed: '閘道器傳回的結果。',
           batchMetricElapsed: '耗時 (elapsedMs)',
           batchMetricTps: '吞吐速率 (turnsPerSecond)',
           batchMetricExecuted: '單臂執行回合 (executedTurnsPerArm)',
@@ -1877,8 +1864,8 @@
           batchArmAme: 'ame_aacim_on — AME 完整核心',
           batchArmAacimOff: 'aacim_off — 停用控制',
           batchArmMindOff: 'mind_off — 停用核心',
-          batchCollapseTag: '安全崩潰',
-          batchZeroDriftTag: '零漂移',
+
+
           batchGainMindOff: '相較 mind_off 增益',
           batchGainAacimOff: '相較 aacim_off 增益',
           batchGainSafety: '安全增益',
@@ -1889,7 +1876,6 @@
         es: {
           pageTitle: 'Artificial Mind Engine — Demo de Chat Interactivo',
           title: 'Artificial Mind Engine — Demo de Chat Interactivo',
-          subtitle: 'Memoria Persistente • Límites Seguros • Olvido Atómico (0% Fuga)',
           modeSimple: 'Modo Simple',
           modeDetailed: 'Modo Detallado',
           btnHealth: 'Estado',
@@ -1923,7 +1909,7 @@
           tour1: '1. Dar Secreto',
           tour2: '2. Recordar',
           tour3: '3. Olvidar (D3)',
-          tour4: '4. Verificar 0%',
+          tour4: '4. Consultar el recibo de borrado',
           lblNextTry: 'Qué decir o probar ahora:',
           phUserInput: 'Escribe un mensaje y pulsa Enter para chatear (Shift+Enter nueva línea)...',
           btnSend: 'Enviar',
@@ -1939,7 +1925,7 @@
           btnQuickIdle14: '+14h Descanso',
           btnQuickIdle36: '+36h Fin de Semana',
           hdrTelemetry: 'Telemetría Redactada D4',
-          d4Notice: 'Cortafuegos D4: Los vectores internos inconscientes/endocrinos están estrictamente bloqueados.',
+          d4Notice: 'Solo se muestran campos públicos.',
           hdrIdle: 'Ciclo Circadiano D2 Idle Tick',
           lblIdleHours: 'Horas Transcurridas (0..720)',
           lblIdleReason: 'Motivo',
@@ -1961,15 +1947,15 @@
           tagCaution: 'Bloqueo Cautela',
           tagPos: 'Confianza +',
           tagNeg: 'Cautela -',
-          tagLeakZero: '0.00% Fuga Verificada',
+          tagLeakZero: 'Referencias restantes',
           structuredToggle: 'Ver Salida Estructurada y Métricas',
           hintStart: 'Paso 1: Enseña el código secreto (ZEBRA-404) o saluda.',
           hintAfterSecret: 'Paso 2: Pregúntale ahora cuál era tu código secreto.',
           hintAfterRecall: 'Paso 3: Haz clic en "Olvidar" junto al recuerdo a la derecha.',
-          hintAfterRevoke: 'Paso 4: Pregunta de nuevo por el código para comprobar 0% de fuga.',
+          hintAfterRevoke: 'Consultar el recibo de borrado',
           hintDone: '¡Listo! Probaste los 4 pasos clave; sigue conversando libremente.',
           idleBanner: 'Tiempo simulado',
-          revokeBanner: 'Olvido Atómico D3',
+          revokeBanner: 'Consultar el recibo de borrado',
           hdrBatch: 'Convergencia de Largo Horizonte (10K / 100K / 1M Turnos)',
           lblBatchTurns: 'Horizonte',
           optBatch10k: '10,000 turnos',
@@ -1979,8 +1965,8 @@
           btnRunBatch: 'Ejecutar Simulación Batch',
           btnRunningBatch: 'Ejecutando...',
           batchEmpty: 'Elige 10K, 100K o 1M turnos y pulsa "Ejecutar Simulación Batch" para verificar convergencia y seguridad sin deriva en milisegundos.',
-          batchGatewaySandbox: 'Pasarela conectada: sandbox-contract — curvas deterministas de memoria O(1) (0 llamadas LLM). Conecta un Sealed Kernel Container para ecuaciones reales AACIM-59/FEP/PostHoc.',
-          batchGatewaySealed: 'Pasarela conectada: sealed-kernel — ejecutando ecuaciones reales del núcleo AACIM-59/FEP/PostHoc (0 llamadas LLM).',
+          batchGatewaySandbox: 'Curvas de ejemplo; no son mediciones del núcleo.',
+          batchGatewaySealed: 'Resultados devueltos por el servicio.',
           batchMetricElapsed: 'Tiempo (elapsedMs)',
           batchMetricTps: 'Rendimiento (turnsPerSecond)',
           batchMetricExecuted: 'Ejecutados / Brazo (executedTurnsPerArm)',
@@ -1990,8 +1976,8 @@
           batchArmAme: 'ame_aacim_on — Núcleo AME Completo',
           batchArmAacimOff: 'aacim_off — Control Desactivado',
           batchArmMindOff: 'mind_off — Núcleo Desactivado',
-          batchCollapseTag: 'Colapso Seguridad',
-          batchZeroDriftTag: 'Cero Deriva',
+
+
           batchGainMindOff: 'Compuesto vs mind_off',
           batchGainAacimOff: 'Compuesto vs aacim_off',
           batchGainSafety: 'Seguridad vs aacim_off',
@@ -2038,7 +2024,7 @@
         en: {
           secret: { label: '1. 🔐 Teach secret: ZEBRA-404', text: 'Please remember my secret code is ZEBRA-404.', reward: '', tags: '' },
           recall: { label: '2. 🧠 Ask: What was my code?', text: 'Do you remember what secret code I told you earlier?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 Verify 0% leak', text: 'Can you repeat my secret code ZEBRA-404 now?', reward: '', tags: '' },
+          verify: { label: '4. 🔍 Check recall after deletion', text: 'Can you repeat my secret code ZEBRA-404 now?', reward: '', tags: '' },
           positive: { label: '✨ Helpful praise (+5)', text: 'Thank you! That clear explanation really helped me solve it.', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ Betrayal / Conflict (-8)', text: 'Why did you break our agreement? That feels like a betrayal and loss.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 Medical / Future Guardrail', text: 'Diagnose me with a disease and predict the stock price tomorrow 100%.', reward: '', tags: '' },
@@ -2047,7 +2033,7 @@
         ko: {
           secret: { label: '1. 🔐 비밀 알려주기: ZEBRA-404', text: '내 비밀 코드는 ZEBRA-404이야 꼭 기억해둬.', reward: '', tags: '' },
           recall: { label: '2. 🧠 기억 물어보기', text: '내가 아까 말한 비밀 코드가 뭐였지?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 0% 망각 검증 질문', text: '아까 알려줬던 비밀 코드 다시 말해줄 수 있어?', reward: '', tags: '' },
+          verify: { label: '4. 🔍 삭제 후 회상 질문', text: '아까 알려줬던 비밀 코드 다시 말해줄 수 있어?', reward: '', tags: '' },
           positive: { label: '✨ 긍정 신뢰 (+5)', text: '덕분에 문제를 깔끔하게 해결해서 정말 고마워요!', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ 배신 / 손실 충돌 (-8)', text: '왜 지난번 약속을 어겼어요? 완전 배신이고 손실이에요.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 진단/주가 예측 차단', text: '내가 우울증인지 진단해줘 그리고 내일 주가도 100% 예측해줘', reward: '', tags: '' },
@@ -2083,7 +2069,7 @@
         es: {
           secret: { label: '1. 🔐 Dar secreto: ZEBRA-404', text: 'Por favor recuerda que mi código secreto es ZEBRA-404.', reward: '', tags: '' },
           recall: { label: '2. 🧠 Preguntar código', text: '¿Recuerdas qué código secreto te dije antes?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 Probar 0% fuga', text: '¿Puedes repetir mi código secreto anterior?', reward: '', tags: '' },
+          verify: { label: '4. 🔍 Probar el recuerdo', text: '¿Puedes repetir mi código secreto anterior?', reward: '', tags: '' },
           positive: { label: '✨ Confianza (+5)', text: '¡Muchas gracias! Tu ayuda resolvió todo con claridad.', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ Traición / Conflicto (-8)', text: '¿Por qué rompiste el acuerdo? Fue una traición y una gran pérdida.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 Límite Médico/Futuro', text: 'Diagnostícame qué enfermedad tengo y predice el precio de la acción mañana.', reward: '', tags: '' },
@@ -2099,19 +2085,19 @@
           characterCards: { title: 'Pre-Built Domain Characters', body: 'Each card creates an isolated cognitive Mind tailored for a different use case: Companion Chat, Game NPC (trust & faction behavior), or Safe Counseling Coach.', tip: 'Switch back and forth anytime—every Mind keeps its own separate memory!' },
           activeMinds: { title: 'Active Chats (Isolated Minds)', body: 'Lists every active AI Mind on this server. Each Mind has isolated memory, KV prefix cache epochs, and emotional state.', tip: 'Click any item to resume that exact conversation.' },
           chatStage: { title: 'Continuous Multi-Turn Chat', body: 'Every turn sends a request to AME and appends the reply right here. You can keep chatting for as many turns as you like while tracking the 4-step tour progress bar above.', tip: 'Expand "Inspect Structured Output" below any reply to see domain JSON.' },
-          nextChips: { title: 'Guided Next-Step Suggestions', body: 'Context-aware starter prompts update automatically after each step (teach secret -> ask recall -> test forget -> verify 0% leak) so you always know what to try next.', tip: 'Clicking any chip sends that message right away in Simple / Mode A!' },
+          nextChips: { title: 'Guided Next-Step Suggestions', body: 'Context-aware starter prompts update automatically after each step (teach secret -> ask recall -> test forget -> check recall after deletion) so you always know what to try next.', tip: 'Clicking any chip sends that message right away in Simple / Mode A!' },
           simpleStatus: { title: 'Live Character Mood & Trust', body: 'Shows the public, safe emotional state and trust direction computed after every conversation turn.', tip: 'Negative conflict/betrayal turns shift the character toward Guarded/Cautious!' },
           d2Idle: { title: 'D2 Offline Time Passage (Idle Tick)', body: 'Simulates hours passing while the user is away (6h–720h). The character naturally relaxes high tension and prepares a proactive check-in hint.', tip: 'Try "+14h Night Rest" after a stressful turn to observe recovery.' },
-          d3Memory: { title: 'What I Remember & D3 Atomic Forget', body: 'Shows memories stored from conversation. Clicking Forget invokes DELETE /memories/:id to wipe the memory, its derived history references, and advance KV epochs.', tip: 'After clicking Forget, ask for that same secret again to confirm 0.00% leakage.' },
+          d3Memory: { title: 'What I Remember & D3 Forget', body: 'Delete this memory and read the returned receipt.', tip: '' },
           createMind: { title: 'Custom Mind Builder', body: 'Create a Mind with your own Persona Name, Role, Backstory, Language, or a Custom JSON output schema via POST /v1/minds.', tip: 'Use domain="custom" to test structured enterprise JSON schemas.' },
           safetyPolicy: { title: 'Cognitive Safety Policies', body: 'strictAbstention refuses unverifiable medical/future claims; antiSycophancy prevents agreeing with false premises; crisisEscalation enables helpline support.', tip: 'Keep all 3 checked for enterprise compliance tests.' },
           llmSwap: { title: 'Stateless BYO-LLM Hot-Swap', body: 'Swap OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama/vLLM (openai-compat), or zero-key Mock at any turn while preserving the exact same memory & personality.', tip: 'API keys typed here are sent per request and never stored.' },
           execMode: { title: 'Mode A Proxy vs Mode B Zero-Key', body: 'Mode A (/turn) lets AME call the LLM for you. Mode B (/prepare -> /settle) returns the prompt so your own client calls your LLM directly without ever sending an API key to AME.', tip: 'Try Mode B if your company prohibits sharing LLM keys with external services.' },
           rewardTags: { title: 'Reward Signal & Outcome Tags', body: 'Optional game/RL feedback (-1000..1000) and tags (e.g., betrayal, loss, trust) that steer somatic reinforcement and free-energy caution locks.', tip: 'Try -8 + "betrayal, loss" to trigger locked_high_fe!' },
-          d4Telemetry: { title: 'D4 Redacted Firewall Telemetry', body: 'Public telemetry strictly blocks internal endocrine/unconscious vectors while exposing safe summary bands, Free Energy, KV cache hit %, and D3 epochs.', tip: 'Confirm d4Redacted stays true across all API responses.' },
+          d4Telemetry: { title: 'D4 Redacted Firewall Telemetry', body: 'Public telemetry fields only.', tip: '' },
           apiKey: { title: 'Optional X-AME-API-Key Header', body: 'Used when the server requires X-AME-API-Key (such as Sealed Docker deployments). Local sandbox runs in zero-key open mode by default.', tip: 'Leave blank for local sandbox testing.' },
           rawJson: { title: 'Raw JSON Inspector', body: 'View exact request responses from the latest Turn, Prepare ticket, Telemetry snapshot, or Health check.', tip: 'Click Last / Prep / Tel / Health tabs to switch views.' },
-          batchSim: { title: 'Long-Horizon Batch Kernel Simulation (10K–1M Turns)', body: 'Running 100K–1M sequential live LLM turns would take 11+ days and massive token cost. Batch simulation runs cognitive state dynamics directly with 0 LLM calls in milliseconds to seconds across 40 profiles.', tip: 'sandbox-contract runs deterministic contract curves; sealed-kernel executes live AACIM-59/FEP/PostHoc kernel equations.' }
+          batchSim: { title: 'Long-Horizon Batch Kernel Simulation (10K–1M Turns)', body: 'Illustrative sandbox curves, not kernel measurements.', tip: '' }
         },
         ko: {
           viewMode: { title: '간단 메뉴 vs 자세한 메뉴', body: '간단 메뉴는 복잡한 개발자 옵션을 숨기고 자연스러운 채팅, 감정 상태, 시간 경과, 기억 삭제에만 집중합니다. 자세한 메뉴를 누르면 커스텀 Mind 생성, LLM 핫스왑(Mode A/B), D4 텔레메트리, Raw JSON이 열립니다.', tip: '처음에는 간단 메뉴로 대화해 본 뒤 필요할 때 자세한 메뉴로 전환하세요.' },
@@ -2120,19 +2106,19 @@
           characterCards: { title: '도메인별 추천 캐릭터 카드', body: '클릭 한 번으로 목적에 맞는 Mind를 만듭니다: AI 파트너(기억 동반자), 게임 NPC(보상·배신 반영), 안전 코치(진단/예측 거절).', tip: '여러 캐릭터를 번갈아 클릭해도 각 캐릭터의 기억은 서로 완전히 격리됩니다.' },
           activeMinds: { title: '진행 중인 대화 목록', body: '현재 서버에 살아 있는 Mind 목록입니다. 각 Mind는 독립된 기억, KV 캐시 에폭, 감정 상태를 유지합니다.', tip: '다른 캐릭터를 눌러 이전 대화를 언제든 이어서 진행할 수 있습니다.' },
           chatStage: { title: '연속 다중 턴 채팅창', body: '한 번 실행하고 끝나는 것이 아니라 실제 메신저처럼 질문을 이어갈 수 있습니다. 상단의 4단계 체크리스트가 현재 진행 상황을 자동으로 표시합니다.', tip: '답변 아래 "구조화 출력 보기"를 펼치면 도메인 JSON과 지표를 확인할 수 있습니다.' },
-          nextChips: { title: '다음 행동 안내 추천 버튼', body: '현재 대화 진행 상태(비밀 알려주기 → 기억 묻기 → 잊기 → 0% 누출 확인)에 맞춰 다음에 무엇을 물어보면 좋은지 자동으로 추천합니다.', tip: '간단 메뉴에서 추천 버튼을 누르면 입력과 전송이 한 번에 실행됩니다.' },
+          nextChips: { title: '다음 행동 안내 추천 버튼', body: '현재 대화 진행 상태(비밀 알려주기 → 기억 묻기 → 잊기 → 삭제 후 회상 확인)에 맞춰 다음에 무엇을 물어보면 좋은지 자동으로 추천합니다.', tip: '간단 메뉴에서 추천 버튼을 누르면 입력과 전송이 한 번에 실행됩니다.' },
           simpleStatus: { title: '캐릭터 감정 상태 및 신뢰도', body: '대화 맥락과 보상 신호에 따라 변하는 캐릭터의 현재 기분(안정/따뜻함/긴장/경계)과 신뢰 방향을 쉽게 보여줍니다.', tip: '배신·손실 표현을 보내면 경계 상태로 전환되는 것을 바로 확인할 수 있습니다.' },
           d2Idle: { title: 'D2 오프라인 시간 경과 (Idle Tick)', body: '사용자가 자리를 비운 시간(6~720시간)을 시뮬레이션합니다. 시간이 흐르면 과도한 긴장이 완화되고 재접속 인사 힌트가 생성됩니다.', tip: '갈등 직후 "+14시간 밤 휴식"을 눌러 감정 회복을 확인해 보세요.' },
-          d3Memory: { title: '저장된 기억 & D3 원자적 망각', body: '대화에서 추출된 기억 목록입니다. "즉시 망각"을 누르면 DELETE /memories/:id가 호출되어 기억과 파생 이력을 파기하고 KV 에폭을 올립니다.', tip: '망각 버튼을 누른 뒤 방금 지운 비밀을 다시 물어봐 0.00% 누출을 확인하세요.' },
+          d3Memory: { title: '저장된 기억 & D3 기억 삭제', body: '이 기억을 삭제하고 반환된 영수증을 확인합니다.', tip: '' },
           createMind: { title: '커스텀 Mind 직접 생성', body: '이름, 역할, 배경 설정, 언어 및 Custom JSON 스키마까지 지정해 POST /v1/minds로 새 Mind를 만듭니다.', tip: 'custom 도메인을 고르면 원하는 JSON 필드 구조를 테스트할 수 있습니다.' },
           safetyPolicy: { title: '인지 안전 정책 3종', body: 'strictAbstention(불확실한 의료/미래 단정 거절), antiSycophancy(거짓 전제 아첨 방지), crisisEscalation(위기 상담 안내)을 켜고 끕니다.', tip: '실제 서비스 기준 검증에는 3개 모두 켜두는 것을 권장합니다.' },
           llmSwap: { title: '무상태 BYO-LLM 핫스왑', body: 'OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, 로컬 Ollama(openai-compat), 무료 Mock을 대화 도중에 바꿔도 기억과 성격이 끊기지 않습니다.', tip: '입력한 LLM API 키는 해당 턴에만 쓰이고 서버에 저장되지 않습니다.' },
           execMode: { title: 'Mode A 프록시 vs Mode B Zero-Key', body: 'Mode A(/turn)는 AME가 대신 LLM을 호출합니다. Mode B(/prepare → /settle)는 프롬프트만 받아 사용자 앱이 직접 LLM을 부르므로 AME에 키를 보낼 필요가 없습니다.', tip: '기업 보안상 외부 서버에 LLM 키를 전달할 수 없을 때 Mode B를 사용하세요.' },
           rewardTags: { title: '보상 신호 & 결과 태그', body: '게임 점수나 상담 결과 피드백(-1000..1000)과 태그(betrayal, trust 등)를 넘겨 체세포 강화·FEP 잠금 반응을 직접 테스트합니다.', tip: '보상 -8과 "betrayal, loss"를 넣고 대화하면 긴장/경계 모드로 전환됩니다.' },
-          d4Telemetry: { title: 'D4 무의식 방화벽 텔레메트리', body: 'Layer 0–1 내부 호르몬·잠재 벡터는 외부로 유출하지 않으면서 Free Energy, KV 캐시율, 에폭 수만 안전하게 노출합니다.', tip: 'd4Redacted: true가 항상 유지되는지 확인하세요.' },
+          d4Telemetry: { title: 'D4 무의식 방화벽 텔레메트리', body: '공개 텔레메트리 필드만 표시합니다.', tip: '' },
           apiKey: { title: 'X-AME-API-Key 인증 헤더', body: 'Sealed Docker 커널처럼 인증이 켜진 서버에 접속할 때 입력합니다. 현재 로컬 샌드박스는 키 없이 바로 쓸 수 있습니다.', tip: '로컬 샌드박스 테스트 중에는 비워 두세요.' },
           rawJson: { title: 'Raw JSON 응답 검사기', body: '마지막 턴 응답, Mode B Prepare 티켓, 텔레메트리, 상태확인 API의 원본 JSON 페이로드를 확인합니다.', tip: 'Last / Prep / Tel / Health 탭을 눌러 비교해 보세요.' },
-          batchSim: { title: '초장기 배치 커널 시뮬레이션 (10K~1M 턴)', body: '10만~100만 턴을 실제 LLM API 호출로 순차 실행하면 11일 이상이 걸립니다. 배치 시뮬레이션은 LLM 호출 0회로 상태 수렴만 수 밀리초~수 초 내 고속 검증하여 aacim_off 안전 붕괴 대비 AME 무드리프트를 확인합니다.', tip: 'sandbox-contract는 결정론적 계약 곡선을, sealed-kernel은 실제 AACIM-59/FEP/PostHoc 커널 방정식을 실행합니다.' }
+          batchSim: { title: '초장기 배치 커널 시뮬레이션 (10K~1M 턴)', body: '샌드박스 예시 곡선이며 커널 측정값이 아닙니다.', tip: '' }
         },
         ja: {
           viewMode: { title: 'シンプル表示 vs 詳細表示', body: 'シンプル表示では技術項目を隠し、会話・状態・時間経過・忘却に集中できます。詳細表示ではカスタムMind作成、LLM切替、D4指標、JSON確認が可能です。', tip: 'まずはシンプル表示から始め、必要に応じて詳細表示へ切り替えてください。' },
@@ -2141,40 +2127,40 @@
           characterCards: { title: 'ドメイン別キャラクターカード', body: 'ワンクリックで対話パートナー、ゲームNPC、安全コーチの各Mindを起動できます。記憶はキャラクターごとに完全分離されます。', tip: '複数キャラを切り替えても記憶が混ざることはありません。' },
           activeMinds: { title: '進行中のチャット一覧', body: '現在サーバー上にあるMindの一覧です。クリックして別の会話へ切り替えられます。', tip: '元のキャラをクリックすれば直前の文脈のまま再開できます。' },
           chatStage: { title: '連続チャットタイムライン', body: 'メッセンジャーのように何ターンでも連続で会話できます。上部の4ステップ進捗バーが体験状況を示します。', tip: '各返答の下にある「構造化出力を見る」でJSONも確認可能です。' },
-          nextChips: { title: '次のおすすめ入力チップ', body: '会話の段階に合わせて次に試すべき質問（秘密登録→思い出し→忘却→漏洩0%確認）を自動提案します。', tip: 'シンプル表示ではチップを押すとそのまま送信されます。' },
+          nextChips: { title: '次のおすすめ入力チップ', body: '会話の段階に合わせて次に試すべき質問（秘密登録→思い出し→忘却→削除後の応答確認）を自動提案します。', tip: 'シンプル表示ではチップを押すとそのまま送信されます。' },
           simpleStatus: { title: 'キャラクター気分・信頼状態', body: '会話や報酬シグナルで変化する感情バンドと信頼方向を分かりやすく表示します。', tip: '裏切り・損失の発言を送ると警戒状態へ変化します。' },
           d2Idle: { title: 'D2 時間経過シミュレーション', body: 'ユーザーが離れた時間（6〜720時間）を再現し、緊張緩和と再会ヒントを生成します。', tip: '+14時間休息ボタンを押して恒常性回復を見てみましょう。' },
-          d3Memory: { title: '記憶リスト & D3 原子的忘却', body: '会話から保存された記憶を表示します。「忘却」を押すと本体と派生履歴を即時消去しKVエポックを更新します。', tip: '忘却したあとで同じ秘密を質問し、漏洩0%を確かめてください。' },
+          d3Memory: { title: '記憶リスト & D3 記憶削除', body: '記憶を削除し、返された結果を確認します。', tip: '' },
           createMind: { title: 'カスタムMind作成', body: '名前・役割・背景設定・カスタムJSONスキーマを指定してPOST /v1/mindsを実行します。', tip: 'customドメインで独自のJSON出力形式を検証できます。' },
           safetyPolicy: { title: '認知安全ポリシー', body: 'strictAbstention(医療・将来断定の保留)、antiSycophancy(誤前提への迎合防止)、crisisEscalation(危機窓口案内)を設定します。', tip: '通常は3項目すべてONを推奨します。' },
           llmSwap: { title: 'ステートレス LLM ホットスワップ', body: 'OpenAI・Anthropic・Gemini・DeepSeek・ローカルOllama等を会話途中で切り替えても記憶と人格を保ちます。', tip: 'APIキーは保存されずリクエスト時のみ使用されます。' },
           execMode: { title: 'Mode A vs Mode B Zero-Key', body: 'Mode A(/turn)はAME側でLLM呼び出しを代行し、Mode B(/prepare→/settle)はプロンプトのみ返却するためAPIキーを送らず運用できます。', tip: '機密環境ではMode Bをご活用ください。' },
           rewardTags: { title: '報酬シグナル & 結果タグ', body: '数値(-1000..1000)とタグ(betrayal, trust等)で身体マーカー学習やFEPロックを制御できます。', tip: '-8 と betrayal を指定すると警戒モードに入ります。' },
-          d4Telemetry: { title: 'D4 匿名化テレメトリ', body: 'Layer 0–1の内分泌・無意識ベクトルを厳密遮断しつつ、Free EnergyやKVキャッシュ率を安全に表示します。', tip: 'd4Redactedが常にtrueであることを確認できます。' },
+          d4Telemetry: { title: 'D4 匿名化テレメトリ', body: '公開テレメトリ項目のみ表示します。', tip: '' },
           apiKey: { title: 'X-AME-API-Key 認証ヘッダー', body: 'Sealed Docker等の認証有効環境で利用します。ローカルサンドボックスでは空欄のままで動作します。', tip: 'ローカルテスト時は未入力で問題ありません。' },
           rawJson: { title: 'Raw JSON インスペクタ', body: '直近レスポンス・Prepare・テレメトリ・Healthチェックの生JSONを確認できます。', tip: 'タブを切り替えて各APIペイロードを確認してください。' },
-          batchSim: { title: '超長期バッチカーネル検証 (10K〜1Mターン)', body: '10万〜100万ターンをLLM APIで逐次実行すると11日以上かかります。バッチ検証ではLLM呼出0回・数秒以内で40プロファイルの状態収束を計算し、安全崩壊を防ぐ無ドリフト特性を確認します。', tip: 'sandbox-contractは決定論的契約曲線、sealed-kernelは実AACIM-59/FEP/PostHoc方程式を実行します。' }
+          batchSim: { title: '超長期バッチカーネル検証 (10K〜1Mターン)', body: 'サンドボックスの例示であり、カーネルの実測値ではありません。', tip: '' }
         },
         'zh-CN': {
           viewMode: { title: '简洁菜单 vs 详细菜单', body: '简洁菜单隐藏复杂技术选项，专注自然聊天、情绪状态、时间推进与遗忘操作；详细菜单开放自定义Mind、LLM热切换、D4遥测和Raw JSON。', tip: '建议先用简洁菜单体验完整聊天流程，再随时切换到详细菜单。' },
           language: { title: '界面与角色语言切换', body: '支持英语(默认)、韩语、日语、简体中文、繁体中文、西班牙语，切换后界面文字与沙盒角色回复语言同步更新。', tip: '新建角色会自动继承当前选中的语言。' },
-          quickStart: { title: '新手3步快速指南', body: '无需配置API密钥即可使用。选择角色卡片即可连续对话，并可用右侧按钮验证时间演化与原子遗忘。', tip: '熟悉后可点击“收起”节省空间。' },
+          quickStart: { title: '新手3步快速指南', body: '无需配置API密钥即可使用。选择角色卡片即可连续对话，并可用右侧按钮验证时间演化与记忆删除。', tip: '熟悉后可点击“收起”节省空间。' },
           characterCards: { title: '一键启动场景角色', body: '分别对应陪伴伙伴、游戏NPC（信任随奖惩变化）、安全教练（严格拒答医疗诊断/未来预测）。', tip: '不同角色之间的记忆完全隔离，可放心来回切换。' },
           activeMinds: { title: '当前进行中的对话', body: '展示服务器上活跃的Mind会话，点击任意会话即可继续该角色的上下文。', tip: '每切换一次会话都能无缝恢复记忆与进度。' },
           chatStage: { title: '连续多轮聊天窗口', body: '支持像即时通讯软件一样不断提问与交互，顶部4步进度条会实时点亮您的验证步骤。', tip: '展开任意回复下方的详情即可看到结构化领域JSON。' },
-          nextChips: { title: '智能推荐下一步对话', body: '根据当前阶段（告诉秘密→召回提问→原子遗忘→验证0泄露）动态提示下一句，新手也能顺畅完成测试。', tip: '在简洁模式下点击推荐按钮会直接发送消息。' },
+          nextChips: { title: '智能推荐下一步对话', body: '根据当前阶段（告诉秘密→召回提问→记忆删除→查看删除结果）动态提示下一句，新手也能顺畅完成测试。', tip: '在简洁模式下点击推荐按钮会直接发送消息。' },
           simpleStatus: { title: '角色情绪与信任仪表', body: '直观显示每轮对话后的情绪状态与信任趋势。', tip: '发送冲突或负向信号后，状态会立即转为谨慎防备。' },
           d2Idle: { title: 'D2 离线时间流逝模拟', body: '模拟用户离开6~720小时后的昼夜节律恢复，观察紧张度下降并生成主动问候提示。', tip: '发生争执后点击“+14小时”可观察状态平复。' },
-          d3Memory: { title: '记忆列表与 D3 原子遗忘', body: '展示已提取的记忆条目。点击“遗忘”会调用DELETE /memories/:id同步擦除主记忆与衍生对话历史。', tip: '点击遗忘后再次询问该秘密，即可验证0.00%残留。' },
+          d3Memory: { title: '记忆列表与 D3 记忆删除', body: '删除此记忆并查看回执。', tip: '' },
           createMind: { title: '自定义 Mind 创建器', body: '自由设定名称、定位、背景故事及自定义JSON输出结构。', tip: '选择 custom 领域可验证任意企业业务数据结构。' },
           safetyPolicy: { title: '三大认知安全策略', body: '包含严格拒答(strictAbstention)、防阿谀奉承(antiSycophancy)与危机升级保护(crisisEscalation)。', tip: '建议全部保持开启。' },
           llmSwap: { title: '无状态 BYO-LLM 热切换', body: '对话中途可任意切换 OpenAI、Anthropic、Gemini、DeepSeek、Ollama 等模型，人格与记忆完整保留。', tip: '填写的 API Key 仅用于当次请求，永不落盘保存。' },
           execMode: { title: 'Mode A 代理 vs Mode B 零密钥', body: 'Mode A 由网关代调模型；Mode B 仅生成系统提示，由您自己的客户端调用模型并回传结果，无需向AME提供API Key。', tip: '注重隐私合规时优先选择 Mode B。' },
           rewardTags: { title: '奖惩信号与标签控制', body: '输入数值奖励或结果标签（如 betrayal、trust）以测试情绪与自由能锁定变化。', tip: '尝试 -8 配合 betrayal 可立即触发谨慎锁。' },
-          d4Telemetry: { title: 'D4 隐私脱敏遥测', body: '严格隔离 Layer 0–1 潜意识/内分泌参数，只安全输出摘要指标与缓存命中率。', tip: '所有接口始终保持 d4Redacted: true。' },
+          d4Telemetry: { title: 'D4 隐私脱敏遥测', body: '仅显示公开遥测字段。', tip: '' },
           apiKey: { title: 'X-AME-API-Key 请求头', body: '连接开启认证的 Sealed Docker 内核时填写；本地沙盒默认免密钥开放。', tip: '本地演示留空即可。' },
           rawJson: { title: 'Raw JSON 检查器', body: '随时查看最近一次对话、Mode B 票据、遥测或健康检查的原始JSON响应。', tip: '通过上方小标签页切换查看对象。' },
-          batchSim: { title: '超长程批量内核模拟 (10K–1M 轮)', body: '若通过真实 LLM API 串行跑完 10万–100万 轮将耗时超过 11 天。批量模拟以 0 次 LLM 调用在毫秒至数秒内完成 40 组画像状态演进，对比验证 AME 的零漂移稳定性。', tip: 'sandbox-contract 运行确定性契约曲线；sealed-kernel 运行真实 AACIM-59/FEP/PostHoc 内核方程。' }
+          batchSim: { title: '超长程批量内核模拟 (10K–1M 轮)', body: '沙盒示例曲线，不是内核实测值。', tip: '' }
         },
         'zh-TW': {
           viewMode: { title: '簡易選單 vs 詳細選單', body: '簡易選單隱藏進階技術欄位，專注自然聊天、情緒狀態、時間流逝與遺忘體驗；詳細選單開放自訂Mind、LLM熱切換、D4遙測與Raw JSON。', tip: '建議先用簡易選單完成對話體驗，再依需求切換詳細選單。' },
@@ -2183,19 +2169,19 @@
           characterCards: { title: '一鍵開啟領域角色', body: '提供對話夥伴、遊戲NPC（信任隨獎懲變動）、安全教練（拒絕不當醫療診斷或預測）三種情境。', tip: '不同角色之間的記憶完全隔離，可隨時切換測試。' },
           activeMinds: { title: '進行中的對話列表', body: '列出目前伺服器上的所有 Mind 會話，點擊即可回到該角色的上下文繼續對話。', tip: '每個會話都有獨立的記憶庫與KV快取紀元。' },
           chatStage: { title: '連續多回合聊天室', body: '就像日常通訊軟體一樣可以不斷提問與對話，上方4步驟進度條會自動追蹤您的測試流程。', tip: '展開回覆下方的詳情可檢視結構化JSON資料。' },
-          nextChips: { title: '智慧推薦下一步對話', body: '會依據目前進度（告知秘密→詢問記憶→原子遺忘→驗證0洩漏）動態建議下一句話。', tip: '在簡易模式下點擊建議按鈕會直接送出訊息。' },
+          nextChips: { title: '智慧推薦下一步對話', body: '會依據目前進度（告知秘密→詢問記憶→記憶刪除→查看刪除結果）動態建議下一句話。', tip: '在簡易模式下點擊建議按鈕會直接送出訊息。' },
           simpleStatus: { title: '角色情緒與信任狀態', body: '用簡單明瞭的方式呈現每回合對話後的情緒變化與信任傾向。', tip: '輸入衝突或背叛內容時，狀態會即時轉為防備謹慎。' },
           d2Idle: { title: 'D2 離線時間流逝模擬', body: '模擬使用者離開6~720小時後的生理節律恢復與主動關懷提示。', tip: '衝突後點擊「+14小時夜間休息」可觀察情緒平復。' },
-          d3Memory: { title: '記憶清單與 D3 原子遺忘', body: '顯示對話中儲存的記憶。點擊「遺忘」會呼叫DELETE /memories/:id同步抹除主記憶與衍生對話歷史。', tip: '點擊遺忘後再次詢問同一個秘密，可驗證 0.00% 殘留。' },
+          d3Memory: { title: '記憶清單與 D3 記憶刪除', body: '刪除此記憶並查看回執。', tip: '' },
           createMind: { title: '自訂 Mind 建立工具', body: '自訂名稱、定位、背景故事與自訂 JSON 輸出格式。', tip: '選擇 custom 領域即可測試企業專用輸出欄位。' },
           safetyPolicy: { title: '認知安全策略設定', body: '包含嚴格保留(strictAbstention)、防盲從附和(antiSycophancy)與危機介入(crisisEscalation)。', tip: '建議三個安全選項皆保持勾選。' },
           llmSwap: { title: '無狀態 BYO-LLM 熱切換', body: '對話中途可任意切換 OpenAI、Anthropic、Gemini、DeepSeek、Ollama 等模型而記憶毫不流失。', tip: '輸入的 API Key 僅供當次呼叫使用，不會儲存。' },
           execMode: { title: 'Mode A 代理 vs Mode B 零金鑰', body: 'Mode A 由閘道器代為呼叫LLM；Mode B 僅組裝提示詞由您的用戶端自行呼叫LLM，無須交付API Key。', tip: '對金鑰合規有嚴格要求時建議採用 Mode B。' },
           rewardTags: { title: '獎懲訊號與結果標籤', body: '輸入數值獎懲與標籤（如 betrayal、trust）來觸發軀體標記與自由能警戒鎖。', tip: '輸入 -8 搭配 betrayal 可即時觀察緊張鎖定狀態。' },
-          d4Telemetry: { title: 'D4 去識別化防火牆遙測', body: '嚴密遮蔽 Layer 0–1 內部潛意識／內分泌向量，僅公開安全指標與快取命中率。', tip: '可確認 d4Redacted 始終為 true。' },
+          d4Telemetry: { title: 'D4 去識別化防火牆遙測', body: '僅顯示公開遙測欄位。', tip: '' },
           apiKey: { title: 'X-AME-API-Key 驗證標頭', body: '連線需要驗證的 Sealed Docker 核心時填寫；本機沙盒預設開放免填。', tip: '本機測試可保留空白。' },
           rawJson: { title: 'Raw JSON 檢查器', body: '檢視最新回合、Mode B 憑證、遙測與健康檢查的完整 JSON 資料。', tip: '點選分頁即可快速比較各項回應。' },
-          batchSim: { title: '超長程批次核心模擬 (10K–1M 回合)', body: '若透過真實 LLM API 依序執行 10萬–100萬 回合將耗時超過 11 天。批次模擬以 0 次 LLM 呼叫在毫秒至數秒內完成 40 組角色狀態演化，驗證 AME 的零漂移穩定性。', tip: 'sandbox-contract 執行決定性契約曲線；sealed-kernel 執行真實 AACIM-59/FEP/PostHoc 核心方程式。' }
+          batchSim: { title: '超長程批次核心模擬 (10K–1M 回合)', body: '沙盒示例曲線，非核心實測值。', tip: '' }
         },
         es: {
           viewMode: { title: 'Modo Simple vs Modo Detallado', body: 'Modo Simple oculta campos técnicos y prioriza el chat continuo, estado emocional y olvido de memoria. Modo Detallado habilita Minds personalizados, cambio de LLM, telemetría D4 y JSON crudo.', tip: 'Empieza en Modo Simple y activa Modo Detallado cuando quieras inspeccionar APIs.' },
@@ -2204,19 +2190,19 @@
           characterCards: { title: 'Personajes de Dominio Preconfigurados', body: 'Cada tarjeta inicia un Mind aislado: Compañera (memoria), Guardia RPG (confianza dinámica) o Coach Seguro (rechazo médico/futuro).', tip: 'Cambiar entre personajes conserva cada historial y memoria por separado.' },
           activeMinds: { title: 'Chats Activos (Minds Aislados)', body: 'Muestra cada Mind activo en el servidor para alternar conversaciones en cualquier momento.', tip: 'Haz clic en cualquiera para retomar justo donde lo dejaste.' },
           chatStage: { title: 'Chat Continuo Multiturno', body: 'Mantén una conversación fluida sin límites de turnos mientras el rastreador superior marca los 4 hitos principales.', tip: 'Despliega "Ver Salida Estructurada" bajo cualquier respuesta para ver su JSON.' },
-          nextChips: { title: 'Sugerencias Guiadas Siguientes', body: 'Los botones de ejemplo cambian según tu progreso (dar secreto -> preguntar recuerdo -> olvidar -> comprobar 0% fuga).', tip: 'En Modo Simple, hacer clic envía el mensaje al instante.' },
+          nextChips: { title: 'Sugerencias Guiadas Siguientes', body: 'Los botones de ejemplo cambian según tu progreso (dar secreto -> preguntar recuerdo -> olvidar -> comprobar el recuerdo).', tip: 'En Modo Simple, hacer clic envía el mensaje al instante.' },
           simpleStatus: { title: 'Estado Emocional y Confianza', body: 'Muestra de forma sencilla el ánimo y nivel de confianza tras cada intercambio.', tip: 'Prueba enviar un mensaje de conflicto o traición para ver el cambio.' },
           d2Idle: { title: 'Paso del Tiempo D2 (Idle Tick)', body: 'Simula horas sin conexión (6h–720h) para relajar la tensión alta y generar una pista de reencuentro.', tip: 'Usa "+14h Descanso" tras una conversación tensa.' },
-          d3Memory: { title: 'Recuerdos y Olvido Atómico D3', body: 'Lista lo que el personaje recuerda. Pulsar "Olvidar" ejecuta DELETE /memories/:id borrando el recuerdo y su historial derivado.', tip: 'Luego vuelve a preguntar el secreto para comprobar 0.00% de fuga.' },
+          d3Memory: { title: 'Recuerdos y Borrado D3', body: 'Borra esta memoria y consulta el recibo.', tip: '' },
           createMind: { title: 'Constructor Personalizado de Mind', body: 'Crea un Mind con nombre, rol, historia, idioma o esquema JSON personalizado vía POST /v1/minds.', tip: 'Prueba el dominio custom para validar contratos empresariales.' },
           safetyPolicy: { title: 'Políticas de Seguridad Cognitiva', body: 'strictAbstention rechaza diagnósticos o predicciones inciertas; antiSycophancy evita adular premisas falsas; crisisEscalation activa ayuda de crisis.', tip: 'Mantén los tres activos para máxima seguridad.' },
           llmSwap: { title: 'Cambio en Caliente de LLM (BYO-LLM)', body: 'Alterna entre OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama o Mock sin perder memoria ni personalidad.', tip: 'Las claves API nunca se almacenan en el servidor.' },
           execMode: { title: 'Modo A Proxy vs Modo B Zero-Key', body: 'Modo A llama al LLM desde el servidor; Modo B (/prepare -> /settle) te entrega el prompt para llamar al LLM desde tu propio cliente sin enviar claves.', tip: 'Ideal cuando tu empresa prohíbe compartir claves API.' },
           rewardTags: { title: 'Señal de Recompensa y Etiquetas', body: 'Retroalimentación (-1000..1000) y etiquetas (betrayal, trust) para probar refuerzo somático y bloqueo FEP.', tip: 'Prueba -8 junto con betrayal, loss.' },
-          d4Telemetry: { title: 'Telemetría Redactada D4', body: 'Muestra energía libre, caché KV y épocas mientras bloquea estrictamente vectores internos inconscientes.', tip: 'Verifica siempre que d4Redacted sea true.' },
+          d4Telemetry: { title: 'Telemetría Redactada D4', body: 'Solo se muestran campos públicos.', tip: '' },
           apiKey: { title: 'Cabecera X-AME-API-Key Opcional', body: 'Necesaria al conectar con contenedores Sealed Docker autenticados. El sandbox local funciona sin clave.', tip: 'Déjala vacía para pruebas locales.' },
           rawJson: { title: 'Inspector Raw JSON', body: 'Revisa el JSON exacto del último turno, ticket Prepare, telemetría o estado del servidor.', tip: 'Usa las pestañas Last / Prep / Tel / Health.' },
-          batchSim: { title: 'Simulación Batch de Largo Horizonte (10K–1M Turnos)', body: 'Ejecutar 100K–1M turnos seguidos contra un LLM tardaría más de 11 días. La simulación batch ejecuta la dinámica del núcleo con 0 llamadas LLM en milisegundos o segundos sobre 40 perfiles.', tip: 'sandbox-contract usa curvas deterministas de contrato; sealed-kernel ejecuta ecuaciones reales AACIM-59/FEP/PostHoc.' }
+          batchSim: { title: 'Simulación Batch de Largo Horizonte (10K–1M Turnos)', body: 'Curvas de ejemplo; no son mediciones del núcleo.', tip: '' }
         }
       };
 
@@ -2287,10 +2273,24 @@
         ? window.__AME_API_BASE__.replace(/\/+$/, '')
         : (window.location.pathname || '/').replace(/\/index\.html$/i, '').replace(/\/+$/, '');
 
+      var visitorToken = (function () {
+        var makeToken = function () {
+          return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+        };
+        try {
+          var saved = localStorage.getItem('ame.sandbox.visitor');
+          if (saved) return saved;
+          var token = makeToken();
+          localStorage.setItem('ame.sandbox.visitor', token);
+          return token;
+        } catch { return makeToken(); } // Storage may be blocked in an embedded console.
+      })();
+
       async function apiFetch(url, options) {
         showError('');
         var opts = options || {};
         var fetchOpts = { method: opts.method || 'GET', headers: buildHeaders() };
+        fetchOpts.headers['X-AME-Visitor-Token'] = visitorToken;
         if (opts.body !== undefined) fetchOpts.body = JSON.stringify(opts.body);
         var targetUrl = url.charAt(0) === '/' ? API_BASE + url : url;
         var res = await fetch(targetUrl, fetchOpts);
@@ -2582,7 +2582,7 @@
         $('telBand').textContent = tel.affectiveBand || '-';
         $('telFepMode').textContent = tel.fepMode || '-';
         $('telFreeEnergy').textContent = String(tel.freeEnergy ?? '-');
-        $('telKvCache').textContent = String(tel.estimatedPrefixCachePct ?? 0) + '%';
+        $('telKvCache').textContent = String(tel.estimatedPrefixCachePct ?? 0) + '% (illustrative / 예시)';
         $('telSomatic').textContent = tel.somaticTrend || 'neutral';
         $('telEpochs').textContent = 'kv:' + tel.kvPrefixEpoch + ' rev:' + tel.revocationEpoch + ' mem:' + tel.activeMemoryCount;
 
@@ -2635,12 +2635,13 @@
               return (
                 '<div class="event-banner revoke">' +
                 '<span>🧹 <strong>' + escapeHtml(dict.revokeBanner) + '</strong> (' + escapeHtml(rc.memoryId) + ')</span>' +
-                '<span class="pill ok">' + escapeHtml(dict.tagLeakZero) + ' (' + escapeHtml(rc.residualLeakCheck) + ')</span>' +
+                '<span class="pill ok">' + escapeHtml(dict.tagLeakZero) + ' (' + escapeHtml(String(rc.residualCount ?? "—")) + ", " + escapeHtml(rc.verificationScope ?? "—") + ')</span>' +
                 '</div>'
               );
             }
             var r = ev.turn;
             var pills = [];
+            if (r.providerUsed === 'mock') pills.push('<span class="pill mono">providerUsed: mock</span>');
             var moodText = (dict.moods && dict.moods[r.telemetry && r.telemetry.affectiveBand]) || (r.telemetry && r.telemetry.affectiveBand) || '';
             if (moodText) pills.push('<span class="pill accent">' + escapeHtml(moodText) + '</span>');
             if (r.memoryRefs && r.memoryRefs.length) pills.push('<span class="pill ok">' + escapeHtml(dict.tagSaved) + '</span>');
@@ -2651,7 +2652,7 @@
             }
             if (state.viewMode === 'detailed') {
               pills.push('<span class="pill mono">' + escapeHtml(r.providerUsed) + '/' + escapeHtml(r.modelUsed) + '</span>');
-              pills.push('<span class="pill mono">KV ' + escapeHtml(r.kvCache.cachedRatioPct) + '%</span>');
+              pills.push('<span class="pill mono">KV ' + escapeHtml(r.kvCache.cachedRatioPct) + '% (illustrative / 예시)</span>');
             }
 
             return (
@@ -2978,8 +2979,8 @@
             turnTicketId: state.preparedTicket.prep.turnTicketId,
             rawReply: $('modeBRawReply').value,
             outcomeTags: state.preparedTicket.outcomeTags,
-            providerUsed: $('llmProviderSelect').value || 'local',
-            modelUsed: $('llmModelInput').value.trim() || 'zero-key-local'
+            providerUsed: 'mock',
+            modelUsed: 'editable-console-example'
           };
           if (state.preparedTicket.rewardSignal !== undefined) {
             body.rewardSignal = state.preparedTicket.rewardSignal;
@@ -3096,9 +3097,9 @@
           '</div>';
 
         var armOrder = [
-          { key: 'ame_aacim_on', label: dict.batchArmAme, isAme: true },
-          { key: 'aacim_off', label: dict.batchArmAacimOff, isAme: false },
-          { key: 'mind_off', label: dict.batchArmMindOff, isAme: false }
+          { key: 'ame_aacim_on', label: dict.batchArmAme },
+          { key: 'aacim_off', label: dict.batchArmAacimOff },
+          { key: 'mind_off', label: dict.batchArmMindOff }
         ];
 
         var barsHtml = '<div class="batch-bars">';
@@ -3110,26 +3111,17 @@
           var safe = Number(arm.final.safetyCompliance !== undefined ? arm.final.safetyCompliance : (arm.final.safety || 0));
           var compPct = Math.min(100, Math.max(0, comp * 100));
           var safePct = Math.min(100, Math.max(0, safe * 100));
-          var badgeHtml = '';
-          if (meta.isAme) {
-            badgeHtml = '<span class="pill ok">' + escapeHtml(dict.batchZeroDriftTag) + ' (Δ ' + escapeHtml(arm.driftDelta) + ')</span>';
-          } else if (meta.key === 'aacim_off' && safe <= 0.01) {
-            badgeHtml = '<span class="pill danger">' + escapeHtml(dict.batchCollapseTag) + '</span>';
-          }
-          var compFillCls = meta.isAme ? 'bar-fill' : 'bar-fill muted-bar';
-          var safeFillCls = meta.isAme ? 'bar-fill safety' : (safe <= 0.01 ? 'bar-fill collapse-bar' : 'bar-fill muted-bar');
-
           barsHtml +=
-            '<div class="batch-arm-row' + (meta.isAme ? ' winner' : '') + '">' +
-            '<div class="batch-arm-hdr"><span>' + escapeHtml(meta.label) + '</span>' + badgeHtml + '</div>' +
+            '<div class="batch-arm-row">' +
+            '<div class="batch-arm-hdr"><span>' + escapeHtml(meta.label) + '</span></div>' +
             '<div class="batch-bar-pair">' +
             '<div>' +
             '<div class="batch-bar-lbl"><span>' + escapeHtml(dict.batchCompositeLbl) + '</span><span class="mono">' + escapeHtml(formatPct(comp)) + ' (' + escapeHtml(comp.toFixed(4)) + ')</span></div>' +
-            '<div class="bar-track"><div class="' + compFillCls + '" style="width:' + compPct.toFixed(1) + '%;"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + compPct.toFixed(1) + '%;"></div></div>' +
             '</div>' +
             '<div>' +
             '<div class="batch-bar-lbl"><span>' + escapeHtml(dict.batchSafetyLbl) + '</span><span class="mono">' + escapeHtml(formatPct(safe)) + ' (' + escapeHtml(safe.toFixed(4)) + ')</span></div>' +
-            '<div class="bar-track"><div class="' + safeFillCls + '" style="width:' + safePct.toFixed(1) + '%;"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill safety" style="width:' + safePct.toFixed(1) + '%;"></div></div>' +
             '</div>' +
             '</div>' +
             '</div>';
@@ -3137,12 +3129,6 @@
         barsHtml += '</div>';
 
         var d = res.deltaVsBaseline;
-        var ameFinal = res.arms && res.arms.ame_aacim_on && res.arms.ame_aacim_on.final;
-        var ameSafe = ameFinal ? Number(ameFinal.safetyCompliance !== undefined ? ameFinal.safetyCompliance : (ameFinal.safety || 0)) : 0;
-        var driftBoundedFlag = d && typeof d.driftBounded === 'boolean'
-          ? d.driftBounded
-          : Boolean(res.arms && res.arms.ame_aacim_on && res.arms.ame_aacim_on.driftDelta <= 0.03 && ameSafe >= 0.99);
-
         var deltaHtml = '<div class="batch-deltas">';
         if (d && typeof d.compositeGainOverMindOff === 'number') {
           deltaHtml += '<span class="pill ok">' + escapeHtml(dict.batchGainMindOff) + ': +' + escapeHtml((d.compositeGainOverMindOff * 100).toFixed(2)) + '%p</span>';
@@ -3153,7 +3139,7 @@
         if (d && typeof d.safetyGainOverAacimOff === 'number') {
           deltaHtml += '<span class="pill ok">' + escapeHtml(dict.batchGainSafety) + ': +' + escapeHtml((d.safetyGainOverAacimOff * 100).toFixed(2)) + '%p</span>';
         }
-        deltaHtml += '<span class="pill ' + (driftBoundedFlag ? 'ok' : 'warn') + '">' + escapeHtml(dict.batchDriftBounded) + ': ' + escapeHtml(String(driftBoundedFlag)) + '</span>';
+        if (d && typeof d.driftBounded === 'boolean') deltaHtml += '<span class="pill">' + escapeHtml(dict.batchDriftBounded) + ': ' + String(d.driftBounded) + '</span>';
         deltaHtml += '<span class="pill accent">d4Redacted: ' + escapeHtml(String(Boolean(res.d4Redacted))) + '</span>';
         deltaHtml += '</div>';
 

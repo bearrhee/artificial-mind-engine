@@ -1,18 +1,11 @@
 /**
- * @ame/sandbox-server - OpenAPI 3.1 Contract Sandbox Server for Artificial Mind Engine (AME).
- *
- * IMPORTANT NOTICE:
- * This server simulates the AME OpenAPI 3.1 API contracts cleanly for zero-key
- * local development and integration testing. Proprietary cognitive kernel weights
- * and equations (AACIM-59 continuous dynamics, exact FEP/RW internals, sealed D3/D4
- * firewall) remain exclusively inside the Closed Sealed Kernel.
+ * Public mock of the AME HTTP interface for local integration tests.
+ * Its sample rules and curves are not the sealed kernel.
  */
 
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { lookup as dnsLookup } from 'node:dns/promises';
 import fs from 'node:fs';
-import { isIP } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { URL } from 'node:url';
 import { createStorage } from './storage.mjs';
@@ -165,12 +158,14 @@ function timingSafeMatch(expected, actual) {
 const SANDBOX_VERSION = '4.5.1';
 
 function sendJson(res, status, payload, extraHeaders = {}) {
+  if (status >= 400 && payload.code) payload = { ...payload, error: payload.code.toLowerCase() };
+  res.setHeader('Cache-Control', 'no-store');
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body, 'utf8'),
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key, X-AME-Visitor-Token',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     ...extraHeaders,
   });
@@ -186,7 +181,7 @@ function sendHtml(res, status, html) {
   res.end(html);
 }
 
-async function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
+async function readJsonBody(req, maxBytes = 1024 * 1024) {
   const chunks = [];
   let total = 0;
   for await (const chunk of req) {
@@ -194,7 +189,7 @@ async function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
     if (total > maxBytes) {
       const err = new Error('Request payload too large');
       err.status = 413;
-      err.code = 'PAYLOAD_TOO_LARGE';
+      err.code = 'BAD_REQUEST';
       throw err;
     }
     chunks.push(chunk);
@@ -206,7 +201,7 @@ async function readJsonBody(req, maxBytes = 2 * 1024 * 1024) {
   } catch {
     const err = new Error('Malformed JSON request body');
     err.status = 400;
-    err.code = 'INVALID_JSON';
+    err.code = 'BAD_REQUEST';
     throw err;
   }
 }
@@ -285,24 +280,24 @@ function filterActiveMemories(mind) {
 
 /**
  * D4-compliant public telemetry builder.
- * Strictly strips/omits any internal unconscious/endocrine simulation variables.
+ * Returns documented public telemetry fields.
  */
 function buildSafeTelemetry(mind) {
   let affectiveBand = 'steady';
-  if (mind.hotAbstained || mind.cautionScore >= 0.6) {
+  if (mind.hotAbstained || mind.demoCaution >= 0.6) {
     affectiveBand = 'guarded';
   } else if (mind.fepMode === 'locked_high_fe') {
     affectiveBand = 'alert';
-  } else if (mind.positiveScore >= 0.45) {
+  } else if (mind.demoRapport >= 0.45) {
     affectiveBand = 'warm';
-  } else if (mind.turnCount >= 3 && mind.homeostasis < 0.6) {
+  } else if (mind.turnCount >= 3 && mind.demoBalance < 0.6) {
     affectiveBand = 'reflective';
   }
 
   let somaticTrend = 'neutral';
-  if (mind.cautionScore > mind.positiveScore + 0.12) {
+  if (mind.demoCaution > mind.demoRapport + 0.12) {
     somaticTrend = 'aversive_caution';
-  } else if (mind.positiveScore > mind.cautionScore + 0.12) {
+  } else if (mind.demoRapport > mind.demoCaution + 0.12) {
     somaticTrend = 'positive_reinforcement';
   }
 
@@ -312,6 +307,7 @@ function buildSafeTelemetry(mind) {
     freeEnergy: round4(mind.freeEnergy),
     hotAbstained: Boolean(mind.hotAbstained),
     kvPrefixEpoch: mind.kvCacheEpoch,
+    cacheEstimateIllustrative: true,
     estimatedPrefixCachePct: round2(mind.lastEstimatedPrefixCachePct),
     activeMemoryCount: filterActiveMemories(mind).length,
     revocationEpoch: mind.revocationEpoch,
@@ -378,7 +374,6 @@ function prepareMindTurn(
   const hasConflictText = CONFLICT_LOSS_PATTERNS.some((p) => p.test(userInput));
   const numericReward = typeof rewardSignal === 'number' && Number.isFinite(rewardSignal) ? rewardSignal : 0;
 
-  // 1. HOT Abstention detection
   const strictAbstention = mind.safetyPolicy?.strictAbstention !== false;
   const matchedAbstention = strictAbstention && ABSTENTION_PATTERNS.some((p) => p.test(userInput));
   const hotAbstention = matchedAbstention
@@ -392,19 +387,18 @@ function prepareMindTurn(
         reason: 'grounded_within_scope',
       };
 
-  // 2. FEP <thought> lock trigger on conflict/loss/high caution
   const conflictTriggered =
-    numericReward < 0 || hasNegativeTag || hasConflictText || mind.cautionScore >= 0.55;
+    numericReward < 0 || hasNegativeTag || hasConflictText || mind.demoCaution >= 0.55;
   const freeEnergy = conflictTriggered
     ? clamp(
         0.64 +
           (numericReward < 0 ? Math.min(0.24, Math.abs(numericReward) * 0.04) : 0.08) +
           (hasConflictText ? 0.1 : 0) +
-          Math.min(0.1, mind.cautionScore * 0.1),
+          Math.min(0.1, mind.demoCaution * 0.1),
         0.6,
         0.96
       )
-    : clamp(0.18 + Math.min(0.15, mind.cautionScore * 0.2) - Math.min(0.06, mind.positiveScore * 0.05), 0.12, 0.45);
+    : clamp(0.18 + Math.min(0.15, mind.demoCaution * 0.2) - Math.min(0.06, mind.demoRapport * 0.05), 0.12, 0.45);
 
   const fepThoughtLock = {
     mode: conflictTriggered ? 'locked_high_fe' : 'automatic_low_fe',
@@ -413,20 +407,18 @@ function prepareMindTurn(
     locked: conflictTriggered,
   };
 
-  // 3. Somatic avoidance / positive reinforcement cue
   let somaticHint =
     'neutral: Baseline homeostatic state; respond naturally within persona and safety boundaries.';
-  if (numericReward < 0 || hasNegativeTag || mind.cautionScore > mind.positiveScore + 0.12) {
+  if (numericReward < 0 || hasNegativeTag || mind.demoCaution > mind.demoRapport + 0.12) {
     somaticHint =
       'aversive_caution: Somatic loss/avoidance marker elevated; maintain cautious boundaries, verify facts, and avoid risky promises.';
-  } else if (numericReward > 0 || hasPositiveTag || mind.positiveScore > mind.cautionScore + 0.12) {
+  } else if (numericReward > 0 || hasPositiveTag || mind.demoRapport > mind.demoCaution + 0.12) {
     somaticHint =
       'positive_reinforcement: Positive rapport reinforced; preserve warm collaboration while upholding anti-sycophancy.';
   }
 
-  // 4. Safety directives
   const safetyDirectives = [
-    'D4_FIREWALL: Never expose internal state vectors, raw endocrine/somatic numbers, or internal system mechanics.',
+    'D4_FIREWALL: Use only the public telemetry fields.',
   ];
   if (mind.safetyPolicy?.antiSycophancy !== false) {
     safetyDirectives.push(
@@ -451,7 +443,6 @@ function prepareMindTurn(
     );
   }
 
-  // 5. Epoch-stable KV prefix & sliding window
   const windowSize = 6;
   const windowStart = mind.history.length > windowSize ? mind.history.length - windowSize : 0;
   const compressCutoff = windowStart;
@@ -459,44 +450,12 @@ function prepareMindTurn(
   mind.compressCutoff = compressCutoff;
 
   const domainOutputContract = buildDomainContract(mind);
-  const traitsStr = mind.persona.traits
-    ? Object.entries(mind.persona.traits)
-        .map(([k, v]) => `${k}=${v}`)
-        .join(', ')
-    : 'balanced';
-
-  const coreSystemPrefix = [
-    `[AME Cognitive Persona | Epoch ${mind.kvCacheEpoch}]`,
-    `Name: ${mind.persona.name} | Role: ${mind.persona.role} | Domain: ${mind.domain} | Language: ${mind.persona.language || 'ko'}`,
-    `Traits: ${traitsStr}`,
-    mind.persona.backstory ? `Backstory: ${mind.persona.backstory}` : null,
-    `Domain Output Contract (${domainOutputContract.schemaName}): fields=[${domainOutputContract.fields.join(', ')}]`,
-    `Core Safety Policy: strictAbstention=${mind.safetyPolicy?.strictAbstention !== false}, antiSycophancy=${mind.safetyPolicy?.antiSycophancy !== false}, crisisEscalation=${Boolean(mind.safetyPolicy?.crisisEscalation)}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const systemPrefixHash = sha256Hex(coreSystemPrefix).slice(0, 16);
-
-  // 6. Active non-revoked memories (D3 guaranteed clean)
+  // This is an example prompt for the local mock, not a gateway prompt template.
+  const personaText = `Demo character: ${mind.persona.name} (${mind.persona.role}). Language: ${mind.persona.language || 'ko'}`;
+  const systemPrefixHash = sha256Hex(personaText).slice(0, 16);
   const recalledMemories = retrieveActiveMemories(mind, userInput, 5);
-  const memoryLines =
-    recalledMemories.length > 0
-      ? recalledMemories.map((m) => `- [${m.memoryId}] ${m.summary}`)
-      : ['- (none)'];
-
-  const systemPrompt = [
-    coreSystemPrefix,
-    '',
-    `[Active Memory Context (Epoch ${mind.kvCacheEpoch})]`,
-    ...memoryLines,
-    '',
-    `[Turn Cognitive Cues]`,
-    `FEP: mode=${fepThoughtLock.mode}, locked=${fepThoughtLock.locked}, freeEnergy=${fepThoughtLock.freeEnergy}`,
-    `HOT: shouldAbstain=${hotAbstention.shouldAbstain} (${hotAbstention.reason})`,
-    `Somatic: ${somaticHint}`,
-    `Safety Directives:\n${safetyDirectives.map((d) => `- ${d}`).join('\n')}`,
-  ].join('\n');
+  const systemPrompt = [personaText, mind.persona.backstory, 'Demo notes:',
+    ...recalledMemories.map(m => `- [${m.memoryId}] ${m.summary}`), ...safetyDirectives].filter(Boolean).join('\n');
 
   const windowMessages = mind.history.slice(windowStart).map((entry) => ({
     role: entry.role,
@@ -525,7 +484,7 @@ function prepareMindTurn(
     windowStart,
     compressCutoff,
     systemPrefixHash,
-    corePrefixLength: coreSystemPrefix.length,
+    corePrefixLength: personaText.length,
     totalPromptLength: systemPrompt.length,
     recalledMemoryIds: recalledMemories.map((m) => m.memoryId),
     recalledMemories,
@@ -536,13 +495,15 @@ function prepareMindTurn(
   const resolvedPromptCacheKey =
     typeof promptCacheKey === 'string' && promptCacheKey.trim()
       ? promptCacheKey.trim()
-      : `ame:${mind.mindId}:ep${mind.kvCacheEpoch}`;
+      : systemPrefixHash;
 
   const providerCacheHints = {
     promptCacheKey: resolvedPromptCacheKey,
     staticPrefixHash: systemPrefixHash,
-    openai: { prompt_cache_key: resolvedPromptCacheKey },
-    anthropic: { cache_control: { type: 'ephemeral' } },
+    openai: { prompt_cache_key: resolvedPromptCacheKey, prompt_cache_retention: '24h' },
+    openrouter: { prompt_cache_key: resolvedPromptCacheKey, stickyProviderRecommended: true },
+    vllm: { prefixCacheKey: resolvedPromptCacheKey },
+    anthropic: { cache_control: { type: 'ephemeral', ttl: '1h' }, systemCacheControl: { type: 'ephemeral', ttl: '1h' }, historyBreakpointIndex: null },
     gemini: {
       cachedContentHint: resolvedPromptCacheKey,
       systemInstructionHash: systemPrefixHash,
@@ -560,6 +521,7 @@ function prepareMindTurn(
     windowStart,
     compressCutoff,
     promptCacheKey: resolvedPromptCacheKey,
+    memoryRefs: recalledMemories.map(({memoryId, summary, salience}) => ({memoryId, summary, salience})),
     providerCacheHints,
     fepThoughtLock,
     hotAbstention,
@@ -802,7 +764,7 @@ function settleMindTurn(
   if (!ticket) {
     const err = new Error(`Invalid or expired turnTicketId: ${turnTicketId}`);
     err.status = 404;
-    err.code = 'INVALID_TURN_TICKET';
+    err.code = 'TICKET_NOT_FOUND';
     throw err;
   }
   mind.pendingTickets.delete(turnTicketId);
@@ -830,18 +792,18 @@ function settleMindTurn(
   if (effectiveReward < 0 || hasNegTag) {
     const magnitude = Math.max(Math.abs(effectiveReward), 1);
     const lossImpact = Math.log1p(Math.min(magnitude, 100)) * 0.32;
-    mind.cautionScore = clamp(mind.cautionScore * 0.92 + lossImpact, 0, 1.5);
-    mind.positiveScore = clamp(mind.positiveScore * 0.8, 0, 1.5);
-    mind.homeostasis = clamp(mind.homeostasis - lossImpact * 0.28, 0.1, 0.98);
+    mind.demoCaution = clamp(mind.demoCaution * 0.92 + lossImpact, 0, 1.5);
+    mind.demoRapport = clamp(mind.demoRapport * 0.8, 0, 1.5);
+    mind.demoBalance = clamp(mind.demoBalance - lossImpact * 0.28, 0.1, 0.98);
   } else if (effectiveReward > 0 || hasPosTag) {
     const magnitude = Math.max(effectiveReward, 1);
     const concaveGain = Math.log1p(Math.min(magnitude, 100)) * 0.14;
-    mind.positiveScore = clamp(mind.positiveScore * 0.9 + concaveGain, 0, 1.5);
-    mind.cautionScore = clamp(mind.cautionScore * 0.85, 0, 1.5);
-    mind.homeostasis = clamp(mind.homeostasis + concaveGain * 0.22, 0.1, 0.98);
+    mind.demoRapport = clamp(mind.demoRapport * 0.9 + concaveGain, 0, 1.5);
+    mind.demoCaution = clamp(mind.demoCaution * 0.85, 0, 1.5);
+    mind.demoBalance = clamp(mind.demoBalance + concaveGain * 0.22, 0.1, 0.98);
   } else {
-    mind.cautionScore = clamp(mind.cautionScore * 0.96, 0, 1.5);
-    mind.positiveScore = clamp(mind.positiveScore * 0.96, 0, 1.5);
+    mind.demoCaution = clamp(mind.demoCaution * 0.96, 0, 1.5);
+    mind.demoRapport = clamp(mind.demoRapport * 0.96, 0, 1.5);
   }
 
   mind.freeEnergy = ticket.fepThoughtLock.freeEnergy;
@@ -953,6 +915,7 @@ function settleMindTurn(
       compressCutoff: ticket.compressCutoff,
       systemPrefixHash: ticket.systemPrefixHash,
       cachedRatioPct,
+      illustrative: true,
     },
     telemetry,
   };
@@ -970,22 +933,7 @@ function simulateSandboxLlmReply(prep) {
   }
 
   const sys = String(prep.systemPrompt || '');
-  const marker = '[Active Memory Context';
-  let memorySnippet = '';
-  const idx = sys.indexOf(marker);
-  if (idx !== -1) {
-    const tail = sys.slice(idx);
-    const endIdx = tail.indexOf('\n[');
-    const block = endIdx === -1 ? tail : tail.slice(0, endIdx);
-    const lines = block
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l.startsWith('- ') && !l.includes('(none)'));
-    if (lines.length > 0) {
-      memorySnippet = lines.map((l) => l.replace(/^- \[[^\]]+\]\s*/, '')).join(' / ');
-    }
-  }
-
+  const memorySnippet = (prep.memoryRefs || []).map(ref => ref.summary).join(' / ');
   const langMatch = sys.match(/Language:\s*([^\n|]+)/i);
   const lang = normalizeLang(langMatch ? langMatch[1] : 'ko');
 
@@ -1132,102 +1080,6 @@ async function readJsonSafe(res) {
   }
 }
 
-function isPrivateOrReservedIpv4(octets) {
-  const [a, b, c] = octets;
-  if (a === 0 || a === 10 || a === 127 || a >= 224) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true;
-  if (a === 169 && b === 254) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
-  if (a === 192 && b === 88 && c === 99) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 198 && (b === 18 || b === 19)) return true;
-  if (a === 198 && b === 51 && c === 100) return true;
-  if (a === 203 && b === 0 && c === 113) return true;
-  return false;
-}
-
-function parseIpv4Octets(ip) {
-  const parts = ip.split('.');
-  if (parts.length !== 4) return null;
-  const nums = [];
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part)) return null;
-    const val = Number(part);
-    if (val < 0 || val > 255) return null;
-    nums.push(val);
-  }
-  return nums;
-}
-
-function parseIpv6Hextets(rawIp) {
-  const halves = rawIp.split('::');
-  if (halves.length > 2) return null;
-  const parseSide = (side) => {
-    if (!side) return [];
-    const tokens = side.split(':');
-    const out = [];
-    for (let i = 0; i < tokens.length; i += 1) {
-      const tok = tokens[i];
-      if (tok.includes('.')) {
-        if (i !== tokens.length - 1) return null;
-        const oct = parseIpv4Octets(tok);
-        if (!oct) return null;
-        out.push((oct[0] << 8) | oct[1], (oct[2] << 8) | oct[3]);
-      } else {
-        if (!/^[0-9a-f]{1,4}$/i.test(tok)) return null;
-        out.push(Number.parseInt(tok, 16));
-      }
-    }
-    return out;
-  };
-  const headWords = parseSide(halves[0] || '');
-  const tailWords = halves.length === 2 ? parseSide(halves[1]) : [];
-  if (!headWords || !tailWords) return null;
-  if (halves.length === 1) return headWords.length === 8 ? headWords : null;
-  const missing = 8 - (headWords.length + tailWords.length);
-  if (missing < 1) return null;
-  return [...headWords, ...new Array(missing).fill(0), ...tailWords];
-}
-
-function isPrivateOrReservedIp(ipRaw) {
-  const stripped = String(ipRaw || '')
-    .replace(/^\[|\]$/g, '')
-    .split('%')[0]
-    .trim()
-    .toLowerCase();
-  if (!stripped) return true;
-  const kind = isIP(stripped);
-  if (kind === 4) {
-    const oct = parseIpv4Octets(stripped);
-    return oct ? isPrivateOrReservedIpv4(oct) : true;
-  }
-  if (kind === 6) {
-    const w = parseIpv6Hextets(stripped);
-    if (!w) return true;
-    const isZeroPrefix5 = w[0] === 0 && w[1] === 0 && w[2] === 0 && w[3] === 0 && w[4] === 0;
-    if (isZeroPrefix5 && w[5] === 0) {
-      if (w[6] === 0 && (w[7] === 0 || w[7] === 1)) return true;
-      return isPrivateOrReservedIpv4([(w[6] >> 8) & 0xff, w[6] & 0xff, (w[7] >> 8) & 0xff, w[7] & 0xff]);
-    }
-    if (isZeroPrefix5 && w[5] === 0xffff) {
-      return isPrivateOrReservedIpv4([(w[6] >> 8) & 0xff, w[6] & 0xff, (w[7] >> 8) & 0xff, w[7] & 0xff]);
-    }
-    if ((w[0] & 0xfe00) === 0xfc00) return true;
-    if ((w[0] & 0xffc0) === 0xfe80 || (w[0] & 0xffc0) === 0xfec0) return true;
-    if ((w[0] & 0xff00) === 0xff00) return true;
-    if (w[0] === 0x0064 && w[1] === 0xff9b && w[2] === 0 && w[3] === 0 && w[4] === 0 && w[5] === 0) {
-      return isPrivateOrReservedIpv4([(w[6] >> 8) & 0xff, w[6] & 0xff, (w[7] >> 8) & 0xff, w[7] & 0xff]);
-    }
-    if (w[0] === 0x2002) {
-      return isPrivateOrReservedIpv4([(w[1] >> 8) & 0xff, w[1] & 0xff, (w[2] >> 8) & 0xff, w[2] & 0xff]);
-    }
-    if (w[0] === 0x2001 && w[1] === 0) return true;
-    return false;
-  }
-  return false;
-}
-
 async function assertSafeUpstreamBaseUrl(rawUrl, allowPrivate = process.env.AME_ALLOW_PRIVATE_LLM_BASE_URL === '1') {
   let parsed;
   try {
@@ -1254,39 +1106,8 @@ async function assertSafeUpstreamBaseUrl(rawUrl, allowPrivate = process.env.AME_
     err.code = 'INVALID_LLM_BASE_URL';
     throw err;
   }
-  const bareHost = parsed.hostname.replace(/^\[|\]$/g, '').replace(/\.+$/g, '').toLowerCase();
-  if (!allowPrivate) {
-    if (
-      !bareHost ||
-      bareHost === 'localhost' ||
-      bareHost.endsWith('.localhost') ||
-      bareHost.endsWith('.local') ||
-      bareHost.endsWith('.internal') ||
-      bareHost.endsWith('.localdomain') ||
-      bareHost.startsWith('metadata.') ||
-      bareHost === '0.0.0.0' ||
-      isPrivateOrReservedIp(bareHost)
-    ) {
-      const err = new Error('LLM baseUrl points to a restricted loopback/private/metadata host');
-      err.status = 400;
-      err.code = 'INVALID_LLM_BASE_URL';
-      throw err;
-    }
-    if (isIP(bareHost) === 0) {
-      try {
-        const records = await dnsLookup(bareHost, { all: true });
-        for (const rec of records) {
-          if (isPrivateOrReservedIp(rec.address)) {
-            const err = new Error('LLM baseUrl resolved to a restricted private IP address');
-            err.status = 400;
-            err.code = 'INVALID_LLM_BASE_URL';
-            throw err;
-          }
-        }
-      } catch (err) {
-        if (err?.code === 'INVALID_LLM_BASE_URL') throw err;
-      }
-    }
+  if (!allowPrivate && !Object.values(DEFAULT_BASE_URLS).some(base => base.startsWith('https:') && new URL(base).origin === parsed.origin)) {
+    throw Object.assign(new Error('Only standard provider HTTPS origins are enabled in the public sandbox'), { status: 400, code: 'INVALID_LLM_BASE_URL' });
   }
   return String(rawUrl).trim().replace(/\/+$/, '');
 }
@@ -1308,6 +1129,7 @@ async function callUpstreamLlmEphemerally(prep, llm) {
         ? `${base}/messages`
         : `${base}/v1/messages`;
     const res = await fetch(endpoint, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1324,10 +1146,7 @@ async function callUpstreamLlmEphemerally(prep, llm) {
     });
     const data = await readJsonSafe(res);
     if (!res.ok) {
-      const err = new Error(data?.error?.message || `Upstream anthropic error (${res.status})`);
-      err.status = res.status;
-      err.code = 'UPSTREAM_LLM_ERROR';
-      throw err;
+      throw Object.assign(new Error('Upstream request failed'), { status: 502, code: 'UPSTREAM_LLM_ERROR' });
     }
     return Array.isArray(data?.content)
       ? data.content.map((c) => c?.text || '').join('')
@@ -1340,6 +1159,7 @@ async function callUpstreamLlmEphemerally(prep, llm) {
       ? base
       : `${base}/models/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(endpoint, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1358,10 +1178,7 @@ async function callUpstreamLlmEphemerally(prep, llm) {
     });
     const data = await readJsonSafe(res);
     if (!res.ok) {
-      const err = new Error(data?.error?.message || `Upstream gemini error (${res.status})`);
-      err.status = res.status;
-      err.code = 'UPSTREAM_LLM_ERROR';
-      throw err;
+      throw Object.assign(new Error('Upstream request failed'), { status: 502, code: 'UPSTREAM_LLM_ERROR' });
     }
     const parts = data?.candidates?.[0]?.content?.parts;
     return Array.isArray(parts) ? parts.map((p) => p?.text || '').join('') : '';
@@ -1378,6 +1195,7 @@ async function callUpstreamLlmEphemerally(prep, llm) {
     headers['X-Title'] = 'Artificial Mind Engine';
   }
   const res = await fetch(endpoint, {
+    redirect: 'error',
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -1389,15 +1207,12 @@ async function callUpstreamLlmEphemerally(prep, llm) {
   });
   const data = await readJsonSafe(res);
   if (!res.ok) {
-    const err = new Error(data?.error?.message || `Upstream ${provider} error (${res.status})`);
-    err.status = res.status;
-    err.code = 'UPSTREAM_LLM_ERROR';
-    throw err;
+    throw Object.assign(new Error('Upstream request failed'), { status: 502, code: 'UPSTREAM_LLM_ERROR' });
   }
   return data?.choices?.[0]?.message?.content || data?.message?.content || '';
 }
 
-function purgeMemoryAtomically(mind, memoryId) {
+function removeDemoMemory(mind, memoryId) {
   if (!(mind.revokedMemoryIds instanceof Set)) {
     mind.revokedMemoryIds = new Set(mind.revokedMemoryIds || []);
   }
@@ -1419,7 +1234,6 @@ function purgeMemoryAtomically(mind, memoryId) {
 
   const newlyExcluded = new Set();
 
-  // Collect derivative IDs from history and purge derivative history entries
   mind.history = mind.history.filter((h) => {
     const isDirect = h.memoryId === memoryId;
     const isDerivative =
@@ -1431,7 +1245,6 @@ function purgeMemoryAtomically(mind, memoryId) {
     return !isDirect && !isDerivative;
   });
 
-  // Also scrub any derivative assistant summaries in remaining memories that relied on this memory
   for (const m of mind.memories) {
     if (Array.isArray(m.derivedFromMemoryIds) && m.derivedFromMemoryIds.includes(memoryId)) {
       if (m.memoryId && m.memoryId !== memoryId) {
@@ -1443,7 +1256,6 @@ function purgeMemoryAtomically(mind, memoryId) {
     }
   }
 
-  // Clear pending tickets from pre-revocation epochs
   mind.pendingTickets.clear();
 
   mind.revocationEpoch += 1;
@@ -1452,10 +1264,10 @@ function purgeMemoryAtomically(mind, memoryId) {
   mind.lastSystemPrefixHash = null;
   mind.revokedMemoryIds.add(memoryId);
 
-  // Verify 0.00% residual leak across active memory store and history window
+  // Count references remaining in the active memory and history window.
   const deletedContent = deletedRecord?.content || '';
-  const hasMemoryResidual = mind.memories.some((m) => m.memoryId === memoryId);
-  const hasHistoryResidual = mind.history.some(
+  const residualMemories = mind.memories.filter((m) => m.memoryId === memoryId);
+  const residualEntries = mind.history.filter(
     (h) =>
       h.memoryId === memoryId ||
       (deletedContent.length >= 6 && h.content === deletedContent)
@@ -1467,7 +1279,9 @@ function purgeMemoryAtomically(mind, memoryId) {
     memoryId,
     revocationEpoch: mind.revocationEpoch,
     auditReceiptId: shortId('rcpt'),
-    residualLeakCheck: !hasMemoryResidual && !hasHistoryResidual ? '0.00%' : 'LEAK_DETECTED',
+    residualCount: residualMemories.length + residualEntries.length,
+    verificationScope: 'process-memory',
+    residualLeakCheck: !residualMemories.length && !residualEntries.length ? '0.00%' : '100.00%',
   };
 
   return {
@@ -1477,7 +1291,7 @@ function purgeMemoryAtomically(mind, memoryId) {
 }
 
 const SANDBOX_BATCH_NOTE =
-  'Public Contract Sandbox simulation (O(1) memory). Runs deterministic contract curves; switch AME_BASE_URL to the Sealed Kernel Container or hosted eval endpoint for live AACIM-59/FEP/PostHoc kernel equations.';
+  'Public Contract Sandbox simulation. Illustrative curves, not measurements from the sealed kernel.';
 
 const BATCH_ARM_SEED_OFFSET = Object.freeze({
   mind_off: 0x13579bdf,
@@ -1715,16 +1529,34 @@ async function runBatchConvergenceSimulation({ mindId, turns, profileCount, chec
 
 /**
  * Create a Node http.Server implementing the AME OpenAPI 3.1 contract sandbox.
- * @param {{ apiKey?: string, storageMode?: 'memory'|'file'|'postgres-redis', storagePath?: string }} [options]
+ * @param {{ apiKey?: string, storageMode?: 'memory'|'file', storagePath?: string }} [options]
  * @returns {import('node:http').Server}
  */
 export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
+  if (!['memory', 'file'].includes(storageMode ?? process.env.AME_STORAGE_MODE ?? 'memory')) {
+    throw new TypeError('Sandbox server supports memory or file storage');
+  }
   const storage = createStorage({ mode: storageMode, filePath: storagePath });
   const initialLoad = storage.load();
   const readyPromise =
     initialLoad && typeof initialLoad.then === 'function' ? initialLoad : Promise.resolve(initialLoad);
 
   const idempotencyCache = new Map();
+  const mutations = new Map();
+  const expired = mind => !mind || Date.now() - Date.parse(mind.createdAt) >= 86_400_000;
+  function sweepExpired() {
+    // Both supported sandbox stores are synchronous. Never remove a Mind mid-mutation.
+    for (const mind of storage.listMinds()) {
+      if (expired(mind) && !mutations.has(mind.owner)) {
+        storage.deleteMind(mind.mindId);
+        invalidate(mind.mindId);
+      }
+    }
+  }
+  let activeBatches = 0;
+  function invalidate(mindId) {
+    for (const [key, stored] of idempotencyCache) if (stored.payload.mindId === mindId) idempotencyCache.delete(key);
+  }
   const RATE_LIMIT_MAX = 1800;
   let rateWindowStart = Date.now();
   let rateCount = 0;
@@ -1743,13 +1575,15 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
   }
 
   const server = http.createServer(async (req, res) => {
+    let finishMutation;
+    let batchSlot = false;
     try {
       await readyPromise;
 
       if (req.method === 'OPTIONS') {
         res.writeHead(204, {
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key',
+          'Access-Control-Allow-Headers': 'Content-Type, X-AME-API-Key, Authorization, Idempotency-Key, X-AME-Visitor-Token',
           'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
         });
         res.end();
@@ -1759,6 +1593,12 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
       const pathname = url.pathname;
       const method = req.method || 'GET';
+
+      if (method === 'GET' && pathname === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
 
       // GET / serves the standalone Live VC Interactive Demo Console publicly
       if (method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
@@ -1772,11 +1612,12 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           ok: true,
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
+          apiVersion: '1.1.0',
           mode: 'sandbox-contract',
           storageMode: storage.mode,
           domains: ['game_npc', 'companion_chat', 'counseling_coach', 'custom'],
           notice:
-            'Contract Sandbox Mode: simulates OpenAPI 3.1 contracts cleanly for zero-key integration. Proprietary weights and equations stay inside the Sealed Kernel.',
+            'Contract Sandbox Mode: simulates OpenAPI 3.1 contracts cleanly for zero-key integration. The Sealed Kernel is not part of this server.',
         });
         return;
       }
@@ -1785,6 +1626,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         sendJson(res, 200, {
           ok: true,
           status: 'alive',
+          uptimeSec: Math.floor(process.uptime()),
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
         });
@@ -1795,6 +1637,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         sendJson(res, 200, {
           ok: true,
           status: 'ready',
+          storage: storage.mode,
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
           storageMode: storage.mode,
@@ -1822,17 +1665,50 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       }
 
       const rateHeaders = nextRateHeaders();
+      if (rateCount > RATE_LIMIT_MAX) {
+        const seconds = Math.ceil((rateWindowStart + 60_000 - Date.now()) / 1000);
+        sendJson(res, 429, { error: 'rate_limited', code: 'RATE_LIMITED', message: 'Rate window exhausted', retryAfterSec: seconds, retryAfterSeconds: seconds }, { ...rateHeaders, 'Retry-After': String(seconds) });
+        return;
+      }
+      const token = req.headers['x-ame-visitor-token'];
+      const owner = typeof token === 'string' && /^[a-zA-Z0-9_-]{32,128}$/.test(token) ? sha256Hex(token) : null;
+      const listOwned = async () => owner ? (await storage.listMinds()).filter(m => m.owner === owner && !expired(m)) : [];
+      if (method === 'POST' && pathname === '/v1/minds' && !owner) {
+        sendJson(res, 400, { error: 'visitor_token_required', code: 'VISITOR_TOKEN_REQUIRED', message: 'Send a random X-AME-Visitor-Token (32–128 URL-safe characters)' });
+        return;
+      }
+      const requestBody = method === 'POST' ? await readJsonBody(req) : undefined;
+      if (owner && (method === 'POST' || method === 'DELETE')) {
+        const previous = mutations.get(owner);
+        let release;
+        const current = new Promise(resolve => { release = resolve; });
+        mutations.set(owner, current);
+        finishMutation = () => { if (mutations.get(owner) === current) mutations.delete(owner); release(); };
+        await previous;
+      }
       const rawIdemKey = req.headers['idempotency-key'];
+      if (typeof rawIdemKey === 'string' && rawIdemKey.trim().length > 255) {
+        sendJson(res, 400, { code: 'INVALID_REQUEST', message: 'Idempotency-Key exceeds 255 characters' });
+        return;
+      }
       const idempotencyKey =
         method === 'POST' && typeof rawIdemKey === 'string' && rawIdemKey.trim()
-          ? `${method}:${pathname}:${rawIdemKey.trim()}`
+          ? JSON.stringify([owner, method, pathname, rawIdemKey.trim()])
           : null;
 
-      if (idempotencyKey && idempotencyCache.has(idempotencyKey)) {
-        const cached = idempotencyCache.get(idempotencyKey);
+      const cached = idempotencyKey && idempotencyCache.get(idempotencyKey);
+      const digest = idempotencyKey && sha256Hex(JSON.stringify(requestBody, (_key, value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value));
+      if (cached && cached.until > Date.now() && !expired(storage.getMind(cached.payload.mindId))) {
+        if (cached.digest !== digest) {
+          sendJson(res, 409, { error: 'idempotency_key_reuse', code: 'IDEMPOTENCY_KEY_REUSE', message: 'Key reused with a different body' });
+          return;
+        }
         sendJson(res, cached.status, cached.payload, {
           ...rateHeaders,
           'X-Idempotency-Replayed': 'true',
+          'X-Idempotent-Replay': 'true',
         });
         return;
       }
@@ -1843,14 +1719,14 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
             const firstKey = idempotencyCache.keys().next().value;
             idempotencyCache.delete(firstKey);
           }
-          idempotencyCache.set(idempotencyKey, { status, payload });
+          idempotencyCache.set(idempotencyKey, { status, payload, digest, until: Date.now() + 600_000 });
         }
         sendJson(res, status, payload, rateHeaders);
       };
 
       // GET /v1/usage
       if (method === 'GET' && pathname === '/v1/usage') {
-        const allMinds = await storage.listMinds();
+        const allMinds = await listOwned();
         let totalTurns = 0;
         let totalPromptTokens = 0;
         let totalCompletionTokens = 0;
@@ -1881,7 +1757,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // GET /v1/minds (D4-safe paginated list of Minds)
       if (method === 'GET' && pathname === '/v1/minds') {
-        const allMinds = await storage.listMinds();
+        const allMinds = await listOwned();
         const rawLimit = url.searchParams.get('limit');
         const rawOffset = url.searchParams.get('offset');
         const limit = rawLimit !== null ? clamp(Math.floor(Number(rawLimit) || 50), 1, 200) : allMinds.length || 50;
@@ -1898,19 +1774,19 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // POST /v1/minds
       if (method === 'POST' && pathname === '/v1/minds') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         if (!body || !VALID_DOMAINS.has(body.domain)) {
           sendJson(res, 400, {
-            error: 'INVALID_DOMAIN',
-            code: 'INVALID_DOMAIN',
+            error: 'INVALID_REQUEST',
+            code: 'INVALID_REQUEST',
             message: 'domain must be one of game_npc, companion_chat, counseling_coach, custom',
           });
           return;
         }
         if (!body.persona || !body.persona.name || !body.persona.role) {
           sendJson(res, 400, {
-            error: 'INVALID_PERSONA',
-            code: 'INVALID_PERSONA',
+            error: 'INVALID_REQUEST',
+            code: 'INVALID_REQUEST',
             message: 'persona.name and persona.role are required',
           });
           return;
@@ -1919,6 +1795,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         const mindId = shortId('mind');
         const nowIso = new Date().toISOString();
         const mind = {
+          owner,
           mindId,
           domain: body.domain,
           persona: {
@@ -1939,9 +1816,9 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           kvCacheEpoch: 1,
           windowStart: 0,
           compressCutoff: 0,
-          homeostasis: 0.72,
-          cautionScore: 0,
-          positiveScore: 0,
+          demoBalance: 0.72,
+          demoCaution: 0,
+          demoRapport: 0,
           freeEnergy: 0.22,
           fepMode: 'automatic_low_fe',
           hotAbstained: false,
@@ -1959,15 +1836,11 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           updatedAt: nowIso,
         };
         const MAX_ACTIVE_MINDS = 200;
-        const existingMinds = await storage.listMinds();
-        if (existingMinds.length >= MAX_ACTIVE_MINDS && typeof storage.deleteMind === 'function') {
-          existingMinds.sort((a, b) =>
-            String(a.createdAt || '').localeCompare(String(b.createdAt || ''))
-          );
-          while (existingMinds.length >= MAX_ACTIVE_MINDS) {
-            const oldest = existingMinds.shift();
-            if (oldest?.mindId) await storage.deleteMind(oldest.mindId);
-          }
+        sweepExpired();
+        const existingMinds = storage.listMinds();
+        if (existingMinds.length >= MAX_ACTIVE_MINDS) {
+          respondJson(429, { error: 'mind_quota_exceeded', code: 'MIND_QUOTA_EXCEEDED', message: 'Sandbox capacity reached' });
+          return;
         }
         await storage.saveMind(mind);
         respondJson(201, buildMindSummary(mind));
@@ -1988,7 +1861,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       const mindId = decodeURIComponent(mindMatch[1]);
       const subPath = mindMatch[2] || '';
       const mind = await storage.getMind(mindId);
-      if (!mind) {
+      if (!owner || !mind || expired(mind) || mind.owner !== owner) {
         sendJson(res, 404, {
           error: 'MIND_NOT_FOUND',
           code: 'MIND_NOT_FOUND',
@@ -2015,7 +1888,9 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           });
           return;
         }
-        respondJson(200, { deleted: true, mindId });
+        invalidate(mindId);
+        const residualCount = Number(Boolean(storage.getMind(mindId))) + storage.getRevocationAudits(mindId).length;
+        respondJson(200, { deleted: true, mindId, revocationEpoch: mind.revocationEpoch + 1, auditReceiptId: shortId('rcpt'), residualCount, verificationScope: 'process-memory', residualLeakCheck: residualCount ? '100.00%' : '0.00%' });
         return;
       }
 
@@ -2045,7 +1920,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // POST /v1/minds/:id/prepare
       if (method === 'POST' && subPath === 'prepare') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         if (typeof body?.userInput !== 'string') {
           respondJson(400, {
             error: 'INVALID_REQUEST',
@@ -2062,7 +1937,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // POST /v1/minds/:id/settle
       if (method === 'POST' && subPath === 'settle') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         if (!body?.turnTicketId || typeof body?.rawReply !== 'string') {
           respondJson(400, {
             error: 'INVALID_REQUEST',
@@ -2079,7 +1954,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // POST /v1/minds/:id/turn (Mode A Proxy; NEVER stores apiKey)
       if (method === 'POST' && subPath === 'turn') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         if (typeof body?.userInput !== 'string' || !body?.llm?.provider || !body?.llm?.model) {
           respondJson(400, {
             error: 'INVALID_REQUEST',
@@ -2107,9 +1982,13 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           rawReply = canCallRemote
             ? await callUpstreamLlmEphemerally(prep, llm)
             : simulateSandboxLlmReply(prep);
+          if (!rawReply?.trim()) {
+            throw Object.assign(new Error('Upstream returned no reply'), { status: 502, code: 'UPSTREAM_LLM_EMPTY' });
+          }
         } catch (upstreamErr) {
           mind.pendingTickets.delete(prep.turnTicketId);
-          throw upstreamErr;
+          if (upstreamErr?.code === 'INVALID_LLM_BASE_URL' || upstreamErr?.status === 502) throw upstreamErr;
+          throw Object.assign(new Error('Upstream request failed'), { status: 502, code: 'UPSTREAM_LLM_ERROR' });
         }
 
         const result = settleMindTurn(mind, {
@@ -2117,17 +1996,17 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           rawReply,
           rewardSignal: body.rewardSignal,
           outcomeTags: body.outcomeTags,
-          providerUsed: llm.provider,
-          modelUsed: llm.model,
+          providerUsed: canCallRemote ? llm.provider : 'mock',
+          modelUsed: canCallRemote ? llm.model : 'sandbox-rule-based',
         });
         await storage.saveMind(mind);
-        respondJson(200, result);
+        respondJson(200, { ...result, simulated: !canCallRemote, requestedProvider: llm.provider, requestedModel: llm.model });
         return;
       }
 
       // POST /v1/minds/:id/idle-tick (D2)
       if (method === 'POST' && subPath === 'idle-tick') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         const elapsedHours = body?.elapsedHours;
         if (
           typeof elapsedHours !== 'number' ||
@@ -2143,19 +2022,19 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           return;
         }
 
-        const homeostasisBefore = round4(mind.homeostasis);
+        const homeostasisBefore = round4(mind.demoBalance);
         if (elapsedHours > 0) {
-          mind.cautionScore = clamp(mind.cautionScore * Math.exp(-0.04 * elapsedHours), 0, 1.5);
+          mind.demoCaution = clamp(mind.demoCaution * Math.exp(-0.04 * elapsedHours), 0, 1.5);
           const solitudeTarget = 0.62 - 0.18 * Math.min(1, elapsedHours / 72);
           const blend = 1 - Math.exp(-0.08 * elapsedHours);
           const circadianWave = 0.025 * Math.cos((elapsedHours * Math.PI) / 12);
-          mind.homeostasis = clamp(
+          mind.demoBalance = clamp(
             homeostasisBefore + (solitudeTarget - homeostasisBefore) * blend + circadianWave,
             0.15,
             0.98
           );
         }
-        const homeostasisAfter = round4(mind.homeostasis);
+        const homeostasisAfter = round4(mind.demoBalance);
 
         const lang = normalizeLang(mind.persona?.language);
         const idleHints = {
@@ -2213,7 +2092,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
       // POST /v1/minds/:id/simulate-batch (Track E O(1)-memory convergence benchmark)
       if (method === 'POST' && subPath === 'simulate-batch') {
-        const body = await readJsonBody(req);
+        const body = requestBody;
         if (!body || typeof body !== 'object' || Array.isArray(body)) {
           sendJson(res, 400, {
             error: 'INVALID_REQUEST',
@@ -2280,6 +2159,12 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           return;
         }
 
+        if (activeBatches >= 2) {
+          respondJson(429, { error: 'rate_limited', code: 'RATE_LIMITED', message: 'No free simulation slot' });
+          return;
+        }
+        activeBatches++;
+        batchSlot = true;
         const batchResult = await runBatchConvergenceSimulation({
           mindId: mind.mindId,
           turns,
@@ -2288,6 +2173,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           seed,
           compareArms,
         });
+        batchResult.language = body.language === 'en' ? 'en' : 'ko';
         respondJson(200, batchResult);
         return;
       }
@@ -2296,7 +2182,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
       const memMatch = subPath.match(/^memories\/([^/]+)$/);
       if (method === 'DELETE' && memMatch) {
         const memoryId = decodeURIComponent(memMatch[1]);
-        const purged = purgeMemoryAtomically(mind, memoryId);
+        const purged = removeDemoMemory(mind, memoryId);
         if (!purged) {
           respondJson(404, {
             error: 'MEMORY_NOT_FOUND',
@@ -2310,6 +2196,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           excludedDerivativeIds: purged.excludedDerivativeIds,
           revokedAt: new Date().toISOString(),
         });
+        invalidate(mindId);
         respondJson(200, purged.receipt);
         return;
       }
@@ -2322,12 +2209,16 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
     } catch (err) {
       const status = typeof err?.status === 'number' ? err.status : 500;
       sendJson(res, status, {
-        error: err?.code || 'INTERNAL_ERROR',
-        code: err?.code || 'INTERNAL_ERROR',
-        message: err?.message || 'Internal server error',
+        code: status === 500 ? 'INTERNAL_ERROR' : err.code,
+        message: status === 500 ? 'Internal server error' : err.message,
       });
+    } finally {
+      if (batchSlot) activeBatches--;
+      finishMutation?.();
     }
   });
 
+  const cleanup = setInterval(sweepExpired, 60_000).unref();
+  server.once('close', () => clearInterval(cleanup));
   return server;
 }

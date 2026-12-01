@@ -88,8 +88,8 @@ def _default_http_transport(
             except json.JSONDecodeError:
                 message = raw_error
         raise AmeApiError(exc.code, message, body=parsed_body, endpoint=url) from exc
-    except urllib.error.URLError as exc:
-        raise AmeApiError(0, f"LLM transport error: {exc.reason}", body=None, endpoint=url) from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise AmeApiError(0, f"LLM transport error: {getattr(exc, 'reason', exc)}", body=None, endpoint=url) from exc
 
 
 def _invoke_transport(
@@ -149,16 +149,10 @@ def _combine_system_and_non_system_messages(
     return "\n\n".join(system_parts), chat_messages
 
 
-def apply_cache_hints(prepared: Mapping[str, Any], provider: str) -> dict[str, Any]:
+def apply_cache_hints(prepared: Mapping[str, Any], provider: str, *, supports_extended_retention: bool = False) -> dict[str, Any]:
     """Map PrepareTurnResponse.providerCacheHints & promptCacheKey to provider KV cache params."""
     hints = prepared.get("providerCacheHints") or {}
-    mind_id = prepared.get("mindId")
-    kv_epoch = prepared.get("kvCacheEpoch", 1)
-    prompt_cache_key = (
-        hints.get("promptCacheKey")
-        or prepared.get("promptCacheKey")
-        or (f"ame:{mind_id}:ep{kv_epoch}" if mind_id else None)
-    )
+    prompt_cache_key = hints.get("promptCacheKey") or prepared.get("promptCacheKey")
     static_prefix_hash = hints.get("staticPrefixHash")
     canonical = normalize_provider(provider)
 
@@ -169,7 +163,7 @@ def apply_cache_hints(prepared: Mapping[str, Any], provider: str) -> dict[str, A
     if canonical == "anthropic":
         system_text, _ = _combine_system_and_non_system_messages(prepared)
         ant_hints = hints.get("anthropic") or {}
-        cache_control = ant_hints.get("cache_control") or {"type": "ephemeral"}
+        cache_control = ant_hints.get("cache_control") or ant_hints.get("systemCacheControl") or {"type": "ephemeral"}
         if system_text:
             system_blocks = [{"type": "text", "text": system_text, "cache_control": cache_control}]
     elif canonical == "gemini":
@@ -177,11 +171,11 @@ def apply_cache_hints(prepared: Mapping[str, Any], provider: str) -> dict[str, A
         if gem_hints.get("cachedContent"):
             body_patch["cachedContent"] = gem_hints["cachedContent"]
     elif canonical in _OPENAI_COMPAT_PROVIDERS:
-        oai_key = (
-            (hints.get("openai") or {}).get("prompt_cache_key")
-            or (hints.get("deepseek") or {}).get("prefixCacheKey")
-            or prompt_cache_key
-        )
+        namespace = "vllm" if canonical == "openai-compat" else canonical
+        field = "prefixCacheKey" if namespace in ("vllm", "deepseek") else "prompt_cache_key"
+        oai_key = (hints.get(namespace) or {}).get(field) or prompt_cache_key
+        if supports_extended_retention and canonical == "openai" and (hints.get("openai") or {}).get("prompt_cache_retention"):
+            body_patch["prompt_cache_retention"] = hints["openai"]["prompt_cache_retention"]
         if oai_key:
             body_patch["prompt_cache_key"] = oai_key
 
@@ -317,7 +311,9 @@ class OpenAiCompatibleAdapter(LlmAdapter):
         timeout: float = 60.0,
         transport: TransportFn | None = None,
         extra_headers: Mapping[str, str] | None = None,
+        supports_extended_retention: bool = False,
     ) -> None:
+        self.supports_extended_retention = supports_extended_retention
         canonical = normalize_provider(provider)
         if canonical not in _OPENAI_COMPAT_PROVIDERS:
             raise ValueError(
@@ -380,7 +376,7 @@ class OpenAiCompatibleAdapter(LlmAdapter):
 
         headers = dict(self.extra_headers)
         if prepared.get("providerCacheHints") or prepared.get("promptCacheKey"):
-            cache_hints = apply_cache_hints(prepared, self.provider)
+            cache_hints = apply_cache_hints(prepared, self.provider, supports_extended_retention=self.supports_extended_retention)
             payload.update(cache_hints["body_patch"])
             headers.update(cache_hints["headers"])
         if self.api_key:
@@ -470,6 +466,12 @@ class AnthropicAdapter(LlmAdapter):
         }
         if prepared.get("providerCacheHints") or prepared.get("promptCacheKey"):
             cache_hints = apply_cache_hints(prepared, "anthropic")
+            index = ((prepared.get("providerCacheHints") or {}).get("anthropic") or {}).get("historyBreakpointIndex")
+            messages = prepared.get("messages") or []
+            if type(index) is int and 0 <= index < len(messages) and messages[index].get("role") != "system":
+                position = sum(msg.get("role") != "system" for msg in messages[:index])
+                msg = chat_messages[position]
+                payload["messages"][position] = {**msg, "content": [{"type": "text", "text": msg["content"], "cache_control": {"type": "ephemeral"}}]}
             if cache_hints["system_blocks"]:
                 payload["system"] = cache_hints["system_blocks"]
             elif system_text:
@@ -610,6 +612,7 @@ def create_llm_adapter(
     timeout: float = 60.0,
     transport: TransportFn | None = None,
     extra_headers: Mapping[str, str] | None = None,
+    supports_extended_retention: bool = False,
 ) -> LlmAdapter:
     """Instantiate an LlmAdapter for any supported AME provider."""
     canonical = normalize_provider(provider)
@@ -623,6 +626,7 @@ def create_llm_adapter(
     if canonical in _OPENAI_COMPAT_PROVIDERS:
         return OpenAiCompatibleAdapter(
             provider=canonical,
+            supports_extended_retention=supports_extended_retention,
             model=model,
             api_key=api_key,
             base_url=base_url,
@@ -686,6 +690,8 @@ def run_turn_with_local_llm(
         idempotency_key=f"{idempotency_key}:prepare" if idempotency_key else None,
     )
     raw_reply = adapter.generate(prepared)
+    if not isinstance(raw_reply, str) or not raw_reply.strip():
+        raise ValueError("Empty provider reply; not settled")
     return client.settle(
         mind_id,
         turn_ticket_id=prepared["turnTicketId"],

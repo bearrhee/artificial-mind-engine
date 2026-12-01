@@ -1,8 +1,8 @@
 # Sealed Kernel Deployment Guide (`ame-kernel`)
 
-This directory contains the Docker Compose deployment template for running the **Artificial Mind Engine (AME) Sealed Kernel** (`ame-kernel`) alongside its backing PostgreSQL (`pgvector/pgvector:pg17`) and Redis (`redis:7-alpine`) stores.
+Use one gateway replica with this Compose template.
 
-`artificial-mind-engine` separates the **open MIT-licensed gateway interface, SDKs, examples, and black-box harness** from the **proprietary closed-IP cognitive kernel image** (`ghcr.io/bearrhee/ame-kernel-sealed:latest`). No kernel source code or model weights are mounted from the host.
+The kernel is distributed as a sealed container image; its source is not part of this repository.
 
 ---
 
@@ -21,9 +21,8 @@ flowchart LR
   end
 
   subgraph ComposeNet["Docker Compose Network (deploy/docker-compose.sealed.yml)"]
-    KERNEL["ame-kernel (Port 8090, Closed-IP Image, AME_MODE=sealed-kernel, AME_D4_STRICT_REDACTION=true)"]
+    KERNEL["ame-kernel (port 8090)"]
     PG[("postgres (pgvector/pgvector:pg17, ame_postgres_data)")]
-    REDIS[("redis (redis:7-alpine --appendonly yes, ame_redis_data)")]
   end
 
   TS -->|"HTTP + X-AME-API-Key (127.0.0.1:8090)"| KERNEL
@@ -34,7 +33,6 @@ flowchart LR
   KERNEL -.->|"Mode A Proxy (Transient per-request llm.apiKey only)"| LLM
 
   KERNEL -->|"DATABASE_URL / AME_DATABASE_URL (Internal Network)"| PG
-  KERNEL -->|"REDIS_URL / AME_REDIS_URL (Internal Network)"| REDIS
 ```
 
 ### Service Inventory
@@ -42,8 +40,7 @@ flowchart LR
 | Service | Image | Host Port | Persistence | Role |
 | :--- | :--- | :--- | :--- | :--- |
 | `ame-kernel` | `${AME_SEALED_IMAGE:-ghcr.io/bearrhee/ame-kernel-sealed:latest}` | `${AME_PORT:-8090}:8090` | None (zero source bind mounts) | Closed-IP Cognitive OS Kernel & OpenAPI 3.1 Gateway |
-| `postgres` | `pgvector/pgvector:pg17` | Internal only | `ame_postgres_data:/var/lib/postgresql/data` | Persistent Mind state, memories, embeddings, revocation ledger |
-| `redis` | `redis:7-alpine` (`--appendonly yes`) | Internal only | `ame_redis_data:/data` | Ephemeral turn tickets, KV prefix epoch, `revocationEpoch` state |
+| `postgres` | `pgvector/pgvector:pg17` | Internal only | `ame_postgres_data:/var/lib/postgresql/data` | Persistent storage |
 
 ---
 
@@ -53,16 +50,16 @@ Before deploying or benchmarking, choose the execution tier matching your evalua
 
 | Environment | How to Connect / Launch | What Works Out of the Box | Limits & Production Scope |
 | :--- | :--- | :--- | :--- |
-| **Public Contract Sandbox** (`mode: "sandbox-contract"`) | `npm run sandbox` (`http://127.0.0.1:8090`) or [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/) | Full OpenAPI 3.1 contract (`Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch`), BYO LLM keys or offline `mock`, schema/pipeline wiring checks | `O(N)` memory array bounded by `AME_SANDBOX_MAX_MEMORIES_PER_MIND=2000`; rule-based simulator instead of proprietary `AACIM-59` weights & 4-path PG/Jina RAG |
-| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `export AME_BASE_URL=https://thesoulthread.com/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Zero-setup access to the sealed proprietary kernel without pulling GHCR images or provisioning local Postgres/Redis | Real `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) |
-| **Option B — Self-Hosted Sealed Container** (`mode: "sealed-kernel"`) | `docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d` | Full sealed kernel running locally or in your private VPC with your own PostgreSQL (`pgvector`) & Redis | Full production benchmarks + air-gapped / VPC `Mode B Zero-Key` inference |
+| **Public Contract Sandbox** (`mode: "sandbox-contract"`) | `npm run sandbox` (`http://127.0.0.1:8090`) or [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/) | Full OpenAPI 3.1 contract (`Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch`), BYO LLM keys or offline `mock`, schema/pipeline wiring checks | Illustrative mock results only |
+| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `export AME_BASE_URL=https://thesoulthread.com/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Zero-setup access to the sealed proprietary kernel without pulling GHCR images or provisioning local PostgreSQL | Evaluation results depend on dataset, configuration, provider and scoring method |
+| **Option B — Self-Hosted Sealed Container** (`mode: "sealed-kernel"`) | `docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d` | Full sealed kernel running locally or in your private VPC with your own PostgreSQL (`pgvector`) | Private deployment; Mode B lets your application choose the LLM |
 
 ---
 
 ## Prerequisites
 
 - **Docker Engine** and **Docker Compose v2+** (`docker compose version`)
-- A valid **AME License Key** (`AME_LICENSE_KEY`) for `AME_MODE=sealed-kernel`
+- Commercial or evaluation access to the sealed image.
 - Registry authentication (`docker login ghcr.io`) if pulling a private commercial/evaluation `AME_SEALED_IMAGE`
 
 ---
@@ -87,7 +84,6 @@ Copy-Item deploy/.env.example deploy/.env
 Edit `deploy/.env` and replace all placeholder secrets:
 
 - `AME_API_KEY`: Shared gateway secret required in the `X-AME-API-Key` header.
-- `AME_LICENSE_KEY`: Commercial or evaluation license key for the sealed kernel.
 - `POSTGRES_PASSWORD`: Strong URL-safe password (alphanumeric, `-`, `_`) for PostgreSQL.
 
 > **Important:** Never put LLM provider API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, etc.) inside `deploy/.env`. See [Security Boundaries](#security-boundaries-d3--d4--byo-llm).
@@ -100,7 +96,7 @@ Run from the repository root:
 docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d
 ```
 
-Docker Compose waits for `postgres` (`pg_isready`) and `redis` (`redis-cli ping`) to become healthy before starting `ame-kernel`.
+Start with a new storage volume and check `/v1/readyz` before sending requests.
 
 ### 3. Verify Container Health & `/v1/health`
 
@@ -127,8 +123,9 @@ Expected response shape (per [`spec/openapi.yaml`](../spec/openapi.yaml)):
 ```json
 {
   "ok": true,
-  "service": "ame-kernel",
-  "version": "1.0.0",
+  "service": "ame-sealed-kernel",
+  "version": "4.5.1",
+  "apiVersion": "1.1.0",
   "mode": "sealed-kernel",
   "domains": ["game_npc", "companion_chat", "counseling_coach", "custom"]
 }
@@ -187,11 +184,11 @@ with AmeClient() as client:
 
 ### 100K–1M Turn Kernel Convergence (`POST /v1/minds/{mindId}/simulate-batch`)
 
-Calling a live HTTP LLM `1,000,000` times turn-by-turn sequentially takes **~11.5+ days** and **thousands of dollars** in API fees, while the local sandbox memory array (`AME_SANDBOX_MAX_MEMORIES_PER_MIND=2000`) is scoped to contract verification. **`POST /v1/minds/{mindId}/simulate-batch`** runs `100K–1M` turns of deterministic kernel dynamics (`AACIM-59` / `FEP` / `PostHoc` across `40` profiles & `3` arms: `mind_off`, `aacim_off`, `ame_aacim_on`) in seconds with **0 LLM API calls**, strictly `D4`-redacted (`d4Redacted: true`):
+The sealed simulator makes zero LLM calls and does not use the selected Mind’s history. OFF arms are fixed-rule reference values. The public sandbox returns illustrative curves, not kernel measurements.
 
 ```bash
 # CLI convergence benchmark (works against Hosted Evaluation Gateway or http://127.0.0.1:8090)
-npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --api-key "$AME_API_KEY" --turns 1000000
+npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turns 1000000
 ```
 
 - **TypeScript (`@ame/sdk`):** `await client.simulateBatch(mind.mindId, { turns: 1_000_000, profileCount: 40, checkpoints: 8, compareArms: true })` (evaluates `mind_off`, `aacim_off`, `ame_aacim_on`)
@@ -205,20 +202,21 @@ Run the black-box verification suite, `LoCoMo` / `LongMemEval-S` paired comparat
 # 1. 7-Gate CogEval black-box suite
 npm run bench:smoke -- --json-out ./artifacts/harness.json
 
+# Set AME_LLM_API_KEY and (if judging) AME_JUDGE_API_KEY in the environment.
 # 2. LoCoMo Paired Comparator (sample_locomo.json offline, or full locomo10.json / --conversations conv-26,conv-30 for Confirm-304)
 npm run bench:locomo -- --dataset benchmarks/cogeval-locomo-harness/sample_locomo.json --arm both --provider mock --json-out ./artifacts/locomo-smoke.json
 npm run bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --conversations conv-26,conv-30 \
-  --arm both --provider deepseek --model deepseek-v4.1-flash --api-key "$DEEPSEEK_API_KEY" \
-  --ame-base-url "$AME_BASE_URL" --ame-api-key "$AME_API_KEY" \
+  --arm both --provider deepseek --model deepseek-v4.1-flash \
+  --ame-base-url "$AME_BASE_URL" \
   --judge-provider openai --json-out ./artifacts/locomo-confirm-304.json
 
 # 3. LongMemEval-S 500-QA Paired Comparator
 npm run bench:longmemeval -- \
   --dataset /path/to/longmemeval_s_cleaned.json \
-  --arm both --provider openai --model gpt-4o-mini --api-key "$OPENAI_API_KEY" \
-  --ame-base-url "$AME_BASE_URL" --ame-api-key "$AME_API_KEY" \
+  --arm both --provider openai --model gpt-4o-mini \
+  --ame-base-url "$AME_BASE_URL" \
   --json-out ./artifacts/lme-500-dd.json
 
 # 4. Unified DD Scorecard (strict sandbox-contract-verification vs sealed-kernel-production-eval separation)
@@ -231,7 +229,7 @@ npm run bench:scorecard -- \
   --out-json ./artifacts/vc-dd-scorecard.json
 ```
 
-Published `LoCoMo` reference benchmarks for comparison: `OpenAI Memory` (`52.9%`), `LangMem` (`58.1%`), `Mem0` (`68.4%`), `Letta` (`74.0%`), `Zep / Graphiti` (`75.1%`), `AME (Gemma 4 26B)` (`75.66%` Confirm-304 standalone), and `AME (DeepSeek v4.1 Flash)` (`85.86%` Confirm-304 / `77.24%` Full `n=1,986`).
+These single-model comparisons and built-in scoring rules do not reproduce the published production routing and judge configuration.
 
 ---
 
@@ -239,9 +237,23 @@ Published `LoCoMo` reference benchmarks for comparison: `OpenAI Memory` (`52.9%`
 
 ### 1. Closed-IP & Host Isolation
 
-- **Zero source bind mounts:** `ame-kernel` has no host volume mounts in `docker-compose.sealed.yml`. All proprietary kernel binaries remain encapsulated inside the container image.
-- **Internal database isolation:** Neither `postgres` (5432) nor `redis` (6379) publishes ports to the host; only `ame-kernel` exposes `${AME_PORT:-8090}`.
-- **Production ingress note:** In multi-host or public deployments, place `ame-kernel` behind a TLS-terminating reverse proxy or bind host port mapping to loopback (`127.0.0.1:${AME_PORT:-8090}:8090`).
+- The kernel source is not part of this repository.
+- PostgreSQL has no published port. Restrict the gateway port to your trusted ingress and terminate TLS there.
+- In an Nginx `server` block forwarding `/ame-api/`, allow time for Mode A upstream inference. Do not share a consumer IP-only throttle with B2B traffic. The gateway enforces its own tenant request limits. Example (gateway listening on the proxy host):
+
+```nginx
+location /ame-api/ {
+    proxy_pass http://127.0.0.1:8090/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_read_timeout 180s;
+    proxy_send_timeout 180s;
+}
+```
+
+Mode B SSE runs from the customer application, not the gateway. In the proxy location for **that application's SSE route**, set `proxy_buffering off;` and `proxy_read_timeout 180s;` so partial events are forwarded without buffering.
 
 ### 2. BYO-LLM Credential Boundary (Zero Stored LLM Keys)
 
@@ -252,19 +264,13 @@ Published `LoCoMo` reference benchmarks for comparison: `OpenAI Memory` (`52.9%`
 - **Mode B — Zero-Key Prepare/Settle (`POST /v1/minds/{mindId}/prepare` → client LLM call → `POST /v1/minds/{mindId}/settle`):**
   `ame-kernel` returns prefix-aligned prompts, safety directives, and an ephemeral `turnTicketId`. Your application invokes your chosen LLM (cloud or on-prem vLLM/Ollama) directly, so LLM API keys never cross the `ame-kernel` network boundary.
 
-### 3. `D3` Triple Atomic Memory Revocation
+### 3. D3 deletion receipts
 
-Calling `DELETE /v1/minds/{mindId}/memories/{memoryId}` enforces three-layer erasure across the backing stores:
-
-1. **PostgreSQL transactional deletion:** Deletes the primary memory record, linked turn chunks, and derived traces.
-2. **Redis epoch invalidation:** Atomically increments `revocationEpoch` and purges stale cached state tied to prior epochs.
-3. **Query-time opt-out guard:** Returns a `RevocationReceipt` verifying `residualLeakCheck: "0.00%"` so revoked secrets cannot resurrect in subsequent turns.
+Request deletion of a Mind or memory. Its receipt reports the number of remaining references (`residualCount`) in the checked scope (`verificationScope`). This is not certification, an external audit or a check of backups or provider storage.
 
 ### 4. `D4` Unconscious–Conscious Firewall
 
-`docker-compose.sealed.yml` hard-pins `AME_D4_STRICT_REDACTION=true`:
-
-- Raw internal continuous vectors (`Layer 0–1` affective/endocrine state) are never serialized into prompts, logs, or API responses.
+Use the documented public telemetry fields.
 - `/v1/minds/{mindId}`, `/v1/minds/{mindId}/telemetry`, and `TurnResult.telemetry` emit only `SafeTelemetry` (`d4Redacted: true`).
 
 ---
@@ -277,13 +283,13 @@ View logs:
 docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env logs -f ame-kernel
 ```
 
-Stop containers while preserving persistent Postgres & Redis volumes (`ame_postgres_data`, `ame_redis_data`):
+Stop containers while preserving the PostgreSQL volume (`ame_postgres_data`):
 
 ```bash
 docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env down
 ```
 
-Destroy containers **and wipe all persistent Mind memories and Redis epochs** (irreversible):
+Destroy containers **and wipe the PostgreSQL volume** (irreversible):
 
 ```bash
 docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env down -v

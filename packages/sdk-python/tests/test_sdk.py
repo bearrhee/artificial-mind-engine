@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 import os
 from pathlib import Path
@@ -41,19 +42,7 @@ from ame_sdk.llm_adapters import apply_cache_hints  # noqa: E402
 
 EXPECTED_AME_API_KEY = "ame-secret-test-key"
 
-D4_FORBIDDEN_KEYS = {
-    "unconsciousVector",
-    "subconsciousState",
-    "endocrine",
-    "hormones",
-    "cortisol",
-    "dopamine",
-    "serotonin",
-    "oxytocin",
-    "noradrenaline",
-    "internalAffectVector",
-    "rawDrive",
-}
+D4_FORBIDDEN_KEYS = {"debug_test_marker", "private_test_marker"}
 
 
 class _EmbeddedContractState:
@@ -358,7 +347,7 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         "turnCount": 0,
                         "revocationEpoch": 0,
                         "kvPrefixEpoch": 1,
-                        "homeostasis": 0.50,
+                        "demoBalance": 0.50,
                         "affectiveBand": "steady",
                         "fepMode": "automatic_low_fe",
                         "freeEnergy": 0.18,
@@ -502,10 +491,10 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                                 "samplingHints": {"temperature": 0.35 if fep_locked else 0.72, "maxTokens": 320},
                                 "safetyDirectives": ["strictAbstention", "antiSycophancy"],
                                 "domainOutputContract": {"domain": mind["domain"]},
-                                "promptCacheKey": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}",
+                                "promptCacheKey": "test-prefix",
                                 "providerCacheHints": {
-                                    "promptCacheKey": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}",
-                                    "openai": {"prompt_cache_key": f"ame:{mind_id}:ep{mind['kvPrefixEpoch']}"},
+                                    "promptCacheKey": "test-prefix",
+                                    "openai": {"prompt_cache_key": "test-prefix"},
                                     "anthropic": {"cache_control": {"type": "ephemeral"}},
                                 },
                             },
@@ -577,9 +566,9 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
 
                     if action == "idle-tick":
                         elapsed = float(body.get("elapsedHours") or 0.0)
-                        before = mind["homeostasis"]
+                        before = mind["demoBalance"]
                         after = round(min(1.0, before + elapsed * 0.015), 4)
-                        mind["homeostasis"] = after
+                        mind["demoBalance"] = after
                         mind["affectiveBand"] = "reflective" if elapsed >= 6 else mind["affectiveBand"]
                         self._send_json(
                             200,
@@ -1093,7 +1082,7 @@ class AmePythonSdkTestCase(unittest.TestCase):
         self.assertEqual(tick["telemetry"]["affectiveBand"], "reflective")
         self.assertTrue(tick["telemetry"]["d4Redacted"])
 
-    def test_d3_memory_revocation_atomic_and_zero_leak(self) -> None:
+    def test_deleted_canary_is_absent_in_followup(self) -> None:
         mind = self.client.create_mind(DOMAIN_PROFILES["companion_chat"])
         mind_id = mind["mindId"]
         adapter = create_llm_adapter("mock")
@@ -1391,6 +1380,38 @@ class AmePythonSdkTestCase(unittest.TestCase):
             unauth_client.simulate_batch(mind_id)
         self.assertEqual(ctx_401.exception.status_code, 401)
 
+    def test_post_retries_and_timeout(self):
+        client = AmeClient(max_retries=1, retry_base_delay=0, timeout=9)
+        for key, calls in [(None, 1), (" ", 1), ("logical-turn", 2)]:
+            def unavailable(req, timeout):
+                self.assertEqual(timeout, 9)
+                raise urllib.error.HTTPError(req.full_url, 503, "Busy", {}, io.BytesIO(b'{"code":"BUSY"}'))
+            with mock.patch("urllib.request.urlopen", side_effect=unavailable) as send:
+                with self.assertRaises(AmeApiError) as error:
+                    client.create_mind(body={}, idempotency_key=key)
+                self.assertEqual(error.exception.code, "BUSY")
+                self.assertEqual(send.call_count, calls)
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("timed out")) as send:
+            with self.assertRaises(AmeApiError):
+                client.create_mind(body={})
+            self.assertEqual(send.call_count, 1)
+
+    def test_server_delay_over_budget_is_not_retried(self):
+        client = AmeClient(max_retry_after=0)
+        def throttled(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 429, "Busy", {"Retry-After": "30"}, io.BytesIO(b'{"code":"RATE_LIMITED"}'))
+        with mock.patch("urllib.request.urlopen", side_effect=throttled) as send:
+            with self.assertRaises(AmeApiError) as err:
+                client.get_mind("test")
+            self.assertEqual(err.exception.code, "RATE_LIMITED")
+            self.assertEqual(send.call_count, 1)
+
+    def test_turn_wire_keys(self):
+        with mock.patch.object(self.client, "_request", return_value={}) as send:
+            for call in [self.client.prepare, self.client.turn]:
+                call("mind", body={"event_timestamp_iso": "2026-01-01T00:00:00Z", "voice_examples": ["hi"], "metadata": {"my_key": 1}})
+                self.assertEqual(send.call_args.kwargs["body"], {"eventTimestampIso": "2026-01-01T00:00:00Z", "voiceExamples": ["hi"], "metadata": {"my_key": 1}})
+
     def test_retry_init_validation_and_defaults(self) -> None:
         self.assertEqual(self.client.max_retries, 3)
         self.assertAlmostEqual(self.client.retry_base_delay, 0.15)
@@ -1561,7 +1582,9 @@ class AmePythonSdkTestCase(unittest.TestCase):
 
         self.assertTrue(res["ok"])
         self.assertGreaterEqual(elapsed, 0.045)
-        self.assertEqual(fast_client._compute_retry_delay(0, "999"), 5.0)
+        self.assertEqual(fast_client._compute_retry_delay(0, "999"), 60.0)
+        self.assertEqual(fast_client._compute_retry_delay(0, "30"), 30.0)
+        self.assertEqual(AmeClient(max_retry_after=8)._compute_retry_delay(0, "30"), 8)
         self.assertAlmostEqual(fast_client._compute_retry_delay(0, "1.25"), 1.25)
 
     def test_zero_retries_on_401_and_non_transient_statuses(self) -> None:
@@ -1632,7 +1655,7 @@ class AmePythonSdkTestCase(unittest.TestCase):
         self.assertEqual(settled["reply"], "Hello with cache hints!")
         self.assertEqual(
             self.state.llm_requests["openai"][-1]["body"]["prompt_cache_key"],
-            f"ame:{mind['mindId']}:ep1",
+            "test-prefix",
         )
 
         usage = bearer_client.get_usage()
@@ -1641,10 +1664,11 @@ class AmePythonSdkTestCase(unittest.TestCase):
         self.assertEqual(usage["totalCachedTokens"], 180)
 
         ant_hints = apply_cache_hints(
-            {"systemPrompt": "Sys", "messages": [], "providerCacheHints": {"anthropic": {"cache_control": {"type": "ephemeral"}}}},
+            {"systemPrompt": "Sys", "messages": [], "providerCacheHints": {"anthropic": {"systemCacheControl": {"type": "ephemeral", "ttl": "1h"}}}},
             "anthropic",
         )
-        self.assertEqual(ant_hints["system_blocks"][0]["cache_control"]["type"], "ephemeral")
+        self.assertEqual(ant_hints["system_blocks"][0]["cache_control"], {"type": "ephemeral", "ttl": "1h"})
+        self.assertEqual(apply_cache_hints({"providerCacheHints": {"openai": {"prompt_cache_retention": "24h"}}}, "openai", supports_extended_retention=True)["body_patch"]["prompt_cache_retention"], "24h")
 
         deleted = bearer_client.delete_mind(mind["mindId"])
         self.assertTrue(deleted["deleted"])

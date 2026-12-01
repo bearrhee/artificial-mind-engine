@@ -61,7 +61,7 @@
   <rect x="186.0" y="254" width="43.7" height="10" rx="2.5" fill="#94a3b8" />
   <text x="390.6" y="247" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">+$665.0K net</text>
   <text x="390.6" y="261" font-size="9.2" font-weight="700" fill="#1d4ed8" class="tabular">3.5x ROI · $190K ACV</text>
-  <text x="178" y="297" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Digital Health (HIPAA)</text>
+  <text x="178" y="297" text-anchor="end" font-size="11.2" font-weight="700" fill="#0f172a">Digital Health</text>
   <text x="178" y="311" text-anchor="end" font-size="9.5" fill="#64748b" class="tabular">22 accts · $3.85M</text>
   <rect x="186.0" y="286" width="84.5" height="15" rx="3" fill="url(#grad-llm)" />
   <rect x="270.5" y="286" width="96.6" height="15" rx="3" fill="url(#grad-rd)" />

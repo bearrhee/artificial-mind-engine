@@ -20,7 +20,7 @@ server.listen(port, host, () => {
     ` Mode: sandbox-contract | Storage: ${storageMode}${storageMode === 'file' ? ` (${storagePath})` : ''} | Auth: ${apiKey ? 'X-AME-API-Key enabled' : 'open (zero-key local)'}`
   );
   console.log(' Notice: Simulates OpenAPI 3.1 contracts cleanly for local dev.');
-  console.log('         Proprietary weights & equations stay inside Sealed Kernel.');
+  console.log('         This mock does not contain the Sealed Kernel.');
   console.log('====================================================================');
 });
 

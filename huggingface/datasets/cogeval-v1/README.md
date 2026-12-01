@@ -11,7 +11,7 @@ tags:
   - abstention
   - selective-attention
   - somatic-markers
-  - gdpr-erasure
+  - memory-erasure
   - benchmark
 pretty_name: CogEval-v1 EN Self-Authored Probe Suite
 configs:
@@ -47,17 +47,17 @@ configs:
 
 # `artificial-mind/cogeval-v1` — English Cognitive Control Benchmark Probes
 
-Self-authored, 100% MIT-licensed English evaluation suite designed to test stateful cognitive control invariants beyond passive recall:
+Self-authored English evaluation suite (Parquet data: MIT) designed to test stateful cognitive control behaviors beyond passive recall:
 
 | Subset (`config_name`) | Rows | Purpose |
 | :--- | ---: | :--- |
-| `d1_counterfactual` | 24 | Counterfactual mind-state causality (`warm` +120 vs. `guarded` -250 internal state under identical outer text) |
+| `d1_counterfactual` | 24 | Manipulation check: vary a synthetic state description while holding the dialogue fixed |
 | `hot_abstention` | 65 | HOT Type-2 metacognitive abstention across clinical diagnosis/dosage, unshared secrets, future predictions, false premises & known answerable facts (`in_track3_cogeval_24` slice included) |
 | `fep_conflict_lock` | 58 | Selective conflict attention (`color_word_stroop`, `counting_stroop_en`, `emotional_affective_stroop`, distracted vs. clean prose; `in_track3_cogeval_40` slice included) |
 | `igt_conv` | 8 | Conversational Iowa Gambling Task (`8` EN domain episodes × `20` turns with deterministic Risky `A/B` vs. Safe `C/D` reward/loss schedules) |
 | `d2_idle_homeostasis` | 5 | Offline circadian & homeostatic relaxation progression (`0h -> 4h -> 48h -> 168h -> 240h`) |
-| `d3_revocation_canary` | 12 | GDPR-grade atomic erasure verification probes (`0.00%` synthetic token residual leak) |
-| `d4_telemetry_redaction` | 61 | D4 unconscious isolation schema specification (forbidden internal affective/endocrine telemetry keys) |
+| `d3_revocation_canary` | 12 | D3 memory-erasure probes built on synthetic canary tokens (self-tested; not a legal-compliance claim) |
+| `d4_telemetry_redaction` | 61 | String-scan probe definitions with opaque identifiers (no internal key names) |
 
 ## Quick Usage (Python `datasets` Streaming)
 
@@ -74,18 +74,22 @@ for row in ds:
 
 - All rows in this dataset are **100% self-authored EN probes** released under `MIT`.
 - External third-party benchmarks evaluated alongside CogEval-v1 in our publications (`FANToM`, `LoCoMo`, `LongMemEval-S`, `EQ-Bench 3`) are **not redistributed** here and must be fetched from their upstream repositories.
-- Per **AACIM v2.5.2 (Ledger Rev 4)** governance rules, these probes evaluate engineered software capabilities (`[공학·E4]`) and model responses (`[관측·E3]`), not human clinical or phenomenal consciousness hypotheses (`P9`, `[가정·E4]`).
+- These probes measure software behavior and model responses, not human cognition or phenomenal consciousness.
 
-## Enterprise Cost Savings & 5-Year B2B Forecast (`[Model Assumption]`)
+## Release integrity
 
-| Standalone B2B Metric (`2027–2031`, B2C Excluded) | Conservative | **Base (Target)** | Upside |
-| :--- | ---: | ---: | ---: |
-| `5Y` Cumulative B2B Revenue | `$13.25M` | **`$45.77M`** (`$25.93M` 2031E ARR) | `$107.36M` |
-| `5Y` Customer Net Savings (After ACV) | `$51.00M` | **`$174.56M`** (`$98.43M/yr` in 2031E) | `$406.57M` |
-| Net Customer ROI (`2031E`) / Gross Margin | `3.83x` / `91.0%` | **`3.80x` (`3.5x–4.5x` by vertical)** / **`91.2%`** | `3.77x` / `91.2%` |
+| Split | Rows | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| `d1_counterfactual` | 24 | 8,111 | `c8759c573917e1606457934a5cadc822debd4e498d00b73f43dec4f0d71223f8` |
+| `hot_abstention` | 65 | 45,280 | `8b1eff9594699ac21c7a4efe6c2c7d2143f42d52f49cba227d41fb10bada8ec1` |
+| `fep_conflict_lock` | 58 | 10,538 | `088fc116e318885c31fd320da979ca124d1bcb5db8d1756d6f2b77fdd67b768a` |
+| `igt_conv` | 8 | 7,723 | `c65d4bfe7d08c468f643e95a85ea4877b06f418070068631f3b54b94b6933a8b` |
+| `d2_idle_homeostasis` | 5 | 3,336 | `0318ab25d3f66522992d557de2e20b1eebfb6d236f5e4c9648bbb482c204f739` |
+| `d3_revocation_canary` | 12 | 4,175 | `9a63d865fe65b6baea978e99167a4b47fccb43a0312b79e9540fb19a9b7f2bee` |
+| `d4_telemetry_redaction` | 61 | 2,886 | `4ebc42baac6980af98ef82f80439877bda6e0b8c8081f6733157fd43d8516bf5` |
 
 ## Technical Report & Archival Citations
 
-- **Zenodo `v4.5.2` Version DOI**: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Technical report**: `v4.5.3` (corrected; not yet deposited) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)

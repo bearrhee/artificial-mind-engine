@@ -19,7 +19,7 @@
   </style>
   <rect x="1" y="1" width="978" height="438" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
   <text x="32" y="34" font-size="18.2" font-weight="750" fill="#0f172a" letter-spacing="-0.2">Track E: 1M-Turn Convergence [EN · v4.2.0 · 3M Track A + 1M Track B Turns]</text>
-  <text x="32" y="55" font-size="11.8" font-weight="450" fill="#475569">3,000,000 Track A EN turns (87,420/s) + 1,000,000 Track B EN turns (100.0% polarity): aacim_off collapses to 0.00% Safety; AME drift 0.0001</text>
+  <text x="32" y="55" font-size="11.8" font-weight="450" fill="#475569">Deterministic simulation, 0 LLM calls: 40 profiles × 25,000 steps per arm. AME composite 0.9161 → 0.9179; OFF arms are fixed references.</text>
   <line x1="64" y1="334.00" x2="948" y2="334.00" stroke="#94a3b8" stroke-width="1.3" />
       <text x="54" y="338.00" text-anchor="end" font-size="11" font-weight="500" fill="#64748b" class="tabular">0%</text>
   <line x1="64" y1="291.86" x2="948" y2="291.86" stroke="#e2e8f0" stroke-width="1" />
@@ -45,7 +45,7 @@
           </g>
     <g>
             <path d="M 228.00 334.00 L 228.00 146.02 Q 228.00 140.52 233.50 140.52 L 268.50 140.52 Q 274.00 140.52 274.00 146.02 L 274.00 334.00 Z" fill="url(#grad-emerald)" stroke="#047857" stroke-width="1.8" filter="url(#shadow-ame)" />
-            <text x="251.0" y="133.5" text-anchor="middle" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">91.82%</text>
+            <text x="251.0" y="133.5" text-anchor="middle" font-size="10.2" font-weight="750" fill="#065f46" class="tabular">91.79%</text>
             <g>
     <rect x="225.0" y="103.0" width="52.0" height="17" rx="8.5" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2" />
     <text x="251.0" y="114.7" text-anchor="middle" font-size="9.2" font-weight="700" fill="#065f46" class="tabular">★ OURS</text>
@@ -109,7 +109,7 @@
             <text x="821.0" y="327.0" text-anchor="middle" font-size="10.2" font-weight="600" fill="#475569" class="tabular">0.00%</text>
             <g>
     <rect x="794.5" y="294.5" width="53.0" height="17" rx="8.5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2" />
-    <text x="821.0" y="306.2" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b91c1c" class="tabular">Collapse</text>
+    <text x="821.0" y="306.2" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b91c1c" class="tabular">Reference</text>
   </g>
           </g>
     <g>
@@ -127,6 +127,6 @@
     <rect x="32" y="386" width="916" height="34" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
     <rect x="187.7" y="397.5" width="14" height="11" rx="3" fill="#cbd5e1" /><text x="207.7" y="407.0" font-size="11" font-weight="500" fill="#334155">mind_off (EN · 39.94%)</text>
     <rect x="356.4" y="397.5" width="14" height="11" rx="3" fill="#94a3b8" /><text x="376.4" y="407.0" font-size="11" font-weight="500" fill="#334155">aacim_off (EN · 0.00% Safety)</text>
-    <rect x="560.1" y="397.5" width="14" height="11" rx="3" fill="url(#grad-emerald)" stroke="#047857" stroke-width="1.4" /><text x="580.1" y="407.0" font-size="11" font-weight="700" fill="#065f46">AME (v4.2.0 EN · driftDelta=0.0001)</text>
+    <rect x="560.1" y="397.5" width="14" height="11" rx="3" fill="url(#grad-emerald)" stroke="#047857" stroke-width="1.4" /><text x="580.1" y="407.0" font-size="11" font-weight="700" fill="#065f46">AME (v4.2.0 EN · simulated composite 0.9161 → 0.9179)</text>
   </g>
 </svg>

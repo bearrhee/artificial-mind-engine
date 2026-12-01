@@ -1,33 +1,20 @@
 # Artificial Mind Engine (AME) B2B API Integration Manual (EN)
 
-> **Version:** `v4.5.1` (`OpenAPI 3.1`) · **Production SaaS:** `https://thesoulthread.com/ame-api` · **Keyless Sandbox:** `https://thesoulthread.com/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
+> **Version:** `API 1.1.0 / Kernel 4.5.1` (`OpenAPI 3.1`) · **Production SaaS:** `https://thesoulthread.com/ame-api` · **Keyless Sandbox:** `https://thesoulthread.com/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
 
-AME is a **Stateful Cognitive OS Kernel** sitting above swappable stateless LLMs—enforcing persistent hybrid memory, causal affect (`D1`), offline circadian homeostasis (`D2`), atomic memory erasure (`D3`), unconscious vector isolation (`D4`), and epoch-aligned KV prefix caching as operating-system invariants.
+AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.
 
-With **Mode B (Zero-Key `Prepare → Direct Stream → Async Settle`)**, **customer LLM API keys never leave your infrastructure**, and **AME adds 0ms of streaming latency overhead** on user-facing SSE responses.
+In Mode B, the application sends its LLM key only to the provider. AME prepares the prompt before the stream and settles the completed reply afterward.
 
 ---
 
 ## 1. Mode B (Zero-Key) Architecture Flow
 
-![AME B2B Mode B (Zero-Key) Architecture Flow (Light Editorial)](./charts/ame_mode_b_api_flow_en.svg)
-
-<details>
-<summary>View Original Dark-Theme Reference Diagram (KO)</summary>
-
-![AME B2B Mode B (Zero-Key) Architecture Flow (Dark Reference)](./charts/ame_mode_b_api_flow_dark_ko.png)
-
-</details>
-
 ### 3-Step Execution Loop
 
-1. **Step 1 — `POST /v1/minds/{mindId}/prepare` (Sync ~20–80ms, Zero LLM Key Sent)**
-   - Send only `userInput`, optional `rewardSignal`, and `outcomeTags`.
-   - AME returns the prefix-aligned `Static Prefix(systemPrompt)` + `Volatile Tail(<system-reminder>)` + `promptCacheKey` + `providerCacheHints`, along with `turnTicketId`, `fepThoughtLock`, `hotAbstention`, `somaticHint`, and `domainOutputContract`.
-2. **Step 2 — Direct Customer-Key SSE Streaming Call (0ms AME Streaming Tax)**
-   - Stream directly from your chosen LLM (`OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, or private `vLLM`/`Ollama`) using your own credentials.
-3. **Step 3 — `POST /v1/minds/{mindId}/settle` (Async Post-Stream)**
-   - Submit `turnTicketId`, `rawReply`, and token `usage` (`promptTokens`, `completionTokens`, `cachedTokens`) asynchronously to commit memory, affect, epochs, and usage metrics.
+1. Call `/prepare` with `userInput`. The result contains messages, `systemPrompt`, cache hints and a `turnTicketId`.
+2. Stream from the provider directly to your application. AME is not in the streaming path.
+3. Submit the complete nonempty reply, ticket and reported token usage to `/settle`. **Wait for settlement before preparing the next turn of the same Mind.** A `409 ticket_revision_stale` requires a fresh prepare and new completion; do not attach the old reply to a new ticket.
 
 ---
 
@@ -36,70 +23,308 @@ With **Mode B (Zero-Key `Prepare → Direct Stream → Async Settle`)**, **custo
 | Environment | Base URL | Purpose | Auth |
 | :--- | :--- | :--- | :--- |
 | **Production B2B SaaS** | `https://thesoulthread.com/ame-api` | Live Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` or `Authorization: Bearer` |
-| **Hosted Keyless Sandbox** | `https://thesoulthread.com/ame-demo` | OpenAPI 3.1 contract testing & live console | Public / optional key |
-| **Local Contract Sandbox** | `http://127.0.0.1:8090` | Local `npm run sandbox` integration & CI | Optional `AME_API_KEY` |
+| **Hosted sandbox** | `https://thesoulthread.com/ame-demo` | Shared demo; do not enter personal data | Public |
+| **Local Contract Sandbox** | `http://127.0.0.1:8090` | Local `npm run sandbox` CI & integration | Optional `AME_API_KEY` |
 
-- **Auth Headers:** `X-AME-API-Key: <YOUR_AME_API_KEY>` or `Authorization: Bearer <YOUR_AME_API_KEY>`.
-- **Idempotency:** Pass `Idempotency-Key: <uuid>` on `POST` mutations to prevent duplicate turn commits on retries.
-- **Rate Limits:** Responses emit `X-RateLimit-Limit` and `X-RateLimit-Remaining`. On HTTP `429`, honor `Retry-After` (built into `@ame/sdk` and `ame_sdk`).
+The updated sandbox console sends a random `X-AME-Visitor-Token` per browser. For sandbox scripts, configure `visitorToken` (TS) or `visitor_token` (Python) with a random UUID and keep it for later calls. Without it the list is empty; unaffiliated Minds cannot be opened or deleted. `GET /` serves HTML in the sandbox. Mock replies and cache estimates are illustrative.
+
+### Supported Auth Headers
+
+```http
+X-AME-API-Key: <YOUR_AME_API_KEY>
+```
+
+or standard Bearer authentication:
+
+```http
+Authorization: Bearer <YOUR_AME_API_KEY>
+```
+
+### Idempotency (`Idempotency-Key`) & Rate-Limit Headers
+
+- Use one `Idempotency-Key` (up to 255 characters) per logical POST to `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick` or `/simulate-batch`. Retry the same body with the same key. A different body gets `409 idempotency_key_reuse`.
+- Replay is not guaranteed indefinitely or after deletion. A replayed response includes `X-Idempotent-Replay: true`.
+- When the per-minute limit is enabled, inspect `X-RateLimit-Limit` and `X-RateLimit-Remaining`. Wait at least `Retry-After` seconds when that header is present. Batch-concurrency and quota errors need not include a delay.
+- JSON body limit: 1 MiB (1,048,576 bytes). `userInput`, `rawReply` and `backstory`: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.
+- `eventTimestampIso` and `occurredAt` require a full datetime with `Z` or an explicit offset, from the Unix epoch through 366 days after the current time. Omit the field to use the Mind clock.
 
 ---
 
-## 3. Complete Endpoint Reference (`spec/openapi.yaml` — 15 HTTP Operations)
+SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idempotency key. The default request timeout is 180 seconds; configure `timeoutMs` / `timeout`. The default server-delay cap is 60 seconds (`maxRetryAfterMs` / `max_retry_after`). A longer server delay returns the error without retrying early.
+
+## 3. Endpoint reference
 
 | Method & Path | Auth | Purpose |
 | :--- | :---: | :--- |
+| `GET /` | Public | Service, version and probe paths |
 | `GET /v1/health` | Public | Gateway health, runtime mode (`sealed-kernel` / `sandbox-contract`), and version (`4.5.1`) |
 | `GET /v1/livez` | Public | Lightweight liveness probe (`{ ok: true, status: "alive" }`) |
-| `GET /v1/readyz` | Public | Readiness probe verifying storage and kernel state (`{ ok: true, status: "ready" }`) |
-| `GET /v1/usage` | Required | Aggregated tenant Minds, turns, `promptTokens`, `completionTokens`, `cachedTokens`, and cache savings |
-| `GET /v1/minds` | Required | Paginated Mind list (`?limit=50&offset=0`, D4-redacted summaries) |
-| `POST /v1/minds` | Required | Create an isolated persistent Mind (`game_npc`, `companion_chat`, `counseling_coach`, `custom`) |
+| `GET /v1/readyz` | Public | Readiness, storage and process-lifetime `persistFailures` / `readFailures` |
+| `GET /v1/usage` | Required | Tenant Mind, turn and token counts (Mode B tokens are caller-reported) |
+| `GET /v1/minds` | Required | Paginated list; telemetry is omitted when the stored snapshot lacks measurements |
+| `POST /v1/minds` | Required | Create a Mind within the configured tenant quota |
 | `GET /v1/minds/{mindId}` | Required | Retrieve Mind metadata and `SafeTelemetry` |
-| `DELETE /v1/minds/{mindId}` | Required | Permanently delete a Mind instance and purge its state |
+| `DELETE /v1/minds/{mindId}` | Required | Delete the Mind and return a scoped receipt |
 | `POST /v1/minds/{mindId}/prepare` | Required | **Mode B Step 1**: Compute prefix-stable prompt package, `providerCacheHints`, and `turnTicketId` |
 | `POST /v1/minds/{mindId}/settle` | Required | **Mode B Step 2**: Settle raw LLM completion and `usage` into memory, affect, and `domainOutput` |
-| `POST /v1/minds/{mindId}/turn` | Required | **Mode A Proxy**: Single-request atomic prepare → ephemeral BYO-key LLM call → settle |
+| `POST /v1/minds/{mindId}/turn` | Required | Mode A: prepare, call the provider and settle in one request |
 | `POST /v1/minds/{mindId}/idle-tick` | Required | **D2**: Offline circadian/homeostatic progression (`0..720h`) and `proactiveHint` |
-| `DELETE /v1/minds/{mindId}/memories/{memoryId}` | Required | **D3**: Triple atomic memory revocation (Postgres + Redis epoch + derivative purge, `0.00%` residual) |
+| `DELETE /v1/minds/{mindId}/memories/{memoryId}` | Required | Delete the specified memory and return a scoped receipt |
 | `GET /v1/minds/{mindId}/telemetry` | Required | **D4**: Public telemetry snapshot with unconscious vectors strictly redacted (`d4Redacted: true`) |
-| `POST /v1/minds/{mindId}/simulate-batch` | Required | Deterministic `100K–1M` turn convergence benchmark across 3 arms with zero LLM calls |
+| `POST /v1/minds/{mindId}/simulate-batch` | Required | Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors |
 
 ---
 
-## 4. Quickstart Integration Snippets (`@ame/sdk` & `ame_sdk`)
+## 4. Payloads
 
-### TypeScript (`@ame/sdk`) Mode B with `applyCacheHints`
+### 4.1 Local sealed gateway: actual `/prepare` response
+
+Selected fields from a local sealed-gateway response. IDs and cache values vary; opaque prompt text and memory context are omitted.
+
+```json
+{
+  "turnTicketId": "tkt_example",
+  "mindId": "mind_example",
+  "domain": "companion_chat",
+  "providerCacheHints": {
+    "promptCacheKey": "example-prefix-0",
+    "staticPrefixHash": "example-prefix-hash",
+    "openai": {
+      "prompt_cache_key": "example-prefix-0",
+      "prompt_cache_retention": "24h"
+    },
+    "anthropic": {
+      "cache_control": {
+        "type": "ephemeral",
+        "ttl": "1h"
+      },
+      "systemCacheControl": {
+        "type": "ephemeral",
+        "ttl": "1h"
+      },
+      "historyBreakpointIndex": null
+    },
+    "gemini": {
+      "cachedContentHint": "example-prefix-0",
+      "systemInstructionHash": "example-prefix-hash"
+    },
+    "deepseek": {
+      "prefixCacheKey": "example-prefix-0"
+    },
+    "openrouter": {
+      "prompt_cache_key": "example-prefix-0",
+      "stickyProviderRecommended": true
+    },
+    "vllm": {
+      "prefixCacheKey": "example-prefix-0"
+    }
+  }
+}
+```
+
+### 4.2 `/settle` request
+
+```json
+{
+  "turnTicketId": "tkt_example",
+  "rawReply": "Let me check our active memories carefully.",
+  "providerUsed": "openai",
+  "modelUsed": "gpt-4o-mini",
+  "usage": {
+    "promptTokens": 420,
+    "completionTokens": 28,
+    "cachedTokens": 310
+  }
+}
+```
+
+---
+
+## 5. Integration examples
+
+The SDKs are not published on npm or PyPI. Install the SDK from a reviewed checkout, not by registry package name. From your application directory:
+
+```bash
+git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+```
+
+### 5.1 cURL quickstart
+
+```bash
+export AME_BASE_URL="https://thesoulthread.com/ame-api"
+export AME_API_KEY="<YOUR_AME_API_KEY>"
+
+CREATE_KEY=$(node -p "crypto.randomUUID()")
+TURN_KEY=$(node -p "crypto.randomUUID()")
+MIND_ID=$(curl -fsS -X POST "$AME_BASE_URL/v1/minds" \
+  -H "Authorization: Bearer $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $CREATE_KEY" \
+  -d '{
+    "domain": "companion_chat",
+    "persona": { "name": "Aria", "role": "AI Companion", "language": "en" }
+  }' | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)")
+
+PREP=$(curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \
+  -H "X-AME-API-Key: $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: prepare-$TURN_KEY" \
+  -d '{ "userInput": "Do you remember my favorite tea?" }')
+
+TICKET_ID=$(echo "$PREP" | node -e "console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)")
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/settle" \
+  -H "X-AME-API-Key: $AME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: settle-$TICKET_ID" \
+  -d "{
+    \"turnTicketId\": \"$TICKET_ID\",
+    \"rawReply\": \"Let me check our active memories carefully.\",
+    \"providerUsed\": \"openai\",
+    \"modelUsed\": \"gpt-4o-mini\",
+    \"usage\": { \"promptTokens\": 420, \"completionTokens\": 28, \"cachedTokens\": 310 }
+  }"
+```
+
+```bash
+# Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p "crypto.randomUUID()")
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "Authorization: Bearer $AME_API_KEY" -H 'Content-Type: application/json' \
+  -H "Idempotency-Key: turn-$TURN_KEY" \
+  -d '{"userInput":"Hello","llm":{"provider":"mock","model":"mock"}}'
+```
+
+### 5.2 TypeScript: provider SSE, serialized per Mind
+
+Run this queue on one application worker; route the same Mind to that worker or use a shared queue. For a transport failure during settlement, retry the same ticket, body and key before accepting a new turn.
 
 ```ts
 import { AmeClient, applyCacheHints } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
 
-const ame = new AmeClient({
-  baseUrl: 'https://thesoulthread.com/ame-api',
-  apiKey: process.env.AME_API_KEY, // <YOUR_AME_API_KEY>
-  authMode: 'bearer',
-});
+const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map<string, Promise<void>>();
 
-const prep = await ame.prepare(mindId, { userInput: 'Hey, remember my favorite tea?' });
-const cacheHints = applyCacheHints(prep, 'openai'); // injects prompt_cache_key
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) => void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.then(async () => {
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    await ame.settle(mindId, { turnTicketId: prep.turnTicketId, rawReply: fullReply,
+      providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage }, { idempotencyKey: `settle-${prep.turnTicketId}` });
+  });
+  // A failed call rejects its caller, but does not poison this Mind's queue.
+  const tail = next.catch(() => {});
+  queues.set(mindId, tail);
+  return next.finally(() => { if (queues.get(mindId) === tail) queues.delete(mindId); });
+}
 ```
 
-### Python (`ame_sdk`) Mode B with `apply_cache_hints`
+### 5.3 Python: synchronous Mode B (not SSE)
 
 ```python
 import os
-from ame_sdk import AmeClient, create_llm_adapter, run_turn_with_local_llm
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
 
-client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
-    api_key=os.environ["AME_API_KEY"],  # <YOUR_AME_API_KEY>
-    auth_mode="bearer",
-)
-mind = client.create_mind("companion_chat", {"name": "Aria", "role": "Companion", "language": "en"})
-adapter = create_llm_adapter("openai", "gpt-4o-mini", api_key=os.environ["OPENAI_API_KEY"])  # <YOUR_LLM_API_KEY>
-result = run_turn_with_local_llm(client, mind["mindId"], "Hello Aria!", adapter)
+ame = AmeClient(base_url="https://thesoulthread.com/ame-api", api_key=os.environ["AME_API_KEY"])
+mind = ame.create_mind(domain="companion_chat", persona={"name": "Aria", "role": "Companion"},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind["mindId"], user_input="Do you remember my favorite tea?", idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider="openai", model="gpt-4o-mini", api_key=os.environ["OPENAI_API_KEY"])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError("Empty completion; not settled")
+ame.settle(mind["mindId"], turn_ticket_id=prep["turnTicketId"], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key="settle-" + prep["turnTicketId"])
 ```
 
-- **OpenAPI Spec:** [`spec/openapi.yaml`](../spec/openapi.yaml)
-- **Enterprise Security & D3/D4:** [`docs/enterprise-security.md`](./enterprise-security.md)
-- **Contact:** [help@artificialmind.me](mailto:help@artificialmind.me)
+### 5.4 Fastify: stream with the helper from §5.2
+
+```js
+app.post('/api/chat/:mindId/stream', async (request, reply) => {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) => {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {"message":"Turn did not complete"}\n\n');
+  }
+});
+```
+
+---
+
+## 6. Provider prefix cache hints
+
+| Provider | Hint Mapping | Effect |
+| :--- | :--- | :--- |
+| OpenAI | `openai.prompt_cache_key`, `openai.prompt_cache_retention` | For models that support extended retention, opt in with supportsExtendedRetention (TS) or supports_extended_retention (Python). |
+| Anthropic | `anthropic.cache_control`, `anthropic.historyBreakpointIndex` | Apply the cache directive to the static system block; use a history breakpoint if present. |
+| DeepSeek / OpenRouter / vLLM | `deepseek.prefixCacheKey`, `openrouter.prompt_cache_key`, `vllm.prefixCacheKey` | Check provider support. A hint does not measure cache hits. |
+| Google Gemini | `gemini.cachedContentHint`, `gemini.systemInstructionHash` | Identifiers only. Create a provider-side `cachedContents` resource yourself for explicit caching. |
+
+---
+
+## 7. Errors, deletion receipts and usage
+
+`error` is lowercase; `code` is its uppercase alias. The RPM response includes both `retryAfterSec` and `retryAfterSeconds`.
+
+| HTTP | Code | Action |
+|---|---|---|
+| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | Check schema, timestamps, field limits and URL. |
+| `401` | `UNAUTHORIZED` | Check the API key. |
+| `404` | `NOT_FOUND` / `MIND_NOT_FOUND` / `MEMORY_NOT_FOUND` / `TICKET_NOT_FOUND` | Check path and tenant; tickets may be expired or consumed. |
+| `409` | `TICKET_REVISION_STALE` / `IDEMPOTENCY_INVALIDATED` | Prepare again against current state. |
+| `409` | `IDEMPOTENCY_KEY_REUSE` | Use the original body or start a distinct operation with a new key. |
+| `413` | `BAD_REQUEST` | Reduce the body to 1 MiB or less. |
+| `429` | `RATE_LIMITED` / `MIND_QUOTA_EXCEEDED` / `PENDING_TICKET_QUOTA_EXCEEDED` | Wait for a free batch slot or the rate window; free a Mind or settle pending tickets for quotas. Pending ticket limit: 50 per tenant. |
+| `429` | `MIND_QUOTA_UNAVAILABLE` | The store could not confirm the quota. Check readiness before retrying. |
+| `500` | `INTERNAL_ERROR` / `MIND_DELETE_INCOMPLETE` | Do not treat an error as a deletion receipt. |
+| `502` | `UPSTREAM_LLM_ERROR` / `UPSTREAM_LLM_EMPTY` | Check provider availability before retrying. |
+| `503` | `AUTH_NOT_CONFIGURED` / `DATABASE_UNREACHABLE` / `SESSION_CAPACITY_BUSY` | Check auth, readiness or session capacity. |
+
+- A deletion request removes the specified Mind or memory from the service. A receipt is not certification or an independent audit.
+- A Mind or memory receipt reports `residualCount` within `verificationScope` (`process-memory` or `process-memory+postgres`). `residualLeakCheck` is a legacy pass/fail marker, not a measured percentage. The receipt does not cover backups, replicas, other processes or provider storage. After Mind deletion, tenant usage totals remain without the Mind ID.
+- D4 filters internal vectors from `TurnResult.telemetry` and `/telemetry`; these responses set `d4Redacted: true`.
+- `/usage` returns `totalMinds`, `totalTurns` (settle + proxy turns), `totalPromptTokens`, `totalCompletionTokens` and `totalCachedTokens`. `estimatedCacheHitPct` is a token ratio, not cost savings. Successful creation or settlement does not confirm persistence: check the process-lifetime `persistFailures` counter in `/v1/readyz`.

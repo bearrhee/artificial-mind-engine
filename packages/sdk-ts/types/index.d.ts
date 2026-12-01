@@ -37,6 +37,7 @@ export interface TokenUsageInput {
   promptTokens?: number;
   completionTokens?: number;
   cachedTokens?: number;
+  latencyMs?: number;
 }
 
 export interface ProviderCacheHints {
@@ -44,10 +45,14 @@ export interface ProviderCacheHints {
   staticPrefixHash?: string;
   openai?: {
     prompt_cache_key?: string;
+    prompt_cache_retention?: '24h';
   };
   anthropic?: {
+    systemCacheControl?: { type: 'ephemeral'; ttl?: '1h' };
+    historyBreakpointIndex?: number | null;
     cache_control?: {
       type: 'ephemeral';
+      ttl?: '1h';
     };
   };
   gemini?: {
@@ -58,18 +63,27 @@ export interface ProviderCacheHints {
   deepseek?: {
     prefixCacheKey?: string;
   };
+  openrouter?: { prompt_cache_key: string; stickyProviderRecommended: boolean };
+  vllm?: { prefixCacheKey: string };
 }
 
 export interface HealthProbeResponse {
   ok: boolean;
-  status: 'alive' | 'ready';
+  status: 'alive' | 'ready' | 'not_ready';
   service: string;
   version: string;
   storageMode?: string;
+  uptimeSec?: number;
+  storage?: string;
+  persistFailures?: number;
+  readFailures?: number;
+  error?: string;
+  code?: string;
+  message?: string;
 }
 
 export interface MindListResponse {
-  minds: MindSummary[];
+  minds: Array<Omit<MindSummary, 'telemetry'> & { telemetry?: SafeTelemetry }>;
   total?: number;
   limit?: number;
   offset?: number;
@@ -78,6 +92,11 @@ export interface MindListResponse {
 export interface DeleteMindResponse {
   deleted: boolean;
   mindId: string;
+  residualCount?: number;
+  verificationScope?: 'process-memory' | 'process-memory+postgres';
+  revocationEpoch?: number;
+  auditReceiptId?: string;
+  residualLeakCheck?: string;
 }
 
 export interface UsageSummary {
@@ -86,6 +105,17 @@ export interface UsageSummary {
   totalPromptTokens: number;
   totalCompletionTokens: number;
   totalCachedTokens: number;
+  tenantId?: string;
+  totalCalls?: number;
+  prepareCount?: number;
+  settleCount?: number;
+  proxyTurnCount?: number;
+  idleTickCount?: number;
+  revokeCount?: number;
+  promptTokens?: number;
+  completionTokens?: number;
+  cachedTokens?: number;
+  estimatedCacheHitPct?: number;
   estimatedCacheSavingsPct?: number;
   rateLimit?: {
     limit: number;
@@ -102,7 +132,7 @@ export interface ApplyCacheHintsResult {
   systemBlocks?: Array<{
     type: 'text';
     text: string;
-    cache_control: { type: 'ephemeral' };
+    cache_control: { type: 'ephemeral'; ttl?: '1h' };
   }>;
   headers: Record<string, string>;
 }
@@ -116,6 +146,9 @@ export interface LlmProviderConfig {
   temperature?: number;
   maxTokens?: number;
   promptCacheKey?: string;
+  providerOrder?: string[];
+  allowFallbacks?: boolean;
+  samplingHints?: SamplingHints;
 }
 
 export interface PersonaConfig {
@@ -124,6 +157,8 @@ export interface PersonaConfig {
   traits?: Record<string, number>;
   backstory?: string;
   language?: string;
+  timezoneOffsetMinutes?: number;
+  voiceExamples?: string[];
 }
 
 export interface CustomSchemaMetadata {
@@ -151,15 +186,18 @@ export interface SafeTelemetry {
   hotAbstained: boolean;
   kvPrefixEpoch: number;
   estimatedPrefixCachePct: number;
+  cacheEstimateIllustrative?: boolean;
   activeMemoryCount: number;
   revocationEpoch: number;
   somaticTrend?: SomaticTrend;
   tokenUsage?: TokenUsageInput;
+  llmLatencyMs?: number;
   d4Redacted: true;
 }
 
 export interface MindSummary {
   mindId: string;
+  tenantId?: string;
   domain: DomainId;
   personaName: string;
   turnCount: number;
@@ -173,6 +211,10 @@ export interface HealthResponse {
   version: string;
   mode: 'sealed-kernel' | 'sandbox-contract';
   domains: DomainId[];
+  storage?: string;
+  storageMode?: string;
+  apiVersion?: string;
+  multiTenant?: boolean;
   notice?: string;
 }
 
@@ -183,6 +225,11 @@ export interface ProxyTurnRequest {
   outcomeTags?: string[];
   directEval?: boolean;
   promptCacheKey?: string;
+  eventTimestampIso?: string;
+  occurredAt?: string;
+  speaker?: string;
+  voiceExamples?: string[];
+  surfacingMode?: 'IMPLICIT_COLOR' | 'CASUAL_ALLUSION' | 'DIRECT_RECALL';
   metadata?: Record<string, unknown>;
 }
 
@@ -192,6 +239,11 @@ export interface PrepareTurnRequest {
   outcomeTags?: string[];
   directEval?: boolean;
   promptCacheKey?: string;
+  eventTimestampIso?: string;
+  occurredAt?: string;
+  speaker?: string;
+  voiceExamples?: string[];
+  surfacingMode?: 'IMPLICIT_COLOR' | 'CASUAL_ALLUSION' | 'DIRECT_RECALL';
   metadata?: Record<string, unknown>;
 }
 
@@ -215,6 +267,10 @@ export interface HotAbstention {
 export interface SamplingHints {
   temperature?: number;
   maxTokens?: number;
+  topP?: number;
+  minP?: number;
+  presencePenalty?: number;
+  frequencyPenalty?: number;
 }
 
 export interface PrepareTurnResponse {
@@ -233,6 +289,15 @@ export interface PrepareTurnResponse {
   somaticHint: string;
   samplingHints: SamplingHints;
   safetyDirectives: string[];
+  eventTimestampIso?: string;
+  occurredAt?: string;
+  speaker?: string;
+  voiceExamples?: string[];
+  surfacingMode?: 'IMPLICIT_COLOR' | 'CASUAL_ALLUSION' | 'DIRECT_RECALL';
+  revocationEpoch?: number;
+  activeMemoryContext?: string;
+  routingHint?: { tier: string };
+  memoryRefs?: MemoryRef[];
   domainOutputContract: Record<string, unknown>;
 }
 
@@ -261,6 +326,7 @@ export interface KvCacheStats {
   compressCutoff: number;
   systemPrefixHash: string;
   cachedRatioPct: number;
+  illustrative?: boolean;
 }
 
 export interface TurnResult {
@@ -273,6 +339,12 @@ export interface TurnResult {
   domainOutput: Record<string, unknown>;
   memoryRefs: MemoryRef[];
   kvCache: KvCacheStats;
+  bubbles?: string[];
+  occurredAt?: string;
+  epistemicTier?: string;
+  simulated?: boolean;
+  requestedProvider?: string;
+  requestedModel?: string;
   telemetry: SafeTelemetry;
 }
 
@@ -296,6 +368,8 @@ export interface RevocationReceipt {
   memoryId: string;
   revocationEpoch: number;
   auditReceiptId: string;
+  residualCount?: number;
+  verificationScope?: 'process-memory' | 'process-memory+postgres';
   residualLeakCheck: string;
 }
 
@@ -305,6 +379,7 @@ export interface SimulateBatchRequest {
   checkpoints?: number;
   seed?: number;
   compareArms?: boolean;
+  language?: 'ko' | 'en';
 }
 
 export interface ConvergenceCheckpoint {
@@ -343,6 +418,7 @@ export interface SimulateBatchResponse {
   turnsPerProfile: number;
   elapsedMs: number;
   turnsPerSecond: number;
+  language?: 'ko' | 'en';
   note?: string;
   arms: Record<string, BatchArmResult>;
   deltaVsBaseline?: SimulateBatchDeltaVsBaseline;
@@ -373,6 +449,9 @@ export interface AmeClientOptions {
   fetchImpl?: typeof fetch;
   maxRetries?: number;
   retryBaseDelayMs?: number;
+  maxRetryAfterMs?: number;
+  timeoutMs?: number;
+  visitorToken?: string;
 }
 
 export declare class AmeClient {
@@ -381,6 +460,9 @@ export declare class AmeClient {
   readonly authMode: AuthMode;
   readonly maxRetries: number;
   readonly retryBaseDelayMs: number;
+  readonly maxRetryAfterMs: number;
+  readonly timeoutMs: number;
+  readonly visitorToken?: string;
   constructor(options?: AmeClientOptions);
   health(): Promise<HealthResponse>;
   livez(): Promise<HealthProbeResponse>;
@@ -405,10 +487,12 @@ export declare class AmeClient {
 
 export declare function applyCacheHints(
   prep: PrepareTurnResponse,
-  provider: LlmProvider | string
+  provider: LlmProvider | string,
+  options?: { supportsExtendedRetention?: boolean }
 ): ApplyCacheHintsResult;
 
 export interface LlmAdapterOptions extends LlmProviderConfig {
+  supportsExtendedRetention?: boolean;
   fetchImpl?: typeof fetch;
 }
 

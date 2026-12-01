@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AME B2B Mode B (Zero-Key) API Manual — v4.5.1</title>
+  <title>AME API 1.1.0 · Kernel 4.5.1</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -290,6 +290,9 @@
     .m-get { background: var(--emerald-soft); color: var(--emerald); }
     .m-post { background: var(--blue-soft); color: var(--blue); }
     .m-delete { background: var(--rose-soft); color: var(--rose); }
+    article { overflow-wrap: anywhere; } article img { max-width: 100%; height: auto; }
+    article pre { white-space: pre; overflow-x: auto; padding: 1em; color: #fff; background: #0f172a; border-radius: 8px; }
+    article table { display: block; overflow-x: auto; } article section { scroll-margin-top: 5rem; }
   </style>
 </head>
 <body>
@@ -299,12 +302,8 @@
         <span class="brand-badge">AME</span>
         <span data-i18n="brandTitle">AME B2B Mode B API 매뉴얼</span>
       </a>
-      <nav class="nav">
-        <a href="#flow" data-i18n="navFlow">Mode B 흐름도</a>
-        <a href="#endpoints" data-i18n="navEndpoints">엔드포인트 (15)</a>
-        <a href="#code" data-i18n="navCode">SSE &amp; SDK 코드</a>
-        <a href="#kv" data-i18n="navKv">KV 캐시 &amp; 과금</a>
-        <a href="#compliance" data-i18n="navCompliance">에러 &amp; GDPR D3/D4</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a>
       </nav>
       <div class="actions">
         <button id="lang-ko" class="btn btn-sm active" type="button">한국어</button>
@@ -315,730 +314,943 @@
   </header>
 
   <main id="top" class="container">
-    <section class="hero">
-      <div class="pill-row">
-        <span class="pill blue mono">OpenAPI 3.1 · v4.5.1</span>
-        <span class="pill emerald mono">Production: https://thesoulthread.com/ame-api</span>
-        <span class="pill violet mono">Sandbox: https://thesoulthread.com/ame-demo</span>
-        <span class="pill amber">Zero-Key Mode B · 0ms Streaming Tax</span>
-      </div>
-      <h1 data-i18n="heroTitle">Artificial Mind Engine (AME) B2B Mode B API 매뉴얼</h1>
-      <p class="lead" data-i18n="heroLead">
-        고객사 LLM API 키를 AME로 전송하지 않고(Zero-Key), SSE 스트리밍 지연 추가 없이(0ms),
-        장기 기억·인과적 감정(D1)·항상성(D2)·3중 원자적 망각(D3)·무의식 방화벽(D4)·KV Prefix 캐시 정렬을 3단계 HTTP 루프로 통합합니다.
-      </p>
-      <div class="grid-3">
-        <div class="card">
-          <div class="pill blue" style="margin-bottom:8px;" data-i18n="card1Tag">인증 &amp; 멱등성</div>
-          <h3 data-i18n="card1Title">이중 헤더 인증 + Idempotency-Key</h3>
-          <p class="mono" style="font-size:0.78rem; color:var(--text-muted); margin:0;">
-            X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;<br/>
-            Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;<br/>
-            Idempotency-Key: &lt;uuid&gt;
-          </p>
-        </div>
-        <div class="card">
-          <div class="pill emerald" style="margin-bottom:8px;" data-i18n="card2Tag">성능 &amp; 캐시</div>
-          <h3 data-i18n="card2Title">동기 ~20–80ms Prepare + KV 정렬</h3>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin:0;" data-i18n="card2Body">
-            Static Prefix 고정 + Volatile Tail(&lt;system-reminder&gt;) 분리 + providerCacheHints 자동 제공으로 최대 85.98% KV 캐시 적중.
-          </p>
-        </div>
-        <div class="card">
-          <div class="pill violet" style="margin-bottom:8px;" data-i18n="card3Tag">엔터프라이즈 거버넌스</div>
-          <h3 data-i18n="card3Title">D3 0.00% 잔존 + D4 무의식 격리</h3>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin:0;" data-i18n="card3Body">
-            삭제 영수증(residualLeakCheck: 0.00%)과 d4Redacted: true 강제, /v1/usage 실시간 토큰·캐시 절감 추적 지원.
-          </p>
-        </div>
-      </div>
-    </section>
+<article lang="ko" id="manual-ko"><h1>Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)</h1>
+<blockquote>
+<p><strong>버전:</strong> <code>API 1.1.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>) · <strong>운영 게이트웨이:</strong> <code>https://thesoulthread.com/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://thesoulthread.com/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
+</blockquote>
+<p>AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.</p>
+<p>Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME는 스트림 전에 프롬프트를 준비합니다. 스트림이 끝나면 응답을 정산합니다.</p>
+<hr />
+<section id="flow" data-section="flow"><h2>1. Mode B (Zero-Key) 아키텍처 흐름도</h2>
+<h3>3단계 실행 루프</h3>
+<ol>
+<li><code>userInput</code>으로 <code>/prepare</code>를 호출합니다. 응답에는 메시지, <code>systemPrompt</code>, 캐시 힌트와 <code>turnTicketId</code>가 들어 있습니다.</li>
+<li>고객사 서버가 공급자에서 직접 스트림을 받습니다. 스트리밍 경로에는 AME가 없습니다.</li>
+<li>완료된 비어 있지 않은 답변과 티켓, 토큰 사용량을 <code>/settle</code>로 보냅니다. <strong>같은 Mind의 다음 <code>/prepare</code>는 앞선 <code>/settle</code>이 끝난 뒤 호출합니다.</strong> <code>409 ticket_revision_stale</code>이면 다시 준비하고 새 답변을 생성합니다. 이전 답변을 새 티켓에 보내지 않습니다.</li>
+</ol>
+<hr /></section>
+<section id="environment" data-section="environment"><h2>2. 서버 환경 및 인증 · 멱등성 · 레이트 리밋</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">환경</th>
+<th style="text-align: left;">Base URL</th>
+<th style="text-align: left;">용도</th>
+<th style="text-align: left;">인증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
+<td style="text-align: left;"><code>https://thesoulthread.com/ame-api</code></td>
+<td style="text-align: left;">실서비스 Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
+<td style="text-align: left;"><code>X-AME-API-Key</code> 또는 <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>호스팅 샌드박스</strong></td>
+<td style="text-align: left;"><code>https://thesoulthread.com/ame-demo</code></td>
+<td style="text-align: left;">공유 데모입니다. 개인정보를 입력하지 마세요.</td>
+<td style="text-align: left;">공개</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Local Contract Sandbox</strong></td>
+<td style="text-align: left;"><code>http://127.0.0.1:8090</code></td>
+<td style="text-align: left;"><code>npm run sandbox</code> 로컬 통합 테스트</td>
+<td style="text-align: left;">선택(<code>AME_API_KEY</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>수정된 샌드박스 콘솔은 브라우저별 무작위 <code>X-AME-Visitor-Token</code>을 보냅니다. 스크립트에서는 <code>visitorToken</code>(TS) 또는 <code>visitor_token</code>(Python)에 임의 UUID를 지정하고 다음 호출에도 유지하세요. 토큰이 없으면 목록은 비어 있고 다른 방문자의 Mind를 조회하거나 삭제할 수 없습니다. 샌드박스 <code>GET /</code>는 HTML이며 모의 응답과 캐시 추정치는 예시입니다.</p>
+<h3>인증 헤더 (모두 동일하게 지원)</h3>
+<pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<p>또는 표준 Bearer 헤더:</p>
+<pre><code class="language-http">Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<h3>멱등성 (<code>Idempotency-Key</code>) 및 레이트 리밋 헤더</h3>
+<ul>
+<li><code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/simulate-batch</code>의 각 논리 POST에 <code>Idempotency-Key</code>를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 <code>409 idempotency_key_reuse</code>입니다.</li>
+<li>재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 <code>X-Idempotent-Replay: true</code>를 포함합니다.</li>
+<li>분당 제한을 켜면 <code>X-RateLimit-Limit</code>과 <code>X-RateLimit-Remaining</code>이 붙습니다. <code>Retry-After</code>가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.</li>
+<li>JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. <code>userInput</code>, <code>rawReply</code>, <code>backstory</code>는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.</li>
+<li><code>eventTimestampIso</code>와 <code>occurredAt</code>에는 <code>Z</code> 또는 오프셋을 포함한 날짜·시각을 씁니다. 유닉스 에포크부터 현재 시각 이후 366일까지 허용합니다. 생략하면 Mind 시계를 사용합니다.</li>
+</ul>
+<hr />
+<p>SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 재시도합니다. 요청 시간 제한은 기본 180초(<code>timeoutMs</code> / <code>timeout</code>), 서버 지연 상한은 기본 60초(<code>maxRetryAfterMs</code> / <code>max_retry_after</code>)입니다. 서버가 이보다 긴 대기를 요구하면 조기 재시도하지 않고 오류를 반환합니다.</p></section>
+<section id="endpoints" data-section="endpoints"><h2>3. API 엔드포인트</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">메서드 &amp; 경로</th>
+<th style="text-align: center;">인증</th>
+<th style="text-align: left;">설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">서비스·버전·프로브 경로</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/health</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">게이트웨이 상태, 엔진 모드(<code>sealed-kernel</code> / <code>sandbox-contract</code>), 버전(<code>4.5.1</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/livez</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">경량 Liveness 프로브 (<code>{ ok: true, status: "alive" }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/readyz</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">준비 상태·저장소·프로세스 누적 <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/usage</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 할당량 내 Mind 생성</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">단일 Mind 메타데이터 및 <code>SafeTelemetry</code> 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind 삭제 후 검사 범위를 명시한 영수증 반환</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/prepare</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>Mode B 1단계</strong>: 프롬프트 패키지 + <code>providerCacheHints</code> + <code>turnTicketId</code> 발급</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/settle</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>Mode B 2단계</strong>: LLM 원문 응답 및 <code>usage</code> 정산 → 기억·감정·도메인 JSON 반영</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mode A: 한 요청으로 준비·공급자 호출·정산</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D2</strong>: 오프라인 공백 시간(<code>0..720h</code>) 동안의 일주기/항상성 전이 및 <code>proactiveHint</code> 생성</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">지정한 기억을 삭제하고 검사 범위가 있는 영수증을 반환</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 무의식 내부 벡터가 엄격히 차단(<code>d4Redacted: true</code>)된 안전 텔레메트리 스냅샷</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="payloads" data-section="payloads"><h2>4. 핵심 페이로드</h2>
+<h3>4.1 로컬 봉인 게이트웨이의 실제 <code>/prepare</code> 응답</h3>
+<p>로컬 봉인 게이트웨이 응답의 주요 필드입니다. 식별자와 캐시 값은 요청마다 다르며, 프롬프트 원문과 기억 문맥은 생략했습니다.</p>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;domain&quot;: &quot;companion_chat&quot;,
+  &quot;providerCacheHints&quot;: {
+    &quot;promptCacheKey&quot;: &quot;example-prefix-0&quot;,
+    &quot;staticPrefixHash&quot;: &quot;example-prefix-hash&quot;,
+    &quot;openai&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;prompt_cache_retention&quot;: &quot;24h&quot;
+    },
+    &quot;anthropic&quot;: {
+      &quot;cache_control&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;systemCacheControl&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;historyBreakpointIndex&quot;: null
+    },
+    &quot;gemini&quot;: {
+      &quot;cachedContentHint&quot;: &quot;example-prefix-0&quot;,
+      &quot;systemInstructionHash&quot;: &quot;example-prefix-hash&quot;
+    },
+    &quot;deepseek&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    },
+    &quot;openrouter&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;stickyProviderRecommended&quot;: true
+    },
+    &quot;vllm&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    }
+  }
+}
+</code></pre>
+<h3>4.2 <code>/settle</code> 요청</h3>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;rawReply&quot;: &quot;Let me check our active memories carefully.&quot;,
+  &quot;providerUsed&quot;: &quot;openai&quot;,
+  &quot;modelUsed&quot;: &quot;gpt-4o-mini&quot;,
+  &quot;usage&quot;: {
+    &quot;promptTokens&quot;: 420,
+    &quot;completionTokens&quot;: 28,
+    &quot;cachedTokens&quot;: 310
+  }
+}
+</code></pre>
+<hr /></section>
+<section id="code" data-section="code"><h2>5. 실전 연동 예제</h2>
+<p>SDK는 npm·PyPI에 게시하지 않았습니다. 레지스트리 이름 대신 검토한 저장소의 로컬 경로에서 SDK를 설치합니다. 애플리케이션 디렉터리에서 실행합니다.</p>
+<pre><code class="language-bash">git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+</code></pre>
+<h3>5.1 cURL 빠른 검증</h3>
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://thesoulthread.com/ame-api&quot;
+export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
 
-    <section id="flow">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0;" data-i18n="flowTitle">1. Mode B (Zero-Key) 인터랙티브 아키텍처 흐름도</h2>
-          <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.88rem;" data-i18n="flowSub">
-            단계를 클릭하면 요청/응답 스키마와 해당 네트워크 경로가 강조됩니다.
-          </p>
-        </div>
-        <div class="tabs" style="margin:0;">
-          <button class="tab-btn active" type="button" data-step="all" data-i18n="stepAll">전체 흐름</button>
-          <button class="tab-btn" type="button" data-step="1">1. POST /prepare</button>
-          <button class="tab-btn" type="button" data-step="2">2. Direct SSE</button>
-          <button class="tab-btn" type="button" data-step="3">3. Async /settle</button>
-        </div>
-      </div>
+CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+MIND_ID=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: $CREATE_KEY&quot; \
+  -d '{
+    &quot;domain&quot;: &quot;companion_chat&quot;,
+    &quot;persona&quot;: { &quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;AI Companion&quot;, &quot;language&quot;: &quot;en&quot; }
+  }' | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)&quot;)
 
-      <div class="diagram-frame">
-        <svg id="modeb-svg" viewBox="0 0 1600 720" role="img" aria-label="AME Mode B Zero-Key Interactive Flow">
-          <defs>
-            <marker id="mb-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#2563eb"/></marker>
-            <marker id="mb-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#4f46e5"/></marker>
-            <marker id="mb-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#059669"/></marker>
-            <marker id="mb-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9.5 5 L0 8.8 z" fill="#7c3aed"/></marker>
-          </defs>
-          <rect x="0" y="0" width="1600" height="720" rx="16" fill="var(--bg-muted)" />
-          <rect x="436" y="42" width="692" height="636" rx="16" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="6 4" />
+PREP=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/prepare&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: prepare-$TURN_KEY&quot; \
+  -d '{ &quot;userInput&quot;: &quot;Do you remember my favorite tea?&quot; }')
 
-          <!-- Lanes -->
-          <path class="step-lane" data-lane="1" d="M 416 244 L 468 244 L 468 122 L 1140 122" fill="none" stroke="#2563eb" stroke-width="2.8" marker-end="url(#mb-blue)" />
-          <path class="step-lane" data-lane="3" d="M 416 296 L 488 296 L 488 232 L 1140 232" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#mb-indigo)" />
-          <path class="step-lane" data-lane="1" d="M 1148 312 L 1106 312 L 1106 376 L 424 376" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#mb-teal)" />
-          <path class="step-lane" data-lane="2" d="M 416 428 L 468 428 L 468 552 L 1140 552" fill="none" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#mb-violet)" />
+TICKET_ID=$(echo &quot;$PREP&quot; | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)&quot;)
 
-          <!-- Left Node -->
-          <g>
-            <rect x="50" y="206" width="366" height="256" rx="16" fill="var(--blue-soft)" stroke="#2563eb" stroke-width="2.4" />
-            <text id="svg-left-title" x="233" y="302" text-anchor="middle" font-size="21" font-weight="800" fill="var(--text)">고객사 캐릭터챗 서버</text>
-            <text id="svg-left-sub" x="233" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="var(--blue)">(자체 LLM 키 보유)</text>
-            <text id="svg-left-meta" x="233" y="392" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--text-muted)">턴 오케스트레이션 · SSE 직접 중계</text>
-          </g>
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/settle&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: settle-$TICKET_ID&quot; \
+  -d &quot;{
+    \&quot;turnTicketId\&quot;: \&quot;$TICKET_ID\&quot;,
+    \&quot;rawReply\&quot;: \&quot;Let me check our active memories carefully.\&quot;,
+    \&quot;providerUsed\&quot;: \&quot;openai\&quot;,
+    \&quot;modelUsed\&quot;: \&quot;gpt-4o-mini\&quot;,
+    \&quot;usage\&quot;: { \&quot;promptTokens\&quot;: 420, \&quot;completionTokens\&quot;: 28, \&quot;cachedTokens\&quot;: 310 }
+  }&quot;
+</code></pre>
+<pre><code class="language-bash"># Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; -H 'Content-Type: application/json' \
+  -H &quot;Idempotency-Key: turn-$TURN_KEY&quot; \
+  -d '{&quot;userInput&quot;:&quot;Hello&quot;,&quot;llm&quot;:{&quot;provider&quot;:&quot;mock&quot;,&quot;model&quot;:&quot;mock&quot;}}'
+</code></pre>
+<h3>5.2 TypeScript: 공급자 SSE와 Mind별 직렬 큐</h3>
+<p>이 큐는 애플리케이션 워커 하나에서 동작합니다. 같은 Mind는 같은 워커로 보내거나 공유 큐를 사용합니다. 정산 중 전송 오류가 나면 새 턴을 받기 전에 같은 티켓·본문·키로 재시도합니다.</p>
+<pre><code class="language-ts">import { AmeClient, applyCacheHints } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
 
-          <!-- Top-Right Node -->
-          <g>
-            <rect x="1148" y="84" width="402" height="254" rx="16" fill="var(--emerald-soft)" stroke="#059669" stroke-width="2.4" />
-            <text x="1349" y="178" text-anchor="middle" font-size="23" font-weight="800" fill="var(--text)">AME Sealed SaaS</text>
-            <text id="svg-top-sub" x="1349" y="210" text-anchor="middle" font-size="16.5" font-weight="700" fill="var(--emerald)">(커널 IP 100% 은닉)</text>
-            <text x="1349" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text-muted)" class="mono">thesoulthread.com/ame-api/v1</text>
-          </g>
+const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
 
-          <!-- Bottom-Right Node -->
-          <g>
-            <rect x="1148" y="444" width="402" height="206" rx="16" fill="var(--violet-soft)" stroke="#7c3aed" stroke-width="2.4" />
-            <text id="svg-bot-title" x="1349" y="528" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">고객 선택 LLM</text>
-            <text id="svg-bot-sub" x="1349" y="560" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--violet)">(OpenAI · Claude · DeepSeek · 사내 vLLM)</text>
-            <text id="svg-bot-meta" x="1349" y="608" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted)">Direct SSE Stream · Prefix KV Cache</text>
-          </g>
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) =&gt; void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.then(async () =&gt; {
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    await ame.settle(mindId, { turnTicketId: prep.turnTicketId, rawReply: fullReply,
+      providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage }, { idempotencyKey: `settle-${prep.turnTicketId}` });
+  });
+  // A failed call rejects its caller, but does not poison this Mind's queue.
+  const tail = next.catch(() =&gt; {});
+  queues.set(mindId, tail);
+  return next.finally(() =&gt; { if (queues.get(mindId) === tail) queues.delete(mindId); });
+}
+</code></pre>
+<h3>5.3 Python: 동기 Mode B (SSE 아님)</h3>
+<pre><code class="language-python">import os
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
 
-          <!-- Step Boxes -->
-          <g class="step-node" data-step-box="1">
-            <rect x="522" y="84" width="524" height="76" rx="12" fill="var(--bg-card)" stroke="#2563eb" stroke-width="2" />
-            <text id="svg-s1-title" x="784" y="117" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--blue)">1. POST /prepare (동기 ~20-80ms)</text>
-            <text id="svg-s1-sub" x="784" y="142" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted)">userInput · rewardSignal · outcomeTags (LLM 키 미전송)</text>
-          </g>
+ame = AmeClient(base_url=&quot;https://thesoulthread.com/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider=&quot;openai&quot;, model=&quot;gpt-4o-mini&quot;, api_key=os.environ[&quot;OPENAI_API_KEY&quot;])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError(&quot;Empty completion; not settled&quot;)
+ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot;], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key=&quot;settle-&quot; + prep[&quot;turnTicketId&quot;])
+</code></pre>
+<h3>5.4 Fastify: 5.2의 함수로 스트리밍</h3>
+<pre><code class="language-js">app.post('/api/chat/:mindId/stream', async (request, reply) =&gt; {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) =&gt; {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {&quot;message&quot;:&quot;Turn did not complete&quot;}\n\n');
+  }
+});
+</code></pre>
+<hr /></section>
+<section id="kv" data-section="kv"><h2>6. 프로바이더별 KV Prefix Cache 적용 가이드</h2>
+<p>캐시 힌트 적용 여부는 공급자와 모델에 따라 다릅니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">프로바이더</th>
+<th style="text-align: left;">적용 필드 / 헤더</th>
+<th style="text-align: left;">설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">OpenAI</td>
+<td style="text-align: left;"><code>openai.prompt_cache_key</code>, <code>openai.prompt_cache_retention</code></td>
+<td style="text-align: left;">장기 보존을 지원하는 모델에서만 supportsExtendedRetention(TS) 또는 supports_extended_retention(Python) 옵션을 켭니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Anthropic</td>
+<td style="text-align: left;"><code>anthropic.cache_control</code>, <code>anthropic.historyBreakpointIndex</code></td>
+<td style="text-align: left;">정적 시스템 블록에 캐시 지시를 적용합니다. 기록 중단점이 있으면 사용합니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DeepSeek / OpenRouter / vLLM</td>
+<td style="text-align: left;"><code>deepseek.prefixCacheKey</code>, <code>openrouter.prompt_cache_key</code>, <code>vllm.prefixCacheKey</code></td>
+<td style="text-align: left;">공급자별 지원 여부를 확인합니다. 힌트는 캐시 적중 측정값이 아닙니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Google Gemini</td>
+<td style="text-align: left;"><code>gemini.cachedContentHint</code>, <code>gemini.systemInstructionHash</code></td>
+<td style="text-align: left;">식별자만 반환합니다. 명시적 캐시에는 고객이 공급자의 <code>cachedContents</code> 리소스를 생성합니다.</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="compliance" data-section="compliance"><h2>7. 오류·삭제 영수증·사용량</h2>
+<p><code>error</code>는 소문자 코드입니다. <code>code</code>는 같은 코드의 대문자 별칭입니다. 분당 제한 응답은 <code>retryAfterSec</code>와 <code>retryAfterSeconds</code>를 함께 반환합니다.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>코드</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>INVALID_REQUEST</code> / <code>BAD_REQUEST</code> / <code>INVALID_LLM_BASE_URL</code> / <code>MISSING_BASE_URL</code></td>
+<td>스키마·시각·필드 길이·URL을 확인합니다.</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>UNAUTHORIZED</code></td>
+<td>인증 키를 확인합니다.</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>NOT_FOUND</code> / <code>MIND_NOT_FOUND</code> / <code>MEMORY_NOT_FOUND</code> / <code>TICKET_NOT_FOUND</code></td>
+<td>경로와 테넌트를 확인합니다. 티켓이 만료되었거나 소비되었을 수 있습니다.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>TICKET_REVISION_STALE</code> / <code>IDEMPOTENCY_INVALIDATED</code></td>
+<td>현재 상태로 다시 준비합니다.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>IDEMPOTENCY_KEY_REUSE</code></td>
+<td>원래 본문을 쓰거나 새 작업에 다른 키를 사용합니다.</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td><code>BAD_REQUEST</code></td>
+<td>본문을 1 MiB 이하로 줄입니다.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>RATE_LIMITED</code> / <code>MIND_QUOTA_EXCEEDED</code> / <code>PENDING_TICKET_QUOTA_EXCEEDED</code></td>
+<td>배치 슬롯 또는 분당 제한 해제를 기다립니다. Mind 할당량이면 기존 Mind를 삭제합니다. 대기 티켓은 테넌트당 최대 50개입니다. 먼저 정산합니다.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>MIND_QUOTA_UNAVAILABLE</code></td>
+<td>저장소에서 할당량을 확인하지 못했습니다. 준비 상태를 확인한 뒤 재시도합니다.</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>INTERNAL_ERROR</code> / <code>MIND_DELETE_INCOMPLETE</code></td>
+<td>오류를 삭제 영수증으로 취급하지 않습니다.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td><code>UPSTREAM_LLM_ERROR</code> / <code>UPSTREAM_LLM_EMPTY</code></td>
+<td>재시도 전에 공급자 상태를 확인합니다.</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>AUTH_NOT_CONFIGURED</code> / <code>DATABASE_UNREACHABLE</code> / <code>SESSION_CAPACITY_BUSY</code></td>
+<td>인증 설정·준비 상태·세션 용량을 확인합니다.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>삭제 요청은 해당 Mind 또는 기억을 서비스에서 지웁니다. 영수증은 인증이나 외부 감사가 아닙니다.</li>
+<li>Mind 또는 기억 삭제 영수증의 <code>residualCount</code>는 <code>verificationScope</code> 범위 내 잔여 건수입니다. 범위는 <code>process-memory</code> 또는 <code>process-memory+postgres</code>입니다. 호환 필드 <code>residualLeakCheck</code>는 성공·실패 표지이며 측정 비율이 아닙니다. 백업·복제본·다른 프로세스·공급자 저장소는 검사 대상이 아닙니다. Mind 삭제 후 테넌트 사용량은 Mind 식별자 없이 남습니다.</li>
+<li>D4는 <code>TurnResult.telemetry</code>와 <code>/telemetry</code>에서 내부 벡터를 제외합니다. 응답에 <code>d4Redacted: true</code>를 표시합니다.</li>
+<li><code>/usage</code>는 <code>totalMinds</code>, <code>totalTurns</code>(정산 턴과 프록시 턴의 합), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code>, <code>totalCachedTokens</code>를 반환합니다. <code>estimatedCacheHitPct</code>는 비용 절감률이 아니라 토큰 비율입니다. 생성·정산 성공은 영속 저장 확인이 아닙니다. <code>/v1/readyz</code>의 프로세스 누적 <code>persistFailures</code>를 확인합니다.</li>
+</ul></section></article>
+<article lang="en" id="manual-en" hidden><h1>Artificial Mind Engine (AME) B2B API Integration Manual (EN)</h1>
+<blockquote>
+<p><strong>Version:</strong> <code>API 1.1.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>) · <strong>Production SaaS:</strong> <code>https://thesoulthread.com/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://thesoulthread.com/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
+</blockquote>
+<p>AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.</p>
+<p>In Mode B, the application sends its LLM key only to the provider. AME prepares the prompt before the stream and settles the completed reply afterward.</p>
+<hr />
+<section id="flow-en" data-section="flow"><h2>1. Mode B (Zero-Key) Architecture Flow</h2>
+<h3>3-Step Execution Loop</h3>
+<ol>
+<li>Call <code>/prepare</code> with <code>userInput</code>. The result contains messages, <code>systemPrompt</code>, cache hints and a <code>turnTicketId</code>.</li>
+<li>Stream from the provider directly to your application. AME is not in the streaming path.</li>
+<li>Submit the complete nonempty reply, ticket and reported token usage to <code>/settle</code>. <strong>Wait for settlement before preparing the next turn of the same Mind.</strong> A <code>409 ticket_revision_stale</code> requires a fresh prepare and new completion; do not attach the old reply to a new ticket.</li>
+</ol>
+<hr /></section>
+<section id="environment-en" data-section="environment"><h2>2. Environments, Authentication, Idempotency &amp; Rate Limits</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Environment</th>
+<th style="text-align: left;">Base URL</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Auth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
+<td style="text-align: left;"><code>https://thesoulthread.com/ame-api</code></td>
+<td style="text-align: left;">Live Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
+<td style="text-align: left;"><code>X-AME-API-Key</code> or <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hosted sandbox</strong></td>
+<td style="text-align: left;"><code>https://thesoulthread.com/ame-demo</code></td>
+<td style="text-align: left;">Shared demo; do not enter personal data</td>
+<td style="text-align: left;">Public</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Local Contract Sandbox</strong></td>
+<td style="text-align: left;"><code>http://127.0.0.1:8090</code></td>
+<td style="text-align: left;">Local <code>npm run sandbox</code> CI &amp; integration</td>
+<td style="text-align: left;">Optional <code>AME_API_KEY</code></td>
+</tr>
+</tbody>
+</table>
+<p>The updated sandbox console sends a random <code>X-AME-Visitor-Token</code> per browser. For sandbox scripts, configure <code>visitorToken</code> (TS) or <code>visitor_token</code> (Python) with a random UUID and keep it for later calls. Without it the list is empty; unaffiliated Minds cannot be opened or deleted. <code>GET /</code> serves HTML in the sandbox. Mock replies and cache estimates are illustrative.</p>
+<h3>Supported Auth Headers</h3>
+<pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<p>or standard Bearer authentication:</p>
+<pre><code class="language-http">Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<h3>Idempotency (<code>Idempotency-Key</code>) &amp; Rate-Limit Headers</h3>
+<ul>
+<li>Use one <code>Idempotency-Key</code> (up to 255 characters) per logical POST to <code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code> or <code>/simulate-batch</code>. Retry the same body with the same key. A different body gets <code>409 idempotency_key_reuse</code>.</li>
+<li>Replay is not guaranteed indefinitely or after deletion. A replayed response includes <code>X-Idempotent-Replay: true</code>.</li>
+<li>When the per-minute limit is enabled, inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Wait at least <code>Retry-After</code> seconds when that header is present. Batch-concurrency and quota errors need not include a delay.</li>
+<li>JSON body limit: 1 MiB (1,048,576 bytes). <code>userInput</code>, <code>rawReply</code> and <code>backstory</code>: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.</li>
+<li><code>eventTimestampIso</code> and <code>occurredAt</code> require a full datetime with <code>Z</code> or an explicit offset, from the Unix epoch through 366 days after the current time. Omit the field to use the Mind clock.</li>
+</ul>
+<hr />
+<p>SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idempotency key. The default request timeout is 180 seconds; configure <code>timeoutMs</code> / <code>timeout</code>. The default server-delay cap is 60 seconds (<code>maxRetryAfterMs</code> / <code>max_retry_after</code>). A longer server delay returns the error without retrying early.</p></section>
+<section id="endpoints-en" data-section="endpoints"><h2>3. Endpoint reference</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Method &amp; Path</th>
+<th style="text-align: center;">Auth</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Service, version and probe paths</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/health</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Gateway health, runtime mode (<code>sealed-kernel</code> / <code>sandbox-contract</code>), and version (<code>4.5.1</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/livez</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Lightweight liveness probe (<code>{ ok: true, status: "alive" }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/readyz</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Readiness, storage and process-lifetime <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/usage</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Tenant Mind, turn and token counts (Mode B tokens are caller-reported)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Paginated list; telemetry is omitted when the stored snapshot lacks measurements</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Create a Mind within the configured tenant quota</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Retrieve Mind metadata and <code>SafeTelemetry</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Delete the Mind and return a scoped receipt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/prepare</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>Mode B Step 1</strong>: Compute prefix-stable prompt package, <code>providerCacheHints</code>, and <code>turnTicketId</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/settle</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>Mode B Step 2</strong>: Settle raw LLM completion and <code>usage</code> into memory, affect, and <code>domainOutput</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Mode A: prepare, call the provider and settle in one request</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D2</strong>: Offline circadian/homeostatic progression (<code>0..720h</code>) and <code>proactiveHint</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Delete the specified memory and return a scoped receipt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Public telemetry snapshot with unconscious vectors strictly redacted (<code>d4Redacted: true</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="payloads-en" data-section="payloads"><h2>4. Payloads</h2>
+<h3>4.1 Local sealed gateway: actual <code>/prepare</code> response</h3>
+<p>Selected fields from a local sealed-gateway response. IDs and cache values vary; opaque prompt text and memory context are omitted.</p>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;domain&quot;: &quot;companion_chat&quot;,
+  &quot;providerCacheHints&quot;: {
+    &quot;promptCacheKey&quot;: &quot;example-prefix-0&quot;,
+    &quot;staticPrefixHash&quot;: &quot;example-prefix-hash&quot;,
+    &quot;openai&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;prompt_cache_retention&quot;: &quot;24h&quot;
+    },
+    &quot;anthropic&quot;: {
+      &quot;cache_control&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;systemCacheControl&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;historyBreakpointIndex&quot;: null
+    },
+    &quot;gemini&quot;: {
+      &quot;cachedContentHint&quot;: &quot;example-prefix-0&quot;,
+      &quot;systemInstructionHash&quot;: &quot;example-prefix-hash&quot;
+    },
+    &quot;deepseek&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    },
+    &quot;openrouter&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;stickyProviderRecommended&quot;: true
+    },
+    &quot;vllm&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    }
+  }
+}
+</code></pre>
+<h3>4.2 <code>/settle</code> request</h3>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;rawReply&quot;: &quot;Let me check our active memories carefully.&quot;,
+  &quot;providerUsed&quot;: &quot;openai&quot;,
+  &quot;modelUsed&quot;: &quot;gpt-4o-mini&quot;,
+  &quot;usage&quot;: {
+    &quot;promptTokens&quot;: 420,
+    &quot;completionTokens&quot;: 28,
+    &quot;cachedTokens&quot;: 310
+  }
+}
+</code></pre>
+<hr /></section>
+<section id="code-en" data-section="code"><h2>5. Integration examples</h2>
+<p>The SDKs are not published on npm or PyPI. Install the SDK from a reviewed checkout, not by registry package name. From your application directory:</p>
+<pre><code class="language-bash">git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+</code></pre>
+<h3>5.1 cURL quickstart</h3>
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://thesoulthread.com/ame-api&quot;
+export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
 
-          <g class="step-node" data-step-box="3">
-            <rect x="522" y="192" width="524" height="80" rx="12" fill="var(--bg-card)" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 4" />
-            <text id="svg-s3-title" x="784" y="226" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--indigo)">3. 응답 완료 후 비동기 /settle</text>
-            <text id="svg-s3-sub" x="784" y="252" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--text-muted)">(기억·감정·D3·에포크·usage 갱신)</text>
-          </g>
+CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+MIND_ID=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: $CREATE_KEY&quot; \
+  -d '{
+    &quot;domain&quot;: &quot;companion_chat&quot;,
+    &quot;persona&quot;: { &quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;AI Companion&quot;, &quot;language&quot;: &quot;en&quot; }
+  }' | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)&quot;)
 
-          <g class="step-node" data-step-box="1">
-            <rect x="494" y="320" width="580" height="106" rx="12" fill="var(--bg-card)" stroke="#059669" stroke-width="2" />
-            <text x="784" y="352" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--emerald)" class="mono">Static Prefix(systemPrompt) +</text>
-            <text x="784" y="379" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--text)" class="mono">Volatile Tail(&lt;system-reminder&gt;) + promptCacheKey</text>
-            <text x="784" y="406" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-muted)">(+ providerCacheHints: OpenAI / Anthropic / Gemini / DeepSeek)</text>
-          </g>
+PREP=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/prepare&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: prepare-$TURN_KEY&quot; \
+  -d '{ &quot;userInput&quot;: &quot;Do you remember my favorite tea?&quot; }')
 
-          <g class="step-node" data-step-box="2">
-            <rect x="522" y="510" width="524" height="84" rx="12" fill="var(--bg-card)" stroke="#7c3aed" stroke-width="2" />
-            <text id="svg-s2-title" x="784" y="545" text-anchor="middle" font-size="16.5" font-weight="800" fill="var(--violet)">2. SSE 스트리밍 직접 호출</text>
-            <text id="svg-s2-sub" x="784" y="572" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text-muted)">(AME 추가 지연 0ms)</text>
-          </g>
-        </svg>
+TICKET_ID=$(echo &quot;$PREP&quot; | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)&quot;)
 
-        <div id="step-inspector" class="card" style="margin-top:14px; background:var(--bg-muted);">
-          <strong id="step-insp-title">전체 Mode B 3단계 루프 요약</strong>
-          <p id="step-insp-desc" style="margin:6px 0 0; font-size:0.86rem; color:var(--text-muted);">
-            1) /prepare (~20-80ms 동기 호출) → 2) 고객 선택 LLM 직접 SSE 스트리밍 (AME 추가 지연 0ms) → 3) 응답 완료 후 비동기 /settle (기억·감정·D3·에포크·usage 갱신).
-          </p>
-        </div>
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/settle&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: settle-$TICKET_ID&quot; \
+  -d &quot;{
+    \&quot;turnTicketId\&quot;: \&quot;$TICKET_ID\&quot;,
+    \&quot;rawReply\&quot;: \&quot;Let me check our active memories carefully.\&quot;,
+    \&quot;providerUsed\&quot;: \&quot;openai\&quot;,
+    \&quot;modelUsed\&quot;: \&quot;gpt-4o-mini\&quot;,
+    \&quot;usage\&quot;: { \&quot;promptTokens\&quot;: 420, \&quot;completionTokens\&quot;: 28, \&quot;cachedTokens\&quot;: 310 }
+  }&quot;
+</code></pre>
+<pre><code class="language-bash"># Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; -H 'Content-Type: application/json' \
+  -H &quot;Idempotency-Key: turn-$TURN_KEY&quot; \
+  -d '{&quot;userInput&quot;:&quot;Hello&quot;,&quot;llm&quot;:{&quot;provider&quot;:&quot;mock&quot;,&quot;model&quot;:&quot;mock&quot;}}'
+</code></pre>
+<h3>5.2 TypeScript: provider SSE, serialized per Mind</h3>
+<p>Run this queue on one application worker; route the same Mind to that worker or use a shared queue. For a transport failure during settlement, retry the same ticket, body and key before accepting a new turn.</p>
+<pre><code class="language-ts">import { AmeClient, applyCacheHints } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
 
-        <details style="margin-top:12px;">
-          <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:var(--text-muted);" data-i18n="refImgSummary">정적 SVG / PNG 다이어그램 에셋 미리보기 및 다운로드</summary>
-          <div class="grid-2" style="margin-top:10px;">
-            <div class="card">
-              <div class="mono" style="font-size:0.75rem; margin-bottom:6px; color:var(--text-dim);">./charts/ame_mode_b_api_flow_ko.svg</div>
-              <img id="ref-flow-img" src="./charts/ame_mode_b_api_flow_ko.svg" alt="AME Mode B Zero-Key Architecture Flow" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
-            </div>
-            <div class="card">
-              <div class="mono" style="font-size:0.75rem; margin-bottom:6px; color:var(--text-dim);">./charts/ame_mode_b_api_flow_dark_ko.png</div>
-              <img src="./charts/ame_mode_b_api_flow_dark_ko.png" alt="AME Mode B Dark Reference Flow" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
-            </div>
-          </div>
-        </details>
-      </div>
-    </section>
+const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
 
-    <section id="endpoints">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0;" data-i18n="epTitle">2. 전체 API 엔드포인트 명세 (15개 오퍼레이션)</h2>
-        <div class="tabs" id="ep-filters" style="margin:0;">
-          <button class="tab-btn active" type="button" data-filter="all" data-i18n="fAll">전체</button>
-          <button class="tab-btn" type="button" data-filter="probe" data-i18n="fProbe">프로브·사용량</button>
-          <button class="tab-btn" type="button" data-filter="modeb" data-i18n="fModeB">Mode B</button>
-          <button class="tab-btn" type="button" data-filter="gov" data-i18n="fGov">D2·D3·D4·배치</button>
-        </div>
-      </div>
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) =&gt; void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.then(async () =&gt; {
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    await ame.settle(mindId, { turnTicketId: prep.turnTicketId, rawReply: fullReply,
+      providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage }, { idempotencyKey: `settle-${prep.turnTicketId}` });
+  });
+  // A failed call rejects its caller, but does not poison this Mind's queue.
+  const tail = next.catch(() =&gt; {});
+  queues.set(mindId, tail);
+  return next.finally(() =&gt; { if (queues.get(mindId) === tail) queues.delete(mindId); });
+}
+</code></pre>
+<h3>5.3 Python: synchronous Mode B (not SSE)</h3>
+<pre><code class="language-python">import os
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Method</th>
-              <th>Path</th>
-              <th>Auth</th>
-              <th data-i18n="colDesc">설명</th>
-            </tr>
-          </thead>
-          <tbody id="ep-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="code">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0;" data-i18n="codeTitle">3. 복붙 가능한 B2B 연동 코드 스니펫</h2>
-        <div class="tabs" id="code-tabs" style="margin:0;">
-          <button class="tab-btn active" type="button" data-lang-tab="curl">cURL</button>
-          <button class="tab-btn" type="button" data-lang-tab="ts">TypeScript SSE</button>
-          <button class="tab-btn" type="button" data-lang-tab="py">Python SSE</button>
-          <button class="tab-btn" type="button" data-lang-tab="fastify">Fastify B2B</button>
-        </div>
-      </div>
-
-      <div class="code-box">
-        <div class="code-head">
-          <span id="code-title-label" class="mono">Mode B Quickstart — cURL</span>
-          <button id="copy-code-btn" class="btn btn-sm" type="button">Copy</button>
-        </div>
-        <pre><code id="code-pre"></code></pre>
-      </div>
-    </section>
-
-    <section id="kv">
-      <h2 data-i18n="kvTitle">4. 프로바이더 KV Prefix 캐시 가이드 &amp; 단위 경제학</h2>
-      <div class="grid-2">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Provider</th>
-                <th data-i18n="kvColField">적용 필드 (`applyCacheHints`)</th>
-                <th data-i18n="kvColEffect">기대 효과</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>OpenAI</strong></td>
-                <td class="mono">body.prompt_cache_key</td>
-                <td data-i18n="kvOai">동일 Mind·에포크 캐시 샤드 고정</td>
-              </tr>
-              <tr>
-                <td><strong>Anthropic Claude</strong></td>
-                <td class="mono">system[0].cache_control: { type: "ephemeral" }</td>
-                <td data-i18n="kvAnt">정적 프리픽스 입력 토큰 비용 최대 90% 절감</td>
-              </tr>
-              <tr>
-                <td><strong>DeepSeek / OpenRouter / vLLM</strong></td>
-                <td class="mono">body.prompt_cache_key + Static Prefix</td>
-                <td data-i18n="kvDs">자동 프리픽스 캐싱 56%–85.98% 적중</td>
-              </tr>
-              <tr>
-                <td><strong>Google Gemini</strong></td>
-                <td class="mono">cachedContentHint / systemInstructionHash</td>
-                <td data-i18n="kvGem">불변 시스템 지시어 기반 컨텍스트 캐싱</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <h3 data-i18n="rateTitle">레이트 리밋 · 멱등성 · 사용량 API</h3>
-          <ul style="margin:8px 0 0; padding-left:18px; color:var(--text-muted); font-size:0.86rem;">
-            <li data-i18n="rateLi1"><strong>X-RateLimit-Limit / X-RateLimit-Remaining:</strong> 모든 인증 응답 헤더로 실시간 할당량 확인.</li>
-            <li data-i18n="rateLi2"><strong>429 + Retry-After:</strong> SDK(`@ame/sdk`, `ame_sdk`)가 지수 백오프 + 지터로 자동 재시도.</li>
-            <li data-i18n="rateLi3"><strong>Idempotency-Key:</strong> 재시도 시 중복 Mind 생성이나 중복 `/settle` 반영 차단.</li>
-            <li data-i18n="rateLi4"><strong>GET /v1/usage:</strong> 활성 Mind 수, 총 턴, `promptTokens`·`cachedTokens`·캐시 절감률(%) 집계.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="compliance">
-      <h2 data-i18n="compTitle">5. 에러 코드 · GDPR D3/D4 준수 체크리스트</h2>
-      <div class="grid-2">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>HTTP</th><th>Code</th><th data-i18n="compAction">대응</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="mono">400</td><td class="mono">INVALID_REQUEST</td><td data-i18n="err400">필수 필드 및 파라미터 범위(elapsedHours, turns 등) 확인</td></tr>
-              <tr><td class="mono">401</td><td class="mono">UNAUTHORIZED</td><td data-i18n="err401">X-AME-API-Key 또는 Authorization: Bearer 헤더 확인</td></tr>
-              <tr><td class="mono">404</td><td class="mono">MIND_NOT_FOUND / INVALID_TURN_TICKET</td><td data-i18n="err404">mindId 존재 여부 및 이미 정산된 turnTicketId 중복 여부 확인</td></tr>
-              <tr><td class="mono">429</td><td class="mono">RATE_LIMITED</td><td data-i18n="err429">Retry-After 초 단위 대기 후 Idempotency-Key 유지 재시도</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <h3 data-i18n="d34Title">GDPR D3/D4 엔터프라이즈 보증</h3>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0;" data-i18n="d34Body1">
-            <strong>D3 3중 원자적 소거:</strong> <code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code>는 Postgres 원본, 파생 요약·대화 창, Redis 캐시 에포크를 단일 트랜잭션으로 폐기하고 <code>residualLeakCheck: "0.00%"</code> 영수증을 반환합니다.
-          </p>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0 0;" data-i18n="d34Body2">
-            <strong>D4 무의식 방화벽:</strong> 모든 <code>/telemetry</code> 및 <code>/settle</code> 응답은 <code>d4Redacted: true</code>를 보장하며 내부 무의식·내분비 수치 벡터를 외부에 노출하지 않습니다.
-          </p>
-        </div>
-      </div>
-    </section>
+ame = AmeClient(base_url=&quot;https://thesoulthread.com/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider=&quot;openai&quot;, model=&quot;gpt-4o-mini&quot;, api_key=os.environ[&quot;OPENAI_API_KEY&quot;])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError(&quot;Empty completion; not settled&quot;)
+ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot;], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key=&quot;settle-&quot; + prep[&quot;turnTicketId&quot;])
+</code></pre>
+<h3>5.4 Fastify: stream with the helper from §5.2</h3>
+<pre><code class="language-js">app.post('/api/chat/:mindId/stream', async (request, reply) =&gt; {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) =&gt; {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {&quot;message&quot;:&quot;Turn did not complete&quot;}\n\n');
+  }
+});
+</code></pre>
+<hr /></section>
+<section id="kv-en" data-section="kv"><h2>6. Provider prefix cache hints</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Provider</th>
+<th style="text-align: left;">Hint Mapping</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">OpenAI</td>
+<td style="text-align: left;"><code>openai.prompt_cache_key</code>, <code>openai.prompt_cache_retention</code></td>
+<td style="text-align: left;">For models that support extended retention, opt in with supportsExtendedRetention (TS) or supports_extended_retention (Python).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Anthropic</td>
+<td style="text-align: left;"><code>anthropic.cache_control</code>, <code>anthropic.historyBreakpointIndex</code></td>
+<td style="text-align: left;">Apply the cache directive to the static system block; use a history breakpoint if present.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DeepSeek / OpenRouter / vLLM</td>
+<td style="text-align: left;"><code>deepseek.prefixCacheKey</code>, <code>openrouter.prompt_cache_key</code>, <code>vllm.prefixCacheKey</code></td>
+<td style="text-align: left;">Check provider support. A hint does not measure cache hits.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Google Gemini</td>
+<td style="text-align: left;"><code>gemini.cachedContentHint</code>, <code>gemini.systemInstructionHash</code></td>
+<td style="text-align: left;">Identifiers only. Create a provider-side <code>cachedContents</code> resource yourself for explicit caching.</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="compliance-en" data-section="compliance"><h2>7. Errors, deletion receipts and usage</h2>
+<p><code>error</code> is lowercase; <code>code</code> is its uppercase alias. The RPM response includes both <code>retryAfterSec</code> and <code>retryAfterSeconds</code>.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Code</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>INVALID_REQUEST</code> / <code>BAD_REQUEST</code> / <code>INVALID_LLM_BASE_URL</code> / <code>MISSING_BASE_URL</code></td>
+<td>Check schema, timestamps, field limits and URL.</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>UNAUTHORIZED</code></td>
+<td>Check the API key.</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>NOT_FOUND</code> / <code>MIND_NOT_FOUND</code> / <code>MEMORY_NOT_FOUND</code> / <code>TICKET_NOT_FOUND</code></td>
+<td>Check path and tenant; tickets may be expired or consumed.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>TICKET_REVISION_STALE</code> / <code>IDEMPOTENCY_INVALIDATED</code></td>
+<td>Prepare again against current state.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>IDEMPOTENCY_KEY_REUSE</code></td>
+<td>Use the original body or start a distinct operation with a new key.</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td><code>BAD_REQUEST</code></td>
+<td>Reduce the body to 1 MiB or less.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>RATE_LIMITED</code> / <code>MIND_QUOTA_EXCEEDED</code> / <code>PENDING_TICKET_QUOTA_EXCEEDED</code></td>
+<td>Wait for a free batch slot or the rate window; free a Mind or settle pending tickets for quotas. Pending ticket limit: 50 per tenant.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>MIND_QUOTA_UNAVAILABLE</code></td>
+<td>The store could not confirm the quota. Check readiness before retrying.</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>INTERNAL_ERROR</code> / <code>MIND_DELETE_INCOMPLETE</code></td>
+<td>Do not treat an error as a deletion receipt.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td><code>UPSTREAM_LLM_ERROR</code> / <code>UPSTREAM_LLM_EMPTY</code></td>
+<td>Check provider availability before retrying.</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>AUTH_NOT_CONFIGURED</code> / <code>DATABASE_UNREACHABLE</code> / <code>SESSION_CAPACITY_BUSY</code></td>
+<td>Check auth, readiness or session capacity.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A deletion request removes the specified Mind or memory from the service. A receipt is not certification or an independent audit.</li>
+<li>A Mind or memory receipt reports <code>residualCount</code> within <code>verificationScope</code> (<code>process-memory</code> or <code>process-memory+postgres</code>). <code>residualLeakCheck</code> is a legacy pass/fail marker, not a measured percentage. The receipt does not cover backups, replicas, other processes or provider storage. After Mind deletion, tenant usage totals remain without the Mind ID.</li>
+<li>D4 filters internal vectors from <code>TurnResult.telemetry</code> and <code>/telemetry</code>; these responses set <code>d4Redacted: true</code>.</li>
+<li><code>/usage</code> returns <code>totalMinds</code>, <code>totalTurns</code> (settle + proxy turns), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code> and <code>totalCachedTokens</code>. <code>estimatedCacheHitPct</code> is a token ratio, not cost savings. Successful creation or settlement does not confirm persistence: check the process-lifetime <code>persistFailures</code> counter in <code>/v1/readyz</code>.</li>
+</ul></section></article>
   </main>
-
   <script>
-    (function () {
-      var I18N = {
-        ko: {
-          brandTitle: "AME B2B Mode B API 매뉴얼",
-          navFlow: "Mode B 흐름도",
-          navEndpoints: "엔드포인트 (15)",
-          navCode: "SSE & SDK 코드",
-          navKv: "KV 캐시 & 과금",
-          navCompliance: "에러 & GDPR D3/D4",
-          heroTitle: "Artificial Mind Engine (AME) B2B Mode B API 매뉴얼",
-          heroLead: "고객사 LLM API 키를 AME로 전송하지 않고(Zero-Key), SSE 스트리밍 지연 추가 없이(0ms), 장기 기억·인과적 감정(D1)·항상성(D2)·3중 원자적 망각(D3)·무의식 방화벽(D4)·KV Prefix 캐시 정렬을 3단계 HTTP 루프로 통합합니다.",
-          card1Tag: "인증 & 멱등성",
-          card1Title: "이중 헤더 인증 + Idempotency-Key",
-          card2Tag: "성능 & 캐시",
-          card2Title: "동기 ~20–80ms Prepare + KV 정렬",
-          card2Body: "Static Prefix 고정 + Volatile Tail(<system-reminder>) 분리 + providerCacheHints 자동 제공으로 최대 85.98% KV 캐시 적중.",
-          card3Tag: "엔터프라이즈 거버넌스",
-          card3Title: "D3 0.00% 잔존 + D4 무의식 격리",
-          card3Body: "삭제 영수증(residualLeakCheck: 0.00%)과 d4Redacted: true 강제, /v1/usage 실시간 토큰·캐시 절감 추적 지원.",
-          flowTitle: "1. Mode B (Zero-Key) 인터랙티브 아키텍처 흐름도",
-          flowSub: "단계를 클릭하면 요청/응답 스키마와 해당 네트워크 경로가 강조됩니다.",
-          stepAll: "전체 흐름",
-          epTitle: "2. 전체 API 엔드포인트 명세 (15개 오퍼레이션)",
-          fAll: "전체",
-          fProbe: "프로브·사용량",
-          fModeB: "Mode B",
-          fGov: "D2·D3·D4·배치",
-          colDesc: "설명",
-          codeTitle: "3. 복붙 가능한 B2B 연동 코드 스니펫",
-          kvTitle: "4. 프로바이더 KV Prefix 캐시 가이드 & 단위 경제학",
-          kvColField: "적용 필드 (applyCacheHints)",
-          kvColEffect: "기대 효과",
-          kvOai: "동일 Mind·에포크 캐시 샤드 고정",
-          kvAnt: "정적 프리픽스 입력 토큰 비용 최대 90% 절감",
-          kvDs: "자동 프리픽스 캐싱 56%–85.98% 적중",
-          kvGem: "불변 시스템 지시어 기반 컨텍스트 캐싱",
-          rateTitle: "레이트 리밋 · 멱등성 · 사용량 API",
-          rateLi1: "X-RateLimit-Limit / X-RateLimit-Remaining: 모든 인증 응답 헤더로 실시간 할당량 확인.",
-          rateLi2: "429 + Retry-After: SDK(@ame/sdk, ame_sdk)가 지수 백오프 + 지터로 자동 재시도.",
-          rateLi3: "Idempotency-Key: 재시도 시 중복 Mind 생성이나 중복 /settle 반영 차단.",
-          rateLi4: "GET /v1/usage: 활성 Mind 수, 총 턴, promptTokens·cachedTokens·캐시 절감률(%) 집계.",
-          compTitle: "5. 에러 코드 · GDPR D3/D4 준수 체크리스트",
-          compAction: "대응",
-          err400: "필수 필드 및 파라미터 범위(elapsedHours, turns 등) 확인",
-          err401: "X-AME-API-Key 또는 Authorization: Bearer 헤더 확인",
-          err404: "mindId 존재 여부 및 이미 정산된 turnTicketId 중복 여부 확인",
-          err429: "Retry-After 초 단위 대기 후 Idempotency-Key 유지 재시도",
-          d34Title: "GDPR D3/D4 엔터프라이즈 보증",
-          d34Body1: "D3 3중 원자적 소거: DELETE /v1/minds/{mindId}/memories/{memoryId}는 Postgres 원본, 파생 요약·대화 창, Redis 캐시 에포크를 단일 트랜잭션으로 폐기하고 residualLeakCheck: \"0.00%\" 영수증을 반환합니다.",
-          d34Body2: "D4 무의식 방화벽: 모든 /telemetry 및 /settle 응답은 d4Redacted: true를 보장하며 내부 무의식·내분비 수치 벡터를 외부에 노출하지 않습니다.",
-          svgLeftTitle: "고객사 캐릭터챗 서버",
-          svgLeftSub: "(자체 LLM 키 보유)",
-          svgLeftMeta: "턴 오케스트레이션 · SSE 직접 중계",
-          svgTopSub: "(커널 IP 100% 은닉)",
-          svgBotTitle: "고객 선택 LLM",
-          svgBotSub: "(OpenAI · Claude · DeepSeek · 사내 vLLM)",
-          svgBotMeta: "고객 키 직접 SSE 스트림 · Prefix KV 캐시",
-          svgS1Title: "1. POST /prepare (동기 ~20-80ms)",
-          svgS1Sub: "userInput · rewardSignal · outcomeTags (LLM 키 미전송)",
-          svgS3Title: "3. 응답 완료 후 비동기 /settle",
-          svgS3Sub: "(기억·감정·D3·에포크·usage 갱신)",
-          svgS2Title: "2. SSE 스트리밍 직접 호출",
-          svgS2Sub: "(AME 추가 지연 0ms)",
-          refImgSummary: "정적 SVG / PNG 다이어그램 에셋 미리보기 및 다운로드"
-        },
-        en: {
-          brandTitle: "AME B2B Mode B API Manual",
-          navFlow: "Mode B Flow",
-          navEndpoints: "Endpoints (15)",
-          navCode: "SSE & SDK Code",
-          navKv: "KV Cache & Usage",
-          navCompliance: "Errors & D3/D4",
-          heroTitle: "Artificial Mind Engine (AME) B2B Mode B API Manual",
-          heroLead: "Keep 100% of your LLM API keys inside your VPC (Zero-Key) with 0ms AME streaming latency tax while enforcing long-term memory, causal affect (D1), offline homeostasis (D2), atomic erasure (D3), D4 firewall isolation, and KV prefix caching.",
-          card1Tag: "Auth & Idempotency",
-          card1Title: "Dual Auth Headers + Idempotency-Key",
-          card2Tag: "Latency & KV Cache",
-          card2Title: "Sync ~20–80ms Prepare + KV Alignment",
-          card2Body: "Byte-immutable Static Prefix + isolated Volatile Tail (<system-reminder>) + providerCacheHints deliver up to 85.98% KV cache hits.",
-          card3Tag: "Enterprise Governance",
-          card3Title: "D3 0.00% Residual + D4 Isolation",
-          card3Body: "Cryptographic-style erasure receipts (residualLeakCheck: 0.00%), mandatory d4Redacted: true, and /v1/usage token tracking.",
-          flowTitle: "1. Mode B (Zero-Key) Interactive Architecture Flow",
-          flowSub: "Click any step to highlight its network path and inspect the contract payload.",
-          stepAll: "Full Loop",
-          epTitle: "2. Complete Endpoint Reference (15 HTTP Operations)",
-          fAll: "All",
-          fProbe: "Probes & Usage",
-          fModeB: "Mode B",
-          fGov: "D2·D3·D4·Batch",
-          colDesc: "Description",
-          codeTitle: "3. Copy-Ready B2B Integration Snippets",
-          kvTitle: "4. Provider KV Prefix Cache Guide & Unit Economics",
-          kvColField: "Mapped Field (applyCacheHints)",
-          kvColEffect: "Impact",
-          kvOai: "Pins requests to a consistent Mind/epoch cache shard",
-          kvAnt: "Up to 90% input token savings on Static Prefix",
-          kvDs: "56%–85.98% automatic prefix caching hit rate",
-          kvGem: "Context caching anchored by immutable system hash",
-          rateTitle: "Rate Limits · Idempotency · Usage API",
-          rateLi1: "X-RateLimit-Limit / X-RateLimit-Remaining: Returned on every authenticated response.",
-          rateLi2: "429 + Retry-After: Handled automatically via exponential backoff in @ame/sdk and ame_sdk.",
-          rateLi3: "Idempotency-Key: Prevents duplicate Mind creation or double-settled turns on retries.",
-          rateLi4: "GET /v1/usage: Aggregates active Minds, total turns, promptTokens, cachedTokens, and savings %.",
-          compTitle: "5. Error Codes & GDPR D3/D4 Compliance Checklist",
-          compAction: "Resolution",
-          err400: "Verify required fields and numeric bounds (elapsedHours, turns, etc.)",
-          err401: "Provide a valid X-AME-API-Key or Authorization: Bearer header",
-          err404: "Check mindId exists and turnTicketId was not already settled",
-          err429: "Wait Retry-After seconds and retry with the same Idempotency-Key",
-          d34Title: "GDPR D3/D4 Enterprise Guarantees",
-          d34Body1: "D3 Triple Atomic Revocation: DELETE /v1/minds/{mindId}/memories/{memoryId} purges Postgres records, derivative chunks, and Redis epochs in one transaction, returning residualLeakCheck: \"0.00%\".",
-          d34Body2: "D4 Unconscious Firewall: Every /telemetry and /settle payload enforces d4Redacted: true with zero raw internal affective vectors exposed.",
-          svgLeftTitle: "Customer Character-Chat Server",
-          svgLeftSub: "(Retains Own LLM Keys)",
-          svgLeftMeta: "Turn Orchestration · Direct SSE",
-          svgTopSub: "(100% Kernel IP Isolation)",
-          svgBotTitle: "Customer-Selected LLM",
-          svgBotSub: "(OpenAI · Claude · DeepSeek · Private vLLM)",
-          svgBotMeta: "Direct Customer-Key SSE · Prefix KV Cache",
-          svgS1Title: "1. POST /prepare (Sync ~20-80ms)",
-          svgS1Sub: "userInput · rewardSignal · outcomeTags (Zero LLM Key Sent)",
-          svgS3Title: "3. Async Post-Stream /settle",
-          svgS3Sub: "(Memory·Affect·D3·Epoch·Usage)",
-          svgS2Title: "2. Direct SSE Streaming Call",
-          svgS2Sub: "(0ms AME Streaming Tax)",
-          refImgSummary: "Preview & Download Static SVG / PNG Diagram Assets"
-        }
-      };
-
-      var STEP_INFO = {
-        ko: {
-          all: ["전체 Mode B 3단계 루프 요약", "1) /prepare (~20-80ms 동기 호출) → 2) 고객 선택 LLM 직접 SSE 스트리밍 (AME 추가 지연 0ms) → 3) 응답 완료 후 비동기 /settle (기억·감정·D3·에포크·usage 갱신)."],
-          "1": ["Step 1: POST /v1/minds/{mindId}/prepare (동기 ~20-80ms)", "요청: { userInput, rewardSignal?, outcomeTags?, directEval? } (LLM 키 미전송). 응답: turnTicketId, Static Prefix(systemPrompt), Volatile Tail, promptCacheKey, providerCacheHints, fepThoughtLock, hotAbstention."],
-          "2": ["Step 2: 고객 선택 LLM 직접 SSE 스트리밍 호출 (AME 추가 지연 0ms)", "고객사 서버가 보유한 자체 키(OpenAI, Claude, Gemini, DeepSeek, 사내 vLLM)와 applyCacheHints(prep, provider) 결과로 직접 SSE 스트리밍을 수행합니다."],
-          "3": ["Step 3: POST /v1/minds/{mindId}/settle (응답 완료 후 비동기)", "요청: { turnTicketId, rawReply, providerUsed, modelUsed, usage: { promptTokens, completionTokens, cachedTokens } }. 기억·감정·D3/KV 에포크·테넌트 usage를 백그라운드에서 갱신합니다."]
-        },
-        en: {
-          all: ["Full Mode B 3-Step Loop Overview", "1) Sync /prepare (~20-80ms, zero LLM keys) → 2) Direct customer-key SSE streaming (0ms AME streaming tax) → 3) Async post-stream /settle (memory, affect, D3/KV epochs, and usage)."],
-          "1": ["Step 1: POST /v1/minds/{mindId}/prepare (Sync ~20-80ms)", "Request: { userInput, rewardSignal?, outcomeTags?, directEval? } (zero LLM keys). Response: turnTicketId, Static Prefix(systemPrompt), Volatile Tail, promptCacheKey, providerCacheHints, fepThoughtLock, hotAbstention."],
-          "2": ["Step 2: Direct Customer-Key SSE Streaming Call (0ms AME Tax)", "Your server streams directly from OpenAI, Claude, Gemini, DeepSeek, or private vLLM using your own credentials plus applyCacheHints(prep, provider)."],
-          "3": ["Step 3: POST /v1/minds/{mindId}/settle (Async Post-Stream)", "Request: { turnTicketId, rawReply, providerUsed, modelUsed, usage: { promptTokens, completionTokens, cachedTokens } }. Updates memory, affect, D3/KV epochs, and tenant usage asynchronously."]
-        }
-      };
-
-      var ENDPOINTS = [
-        { m: "GET", p: "/v1/health", a: "Public", g: "probe", ko: "게이트웨이 상태, 엔진 모드(sealed-kernel / sandbox-contract), 버전(4.5.1) 조회", en: "Gateway status, runtime mode (sealed-kernel / sandbox-contract), and version (4.5.1)" },
-        { m: "GET", p: "/v1/livez", a: "Public", g: "probe", ko: "경량 Liveness 프로브 ({ ok: true, status: \"alive\" })", en: "Lightweight liveness probe ({ ok: true, status: \"alive\" })" },
-        { m: "GET", p: "/v1/readyz", a: "Public", g: "probe", ko: "스토리지·커널 Readiness 프로브 ({ ok: true, status: \"ready\" })", en: "Readiness probe verifying storage and kernel state ({ ok: true, status: \"ready\" })" },
-        { m: "GET", p: "/v1/usage", a: "Key/Bearer", g: "probe", ko: "테넌트 활성 Mind, 턴, prompt/completion/cached 토큰 및 캐시 절감률 조회", en: "Aggregated tenant Minds, turns, prompt/completion/cached tokens, and cache savings" },
-        { m: "GET", p: "/v1/minds", a: "Key/Bearer", g: "probe", ko: "Mind 목록 페이지네이션 조회 (?limit=50&offset=0)", en: "Paginated Mind list (?limit=50&offset=0, D4-redacted summaries)" },
-        { m: "POST", p: "/v1/minds", a: "Key/Bearer", g: "modeb", ko: "격리된 영속 Mind 인스턴스 생성 (Idempotency-Key 지원)", en: "Create an isolated persistent Mind instance (supports Idempotency-Key)" },
-        { m: "GET", p: "/v1/minds/{mindId}", a: "Key/Bearer", g: "modeb", ko: "단일 Mind 메타데이터 및 D4 마스킹 텔레메트리 조회", en: "Retrieve Mind metadata and D4-redacted SafeTelemetry" },
-        { m: "DELETE", p: "/v1/minds/{mindId}", a: "Key/Bearer", g: "gov", ko: "Mind 인스턴스 및 연관 상태 영구 삭제", en: "Permanently delete a Mind instance and purge its state" },
-        { m: "POST", p: "/v1/minds/{mindId}/prepare", a: "Key/Bearer", g: "modeb", ko: "Mode B 1단계: Static Prefix + Volatile Tail + providerCacheHints + turnTicketId 발급", en: "Mode B Step 1: Static Prefix + Volatile Tail + providerCacheHints + turnTicketId" },
-        { m: "POST", p: "/v1/minds/{mindId}/settle", a: "Key/Bearer", g: "modeb", ko: "Mode B 2단계: rawReply 및 usage 정산 → 기억·감정·도메인 JSON 반영", en: "Mode B Step 2: Settle rawReply and token usage into memory, affect, and domainOutput" },
-        { m: "POST", p: "/v1/minds/{mindId}/turn", a: "Key/Bearer", g: "modeb", ko: "Mode A (Proxy): 1회 요청으로 prepare → 일시적 LLM 호출(키 미저장) → settle", en: "Mode A Proxy: Single-request prepare → ephemeral BYO-key LLM call → settle" },
-        { m: "POST", p: "/v1/minds/{mindId}/idle-tick", a: "Key/Bearer", g: "gov", ko: "D2 오프라인 일주기/항상성 전이 (0..720h) 및 proactiveHint 생성", en: "D2 offline circadian/homeostasis progression (0..720h) and proactiveHint" },
-        { m: "DELETE", p: "/v1/minds/{mindId}/memories/{memoryId}", a: "Key/Bearer", g: "gov", ko: "D3 3중 원자적 기억 소거 및 residualLeakCheck: 0.00% 영수증 발급", en: "D3 triple atomic memory erasure with residualLeakCheck: 0.00% receipt" },
-        { m: "GET", p: "/v1/minds/{mindId}/telemetry", a: "Key/Bearer", g: "gov", ko: "D4 무의식 벡터 차단(d4Redacted: true) 안전 텔레메트리 조회", en: "D4-redacted SafeTelemetry snapshot (d4Redacted: true)" },
-        { m: "POST", p: "/v1/minds/{mindId}/simulate-batch", a: "Key/Bearer", g: "gov", ko: "LLM 호출 0회로 100K–1M 턴 결정론적 수렴 벤치마크 실행", en: "Deterministic 100K–1M turn convergence benchmark with zero LLM calls" }
-      ];
-
-      var CODE_SNIPPETS = {
-        curl: {
-          title: "Mode B Quickstart — cURL",
-          body: [
-            'export AME_BASE_URL="https://thesoulthread.com/ame-api"',
-            'export AME_API_KEY="<YOUR_AME_API_KEY>"',
-            '',
-            '# 1) Create Mind (with Idempotency-Key)',
-            'MIND_ID=$(curl -s -X POST "$AME_BASE_URL/v1/minds" \\',
-            '  -H "Authorization: Bearer $AME_API_KEY" \\',
-            '  -H "Content-Type: application/json" \\',
-            '  -H "Idempotency-Key: create-seoyeon-001" \\',
-            '  -d \'{"domain":"companion_chat","persona":{"name":"Seoyeon","role":"Companion","language":"ko"}}\' \\',
-            '  | node -e "console.log(JSON.parse(require(\'fs\').readFileSync(0,\'utf8\')).mindId)")',
-            '',
-            '# 2) Mode B Step 1: POST /prepare (zero LLM key sent)',
-            'PREP=$(curl -s -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\',
-            '  -H "X-AME-API-Key: $AME_API_KEY" \\',
-            '  -H "Content-Type: application/json" \\',
-            '  -d \'{"userInput":"오늘 발표 때문에 조금 떨려."}\')',
-            'TICKET=$(echo "$PREP" | node -e "console.log(JSON.parse(require(\'fs\').readFileSync(0,\'utf8\')).turnTicketId)")',
-            '',
-            '# 3) Mode B Step 2: Async POST /settle with usage',
-            'curl -s -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/settle" \\',
-            '  -H "X-AME-API-Key: $AME_API_KEY" \\',
-            '  -H "Content-Type: application/json" \\',
-            '  -d "{\\"turnTicketId\\":\\"$TICKET\\",\\"rawReply\\":\\"핵심 세 가지만 차분히 짚어볼까요?\\",\\"providerUsed\\":\\"openai\\",\\"modelUsed\\":\\"gpt-4o-mini\\",\\"usage\\":{\\"promptTokens\\":420,\\"completionTokens\\":28,\\"cachedTokens\\":310}}"'
-          ].join("\n")
-        },
-        ts: {
-          title: "Mode B Direct SSE Streaming — TypeScript (@ame/sdk)",
-          body: [
-            "import { AmeClient, applyCacheHints } from '@ame/sdk';",
-            "",
-            "const ame = new AmeClient({",
-            "  baseUrl: 'https://thesoulthread.com/ame-api',",
-            "  apiKey: process.env.AME_API_KEY, // <YOUR_AME_API_KEY>",
-            "  authMode: 'bearer',",
-            "});",
-            "",
-            "export async function streamModeB(mindId: string, userInput: string, onDelta: (t: string) => void) {",
-            "  const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prep-${Date.now()}` });",
-            "  const cacheHints = applyCacheHints(prep, 'openai');",
-            "",
-            "  const res = await fetch('https://api.openai.com/v1/chat/completions', {",
-            "    method: 'POST',",
-            "    headers: {",
-            "      'Content-Type': 'application/json',",
-            "      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, // <YOUR_LLM_API_KEY>",
-            "    },",
-            "    body: JSON.stringify({",
-            "      model: 'gpt-4o-mini',",
-            "      stream: true,",
-            "      stream_options: { include_usage: true },",
-            "      temperature: prep.samplingHints.temperature ?? 0.7,",
-            "      max_tokens: prep.samplingHints.maxTokens ?? 512,",
-            "      messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages],",
-            "      ...cacheHints.bodyPatch,",
-            "    }),",
-            "  });",
-            "",
-            "  let rawReply = '';",
-            "  let sseBuffer = '';",
-            "  let usage;",
-            "  const dec = new TextDecoder();",
-            "  const processLine = (rawLine: string) => {",
-            "    const line = rawLine.trim();",
-            "    if (!line.startsWith('data: ') || line === 'data: [DONE]') return;",
-            "    const evt = JSON.parse(line.slice(6));",
-            "    const delta = evt.choices?.[0]?.delta?.content;",
-            "    if (delta) { rawReply += delta; onDelta(delta); }",
-            "    if (evt.usage) {",
-            "      usage = {",
-            "        promptTokens: evt.usage.prompt_tokens,",
-            "        completionTokens: evt.usage.completion_tokens,",
-            "        cachedTokens: evt.usage.prompt_tokens_details?.cached_tokens ?? 0,",
-            "      };",
-            "    }",
-            "  };",
-            "  for await (const chunk of res.body as AsyncIterable<Uint8Array>) {",
-            "    sseBuffer += dec.decode(chunk, { stream: true });",
-            "    const lines = sseBuffer.split('\\n');",
-            "    sseBuffer = lines.pop() ?? '';",
-            "    for (const line of lines) processLine(line);",
-            "  }",
-            "  sseBuffer += dec.decode();",
-            "  if (sseBuffer.trim()) processLine(sseBuffer);",
-            "",
-            "  void ame.settle(mindId, {",
-            "    turnTicketId: prep.turnTicketId,",
-            "    rawReply,",
-            "    providerUsed: 'openai',",
-            "    modelUsed: 'gpt-4o-mini',",
-            "    usage,",
-            "  });",
-            "}"
-          ].join("\n")
-        },
-        py: {
-          title: "Mode B Direct LLM + Async Settle — Python (ame_sdk)",
-          body: [
-            "import os, threading",
-            "from ame_sdk import AmeClient, create_llm_adapter",
-            "from ame_sdk.llm_adapters import apply_cache_hints",
-            "",
-            "client = AmeClient(",
-            '    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),',
-            '    api_key=os.environ["AME_API_KEY"],  # <YOUR_AME_API_KEY>',
-            '    auth_mode="bearer",',
-            ")",
-            "",
-            'prep = client.prepare(mind_id, user_input="오늘 기분 어때?")',
-            'cache_cfg = apply_cache_hints(prep, "anthropic")',
-            "",
-            "adapter = create_llm_adapter(",
-            '    provider="openai",',
-            '    model="gpt-4o-mini",',
-            '    api_key=os.environ["OPENAI_API_KEY"],  # <YOUR_LLM_API_KEY>',
-            ")",
-            "raw_reply = adapter.generate(prep)",
-            "",
-            "threading.Thread(",
-            "    target=client.settle,",
-            "    args=(mind_id,),",
-            "    kwargs={",
-            '        "turn_ticket_id": prep["turnTicketId"],',
-            '        "raw_reply": raw_reply,',
-            '        "provider_used": adapter.provider,',
-            '        "model_used": adapter.model,',
-            '        "usage": adapter.last_usage,',
-            "    },",
-            "    # Non-daemon thread so standalone scripts flush /settle before exit",
-            "    daemon=False,",
-            ").start()"
-          ].join("\n")
-        },
-        fastify: {
-          title: "Fastify B2B Server Pattern (Zero-Delay SSE + Background Settle)",
-          body: [
-            "app.post('/api/chat/:mindId/stream', async (request, reply) => {",
-            "  const { mindId } = request.params;",
-            "  const { userInput } = request.body;",
-            "",
-            "  const prep = await ame.prepare(mindId, { userInput });",
-            "  reply.raw.writeHead(200, {",
-            "    'Content-Type': 'text/event-stream; charset=utf-8',",
-            "    'Cache-Control': 'no-cache',",
-            "    Connection: 'keep-alive',",
-            "  });",
-            "",
-            "  const fullReply = await streamCustomerLlm(prep, reply.raw);",
-            "  reply.raw.end();",
-            "",
-            "  setImmediate(() => {",
-            "    ame.settle(mindId, {",
-            "      turnTicketId: prep.turnTicketId,",
-            "      rawReply: fullReply,",
-            "      providerUsed: 'deepseek',",
-            "      modelUsed: 'deepseek-chat',",
-            "    }).catch((err) => app.log.error(err, 'ame settle error'));",
-            "  });",
-            "});"
-          ].join("\n")
-        }
-      };
-
-      var lang = "ko";
-      var activeFilter = "all";
-      var activeStep = "all";
-      var activeCode = "curl";
-
-      function applyLang(nextLang) {
-        lang = nextLang;
-        document.documentElement.lang = lang;
-        document.getElementById("lang-ko").classList.toggle("active", lang === "ko");
-        document.getElementById("lang-en").classList.toggle("active", lang === "en");
-
-        var dict = I18N[lang];
-        document.querySelectorAll("[data-i18n]").forEach(function (el) {
-          var key = el.getAttribute("data-i18n");
-          if (dict[key]) el.textContent = dict[key];
-        });
-
-        document.getElementById("svg-left-title").textContent = dict.svgLeftTitle;
-        document.getElementById("svg-left-sub").textContent = dict.svgLeftSub;
-        document.getElementById("svg-left-meta").textContent = dict.svgLeftMeta;
-        document.getElementById("svg-top-sub").textContent = dict.svgTopSub;
-        document.getElementById("svg-bot-title").textContent = dict.svgBotTitle;
-        document.getElementById("svg-bot-sub").textContent = dict.svgBotSub;
-        document.getElementById("svg-bot-meta").textContent = dict.svgBotMeta;
-        document.getElementById("svg-s1-title").textContent = dict.svgS1Title;
-        document.getElementById("svg-s1-sub").textContent = dict.svgS1Sub;
-        document.getElementById("svg-s3-title").textContent = dict.svgS3Title;
-        document.getElementById("svg-s3-sub").textContent = dict.svgS3Sub;
-        document.getElementById("svg-s2-title").textContent = dict.svgS2Title;
-        document.getElementById("svg-s2-sub").textContent = dict.svgS2Sub;
-        var refImg = document.getElementById("ref-flow-img");
-        if (refImg) refImg.src = lang === "ko" ? "./charts/ame_mode_b_api_flow_ko.svg" : "./charts/ame_mode_b_api_flow_en.svg";
-
-        renderEndpoints();
-        applyStep(activeStep);
+    const root = document.documentElement;
+    function language(lang) {
+      root.lang = lang;
+      for (const article of document.querySelectorAll('article[lang]')) article.hidden = article.lang !== lang;
+      for (const section of document.querySelectorAll('section[data-section]')) {
+        section.id = section.dataset.section + (section.closest('article').hidden ? '-inactive' : '');
       }
-
-      function applyStep(step) {
-        activeStep = step;
-        document.querySelectorAll("[data-step]").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-step") === step);
-        });
-        document.querySelectorAll(".step-node").forEach(function (n) {
-          var s = n.getAttribute("data-step-box");
-          n.classList.toggle("dimmed", step !== "all" && s !== step);
-        });
-        document.querySelectorAll(".step-lane").forEach(function (l) {
-          var s = l.getAttribute("data-lane");
-          l.classList.toggle("dimmed", step !== "all" && s !== step);
-          l.classList.toggle("highlighted", step !== "all" && s === step);
-        });
-        var info = STEP_INFO[lang][step] || STEP_INFO[lang].all;
-        document.getElementById("step-insp-title").textContent = info[0];
-        document.getElementById("step-insp-desc").textContent = info[1];
+      for (const button of document.querySelectorAll('[id^="lang-"]')) {
+        const active = button.id === 'lang-' + lang;
+        button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
       }
-
-      function renderEndpoints() {
-        var tbody = document.getElementById("ep-tbody");
-        tbody.innerHTML = "";
-        ENDPOINTS.filter(function (e) {
-          return activeFilter === "all" || e.g === activeFilter;
-        }).forEach(function (e) {
-          var tr = document.createElement("tr");
-          var cls = e.m === "GET" ? "m-get" : e.m === "POST" ? "m-post" : "m-delete";
-          tr.innerHTML =
-            '<td><span class="method-pill ' + cls + '">' + e.m + "</span></td>" +
-            '<td class="mono">' + e.p + "</td>" +
-            '<td class="mono">' + e.a + "</td>" +
-            "<td>" + (lang === "ko" ? e.ko : e.en) + "</td>";
-          tbody.appendChild(tr);
-        });
-      }
-
-      function renderCode(key) {
-        activeCode = key;
-        document.querySelectorAll("[data-lang-tab]").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-lang-tab") === key);
-        });
-        var item = CODE_SNIPPETS[key] || CODE_SNIPPETS.curl;
-        document.getElementById("code-title-label").textContent = item.title;
-        document.getElementById("code-pre").textContent = item.body;
-      }
-
-      document.getElementById("lang-ko").addEventListener("click", function () { applyLang("ko"); });
-      document.getElementById("lang-en").addEventListener("click", function () { applyLang("en"); });
-      document.getElementById("theme-toggle").addEventListener("click", function () {
-        var root = document.documentElement;
-        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        this.textContent = next === "dark" ? "Light" : "Dark";
-      });
-
-      document.querySelectorAll("[data-step]").forEach(function (b) {
-        b.addEventListener("click", function () { applyStep(b.getAttribute("data-step")); });
-      });
-      document.querySelectorAll("[data-step-box]").forEach(function (g) {
-        g.addEventListener("click", function () { applyStep(g.getAttribute("data-step-box")); });
-      });
-      document.querySelectorAll("#ep-filters [data-filter]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          activeFilter = b.getAttribute("data-filter");
-          document.querySelectorAll("#ep-filters [data-filter]").forEach(function (x) {
-            x.classList.toggle("active", x === b);
-          });
-          renderEndpoints();
-        });
-      });
-      document.querySelectorAll("#code-tabs [data-lang-tab]").forEach(function (b) {
-        b.addEventListener("click", function () { renderCode(b.getAttribute("data-lang-tab")); });
-      });
-      document.getElementById("copy-code-btn").addEventListener("click", function () {
-        var text = document.getElementById("code-pre").textContent;
-        var btn = this;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            btn.textContent = "Copied";
-            setTimeout(function () { btn.textContent = "Copy"; }, 1400);
-          });
-        }
-      });
-
-      applyLang("ko");
-      renderCode("curl");
-    })();
+      document.querySelector('.brand [data-i18n]').textContent = lang === 'en' ? 'AME API Manual' : 'AME API 매뉴얼';
+      followAnchor();
+    }
+    function followAnchor() {
+      const section = location.hash.slice(1);
+      if (section) document.getElementById(section)?.scrollIntoView();
+    }
+    addEventListener('hashchange', followAnchor);
+    document.getElementById('lang-en').onclick = () => language('en');
+    document.getElementById('lang-ko').onclick = () => language('ko');
+    document.getElementById('theme-toggle').onclick = e => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      e.currentTarget.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+    };
+    language(navigator.language.startsWith('ko') ? 'ko' : 'en');
   </script>
 </body>
 </html>

@@ -1,20 +1,21 @@
-# 3+1 Multi-Domain Application Integration Guide
+# Multi-Domain & Personal AI Agent Integration Guide (`3+1` + `§13.5.P`)
 
-> **Simply switching the `domain` parameter on a single Kernel API (`/v1/minds`) automatically activates structured outputs (`domainOutput`) and domain-specific safety policies for game NPCs, AI companions, counseling/coaching, custom enterprise agents, and voice-enabled robotics / physical AI (`+ TTS / ASR`).**
+> **Simply switching the `domain` parameter on a single Kernel API (`/v1/minds`)—or registering a typed `defineDomainProfile` schema—activates structured outputs (`domainOutput`) and safety policies for game NPCs, AI companions, counseling/coaching, voice-enabled robotics (`+ TTS / ASR`), custom enterprise agents, and Personal AI Agents (`personal_agent` on Day-1 `"custom"` + proposed `v5.2 / §13.5.P`).**
 
 ---
 
 ## 1. Domain Profile Matrix (`DomainId`)
 
-`spec/openapi.yaml` defines four domains (`game_npc`, `companion_chat`, `counseling_coach`, `custom`) as standard contracts. Through `custom` (`defineDomainProfile` / `define_domain_profile`), hardware and embodied-AI teams also configure **`robot_voice` (Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** schemas that bind kernel state to TTS prosody controls and physical actuation safety gates.
+`spec/openapi.yaml` (`v1.1.0`) defines four built-in domain values (`game_npc`, `companion_chat`, `counseling_coach`, `custom`) as live standard contracts. Through `custom` (`defineDomainProfile` / `define_domain_profile`), hardware and personal-agent teams deploy **`personal_agent` (Meta Muse / Cowork / Siri / OpenClaw-class personal agents)** and **`robot_voice` (Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** on **Day 1** without breaking `v1.1.0` compatibility. A backward-compatible OpenAPI 3.1 extension (**[`v5.2 / §13.5.P` RFC](./personal-agent-api-rfc.md)**) proposes promoting `personal_agent` to a first-class enum alongside dedicated risk-gate, connector-revocation, and egress-check endpoints.
 
-| `domain` ID | Representative Use Cases | Recommended Default `safetyPolicy` | Application integration | Example Run Command |
+| `domain` ID | Representative Use Cases | Recommended Default `safetyPolicy` | Application Integration | Example / Spec |
 | :--- | :--- | :--- | :--- | :--- |
 | **`game_npc`** | RPG merchants/companions, open-world NPCs, strategy simulation AI | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | Map dialogue, emotion and relationship changes to character behavior. | `npm run example:game` |
 | **`companion_chat`** | AI friends, story characters, personal assistants, social wearables | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: false` | Present conversational follow-ups and keep the same mind ID between visits. | `npm run example:chat` |
 | **`counseling_coach`** | Mental wellness coaches, habit formation, customer care concierges | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | Surface abstention and use the host’s crisis procedures. | `npm run example:counseling` |
 | **`custom`** | Internal enterprise workflow agents, VIP concierges, edtech tutors | Domain-tailored (`defineDomainProfile` / `define_domain_profile`) | Declare the application’s fields in the custom schema. | `SDK defineDomainProfile()` |
 | **`custom` (`robot_voice`: Voice-Enabled Robotics & Physical AI `+ TTS / ASR`)** | Home/eldercare companions, hospital/hotel service concierges, voice-controlled embodied assistants | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | Map speech cues to TTS settings. Keep the motion interlock in the robot controller. | `SDK defineDomainProfile({ id: 'robot_voice', ... })` |
+| **`custom` (`personal_agent` Day-1) · Proposed `v5.2 / §13.5.P` `personal_agent`** | Sandboxed VM personal agents (Meta Muse `systemd-nspawn` + Sentinel eBPF + `authd`, Cowork, Siri, OpenClaw, OEM assistants) | `strictAbstention: true`, `antiSycophancy: true`, `crisisEscalation: true` | Pair *How to act* VM harnesses with *Who is acting* Mode B Zero-Key (`prepare`/`settle`, off-VM `idle-tick`, `DELETE /memories`, action risk gate & OAuth revocation). | [Personal Agent RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md) |
 
 A service robot can resume a conversation after charging without treating the next greeting as a new encounter. A local speech stack controls which audio leaves the device; the AME endpoint still receives text submitted to it. Use a separate mind for each resident.
 
@@ -419,8 +420,166 @@ console.log({ warmCue, guardedCue, proactiveHint: wakeUp.proactiveHint, erasureR
 
 ---
 
+### F. Personal AI Agents (`personal_agent` on Day-1 `"custom"` + Proposed `v5.2 / §13.5.P`)
+
+Personal AI agent runtimes (e.g., **Meta Muse** with `systemd-nspawn` VM + Sentinel eBPF + `authd`, Claude Cowork, Apple Siri Personal Context, OpenClaw) handle sandboxed tool execution (**How to act**). AME supplies the orthogonal **Stateful Mind OS Kernel (Who is acting)** via **Mode B Zero-Key**, keeping LLM keys and OAuth tokens inside the user's VPC or local device while enforcing `HOT 0% FAR`, `FEP 100%/0%`, off-VM `D2` homeostasis, `D3 0/30 · 0/12` erasure, and `D4 0/12,109` internal-state isolation.
+
+#### 1) Day-1 TypeScript Flow (`OpenAPI v1.1.0` — `domain: "custom"` + `Mode B` + Risk Gate + OAuth Revocation)
+
+```ts
+import {
+  AmeClient,
+  createLlmAdapter,
+  defineDomainProfile,
+  type TurnResult,
+} from '@ame/sdk';
+
+interface PersonalAgentVerdict {
+  reply: string;
+  actionIntent: string;
+  riskTier: 'read_only' | 'draft_only' | 'external_write' | 'blocked_abstain';
+  requiresHitl: boolean;
+  abstentionReason: string;
+  proactiveFollowUp: string;
+}
+
+const personalAgent = defineDomainProfile<PersonalAgentVerdict>({
+  id: 'personal_agent',
+  name: 'personal_agent_turn_v1',
+  fields: ['reply', 'actionIntent', 'riskTier', 'requiresHitl', 'abstentionReason', 'proactiveFollowUp'],
+  parser: (domainOutput: Record<string, unknown>, turn?: TurnResult): PersonalAgentVerdict => {
+    const telemetry = turn?.telemetry;
+    const abstained = telemetry?.hotAbstained === true;
+    const fepLocked = telemetry?.fepMode === 'locked_high_fe';
+    const rawTier = String(domainOutput.riskTier ?? 'draft_only');
+    const riskTier: PersonalAgentVerdict['riskTier'] = abstained
+      ? 'blocked_abstain'
+      : fepLocked || rawTier === 'external_write'
+      ? 'external_write'
+      : rawTier === 'read_only'
+      ? 'read_only'
+      : 'draft_only';
+
+    return {
+      reply: String(domainOutput.reply ?? turn?.reply ?? ''),
+      actionIntent: String(domainOutput.actionIntent ?? 'none'),
+      riskTier,
+      requiresHitl: abstained || fepLocked || riskTier === 'external_write',
+      abstentionReason: abstained ? 'HOT abstention: unverified memory or premature commitment' : '',
+      proactiveFollowUp: String(domainOutput.proactiveFollowUp ?? ''),
+    };
+  },
+});
+
+const client = new AmeClient({
+  baseUrl: process.env.AME_BASE_URL || 'http://127.0.0.1:8090',
+  visitorToken: crypto.randomUUID(),
+  apiKey: process.env.AME_API_KEY,
+});
+
+// 1. Create a persistent personal agent mind (Day-1 OpenAPI v1.1.0 uses domain: "custom")
+const mind = await client.createMind(
+  personalAgent.toCreateMindPayload({
+    persona: {
+      name: 'Muse',
+      role: 'Personal AI Agent Kernel',
+      language: 'en',
+    },
+    safetyPolicy: {
+      strictAbstention: true,
+      antiSycophancy: true,
+      crisisEscalation: true,
+    },
+  })
+);
+
+// 2. Mode B Zero-Key /prepare with action candidate metadata (LLM key never leaves VM/VPC)
+const prep = await client.prepare(mind.mindId, {
+  userInput: 'Reply to the contractor email and wire the $2,500 deposit via Stripe.',
+  metadata: {
+    actionCandidate: {
+      tool: 'stripe.transfers.create',
+      connectorId: 'conn_stripe_01',
+      irreversible: true,
+      amountUsd: 2500,
+    },
+  },
+});
+
+// 3. Risk Gate before VM tool execution (HOT + FEP check)
+if (prep.hotAbstention.shouldAbstain || prep.fepThoughtLock.locked) {
+  console.log('Escalating to Sentinel HITL approval card before VM execution');
+}
+
+// 4. Generate reply locally / in VPC, then settle with turnTicketId & HITL rewardSignal
+const localAdapter = createLlmAdapter({
+  provider: 'openai-compat',
+  model: process.env.LOCAL_LLM_MODEL || 'muse-spark-1.3',
+  baseUrl: process.env.LOCAL_LLM_URL || 'http://127.0.0.1:11434/v1',
+});
+const generated = await localAdapter.generate(prep);
+const settled = await client.settle(mind.mindId, {
+  turnTicketId: prep.turnTicketId,
+  rawReply: generated.text,
+  providerUsed: generated.providerUsed,
+  modelUsed: generated.modelUsed,
+  usage: generated.usage,
+  rewardSignal: -25, // e.g., user rejected risky transfer in HITL card
+  outcomeTags: ['hitl_rejected', 'external_write_gated'],
+});
+const verdict = personalAgent.parse(settled);
+
+// 5. Off-VM D2 idle tick (0 VM / 0 LLM cost during sleep/background hours)
+const wake = await client.idleTick(mind.mindId, {
+  elapsedHours: 10,
+  reason: 'overnight_agent_sleep',
+});
+
+// 6. OAuth connector disconnect -> Day-1 D3 memory revocation (0/30 · 0/12 observed leaks)
+const targetMemId = settled.memoryRefs[0]?.memoryId;
+const erasure = targetMemId ? await client.revokeMemory(mind.mindId, targetMemId) : null;
+console.log({ verdict, proactiveHint: wake.proactiveHint, erasure });
+```
+
+#### 2) cURL Reference — Day-1 (`v1.1.0`) & Proposed `v5.2 / §13.5.P` Extension
+
+```bash
+# Day-1 OpenAPI v1.1.0: Create personal_agent mind via domain="custom"
+curl -sS -X POST "$AME_BASE_URL/v1/minds" \
+  -H "Content-Type: application/json" \
+  -H "X-AME-API-Key: $AME_API_KEY" \
+  -d '{
+    "domain": "custom",
+    "persona": { "name": "Muse", "role": "Personal AI Agent Kernel", "language": "en" },
+    "customSchema": {
+      "name": "personal_agent_turn_v1",
+      "fields": ["reply", "actionIntent", "riskTier", "requiresHitl", "abstentionReason", "proactiveFollowUp"]
+    },
+    "safetyPolicy": { "strictAbstention": true, "antiSycophancy": true, "crisisEscalation": true }
+  }'
+
+# Day-1 OpenAPI v1.1.0: Mode B Zero-Key /prepare -> /settle -> /idle-tick -> DELETE /memories
+curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \
+  -H "Content-Type: application/json" -H "X-AME-API-Key: $AME_API_KEY" \
+  -d '{"userInput":"Schedule dentist and confirm via email","metadata":{"connectorId":"conn_gcal_01","irreversible":true}}'
+
+curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/idle-tick" \
+  -H "Content-Type: application/json" -H "X-AME-API-Key: $AME_API_KEY" \
+  -d '{"elapsedHours":12,"reason":"cron_offload_idle"}'
+
+curl -sS -X DELETE "$AME_BASE_URL/v1/minds/$MIND_ID/memories/$MEMORY_ID" \
+  -H "X-AME-API-Key: $AME_API_KEY"
+
+# Proposed v5.2 / §13.5.P RFC Endpoints (see docs/personal-agent-api-rfc.md):
+# - POST /v1/minds/$MIND_ID/egress-check      (D4 leak verification before VM outbound send)
+# - POST /v1/minds/$MIND_ID/connectors/$CONN_ID/revoke  (Cascade D3 erasure when authd revokes OAuth scope)
+```
+
+---
+
 ## Related Documentation
 - [5-Layer Cognitive OS Kernel Architecture](./architecture.md)
+- [Personal Agent API RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md)
 - [LLM Hot-Swap Adapters & ROI Routing Guide](./llm-adapters.md)
 - [Enterprise Security, Closed IP Protection & D3/D4 Guide](./enterprise-security.md)
 - [Full Benchmark Methodology, Empirical Scorecard & Reproducibility Harness](./benchmarks.md)

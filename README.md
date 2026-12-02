@@ -27,7 +27,7 @@
 
 | Axis | Executive Summary |
 | :--- | :--- |
-| **What It's For** | Stateful 5-layer Cognitive OS Kernel (`Open Interface MIT` + `Sealed Kernel v4.5.1`, benchmarks measured on `v4.5.0`) sitting above any swappable LLM (`OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, `Gemma`, `vLLM/Ollama`) for **AI Companions, Game NPCs, Digital Health/Counseling, Enterprise VIP Agents, and Voice-Enabled Robotics (`+ TTS/ASR`)**—with 1-to-3 line SDK hot-swapping (`Mode A` / `Mode B Zero-Key`). |
+| **What It's For** | Stateful 5-layer Cognitive OS Kernel (`Open Interface MIT` + `Sealed Kernel v4.5.1`, benchmarks measured on `v4.5.0`) sitting above any swappable LLM (`OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, `Gemma`, `vLLM/Ollama`) for **AI Companions, Game NPCs, Digital Health/Counseling, Enterprise VIP Agents, Voice-Enabled Robotics (`+ TTS/ASR`), and Personal AI Agents (Meta Muse / Cowork / Siri / OpenClaw)**—with 1-to-3 line SDK hot-swapping (`Mode A` / `Mode B Zero-Key`). |
 | **How it differs** | A conversation can continue on the same mind ID after a model change or time spent offline. Unlike replaying a transcript, the application can request recall, abstention, an idle update and deletion over an explicit API. |
 | **Measured Results** | **Production Dual-Router (`Mode A`, self-run harness; not a ranking)**: **`79.81%`** Full LoCoMo (`1,585/1,986`; `Cat 1–4 77.21%`, `Cat 5 88.79%`), **`80.20%`** Full `LongMemEval_S` (`401/500`), `LME-30` **`25/30`** vs. `22/30` for the full-context baseline (a 3-question difference; AME escalated `17/30` to `Claude Sonnet 5`, while the baseline ran `DeepSeek Flash Eco` alone on input truncated at 380K characters), `Confirm-304` (development subset, 2 of 10 conversations) **`85.86%`** (`261/304`) vs. **`87.17%`** (`265/304`) for the full-context baseline and `75.66%` (`230/304`) on standalone `Gemma 4 26B`, **`97.9%`** Mode A `D1` (`141/144`; manipulation check with synthetic state descriptions), `85.98%` kernel-reported prefix reuse in a sealed-API smoke run (99 responses), self-run **`EQ-Bench 3 77.77 / 77.59`** (46 scenarios × 4 turns, GPT-4o judge; no rank claim), **`EQ-Bench v2 78.69`**, and a `1M`-turn deterministic simulation with `0` LLM calls (`0.9179` composite).<br>**Standalone Sealed-Kernel Mode B (`ame-kernel-sealed:v4.5.0` 5-Model OpenRouter Live, `$77.53` total = `$75.33` Option C + `$2.19` Track 1, `2026-11-30`)**: **Full LoCoMo Mode B (`n=1,986`)** moves from `v4.4.0` (`56.04%`, `gpt-4o-mini`) to **`68.58%`** (`Claude Sonnet 5.5`; `Cat 1–4 60.78%`, `Cat 5 95.52%`; `+12.54%p`, with kernel and backbone changed together, so the kernel-only effect is not isolated) & **`68.23%`** (`DeepSeek V4.1 Flash 1017`; `Cat 1–4 60.45%`, `Cat 5 95.07%`; `+12.19%p`, **`1,509` mean tok `-49.9%`**, `p50 689 ms`, **`$0.60`**), plus `Gemini 4 Neon` `65.81%`, `Claude Opus 5.5` `58.71%`, `Gemma 4 26B A4B` `57.60%` (`$0.29`); **Track 1 (`5,000T` `Gemma 4 26B A4B`, `$2.1930`)** **`95.00%` (`57/60`) `factRecall`** (`0` `amethyst` hallucinations), **`0/5` `D3` post-delete leaks observed in tested probes** (`0.00%` measured residual), `KU 10/15` strict (`15/15` eff), **`97.96%` HOT F1** (`96%` TPR / `0%` FAR), **`96.67%` Stroop**, **`47.01%` AME KV**; **Track 2 (`5-LLM EN`, `1,000T`, `750` votes across three axes, `$5.78`)** **`68.09%` Humanness** of decided votes (`160W/75L/15T`; `64.0%` of all `250` humanness votes; `Gemma` **`78.26%`**), **`80.13%` Awareness**, `44.74%` safety boundary (`v4.4.0` `49.02%`), **`0` D3 leaks observed across all 5 models in tested Track 2 probes (`0/10`)**, **`-57.8%` AI-Slop (`46 vs 109`)**; **Track 3 (`CogEval D1–D5`, `$12.71`)** **`100%` `Gemma` D1** (`$0.08`), **`95.83%` `DeepSeek` D1**, `62.5%` `Opus` D1 (`n=24` per model), **`86.11%` `Opus` FANToM**, **`D3 0/12`**, **`D4 0`**; **Track 4 (`LME-S n=70`, `$12.64`)** overall `54.29%–62.86%`, below `v4.4.0` (`gpt-4o-mini` `65.71%`, `46/70` vs. `44/70` for the `104K` full-context baseline, a 2-question difference that is not statistically distinguishable); `_abs 80–100%`, knowledge-update `50%–90%`, multi-session `10%–20%`. |
 
@@ -95,19 +95,29 @@ A recurring question from AI infrastructure engineers and investors is whether A
 3. **Erasure and request-string probes:** After cleanup, the designated canary resurfaced in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%). This does not test erasure from every store. CogEval v2.1 found internal-state strings in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor access between tenants was tested.
 4. **Prefix reuse:** The kernel reported 85.98% prefix reuse in a sealed API smoke run (99 responses in 9.58 s). Provider-reported cached-token ratios for the v4.5.0 Mode B AME arm ranged from 0.00% to 63.04%, depending on the model and benchmark. Neither measure is a billing discount.
 
-> **Orthogonal Composition (`Agent Harness = How to act` × `AME Mind OS = Who is acting`):** Agent harnesses orchestrate tools, code execution, sandboxes, and retries to complete a job; AME enforces who is acting with persistent memory, causal affect, homeostatic offline evolution, epistemic abstention, and tested memory erasure. Robotics, game NPC, digital health, and enterprise VIP agents compose **both** layers cleanly above any swappable LLM.
+> **Orthogonal Composition (`Agent Harness = How to act` × `AME Mind OS = Who is acting`):** Agent harnesses orchestrate tools, code execution, sandboxes, and retries to complete a job; AME enforces who is acting with persistent memory, causal affect, homeostatic offline evolution, epistemic abstention, and tested memory erasure. Personal AI agents (Meta Muse, Claude Cowork, Siri, OpenClaw), robotics, game NPC, digital health, and enterprise VIP agents compose **both** layers cleanly above any swappable LLM.
 
-### 1.4 Where AME Can Be Applied — Including Voice-Enabled Robotics (+ TTS)
+### 1.4 Where AME Can Be Applied — Including Personal AI Agents & Voice-Enabled Robotics (`+ TTS`)
 
-Switch a single `domain` parameter on `/v1/minds`—or bind custom prosody and action schemas—to deploy the same cognitive kernel across five high-value verticals:
+Switch a single `domain` parameter on `/v1/minds`—or bind custom action-risk, prosody, and OAuth-revocation schemas—to deploy the same cognitive kernel across six high-value verticals:
 
 | Vertical / Application | Domain Profile (`domain`) | Representative Deployments | Key AME Invariants Leveraged |
 | :--- | :--- | :--- | :--- |
+| **Personal AI Agents (Meta Muse / Cowork / Siri / OpenClaw)** | `custom` (`personal_agent` Day-1) · Proposed `v5.2 / §13.5.P` | Sandbox-VM personal agents (`systemd-nspawn` + Sentinel eBPF + `authd`), desktop/OS copilots, wearable/OEM assistants | Orthogonal `Who is acting` OS kernel paired with *How to act* VM harnesses; pre-action `HOT 0% FAR` & `FEP 100%/0%` gating, `LoCoMo 79.81%` / `LME-500 80.20%`, off-VM `/idle-tick` (`D2`), Connector revocation (`D3 0/30 · 0/12`), `D4 0/12,109`, `85.98%` kernel / `55.67%–63.04%` Mode B provider cache |
 | **Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)** | `companion_chat` · `custom` | Social, eldercare, hospitality, service, and home companion robots | Causal vocal prosody (`emotion`, `warmth`, `stance`, `speakingRate`), `D2` `proactiveHint` wake-up greetings, `D3` resident deletion requests (`0` leaks observed in tested probes), `Mode B Zero-Key` edge privacy |
 | **Game NPCs** | `game_npc` | Open-world companions, RPG merchants, strategy simulation AI | Somatic betrayal/reward memory (`-250`/`+50`), `sb1 FANToM` information asymmetry (`100%`), `D2` offline world progression (`14h` idle tick) |
 | **AI Companions** | `companion_chat` | Digital companions, story characters, social wearables | Multi-session memory (`Confirm-304 85.86%` / `75.66%` Gemma), low sycophancy (`EQ-Bench 3 77.59` / `77.77`), `47.03%` prefix KV cache + `71.7%` `DeepSeek v4.1 Flash` (`Eco`) routing |
 | **Digital Health, Counseling & Coaching** | `counseling_coach` | Mental wellness coaches, adherence/habit companions, intake guides | `sa HOT` strict abstention (`95.83%` accuracy, `FAR 0/9`), crisis escalation, `D3` memory deletion requests (`0` leaks observed in tested probes) |
 | **Enterprise VIP Concierge & Stateful Agent OS** | `custom` | VIP hospitality/banking concierges, edtech tutors, workflow agents | `defineDomainProfile` custom schemas, `Mode B Zero-Key` VPC isolation, `D4 0 / 35,723` string scan (3 arms) |
+
+#### Personal AI Agents (`Meta Muse / Cowork / Siri / OpenClaw` × AME Mind OS)
+
+Modern personal agent harnesses—such as **Meta Muse** (Sep 2026, Muse Spark 1.3, `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** safely inside sandboxed execution environments. Yet uncoupled cron heartbeats burn LLM tokens, flat `MEMORY.md` files suffer write races and lack causal/epistemic gating, and proxy architectures expose raw credentials. AME acts as the decoupled **Stateful Mind OS Kernel (*Who is acting*)** via a 4-API Mode B Zero-Key bridge:
+
+![Personal AI Agents (Meta Muse Era) x AME Stateful Mind OS](./docs/charts/personal_agent_ame_architecture.png)
+
+- **Day-1 Compatible (`OpenAPI v1.1.0`)**: Deploy today with `domain: "custom"` + SDK `defineDomainProfile({ id: 'personal_agent' })`, Zero-Key `/prepare`, `/settle` (`turnTicketId`), off-VM `/idle-tick` (`D2` `0` VM/LLM cost), and `DELETE /v1/minds/{mindId}/memories/{memoryId}` (`D3 0/30 · 0/12`).
+- **Proposed Backward-Compatible OpenAPI 3.1 Extension (`v5.2 / §13.5.P`)**: Adds native `personal_agent` enum, `ActionRiskGateVerdict`, `ConnectorContext` + `/connectors/{id}/revoke`, proactive `/idle-tick` wakeups, and `/egress-check` (`D4 0/12,109`). See [Personal Agent API RFC (`v5.2 / §13.5.P`)](./docs/personal-agent-api-rfc.md).
 
 #### Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)
 
@@ -134,11 +144,13 @@ flowchart LR
 
 ### 1.5 Enterprise Cost Savings & 5-Year B2B Revenue Forecast (`[Model Assumption]`)
 
-> **Scope Disclosure (`[Model Assumption]`):** Standalone B2B SaaS / Zero-Key VPC licensing projections for `2027–2031` (**B2C excluded**). Illustrative model. Customer savings are assumed as fixed multiples of ACV per vertical (LLM `2.1x–4.2x`, R&D `1.3x–2.4x`); they are not derived from customer workloads or from the benchmark results above.
+> **Scope Disclosure (`[Model Assumption]`):** Standalone 6-Vertical B2B SaaS / Zero-Key VPC licensing projections for `2027–2031` (**B2C excluded**). Illustrative model. Customer savings are assumed as fixed multiples of ACV per vertical (LLM `2.1x–4.2x`, R&D `1.3x–2.4x`); they are not derived from customer workloads or from the benchmark results above.
 
-![Enterprise Cost Savings & 5-Year B2B Revenue Forecast](./docs/charts/b2b-vertical-savings-revenue.svg)
+![6-Vertical B2B 5-Year Revenue Forecast](./docs/charts/chart_b2b_5yr_revenue.png)
 
-#### 2031E Base Customer Cost Savings by Vertical (Net After Deducting ACV)
+![6-Vertical B2B Customer Net Savings & ROI](./docs/charts/chart_b2b_customer_savings.png)
+
+#### 2031E Base Customer Cost Savings by Vertical (Net After Deducting ACV, `[Model Assumption]`)
 
 | Vertical | AME ACV / yr | LLM Inference Saved / yr | R&amp;D Eng. Saved / yr | **Net Customer Saved / yr** | **Net ROI** | `2031E` Base Rev (`Accts`) | `5Y` Cum. Rev | `5Y` Net Savings |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -147,15 +159,18 @@ flowchart LR
 | **3. Voice Robotics (`+TTS/ASR`)** | `$190K` | `$494.0K` (`2.6x`) | `$361.0K` (`1.9x`) | **`+$665.0K/yr`** | **`3.5x`** | `$4.56M` (`24`) | `$7.54M` | `$26.37M` |
 | **4. Digital Health** | `$175K` | `$367.5K` (`2.1x`) | `$420.0K` (`2.4x`) | **`+$612.5K/yr`** | **`3.5x`** | `$3.85M` (`22`) | `$6.62M` | `$23.15M` |
 | **5. Enterprise Zero-Key VPC** | `$210K` | `$504.0K` (`2.4x`) | `$462.0K` (`2.2x`) | **`+$756.0K/yr`** | **`3.6x`** | `$7.98M` (`38`) | `$13.81M` | `$49.71M` |
-| **Total / Blended (`2031E Base`)** | — | **`$75.36M`** | **`$49.00M`** | **`$98.43M/yr`** | **`3.80x`** | **`$25.93M` (`206`)** | **`$45.77M`** | **`$174.56M`** |
+| **6. Personal AI Agents** | `$160K` | `$544.0K` (`3.4x`) | `$288.0K` (`1.8x`) | **`+$672.0K/yr`** | **`4.20x`** | `$7.20M` (`45`) | `$12.99M` | `$54.56M` |
+| **Total / Blended (`2031E Base`)** | — | **`$99.84M`** | **`$61.96M`** | **`$128.67M/yr`** | **`3.88x`** | **`$33.13M` (`251`)** | **`$58.76M`** | **`$229.12M`** |
 
-#### 5-Year Standalone B2B Revenue &amp; Ecosystem Net Savings (`2027–2031`, `[Model Assumption]`)
+> **Personal AI Agents Base Ramp (`2027E–2031E`, `[Model Assumption]`):** `$0.06M (1)` → `$0.40M (4)` → `$1.56M (12)` → `$3.77M (26)` → `$7.20M (45 accts)` (`5Y` Cum. Rev `$12.99M`, `5Y` Net Savings `$54.56M`).
 
-| Scenario | `2027E` | `2028E` | `2029E` | `2030E` | `2031E` ARR | **`5Y` Cum. B2B Rev** | `2031E` Accts | `2031E` GM | **`5Y` Customer Net Savings** | `2031E` Net ROI |
+#### 5-Year Standalone 6-Vertical B2B Revenue &amp; Ecosystem Net Savings (`2027–2031`, `[Model Assumption]`)
+
+| Scenario | `2027E` | `2028E` | `2029E` | `2030E` | `2031E` ARR | **`5Y` Cum. B2B Rev** | `2031E` Accts | `2031E` GM | **`5Y` Customer Net Savings** | `2031E` / `5Y` Net ROI |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Conservative** | `$0.09M` | `$0.47M` | `$1.59M` | `$3.81M` | `$7.29M` | **`$13.25M`** | `94` | `91.0%` | **`$51.00M`** | `3.83x` |
-| **Base (Target)** | **`$0.27M`** | **`$1.50M`** | **`$5.17M`** | **`$12.90M`** | **`$25.93M`** | **`$45.77M`** | **`206`** | **`91.2%`** | **`$174.56M`** (`$98.43M/yr` in 2031) | **`3.80x`** |
-| **Upside** | `$0.54M` | `$3.40M` | `$12.03M` | `$30.12M` | `$61.27M` | **`$107.36M`** | `347` | `91.2%` | **`$406.57M`** | `3.77x` |
+| **Conservative** | `$0.09M` | `$0.61M` | `$2.04M` | `$4.91M` | `$9.69M` | **`$17.34M`** | — | — | — | — |
+| **Base (Target)** | **`$0.33M`** | **`$1.90M`** | **`$6.73M`** | **`$16.67M`** | **`$33.13M`** | **`$58.76M`** | **`251`** | **`91.3%`** | **`$229.12M`** (`$128.67M/yr` in 2031) | **`3.88x`** (`3.90x` 5Y) |
+| **Upside** | `$0.69M` | `$4.36M` | `$15.44M` | `$38.63M` | `$77.02M` | **`$136.14M`** | — | — | **`$527.45M`** | — |
 
 ---
 
@@ -166,7 +181,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph OPEN["Open Interface (MIT License - Public Repository)"]
-    APPS["Domain Apps — robotics · game_npc · companion_chat · counseling_coach · custom"]
+    APPS["Domain Apps — personal_agent (custom) · robotics · game_npc · companion_chat · counseling_coach · custom"]
     SDKS["Client SDKs — TypeScript @ame/sdk & Python ame_sdk"]
     ADAPTERS["Pluggable LLM Adapters — OpenAI · Anthropic · Gemini · DeepSeek · OpenRouter · vLLM"]
     TOOLS["Contract Sandbox & Harness — sandbox-server & cogeval-locomo-harness"]
@@ -272,7 +287,7 @@ res = run_turn_with_local_llm(client, mind["mindId"], user_input="Thankfully it 
 
 ## 4. Multi-Domain Verticals & 1-Minute Quickstart
 
-Deploy the same cognitive kernel across `game_npc`, `companion_chat`, `counseling_coach`, and `custom` (including Voice-Enabled Robotics `+ TTS` and Enterprise Concierges) via a single `domain` setting. ([Domain Integration Guide](./docs/domain-guide.md))
+Deploy the same cognitive kernel across `game_npc`, `companion_chat`, `counseling_coach`, and `custom` (including Personal AI Agents `personal_agent`, Voice-Enabled Robotics `+ TTS`, and Enterprise Concierges) via a single `domain` setting, with a proposed backward-compatible OpenAPI 3.1 extension in [`docs/personal-agent-api-rfc.md`](./docs/personal-agent-api-rfc.md). ([Domain Integration Guide](./docs/domain-guide.md))
 
 ### 1-Minute Quickstart & Live Interactive Demos (No API Key Required)
 
@@ -639,7 +654,8 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 | **[`docs/index.html`](./docs/index.html)** ([GitHub Pages](https://bearrhee.github.io/artificial-mind-engine/) · [Live Demo](https://thesoulthread.com/ame-demo/)) | Engineers · Investors · Partners | Interactive Web Showcase & Hosted Live Demo (LLM Hot-Swap · Domain Simulator · Charts) |
 | **[`docs/architecture.md`](./docs/architecture.md)** | Architects · Systems Engineers | 5-Layer Kernel Architecture · Open/Closed Boundary · Prefix Reuse Measurements |
 | **[`docs/llm-adapters.md`](./docs/llm-adapters.md)** | AI Platform · Backend Teams | 6+1 LLM Adapters · Mode A vs. Mode B Zero-Key · Routing ROI Strategy |
-| **[`docs/domain-guide.md`](./docs/domain-guide.md)** | Game · Chatbot · Health · Robotics Teams | Integration guide for `game_npc`, `companion_chat`, `counseling_coach`, and `custom` |
+| **[`docs/domain-guide.md`](./docs/domain-guide.md)** | Game · Chatbot · Health · Robotics · Personal Agent Teams | Integration guide for `game_npc`, `companion_chat`, `counseling_coach`, `custom` (`personal_agent` / `robot_voice`), and proposed `v5.2 / §13.5.P` |
+| **[`docs/personal-agent-api-rfc.md`](./docs/personal-agent-api-rfc.md)** | Personal AI Agent &amp; Harness Architects | Proposed backward-compatible OpenAPI 3.1 `v5.2 / §13.5.P` RFC (`ActionRiskGateVerdict`, `ConnectorContext`, `/connectors/{id}/revoke`, `/egress-check`) |
 | **[`docs/benchmarks.md`](./docs/benchmarks.md)** | ML Researchers · DD Teams | Complete datasets for `LoCoMo`, `Confirm-304`, `EQ-Bench v2/3`, `CogEval D1–D4`, `sc1/sc2`, `5-LLM 300-Turn`, and `1M-Turn` |
 | **[`docs/enterprise-security.md`](./docs/enterprise-security.md)** | CISO · Legal / Compliance | Closed IP Protection · `Zero-Key` · `D3 0/30` Tested Memory Erasure · `D4 0/12,109 AME; 0/35,723 across three arms` String Scan (3 arms) |
 

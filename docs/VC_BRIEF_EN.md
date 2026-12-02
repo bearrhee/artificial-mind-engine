@@ -38,7 +38,9 @@
 - **Behavior and caching:** The fixed-sentence D1 manipulation check yielded 141/144 AME vs. 71/144 Mind-OFF (Mode B n=24 per model: Gemma 100%, DeepSeek 95.83%, Opus 62.5%). The kernel reported 85.98% prefix reuse in a sealed API smoke run (99 responses in 9.58 s). Provider-reported cached-token ratios for the v4.5.0 Mode B AME arm ranged from 0.00% to 63.04%, depending on the model and benchmark. Neither measure is a billing discount.
 - **Governance:** After cleanup, the designated canary resurfaced in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%). This does not test erasure from every store. CogEval v2.1 found internal-state strings in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor access between tenants was tested.
 
-- **Complementary to Agent Harnesses (`How to act` × `Who is acting`):** Harnesses (`OpenAI Agents SDK`, `Claude Harness`, `LangGraph`, `Google ADK`, `Llama Stack`) execute tools and task DAGs, and some (e.g. LangGraph stores) persist checkpoints and cross-thread memory; AME supplies the orthogonal `Who is acting` stateful kernel underneath them.
+- **Complementary to Agent Harnesses (`How to act` × `Who is acting`):** Harnesses (`Meta Muse` `systemd-nspawn` VM + Sentinel eBPF + `authd`, `Claude Cowork`, `Apple Siri Personal Context`, `OpenClaw`, `OpenAI Agents SDK`, `LangGraph`, `Google ADK`) execute tools and task DAGs, and some (e.g. LangGraph stores) persist checkpoints and cross-thread memory; AME supplies the orthogonal `Who is acting` stateful kernel underneath them—compatible Day-1 on OpenAPI `v1.1.0` (`domain: "custom"` + `defineDomainProfile({ id: 'personal_agent' })`) and extended via proposed backward-compatible [`v5.2 / §13.5.P`](./personal-agent-api-rfc.md).
+
+![Personal AI Agents (Meta Muse Era) x AME Stateful Mind OS](./charts/personal_agent_ame_architecture.png)
 
 ---
 
@@ -83,15 +85,57 @@ In LME-30, AME used Claude Sonnet 5 on 17/30 questions. The single-model DeepSee
 
 ---
 
-## 3. Business Model, Voice-Enabled Robotics (`+ TTS`) & Enterprise Verticals
+## 3. TAM / SAM, Business Model, 6-Vertical B2B Forecast & Valuation / M&A Comps
 
-1. **Developer Distribution (MIT Open Interface — This Repo)**: OpenAPI 3.1 contract (`spec/openapi.yaml`), zero-dependency TypeScript (`@ame/sdk`) and Python (`ame_sdk`) SDKs (not yet published to npm or PyPI; install from a clone), local contract sandbox, domain examples (`game_npc`, `companion_chat`, `counseling_coach`, `custom`), and black-box verification harness (`CogEval` / `LoCoMo` / `LongMemEval`).
-2. **Commercial licensing:** The kernel is distributed as a sealed container image; its source is not part of this repository. Customers can use a hosted evaluation gateway or license a VPC deployment.
-3. **Enterprise Zero-Key Design (`Mode B Prepare/Settle`)**: Regulated banks, digital health platforms, AAA game studios, and edge device OEMs never send LLM API keys or private GPU traffic through AME—AME emits prefix-aligned prompts (`prepare`) and settles post-reply state (`settle`), enabling frictionless deployment across **5 verticals**:
-   - **Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)**: Social, eldercare, hospitality, service, and home companion robots run `User Speech → ASR → AME Kernel → Reply + Expressive TTS Prosody Control (emotion, warmth, stance, speakingRate, proactiveHint) → Robot Speaker`—causally shaping vocal tone/cadence (`D1`), generating natural wake-up greetings after idle hours (`D2`), running resident erasure on shared robots (`D3`, `0` leaks observed in `30` tested probes), and running `Mode B Zero-Key` on-device edge inference (`Gemma 4 26B`, `vLLM`, `Ollama`).
-   - **Game NPCs (`game_npc`)**, **AI Companions (`companion_chat`)**, **Digital Health & Coaching (`counseling_coach`)**, and **Enterprise VIP Concierges / Stateful Agent OS (`custom`)**.
+### 3.1 Market Sizing (`[Observed]` TAM vs. `[Model Assumption]` SAM)
 
-[Model Assumption] The standalone B2B base case projects $25.93M in 2031 ARR, $45.77M in cumulative five-year revenue and $174.56M in net customer savings. The savings use fixed multiples of annual contract value (2.1–4.2× for inference and 1.3–2.4× for engineering), not measured customer savings. See the [vertical and scenario tables](../README.md).
+- **Global AI Agents TAM (`[Observed]`):** `$7.63B–$7.84B` (`2025`) → `$10.90B` (`2026E`) → `$50.31B–$52.62B` (`2030E`).
+- **Personal Agent Middleware SAM (`[Model Assumption]`):** `$220M–$340M` (`$280M` midpoint, `2026E`) → `$1.0B–$2.0B` (`$1.5B` `2030E` / `~$2.1B` `2031E`).
+- **Combined 6-Vertical AME SAM (`[Model Assumption]`):** **`$728M`** (`2026E`) → **`$2.0B–$2.5B+`** (`2030–2031E`).
+
+### 3.2 Distribution, Licensing & Zero-Key Architecture
+
+1. **Developer Distribution (MIT Open Interface — This Repo):** OpenAPI 3.1 contract (`spec/openapi.yaml` `v1.1.0` live; proposed backward-compatible [`v5.2 / §13.5.P` RFC](./personal-agent-api-rfc.md)), zero-dependency TypeScript (`@ame/sdk`) and Python (`ame_sdk`) SDKs (install from clone), local contract sandbox, domain examples (`game_npc`, `companion_chat`, `counseling_coach`, `custom` including `personal_agent` and `robot_voice`), and black-box verification harness (`CogEval` / `LoCoMo` / `LongMemEval`).
+2. **Commercial Licensing:** The kernel is distributed as a sealed container image; its source is not part of this repository. Customers use a hosted evaluation gateway or license a VPC deployment.
+3. **Enterprise Zero-Key Design (`Mode B Prepare/Settle`) across 6 Verticals:** Regulated banks, digital health platforms, AAA game studios, edge robotics OEMs, and personal AI agent harnesses never send LLM API keys or raw OAuth tokens through AME—AME emits prefix-aligned prompts (`prepare`) and settles post-reply state (`settle`):
+   - **Personal AI Agents (`personal_agent` Day-1 `custom` + proposed `v5.2 / §13.5.P`):** Pairs *How to act* secure VMs (Meta Muse `systemd-nspawn` + Sentinel eBPF + `authd`, Cowork, Siri, OpenClaw) with *Who is acting* kernel invariants (`HOT 0% FAR`, `FEP 100%/0%`, `LoCoMo 79.81%` / `LME-500 80.20%`, off-VM `/idle-tick` `D2`, Connector `D3 0/30 · 0/12`, `D4 0/12,109`, `85.98%` kernel / `55.67%–63.04%` Mode B provider cache).
+   - **Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`):** `User Speech → ASR → AME Kernel → Reply + Expressive TTS Prosody Control (emotion, warmth, stance, speakingRate, proactiveHint) → Robot Speaker` (`D1` vocal tone, `D2` idle wake-up greetings, `D3 0/30` tested probes, `Mode B` edge inference on `Gemma 4 26B` / `vLLM` / `Ollama`).
+   - **Game NPCs (`game_npc`)**, **AI Companions (`companion_chat`)**, **Digital Health & Coaching (`counseling_coach`)**, and **Enterprise VIP Concierges / Zero-Key VPC (`custom`)**.
+
+### 3.3 Unified 6-Vertical Standalone B2B Forecast (`2027E–2031E`, `[Model Assumption]`, B2C Excluded)
+
+> **Scope Disclosure (`[Model Assumption]`):** Standalone 6-vertical B2B SaaS / Zero-Key VPC licensing projections for `2027E–2031E` (**B2C excluded**). Customer savings use fixed multiples of ACV per vertical (`2.1x–4.2x` LLM inference, `1.3x–2.4x` R&D engineering; V6 Personal Agents: `3.4x` LLM / `1.8x` R&D), not measured customer workloads.
+
+![6-Vertical B2B 5-Year Revenue Forecast](./charts/chart_b2b_5yr_revenue.png)
+
+![6-Vertical B2B Customer Net Savings & ROI](./charts/chart_b2b_customer_savings.png)
+
+| Vertical / Scenario | Base ACV | Net Saved / yr (ROI) | `2027E` | `2028E` | `2029E` | `2030E` | `2031E` ARR (`Accts`) | `5Y` Cum. Rev | `5Y` Net Savings |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **1. AI Companion & Ent.** | `$70K` | `+$315.0K` (`4.5x`) | `$0.09M` | `$0.45M` | `$1.44M` | `$3.19M` | `$5.74M` (`82`) | `$10.91M` | `$49.10M` |
+| **2. Game NPCs & Worlds** | `$95K` | `+$361.0K` (`3.8x`) | `$0.05M` | `$0.27M` | `$0.84M` | `$1.95M` | `$3.80M` (`40`) | `$6.90M` | `$26.24M` |
+| **3. Voice Robotics (`+TTS/ASR`)** | `$190K` | `+$665.0K` (`3.5x`) | `$0.03M` | `$0.18M` | `$0.74M` | `$2.03M` | `$4.56M` (`24`) | `$7.54M` | `$26.37M` |
+| **4. Digital Health** | `$175K` | `+$612.5K` (`3.5x`) | `$0.03M` | `$0.18M` | `$0.67M` | `$1.89M` | `$3.85M` (`22`) | `$6.62M` | `$23.15M` |
+| **5. Enterprise Zero-Key VPC** | `$210K` | `+$756.0K` (`3.6x`) | `$0.07M` | `$0.42M` | `$1.50M` | `$3.84M` | `$7.98M` (`38`) | `$13.81M` | `$49.71M` |
+| **6. Personal AI Agents** | `$160K` | `+$672.0K` (`4.20x`) | `$0.06M` (`1`) | `$0.40M` (`4`) | `$1.56M` (`12`) | `$3.77M` (`26`) | `$7.20M` (`45`) | `$12.99M` | `$54.56M` |
+| **Total 6-Vertical Base** | — | **`$128.67M/yr` (`3.88x` in 2031)** | **`$0.33M`** | **`$1.90M`** | **`$6.73M`** | **`$16.67M`** | **`$33.13M` (`251`, `91.3%` GM)** | **`$58.76M`** | **`$229.12M` (`3.90x` 5Y)** |
+| **Conservative Case** | — | — | `$0.09M` | `$0.61M` | `$2.04M` | `$4.91M` | `$9.69M` | **`$17.34M`** | — |
+| **Upside Case** | — | — | `$0.69M` | `$4.36M` | `$15.44M` | `$38.63M` | `$77.02M` | **`$136.14M`** | **`$527.45M`** |
+
+### 3.4 Seed Pricing, Standalone Valuation & 2025–2026 Strategic M&A Comps
+
+![Modeled B2B Standalone Valuation & M&A Exit Comps](./charts/chart_valuation_ma_exit.png)
+
+- **Seed Pricing (`[Model Assumption]`):** Raising **`$3.5M @ $20M` post-money** (`$18M–$25M` target range), aligned with the US PitchBook seed median (`$19M–$22M`) and representing a **`71%` discount** to Letta's reported `~$70M` seed valuation (`$10M` seed raised, per third-party reports).
+- **Standalone B2B Valuation Trajectory (`[Model Assumption]`, Assumed Multiples):**
+  - **Base (`28x → 20x` ARR):** `$53.2M` (`2028E`) → `$168.3M` (`2029E`) → `$366.7M` (`2030E`) → **`$662.6M`** (`2031E`).
+  - **Upside (`36x → 25x` ARR):** **`$1.93B`** (`2031E`).
+  - **Conservative Downside Floor (`7.4x–12x` on `$9.69M` 2031E ARR):** **`$71.7M–$116.3M`**.
+- **2025–2026 Strategic M&A & Financing Comps (`[Observed]` / `[Reported]`):**
+  - **Stage A (`2026–2027`, `$60M–$150M`):** Agent security/evals wedge — **Promptfoo (`$86M`)**; peer memory benchmarks (`Mem0` `$24M` raised, valuation undisclosed, `$150M` third-party estimate; `Letta` `$10M` seed, `~$70M` reported).
+  - **Stage B (`2028–2029`, `$250M–$1.0B`):** Core infra & runtime tooling — **Statsig (`$1.1B`)**.
+  - **Stage C (`2030–2031`, `$700M–$2.5B+`):** Strategic personal-agent, spatial & stateful AI acquisitions — **Apple–Q.ai (`~$2B`)**, **Meta–Manus (`>$2B`, blocked Apr 27, 2026 by China NDRC)**, **Google–Windsurf (`$2.4B`)**, **Simile (`$2B`)**, **LangChain (`$3B`)**, **AMD–World Labs (`$8.2B`)**. *(Undisclosed-price transactions such as Hume AI / DeepMind licensing and Inworld AI / Ultravox remain noted with undisclosed terms.)*
+  - **Cross-Border Strategic Buyer Wedge (`Meta–Manus` NDRC Gap):** Following China NDRC's Apr 27, 2026 block of Meta's `>$2B` Manus acquisition, Western hyperscalers and device OEMs face an acute supply shortage of sovereign, non-China personal-agent cognitive infrastructure—positioning Korea/US-headquartered AME directly into the strategic M&A and OEM licensing lane.
 ---
 
 ## 4. Scientific Rigor & Next Milestones (Zero-Hype DD Disclosure)

@@ -12,12 +12,12 @@
 
 A language model can answer from the context supplied with a request, but the application still has to decide what carries over from yesterday. A game merchant may need the earlier terms of a deal; a coach may need to distinguish a current goal from a superseded one. AME gives the application a mind ID that outlives an individual model call.
 
-AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **Voice-Enabled Robotics (`+ TTS`)**, and **`custom`** enterprise applications.
+AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **Voice-Enabled Robotics (`+ TTS`)**, **Personal AI Agents (`personal_agent` via `custom` Day-1 / proposed `v5.2 / §13.5.P`)**, and **`custom`** enterprise applications.
 
 ```mermaid
 flowchart LR
   subgraph OPEN["Open Interface (MIT License - Public Repo)"]
-    APP["Domain Apps — game_npc · companion_chat · counseling_coach · Voice-Enabled Robotics (+ TTS) · custom"]
+    APP["Domain Apps — personal_agent (custom) · game_npc · companion_chat · counseling_coach · Voice-Enabled Robotics (+ TTS) · custom"]
     SDK["@ame/sdk & ame_sdk — TypeScript & Python"]
     ADP["Hot-Swap LLM Adapters — OpenAI · Anthropic · Gemini · DeepSeek · OpenRouter · vLLM"]
     SBX["Local Sandbox & Harness — Zero-Key Dev & Black-Box Eval"]
@@ -109,6 +109,51 @@ External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, game 
 
 Mode A passes the provider key to the gateway for the selected model call. In Mode B the application holds the provider credential, receives prepared messages, calls the model directly, and settles the reply using the turn ticket. In either mode the AME API key authenticates the application to the gateway.
 
+---
+
+## 5. Personal AI Agent Harness + Secure VM Coupling (`Mode B` + `§13.5.P`)
+
+Modern personal AI agents—exemplified by **Meta Muse** (Sep 2026, Muse Spark 1.3: `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** safely across local files, browsers, calendars, and messaging channels. However, running an agent inside a secure VM leaves the **Who is acting** layer unsolved: uncoupled cron polling burns LLM tokens, flat `MEMORY.md` files experience write races and lack causal/epistemic gating, and external proxy gateways risk exposing OAuth credentials or raw PII.
+
+AME pairs orthogonally with any secure-VM personal agent harness over **Mode B Zero-Key (`prepare/settle`)**:
+
+![Personal AI Agent Harness + Secure VM Coupling with AME Mode B Kernel](./charts/personal_agent_ame_architecture.png)
+
+### Coupling Invariants & Deployment Modes
+
+- **Day-1 Compatible (`OpenAPI v1.1.0`)**: Works immediately against `spec/openapi.yaml` (`v1.1.0`) using `domain: "custom"` + SDK `defineDomainProfile({ id: 'personal_agent' })`, Zero-Key `POST /prepare` and `POST /settle` (`turnTicketId` + `409` stale-revision protection), off-VM `POST /idle-tick` (`D2`, `0` VM or LLM cost), and `DELETE /v1/minds/{mindId}/memories/{memoryId}` (`D3 0/30 · 0/12`).
+- **Proposed Backward-Compatible Extension (`v5.2 / §13.5.P`)**: Adds first-class `personal_agent` enum support, pre-action `ActionRiskGateVerdict` (`HOT 0% FAR` + `FEP 100%/0%`), `ConnectorContext` + `POST /connectors/{id}/revoke` (syncing `authd` OAuth revocation with `D3` erasure), proactive `/idle-tick` wake triggers, and `POST /egress-check` (`D4 0/12,109`). See [Personal Agent API RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md).
+- **Measured Kernel & Cache Economics**: `LoCoMo 79.81%` / `LME-500 80.20%`, `HOT 0% FAR`, `FEP 100%/0%`, `D3 0/30 · 0/12`, `D4 0/12,109`, and `85.98%` kernel-reported prefix reuse (`55.67%–63.04%` Mode B provider cache).
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant User as User / Trigger
+  participant VM as Personal Agent Harness & Secure VM<br/>(systemd-nspawn · Sentinel eBPF · authd)
+  participant AME as AME Mode B Kernel<br/>(L0-L5: Who is acting)
+  participant LLM as Swappable LLM in VPC<br/>(Muse Spark / Claude / Gemini / Local)
+
+  Note over User,LLM: 1. Pre-Action Context Assembly & Risk Gate
+  User->>VM: Request / Scheduled Task (e.g. "Reply to vendor & wire deposit")
+  VM->>AME: POST /v1/minds/{id}/prepare (metadata: ActionCandidate + ConnectorContext)
+  AME-->>VM: PrepareTurnResponse (turnTicketId, messages, providerCacheHints, HOT/FEP + ActionRiskGateVerdict)
+
+  Note over VM,LLM: 2. Zero-Key Inference & Sentinel / HITL Enforcement
+  VM->>LLM: Direct Call with Customer Key + Static Prefix (55.67%-63.04% Mode B cache)
+  LLM-->>VM: Candidate Action / Reply
+  VM->>VM: Sentinel eBPF taint check + HITL Approval Card if riskGate = require_hitl
+
+  Note over VM,AME: 3. Egress Verification & Atomic Settlement
+  VM->>AME: POST /v1/minds/{id}/egress-check (D4 internal-state scan, 0/12,109 leaks)
+  VM->>AME: POST /v1/minds/{id}/settle (turnTicketId, rawReply, HITL rewardSignal)
+  AME-->>VM: TurnResult (Settled 4-Path Memory + Domain Output + SafeTelemetry)
+
+  Note over VM,AME: 4. Off-VM Idle Homeostasis (D2) & Connector Revocation (D3)
+  VM->>AME: POST /v1/minds/{id}/idle-tick (0-720h offline gap -> 0 VM / 0 LLM cost)
+  AME-->>VM: IdleTickResponse (homeostasis delta + proactiveHint / ProactiveTriggerVerdict)
+  VM->>AME: DELETE /memories/{id} (Day-1) or POST /connectors/{id}/revoke (v5.2 RFC, D3 0/30 · 0/12)
+```
+
 ### Limits
 
 The sandbox exercises the contract; its mock replies and cache estimates are not measurements of the sealed service. The demo console uses a separate visitor token per browser. Do not submit sensitive information or production credentials. After cleanup, the designated canary resurfaced in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%). This does not test erasure from every store. CogEval v2.1 found internal-state strings in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor access between tenants was tested. Consult the [API manual](API_MANUAL_EN.md) for receipt fields and failure responses.
@@ -116,7 +161,8 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 ## Related Documentation
 - [B2B Mode B API Manual (Interactive HTML)](./api-manual.html) · [API Manual EN](./API_MANUAL_EN.md) · [API Manual KO](./API_MANUAL_KO.md)
 - [LLM Hot-Swap Adapters & Model Routing ROI Guide](./llm-adapters.md)
-- [3+1 Domain Integration & Schema Guide](./domain-guide.md)
+- [3+1 & Personal Agent Domain Integration Guide](./domain-guide.md)
+- [Personal Agent API RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md)
 - [Full Benchmark Proof & Reproducibility Harness Guide](./benchmarks.md)
 - [Enterprise security: credentials, deletion and exposure tests](enterprise-security.md)
 

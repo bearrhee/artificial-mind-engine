@@ -33,13 +33,18 @@ Interactive results for the production dual-router and sealed Mode B. Live kerne
 
 *Governance note (`AACIM v2.5.2`):* All LLM benchmark outcomes are small-sample/harness empirical measurements (`[관측·E3]`) and engineering telemetry checks (`[공학·E4]`), kept strictly separate from untested human-consciousness hypotheses (`P9`, `[가정·E4]`).
 
-## Enterprise Cost Savings & 5-Year B2B Forecast (`[Model Assumption]`)
+## Enterprise Cost Savings & 6-Vertical B2B Forecast (`[Model Assumption]`)
 
-| Standalone B2B Metric (`2027–2031`, B2C Excluded) | Conservative | **Base (Target)** | Upside |
+> **Scope & Disclosures (`[Model Assumption]`):** Standalone 6-vertical B2B SaaS / Zero-Key VPC projections for `2027E–2031E` (**0 signed B2B contracts today**; B2C excluded). Modeled B2B SaaS gross margin (`91.3%`) is strictly separated from B2C gross margin (`89–93%` LLM cost only; `77–79%` after payment/creator fees).
+
+| Standalone 6-Vertical B2B Metric (`2027E–2031E`, B2C Excluded) | Conservative (`114` accts) | **Base Target (`251` accts)** | Upside (`422` accts) |
 | :--- | ---: | ---: | ---: |
-| `5Y` Cumulative B2B Revenue | `$13.25M` | **`$45.77M`** (`$25.93M` 2031E ARR) | `$107.36M` |
-| `5Y` Customer Net Savings (After ACV) | `$51.00M` | **`$174.56M`** (`$98.43M/yr` in 2031E) | `$406.57M` |
-| Net Customer ROI (`2031E`) / Gross Margin | `3.83x` / `91.0%` | **`3.80x` (`3.5x–4.5x` by vertical)** / **`91.2%`** | `3.77x` / `91.2%` |
+| `2031E` B2B ARR / `5Y` Cumulative B2B Revenue | `$9.69M` / **`$17.34M`** | **`$33.13M`** / **`$58.76M`** | `$77.02M` / **`$136.14M`** |
+| `5Y` Est. Customer Net Savings (After ACV) | `$68.18M` | **`$229.12M`** (`$128.67M/yr` in 2031E) | `$527.45M` |
+| Net Customer ROI (`5Y` / `2031E`) &amp; Modeled B2B GM | `3.93×` / `91.1%` | **`3.90×` (`3.88×` 2031E; `3.5×–4.5×` by vertical)** / **`91.3%`** | `3.87×` / `91.3%` |
+
+- **Vertical #6 — Personal AI Agents (`[Model Assumption]`):** `$160K` ACV, `$7.20M` 2031E ARR (`45` accts), `+$672K/yr` customer net saved (`4.20×` ROI), `$12.99M` 5Y rev, `$54.56M` 5Y net savings. Integrates Day-1 on `OpenAPI v1.1.0` (`domain: "custom"` + `personal_agent` profile) alongside proposed `v5.2 / §13.5.P` RFC (`docs/personal-agent-api-rfc.md`).
+- **Market Sizing &amp; Valuation (`[Model Assumption]`):** Personal Agent Middleware SAM `+$280M` (`2026E`) → `+$1.5B–$2.1B` (`2030–2031E`); Combined 6-vertical SAM `$728M → $2.0B–$2.5B+`. Standalone 2031E valuation `$662.6M` Base (`20×`), `$1.93B` Upside (`25×`); comp-grounded M&amp;A bands Stage A `$60M–$150M`, Stage B `$250M–$1.0B`, Stage C `$700M–$2.5B+`.
 
 ## Related Hugging Face Assets & Technical Report
 
@@ -47,5 +52,5 @@ Interactive results for the production dual-router and sealed Mode B. Live kerne
 - **CogEval-v1 Benchmark Probes (Parquet)**: [huggingface.co/datasets/artificial-mind/cogeval-v1](https://huggingface.co/datasets/artificial-mind/cogeval-v1)
 - **Evaluation Traces & Metrics (Parquet)**: [huggingface.co/datasets/artificial-mind/ame-eval-traces](https://huggingface.co/datasets/artificial-mind/ame-eval-traces)
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
-- **Technical report v4.5.3 (corrected; not yet deposited), concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Technical Report (`v2026.12-paper` · 35-page EN / 38-page KO)**: [GitHub Release v2026.12-paper](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper) · **Zenodo Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) (archived `v4.5.2` baseline deposit: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522))
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)

@@ -90,6 +90,7 @@ for row in ds:
 
 ## Technical Report & Archival Citations
 
-- **Technical report**: `v4.5.3` (corrected; not yet deposited) · **Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170)
+- **Technical report (`v2026.12-paper`)**: 35-page EN / 38-page KO ([GitHub Release `v2026.12-paper`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper)) · **Zenodo Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) (archived `v4.5.2` baseline deposit: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522))
 - **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
+- **6-Vertical Scope (`[Model Assumption]`, 0 signed B2B contracts today)**: Standalone B2B SaaS / Zero-Key VPC projections (`2027E–2031E`, B2C excluded) span 6 verticals including **Personal AI Agents** (Day-1 `v1.1.0` `custom` + `personal_agent`; proposed `v5.2 / §13.5.P` RFC): `$33.13M` 2031E Base ARR (`251` accts, `91.3%` modeled B2B SaaS GM, strictly separated from B2C GM `89–93%` LLM-only / `77–79%` post-fees), `$58.76M` 5Y rev, and `$229.12M` 5Y est. customer net savings (`3.90x` 5Y ROI).

@@ -986,7 +986,14 @@
 <tr><td>AI companion</td><td>After an overnight gap, a companion can pick up a conversation about a marathon rather than asking the user to introduce themselves again.</td></tr>
 <tr><td>Counseling and coaching</td><td>Return a reflection and a suggested next step. A coaching interface can decline a request for a diagnosis; this is not clinical validation.</td></tr>
 <tr><td>Enterprise concierge</td><td>Use a caller-defined output schema to hand a returning customer's request to the appropriate support workflow.</td></tr>
+<tr><td>Personal AI agents</td><td>Pair sandboxed VMs (Meta Muse / Cowork / Siri / OpenClaw) with persistent state via Day-1 <code>v1.1.0</code> (<code>domain: "custom"</code> + <code>personal_agent</code>) and proposed <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/personal-agent-api-rfc.md"><code>v5.2 / §13.5.P RFC</code></a>.</td></tr>
 </tbody></table></div>
+<div class="diagram-wrap" style="margin-top:14px; padding:12px;">
+  <img src="./charts/personal_agent_ame_architecture.png" alt="Personal AI Agents (Meta Muse Era) x AME Stateful Mind OS" style="width:100%; height:auto; display:block; border-radius:10px;" />
+  <div class="diagram-caption">
+    <span><strong>Personal AI Agents (How to act × Who is acting):</strong> Orthogonal Mode B Zero-Key bridge pairing isolated agent VMs with AME's 5-layer stateful Mind OS (Day-1 <code>v1.1.0</code> + proposed <code>v5.2 / §13.5.P</code>).</span>
+  </div>
+</div>
 </section>
 <section class="card" id="architecture">
 <span class="sec-eyebrow">02 · Interface</span><h2>Open interface and sealed kernel</h2><p>The kernel is distributed as a sealed container image; its source is not part of this repository. The MIT interface includes SDKs, the API contract and evaluation tools.</p><h3>Five conceptual layers</h3>
@@ -1494,43 +1501,43 @@
 </section>
     <section id="economics">
       <div class="sec-header">
-        <span class="sec-eyebrow">06 · Enterprise Cost Savings &amp; 5-Year B2B Forecast [Model Assumption]</span>
-        <h2 class="sec-title">Enterprise Cost Savings (<code>3.5&times;–4.5&times;</code> Net ROI) &amp; 5-Year Standalone B2B Revenue</h2>
+        <span class="sec-eyebrow">06 · Enterprise Cost Savings &amp; 6-Vertical B2B Forecast [Model Assumption]</span>
+        <h2 class="sec-title">Enterprise Cost Savings (<code>3.5&times;–4.5&times;</code> Net ROI) &amp; 5-Year Standalone 6-Vertical B2B Revenue</h2>
         <p class="sec-desc">
-          <strong>[Model Assumption]</strong> Five-year customer net savings of $174.56M are modeled from contract value and assumed savings multiples, not measured at customer sites.
+          <strong>[Model Assumption]</strong> Standalone 6-vertical B2B SaaS / Zero-Key VPC projections (<code>2027E–2031E</code>, <strong>0 signed B2B contracts today</strong>; B2C excluded). Five-year customer net savings of <code>$229.12M</code> are modeled from contract value and assumed savings multiples (<code>2.1×–4.2×</code> LLM; <code>1.3×–2.4×</code> R&amp;D; Personal AI Agents <code>3.4× / 1.8×</code>), not measured at customer sites. Modeled B2B SaaS GM (<code>91.3%</code>) is strictly separated from B2C GM (<code>89–93%</code> LLM cost only; <code>77–79%</code> after fees).
         </p>
       </div>
 
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
           <div class="pill-bar" id="econ-scenarios" role="group" aria-label="B2B Financial Forecast Scenarios">
-            <button class="seg-btn" type="button" data-econ-scenario="conservative">Conservative ($13.25M 5Y)</button>
-            <button class="seg-btn active-emerald" type="button" data-econ-scenario="base">Base Target ($45.77M 5Y)</button>
-            <button class="seg-btn" type="button" data-econ-scenario="upside">Upside ($107.36M 5Y)</button>
+            <button class="seg-btn" type="button" data-econ-scenario="conservative">Conservative ($17.34M 5Y)</button>
+            <button class="seg-btn active-emerald" type="button" data-econ-scenario="base">Base Target ($58.76M 5Y)</button>
+            <button class="seg-btn" type="button" data-econ-scenario="upside">Upside ($136.14M 5Y)</button>
           </div>
-          <span id="econ-scope-pill" class="pill emerald mono">Base Case · 206 Accts (2031E) · 91.2% GM</span>
+          <span id="econ-scope-pill" class="pill emerald mono">Base Case · 251 Accts (2031E) · 91.3% B2B GM</span>
         </div>
 
         <div class="kpi-grid" id="econ-kpi-grid" style="margin-bottom:18px;">
           <div class="kpi-card accent-blue">
-            <div class="kpi-label"><span>2031E B2B ARR</span><span id="econ-kpi-accts-pill" class="pill blue mono">206 Accts</span></div>
-            <div id="econ-kpi-arr" class="kpi-value">$25.93M</div>
-            <div id="econ-kpi-arr-sub" class="kpi-sub">91.2% Gross Margin · Standalone B2B (B2C excluded)</div>
+            <div class="kpi-label"><span>2031E B2B ARR</span><span id="econ-kpi-accts-pill" class="pill blue mono">251 Accts</span></div>
+            <div id="econ-kpi-arr" class="kpi-value">$33.13M</div>
+            <div id="econ-kpi-arr-sub" class="kpi-sub">91.3% B2B SaaS GM · Standalone 6-Vertical B2B (B2C excluded; 0 signed contracts)</div>
           </div>
           <div class="kpi-card accent-emerald">
             <div class="kpi-label"><span>5Y Cum. B2B Revenue</span><span class="pill emerald mono">2027–2031</span></div>
-            <div id="econ-kpi-cumrev" class="kpi-value">$45.77M</div>
-            <div id="econ-kpi-cumrev-sub" class="kpi-sub">$0.27M → $1.50M → $5.17M → $12.90M → $25.93M</div>
+            <div id="econ-kpi-cumrev" class="kpi-value">$58.76M</div>
+            <div id="econ-kpi-cumrev-sub" class="kpi-sub">$0.33M → $1.90M → $6.73M → $16.67M → $33.13M</div>
           </div>
           <div class="kpi-card accent-violet">
-            <div class="kpi-label"><span>5Y Customer Net Savings</span><span class="pill violet mono">After ACV</span></div>
-            <div id="econ-kpi-netsav" class="kpi-value">$174.56M</div>
-            <div id="econ-kpi-netsav-sub" class="kpi-sub">2031E Annual Net Savings: $98.43M/yr across ecosystem</div>
+            <div class="kpi-label"><span>5Y Est. Customer Net Savings</span><span class="pill violet mono">After ACV</span></div>
+            <div id="econ-kpi-netsav" class="kpi-value">$229.12M</div>
+            <div id="econ-kpi-netsav-sub" class="kpi-sub">2031E Annual Net Savings: $128.67M/yr (3.88× in 2031E)</div>
           </div>
           <div class="kpi-card accent-amber">
-            <div class="kpi-label"><span>Blended Net Customer ROI</span><span class="pill amber mono">2031E Blended</span></div>
-            <div id="econ-kpi-roi" class="kpi-value">3.80×</div>
-            <div id="econ-kpi-roi-sub" class="kpi-sub">3.5×–4.5× Net ROI across 5 enterprise verticals</div>
+            <div class="kpi-label"><span>Blended Net Customer ROI</span><span class="pill amber mono">5Y / 2031E</span></div>
+            <div id="econ-kpi-roi" class="kpi-value">3.90×</div>
+            <div id="econ-kpi-roi-sub" class="kpi-sub">3.5×–4.5× Net ROI across 6 enterprise verticals (3.88× in 2031E)</div>
           </div>
         </div>
 
@@ -1554,7 +1561,7 @@
           </table>
         </div>
 
-        <h3 style="margin:0 0 10px; font-size:1.02rem;">5-Year Standalone B2B Trajectory (<code>2027E–2031E</code>, <code>[Model Assumption]</code>)</h3>
+        <h3 style="margin:0 0 10px; font-size:1.02rem;">5-Year Standalone 6-Vertical B2B Trajectory (<code>2027E–2031E</code>, <code>[Model Assumption]</code>)</h3>
         <div class="table-wrap" style="margin-bottom:18px;">
           <table class="data-table">
             <thead>
@@ -1563,7 +1570,7 @@
                 <th>Enterprise Accts</th>
                 <th>Annual B2B Rev</th>
                 <th>Cum. B2B Rev</th>
-                <th>Gross Margin</th>
+                <th>B2B SaaS GM</th>
                 <th>Annual Net Customer Savings</th>
                 <th>Cum. Net Customer Savings</th>
                 <th>Blended Net ROI</th>
@@ -1573,16 +1580,37 @@
           </table>
         </div>
 
+        <div class="callout info" style="margin-bottom:18px;">
+          <strong>SAM, Valuation &amp; Personal Agent Integration [Model Assumption]:</strong>
+          Personal Agent Middleware SAM models <code>+$280M</code> (<code>2026E</code>, <code>$220M–$340M</code>) → <code>+$1.5B–$2.1B</code> (<code>2030–2031E</code>), expanding combined 6-vertical SAM to <code>$728M → $2.0B–$2.5B+</code>.
+          Standalone 2031E valuation models <code>$662.6M</code> Base (<code>20×</code> ARR) and <code>$1.93B</code> Upside (<code>25×</code> ARR); comp-grounded M&amp;A bands span Stage A <code>$60M–$150M</code>, Stage B <code>$250M–$1.0B</code>, and Stage C <code>$700M–$2.5B+</code>.
+          Vertical #6 integrates Day-1 on <code>OpenAPI v1.1.0</code> (<code>domain: "custom"</code> + <code>personal_agent</code>) alongside proposed <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/personal-agent-api-rfc.md"><code>v5.2 / §13.5.P RFC</code></a>.
+        </div>
+
+        <div class="split-equal" style="margin-bottom:14px;">
+          <div class="diagram-wrap" style="padding:12px;">
+            <img src="./charts/chart_b2b_5yr_revenue.png" alt="6-Vertical B2B 5-Year Revenue Forecast" style="width:100%; height:auto; display:block; border-radius:10px;" />
+            <div class="diagram-caption">
+              <span><strong>Chart 9a. 6-Vertical B2B 5-Year Revenue [Model Assumption]:</strong> Base <code>$58.76M</code> 5Y cum. (<code>$33.13M</code> 2031E ARR, <code>251</code> accts, <code>91.3%</code> B2B GM).</span>
+            </div>
+          </div>
+          <div class="diagram-wrap" style="padding:12px;">
+            <img src="./charts/chart_b2b_customer_savings.png" alt="6-Vertical B2B Customer Net Savings and ROI" style="width:100%; height:auto; display:block; border-radius:10px;" />
+            <div class="diagram-caption">
+              <span><strong>Chart 9b. Customer Net Savings &amp; ROI [Model Assumption]:</strong> <code>$229.12M</code> 5Y cum. net savings (<code>3.90×</code> 5Y ROI; Vertical #6 <code>+$672K/yr</code>, <code>4.20×</code>).</span>
+            </div>
+          </div>
+        </div>
         <div class="diagram-wrap" style="padding:12px;">
-          <img src="./charts/b2b-vertical-savings-revenue.svg" alt="Enterprise Cost Savings (2031E Base) and 5-Year Standalone B2B Revenue Forecast" style="width:100%; height:auto; display:block; border-radius:10px;" />
+          <img src="./charts/chart_valuation_ma_exit.png" alt="Modeled B2B Standalone Valuation and Strategic M&A Exit Comps" style="width:100%; height:auto; display:block; border-radius:10px;" />
           <div class="diagram-caption">
-            <span><strong>Chart 9. Enterprise Cost Savings &amp; 5-Year Standalone B2B Forecast [Model Assumption]:</strong> Left: 2031E Base per-account LLM inference + engineering R&amp;D savings vs. ACV (<code>3.5×–4.5×</code> Net ROI). Right: 2027–2031 Base B2B revenue (<code>$45.77M</code> cum.) vs. ecosystem net savings (<code>$174.56M</code> cum.).</span>
-            <span class="pill blue mono">B2C Excluded · Dual-Theme SVG</span>
+            <span><strong>Chart 9c. Standalone Valuation &amp; Comp-Grounded M&amp;A Bands [Model Assumption]:</strong> <code>$662.6M</code> Base (<code>20×</code>) / <code>$1.93B</code> Upside (<code>25×</code>); Stage A <code>$60M–$150M</code>, Stage B <code>$250M–$1.0B</code>, Stage C <code>$700M–$2.5B+</code>.</span>
+            <span class="pill blue mono">0 Signed Contracts · B2C Excluded</span>
           </div>
         </div>
       </div>
     </section>
-<section class="card" id="vc-dd"><span class="sec-eyebrow">07 · Enterprise evaluation</span><h2>Enterprise evaluation</h2><p>[Model Assumption] The B2B model projects $25.93M in 2031 ARR, $45.77M in cumulative five-year revenue, and $174.56M in five-year net customer savings. Savings are modeled using fixed multiples of annual contract value (2.1–4.2× for LLM costs and 1.3–2.4× for R&D), not observed customer outcomes.</p><h3>What to compare before deployment</h3>
+<section class="card" id="vc-dd"><span class="sec-eyebrow">07 · Enterprise evaluation</span><h2>Enterprise evaluation</h2><p>[Model Assumption] With 0 signed B2B contracts today, the 6-vertical B2B model projects $33.13M in 2031E ARR ($58.76M cumulative 5-year revenue, 251 accounts, 91.3% modeled B2B SaaS GM — kept separate from B2C GM of 89–93% LLM-only / 77–79% after fees) and $229.12M in 5-year est. customer net savings (3.90× 5Y ROI). Personal Agent Middleware SAM adds +$280M (2026E) → +$1.5B–$2.1B (2030–2031E) for a combined SAM of $728M → $2.0B–$2.5B+, with modeled 2031E valuation of $662.6M Base (20×) / $1.93B Upside (25×). Savings use fixed ACV multiples (2.1–4.2× LLM, 1.3–2.4× R&amp;D; Personal AI Agents 3.4× / 1.8×), not observed customer outcomes.</p><h3>What to compare before deployment</h3>
 <div class="table-wrap"><table class="data-table">
 <thead><tr><th scope="col">Approach</th><th scope="col">Question for an evaluation</th></tr></thead>
 <tbody>
@@ -1676,7 +1704,7 @@ npm run bench:scorecard -- \
   <footer class="footer">
     <div>
       <strong>Artificial Mind Engine (AME)</strong> · MIT interface and sealed kernel · v4.5.1 (benchmarks measured on v4.5.0).
-      <p><cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">Corrected v4.5.3 report (not yet deposited)</a> · <a href="https://doi.org/10.5281/zenodo.24712522">Archived v4.5.2</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI for citation</a>.</p>
+      <p><cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">35-page EN Technical Report (v2026.12-paper)</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper">Release v2026.12-paper (35p EN / 38p KO)</a> · <a href="https://doi.org/10.5281/zenodo.24712522">Archived v4.5.2 baseline</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI for citation</a>.</p>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -3100,81 +3128,84 @@ npm run bench:scorecard -- \
       /* 5B. Interactive Economics & ROI Scenario Switcher ([Model Assumption]) */
       const ECON_DATA = {
         conservative: {
-          pill: "Conservative Case · 94 Accts (2031E) · 91.0% GM",
-          acctsPill: "94 Accts",
-          arr: "$7.29M",
-          arrSub: "91.0% Gross Margin · Standalone B2B (B2C excluded)",
-          cumRev: "$13.25M",
-          cumRevSub: "$0.09M → $0.47M → $1.59M → $3.81M → $7.29M",
-          netSav: "$51.00M",
-          netSavSub: "2031E Annual Net Savings: $27.93M/yr across ecosystem",
-          roi: "3.83×",
-          roiSub: "3.5×–4.5× Net ROI across 5 enterprise verticals",
+          pill: "Conservative Case · 114 Accts (2031E) · 91.1% B2B GM",
+          acctsPill: "114 Accts",
+          arr: "$9.69M",
+          arrSub: "91.1% B2B SaaS GM · Standalone 6-Vertical B2B (B2C excluded; 0 signed contracts)",
+          cumRev: "$17.34M",
+          cumRevSub: "$0.09M → $0.61M → $2.04M → $4.91M → $9.69M",
+          netSav: "$68.18M",
+          netSavSub: "2031E Annual Net Savings: $38.01M/yr (3.92× in 2031E; 3.93× 5Y ROI)",
+          roi: "3.93×",
+          roiSub: "3.5×–4.5× Net ROI across 6 enterprise verticals (3.92× in 2031E)",
           verticals: [
             { name: "1. AI Companion & Ent.", accts: 38, acv: "$48K", llm: "$201.6K (4.2×)", rd: "$62.4K (1.3×)", net: "+$216.0K/yr (4.5×)", rev2031: "$1.82M", rev5y: "$3.59M", net5y: "$16.17M" },
             { name: "2. Game NPCs & Worlds", accts: 20, acv: "$65K", llm: "$208.0K (3.2×)", rd: "$104.0K (1.6×)", net: "+$247.0K/yr (3.8×)", rev2031: "$1.30M", rev5y: "$2.36M", net5y: "$8.96M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 10, acv: "$110K", llm: "$286.0K (2.6×)", rd: "$209.0K (1.9×)", net: "+$385.0K/yr (3.5×)", rev2031: "$1.10M", rev5y: "$1.83M", net5y: "$6.39M" },
             { name: "4. Digital Health", accts: 10, acv: "$115K", llm: "$241.5K (2.1×)", rd: "$276.0K (2.4×)", net: "+$402.5K/yr (3.5×)", rev2031: "$1.15M", rev5y: "$1.92M", net5y: "$6.72M" },
-            { name: "5. Enterprise Zero-Key VPC", accts: 16, acv: "$120K", llm: "$288.0K (2.4×)", rd: "$264.0K (2.2×)", net: "+$432.0K/yr (3.6×)", rev2031: "$1.92M", rev5y: "$3.55M", net5y: "$12.76M" }
+            { name: "5. Enterprise Zero-Key VPC", accts: 16, acv: "$120K", llm: "$288.0K (2.4×)", rd: "$264.0K (2.2×)", net: "+$432.0K/yr (3.6×)", rev2031: "$1.92M", rev5y: "$3.55M", net5y: "$12.76M" },
+            { name: "6. Personal AI Agents", accts: 20, acv: "$120K", llm: "$408.0K (3.4×)", rd: "$216.0K (1.8×)", net: "+$504.0K/yr (4.20×)", rev2031: "$2.40M", rev5y: "$4.09M", net5y: "$17.18M" }
           ],
           yearly: [
-            { yr: "2027E", accts: 5, rev: "$0.09M", cumRev: "$0.09M", gm: "90.4%", netSav: "$0.35M", cumNet: "$0.35M", roi: "4.09×" },
-            { yr: "2028E", accts: 16, rev: "$0.47M", cumRev: "$0.56M", gm: "90.7%", netSav: "$1.84M", cumNet: "$2.19M", roi: "3.96×" },
-            { yr: "2029E", accts: 35, rev: "$1.59M", cumRev: "$2.15M", gm: "90.8%", netSav: "$6.19M", cumNet: "$8.38M", roi: "3.90×" },
-            { yr: "2030E", accts: 62, rev: "$3.81M", cumRev: "$5.96M", gm: "91.0%", netSav: "$14.69M", cumNet: "$23.07M", roi: "3.85×" },
-            { yr: "2031E", accts: 94, rev: "$7.29M", cumRev: "$13.25M", gm: "91.0%", netSav: "$27.93M", cumNet: "$51.00M", roi: "3.83×" }
+            { yr: "2027E", accts: "—", rev: "$0.09M", cumRev: "$0.09M", gm: "~91%", netSav: "$0.35M", cumNet: "$0.35M", roi: "4.09×" },
+            { yr: "2028E", accts: "—", rev: "$0.61M", cumRev: "$0.70M", gm: "~91%", netSav: "$2.43M", cumNet: "$2.78M", roi: "3.98×" },
+            { yr: "2029E", accts: "—", rev: "$2.04M", cumRev: "$2.74M", gm: "~91%", netSav: "$8.08M", cumNet: "$10.86M", roi: "3.96×" },
+            { yr: "2030E", accts: "—", rev: "$4.91M", cumRev: "$7.65M", gm: "~91%", netSav: "$19.31M", cumNet: "$30.17M", roi: "3.93×" },
+            { yr: "2031E", accts: 114, rev: "$9.69M", cumRev: "$17.34M", gm: "91.1%", netSav: "$38.01M", cumNet: "$68.18M", roi: "3.92×" }
           ]
         },
         base: {
-          pill: "Base Case · 206 Accts (2031E) · 91.2% GM",
-          acctsPill: "206 Accts",
-          arr: "$25.93M",
-          arrSub: "91.2% Gross Margin · Standalone B2B (B2C excluded)",
-          cumRev: "$45.77M",
-          cumRevSub: "$0.27M → $1.50M → $5.17M → $12.90M → $25.93M",
-          netSav: "$174.56M",
-          netSavSub: "2031E Annual Net Savings: $98.43M/yr across ecosystem",
-          roi: "3.80×",
-          roiSub: "3.5×–4.5× Net ROI across 5 enterprise verticals",
+          pill: "Base Case · 251 Accts (2031E) · 91.3% B2B GM",
+          acctsPill: "251 Accts",
+          arr: "$33.13M",
+          arrSub: "91.3% B2B SaaS GM · Standalone 6-Vertical B2B (B2C excluded; 0 signed contracts)",
+          cumRev: "$58.76M",
+          cumRevSub: "$0.33M → $1.90M → $6.73M → $16.67M → $33.13M",
+          netSav: "$229.12M",
+          netSavSub: "2031E Annual Net Savings: $128.67M/yr (3.88× in 2031E; 3.90× 5Y ROI)",
+          roi: "3.90×",
+          roiSub: "3.5×–4.5× Net ROI across 6 enterprise verticals (3.88× in 2031E)",
           verticals: [
             { name: "1. AI Companion & Ent.", accts: 82, acv: "$70K", llm: "$294.0K (4.2×)", rd: "$91.0K (1.3×)", net: "+$315.0K/yr (4.5×)", rev2031: "$5.74M", rev5y: "$10.91M", net5y: "$49.10M" },
             { name: "2. Game NPCs & Worlds", accts: 40, acv: "$95K", llm: "$304.0K (3.2×)", rd: "$152.0K (1.6×)", net: "+$361.0K/yr (3.8×)", rev2031: "$3.80M", rev5y: "$6.90M", net5y: "$26.24M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 24, acv: "$190K", llm: "$494.0K (2.6×)", rd: "$361.0K (1.9×)", net: "+$665.0K/yr (3.5×)", rev2031: "$4.56M", rev5y: "$7.54M", net5y: "$26.37M" },
             { name: "4. Digital Health", accts: 22, acv: "$175K", llm: "$367.5K (2.1×)", rd: "$420.0K (2.4×)", net: "+$612.5K/yr (3.5×)", rev2031: "$3.85M", rev5y: "$6.62M", net5y: "$23.15M" },
-            { name: "5. Enterprise Zero-Key VPC", accts: 38, acv: "$210K", llm: "$504.0K (2.4×)", rd: "$462.0K (2.2×)", net: "+$756.0K/yr (3.6×)", rev2031: "$7.98M", rev5y: "$13.81M", net5y: "$49.71M" }
+            { name: "5. Enterprise Zero-Key VPC", accts: 38, acv: "$210K", llm: "$504.0K (2.4×)", rd: "$462.0K (2.2×)", net: "+$756.0K/yr (3.6×)", rev2031: "$7.98M", rev5y: "$13.81M", net5y: "$49.71M" },
+            { name: "6. Personal AI Agents", accts: 45, acv: "$160K", llm: "$544.0K (3.4×)", rd: "$288.0K (1.8×)", net: "+$672.0K/yr (4.20×)", rev2031: "$7.20M", rev5y: "$12.99M", net5y: "$54.56M" }
           ],
           yearly: [
-            { yr: "2027E", accts: 11, rev: "$0.27M", cumRev: "$0.27M", gm: "90.8%", netSav: "$1.06M", cumNet: "$1.06M", roi: "3.91×" },
-            { yr: "2028E", accts: 34, rev: "$1.50M", cumRev: "$1.77M", gm: "90.9%", netSav: "$5.81M", cumNet: "$6.87M", roi: "3.88×" },
-            { yr: "2029E", accts: 74, rev: "$5.17M", cumRev: "$6.94M", gm: "91.0%", netSav: "$19.95M", cumNet: "$26.82M", roi: "3.86×" },
-            { yr: "2030E", accts: 133, rev: "$12.90M", cumRev: "$19.84M", gm: "91.1%", netSav: "$49.31M", cumNet: "$76.13M", roi: "3.82×" },
-            { yr: "2031E", accts: 206, rev: "$25.93M", cumRev: "$45.77M", gm: "91.2%", netSav: "$98.43M", cumNet: "$174.56M", roi: "3.80×" }
+            { yr: "2027E", accts: 12, rev: "$0.33M", cumRev: "$0.33M", gm: "~91%", netSav: "$1.31M", cumNet: "$1.31M", roi: "3.97×" },
+            { yr: "2028E", accts: 38, rev: "$1.90M", cumRev: "$2.23M", gm: "~91%", netSav: "$7.49M", cumNet: "$8.80M", roi: "3.94×" },
+            { yr: "2029E", accts: 86, rev: "$6.73M", cumRev: "$8.96M", gm: "~91%", netSav: "$26.50M", cumNet: "$35.30M", roi: "3.94×" },
+            { yr: "2030E", accts: 159, rev: "$16.67M", cumRev: "$25.63M", gm: "~91%", netSav: "$65.14M", cumNet: "$100.44M", roi: "3.91×" },
+            { yr: "2031E", accts: 251, rev: "$33.13M", cumRev: "$58.76M", gm: "91.3%", netSav: "$128.67M", cumNet: "$229.12M", roi: "3.88×" }
           ]
         },
         upside: {
-          pill: "Upside Case · 347 Accts (2031E) · 91.2% GM",
-          acctsPill: "347 Accts",
-          arr: "$61.27M",
-          arrSub: "91.2% Gross Margin · Standalone B2B (B2C excluded)",
-          cumRev: "$107.36M",
-          cumRevSub: "$0.54M → $3.40M → $12.03M → $30.12M → $61.27M",
-          netSav: "$406.57M",
-          netSavSub: "2031E Annual Net Savings: $231.29M/yr across ecosystem",
-          roi: "3.77×",
-          roiSub: "3.5×–4.5× Net ROI across 5 enterprise verticals",
+          pill: "Upside Case · 422 Accts (2031E) · 91.3% B2B GM",
+          acctsPill: "422 Accts",
+          arr: "$77.02M",
+          arrSub: "91.3% B2B SaaS GM · Standalone 6-Vertical B2B (B2C excluded; 0 signed contracts)",
+          cumRev: "$136.14M",
+          cumRevSub: "$0.69M → $4.36M → $15.44M → $38.63M → $77.02M",
+          netSav: "$527.45M",
+          netSavSub: "2031E Annual Net Savings: $297.44M/yr (3.86× in 2031E; 3.87× 5Y ROI)",
+          roi: "3.87×",
+          roiSub: "3.5×–4.5× Net ROI across 6 enterprise verticals (3.86× in 2031E)",
           verticals: [
             { name: "1. AI Companion & Ent.", accts: 135, acv: "$90K", llm: "$378.0K (4.2×)", rd: "$117.0K (1.3×)", net: "+$405.0K/yr (4.5×)", rev2031: "$12.15M", rev5y: "$22.63M", net5y: "$101.84M" },
             { name: "2. Game NPCs & Worlds", accts: 70, acv: "$135K", llm: "$432.0K (3.2×)", rd: "$216.0K (1.6×)", net: "+$513.0K/yr (3.8×)", rev2031: "$9.45M", rev5y: "$16.63M", net5y: "$63.21M" },
             { name: "3. Voice Robotics (+TTS/ASR)", accts: 42, acv: "$280K", llm: "$728.0K (2.6×)", rd: "$532.0K (1.9×)", net: "+$980.0K/yr (3.5×)", rev2031: "$11.76M", rev5y: "$19.91M", net5y: "$69.69M" },
             { name: "4. Digital Health", accts: 38, acv: "$245K", llm: "$514.5K (2.1×)", rd: "$588.0K (2.4×)", net: "+$857.5K/yr (3.5×)", rev2031: "$9.31M", rev5y: "$15.96M", net5y: "$55.84M" },
-            { name: "5. Enterprise Zero-Key VPC", accts: 62, acv: "$300K", llm: "$720.0K (2.4×)", rd: "$660.0K (2.2×)", net: "+$1,080.0K/yr (3.6×)", rev2031: "$18.60M", rev5y: "$32.22M", net5y: "$115.99M" }
+            { name: "5. Enterprise Zero-Key VPC", accts: 62, acv: "$300K", llm: "$720.0K (2.4×)", rd: "$660.0K (2.2×)", net: "+$1,080.0K/yr (3.6×)", rev2031: "$18.60M", rev5y: "$32.22M", net5y: "$115.99M" },
+            { name: "6. Personal AI Agents", accts: 75, acv: "$210K", llm: "$714.0K (3.4×)", rd: "$378.0K (1.8×)", net: "+$882.0K/yr (4.20×)", rev2031: "$15.75M", rev5y: "$28.78M", net5y: "$120.88M" }
           ],
           yearly: [
-            { yr: "2027E", accts: 17, rev: "$0.54M", cumRev: "$0.54M", gm: "90.8%", netSav: "$2.09M", cumNet: "$2.09M", roi: "3.91×" },
-            { yr: "2028E", accts: 57, rev: "$3.40M", cumRev: "$3.94M", gm: "91.0%", netSav: "$13.08M", cumNet: "$15.17M", roi: "3.85×" },
-            { yr: "2029E", accts: 125, rev: "$12.03M", cumRev: "$15.97M", gm: "91.1%", netSav: "$45.92M", cumNet: "$61.09M", roi: "3.82×" },
-            { yr: "2030E", accts: 224, rev: "$30.12M", cumRev: "$46.09M", gm: "91.2%", netSav: "$114.19M", cumNet: "$175.28M", roi: "3.79×" },
-            { yr: "2031E", accts: 347, rev: "$61.27M", cumRev: "$107.36M", gm: "91.2%", netSav: "$231.29M", cumNet: "$406.57M", roi: "3.77×" }
+            { yr: "2027E", accts: "—", rev: "$0.69M", cumRev: "$0.69M", gm: "~91%", netSav: "$2.72M", cumNet: "$2.72M", roi: "3.94×" },
+            { yr: "2028E", accts: "—", rev: "$4.36M", cumRev: "$5.05M", gm: "~91%", netSav: "$17.11M", cumNet: "$19.83M", roi: "3.92×" },
+            { yr: "2029E", accts: "—", rev: "$15.44M", cumRev: "$20.49M", gm: "~91%", netSav: "$60.24M", cumNet: "$80.07M", roi: "3.90×" },
+            { yr: "2030E", accts: "—", rev: "$38.63M", cumRev: "$59.12M", gm: "~91%", netSav: "$149.93M", cumNet: "$230.00M", roi: "3.88×" },
+            { yr: "2031E", accts: 422, rev: "$77.02M", cumRev: "$136.14M", gm: "91.3%", netSav: "$297.44M", cumNet: "$527.45M", roi: "3.86×" }
           ]
         }
       };

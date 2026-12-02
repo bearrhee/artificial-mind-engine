@@ -180,6 +180,9 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
             if not fpath.exists():
                 raise FileNotFoundError(f"Missing paper artifact for HF dataset staging: {fpath}")
             shutil.copy2(fpath, paper_dst / fname)
+        arxiv_tar = paper_src / "AME_arXiv_Submission_EN.tar.gz"
+        if arxiv_tar.exists():
+            shutil.copy2(arxiv_tar, paper_dst / arxiv_tar.name)
         fig_src = paper_src / "figures" / "en"
         fig_dst = paper_dst / "figures" / "en"
         fig_dst.mkdir(parents=True, exist_ok=True)

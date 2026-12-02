@@ -134,6 +134,11 @@ def stage_org_profile_readme(dest: pathlib.Path, org: str) -> dict[str, str]:
         ),
     )
     body = re.sub(
+        r"!\[([^\]]*)\]\(\./(?!docs/charts/)([^)]+)\)",
+        r"![\1](https://raw.githubusercontent.com/bearrhee/artificial-mind-engine/main/\2)",
+        body,
+    )
+    body = re.sub(
         r"\]\(\./([^)]+)\)",
         r"](https://github.com/bearrhee/artificial-mind-engine/blob/main/\1)",
         body,

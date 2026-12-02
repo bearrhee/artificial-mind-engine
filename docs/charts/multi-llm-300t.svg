@@ -19,7 +19,7 @@
   </style>
   <rect x="1" y="1" width="978" height="443" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
   <text x="32" y="34" font-size="18.2" font-weight="750" fill="#0f172a" letter-spacing="-0.2">5-Frontier-Model 100% EN Live [1,000 EN Turns · 750 Blind Votes]</text>
-  <text x="32" y="55" font-size="11.8" font-weight="450" fill="#475569">All 5 LLMs win Memory Awareness (82.1%–88.5%, all pHolm &lt; 0.002), 98.33% Recall (vs 5.0% Mind-OFF), 0% D3/D4 Leaks</text>
+  <text x="32" y="55" font-size="11.8" font-weight="450" fill="#475569">All 5 LLMs win Memory Awareness (82.1%–88.5%, all pHolm &lt; 0.002), 98.33% Recall (vs 5.0% Mind-OFF), 0 Observed D3/D4 Leaks (Tested Probes)</text>
   
     <rect x="66" y="233.39" width="882" height="102.61" fill="#f8fafc" opacity="0.7" />
     <line x1="66" y1="233.39" x2="948" y2="233.39" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 4" />

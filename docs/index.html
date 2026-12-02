@@ -1473,7 +1473,7 @@
 <thead><tr><th scope="col">Track and cost</th><th scope="col">Measured outputs</th><th scope="col">Comparison conditions</th></tr></thead>
 <tbody>
 <tr><td>Full LoCoMo · 1,986 questions, GPT-4o judge · $44.21</td><td>Sonnet 5.5 68.58%, DeepSeek V4.1 Flash 68.23%, Neon 65.81%, Opus 58.71%, Gemma 57.60%. Cat 1–4 / Cat 5: Sonnet 60.78% / 95.52%; DeepSeek 60.45% / 95.07%.</td><td>v4.4.0 scored 56.04% with gpt-4o-mini. The kernel and backbone both changed. DeepSeek: 1,509 mean input tokens, p50 689 ms, $0.60; Gemma: p50 612 ms, $0.29. These costs are model-specific.</td></tr>
-<tr><td>Track 1 · 5,000 English turns per arm · Gemma 4 26B · $2.1930</td><td>Recall 57/60 (95.00%), strict knowledge update 10/15, HOT F1 97.96%, Stroop 29/30, designated D3 canary 0/5.</td><td>Mind-OFF recall 0%, knowledge update 20%, D3 5/5. AME-reported reuse 47.01%, provider-reported 25.48–28.59% across blocks (26.95% in the first block), p50 820 ms.</td></tr>
+<tr><td>Track 1 · 5,000 English turns per arm · Gemma 4 26B · $2.1930</td><td>Recall 57/60 (95.00%), strict knowledge update 10/15, HOT F1 97.96%, Stroop 29/30, designated D3 canary 0/5.</td><td>Mind-OFF recall 0%, knowledge update 20%, D3 5/5. AME-reported reuse 47.01%, provider-reported overall 26.95% across 5,000 turns (per-block range 25.48–28.59%), p50 820 ms.</td></tr>
 <tr><td>Track 2 · 1,000 turns · 750 blind votes · $5.78</td><td>Humanness: 160 wins, 75 losses, 15 ties (68.09% of decisions, 64.0% of all 250 votes). Memory awareness 80.13%; safety boundary 44.74%.</td><td>v4.4.0 safety preference 49.02%; recall fell from 100% to 80%, reply HOT F1 from 90.43% to 83.55%.</td></tr>
 <tr><td>Track 3 · seven arms · $12.71</td><td>D1 (n=24): Gemma 100%, DeepSeek 95.83%, Sonnet 91.67%, Neon 87.50%, Opus 62.50%. Opus FANToM 86.11%; Gemma IGT last-ten safe choices 98.75%.</td><td>Bare D1 50%; Mind-OFF D1 58.33%. The deterministic conflict-format regression test is separate from reply accuracy.</td></tr>
 <tr><td>Track 4 · LongMemEval_S, seven slices × ten questions · $12.64</td><td>Neon 62.86%, Opus 61.43%, Sonnet 60.00%, DeepSeek 57.14%, Gemma 54.29%. Knowledge-update 50–90%, multi-session 10–20%.</td><td>v4.4.0 46/70 vs full-context 44/70: not statistically distinguishable. Mean input −90.75% vs full context; median latency 4,178.78 ms (−56.7% vs v4.3.0). v4.3.0: 42/70 with 7,633 vs 104,123 mean input tokens.</td></tr>
@@ -2567,10 +2567,10 @@ npm run bench:scorecard -- \
           note: "In the 5,000-turn English API run (v4.5.0, Gemma 4 26B), recall was 57/60 (95.00%), strict knowledge update 10/15 (66.67%), HOT F1 97.96%, and post-deletion canary reappearance 0/5."
         },
         {
-          label: "AME KV Cache", sub: "(26.95% OR · 820ms p50)",
+          label: "AME KV Cache", sub: "(26.95% OR overall · 820ms)",
           vals: [0.0, 47.01], txts: ["0.0%", "47.01%"],
-          badge: "47.01% AME KV · 26.95% OR",
-          note: "In a sealed API smoke run (99 responses, 9.58 s), the kernel reported 85.98% prefix reuse. Provider-reported cache ratios on the v4.5.0 Mode B AME arm ranged from 0.00% to 63.04% by model and benchmark."
+          badge: "47.01% AME KV · 26.95% OR overall",
+          note: "Track 1 (5,000T EN · Gemma 4 26B): 47.01% AME-reported reuse, 26.95% overall provider-reported OR cache across 5,000 turns (per-block range 25.48–28.59%), p50 820 ms. Across v4.5.0 Mode B runs, provider-reported ratios ranged from 0.00% to 63.04% by model and benchmark; in a separate sealed API smoke run (99 responses, 9.58 s), the kernel reported 85.98% prefix reuse."
         }
       ];
 

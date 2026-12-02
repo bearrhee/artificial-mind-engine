@@ -687,10 +687,12 @@ export function createLlmAdapter({
           temperature: effectiveTemp,
         };
         const index = prep.providerCacheHints?.anthropic?.historyBreakpointIndex;
-        if (Number.isInteger(index) && prep.messages[index] && prep.messages[index].role !== 'system') {
+        if (Array.isArray(prep.messages) && Number.isInteger(index) && prep.messages[index] && prep.messages[index].role !== 'system') {
           const position = prep.messages.slice(0, index).filter(m => m.role !== 'system').length;
           const message = conversation[position];
-          message.content = [{ type: 'text', text: message.content, cache_control: { type: 'ephemeral' } }];
+          if (message) {
+            message.content = [{ type: 'text', text: message.content, cache_control: { type: 'ephemeral' } }];
+          }
         }
         if (cacheHints?.systemBlocks?.length) {
           body.system = cacheHints.systemBlocks;

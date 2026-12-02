@@ -10,6 +10,8 @@ In Mode B, the application sends its LLM key only to the provider. AME prepares 
 
 ## 1. Mode B (Zero-Key) Architecture Flow
 
+![AME B2B Mode B (Zero-Key) Architecture Flow](./charts/ame_mode_b_api_flow_en.svg)
+
 ### 3-Step Execution Loop
 
 1. Call `/prepare` with `userInput`. The result contains messages, `systemPrompt`, cache hints and a `turnTicketId`.
@@ -199,7 +201,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 ### 5.2 TypeScript: provider SSE, serialized per Mind
 
-On one worker, this queue keeps a completed reply pending until settlement succeeds. Before preparing another turn for the same Mind, it resends the original ticket, body and idempotency key. If replay fails, the new turn does not start. A `404 TICKET_NOT_FOUND` clears the pending entry and reports the unconfirmed turn: an expired unused ticket was not committed, but a lost success response may mean the ticket was already consumed. A prepare or stream failure rejects only that call. To recover across workers or restarts, persist pending entries and serialize access to them per Mind.
+On one worker, this queue keeps a completed reply pending until settlement succeeds. Before preparing another turn for the same Mind, it resends the original ticket, body and idempotency key. If replay fails, the new turn does not start. A terminal `400`, `404`, or `409` settle error clears the pending entry and reports the unconfirmed turn: an expired, stale, or invalid ticket cannot be retried with the same payload, though a lost `200` response before a `404`/`409` may mean the ticket was already consumed. A prepare or stream failure rejects only that call. To recover across workers or restarts, persist pending entries and serialize access to them per Mind.
 
 ```ts
 import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
@@ -215,9 +217,9 @@ async function settlePending(mindId: string) {
   try {
     await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
   } catch (error) {
-    if (error instanceof AmeApiError && error.status === 404 && error.code === 'TICKET_NOT_FOUND') {
+    if (error instanceof AmeApiError && (error.status === 400 || error.status === 404 || error.status === 409)) {
       pending.delete(mindId);
-      throw new Error(`Turn ${entry.body.turnTicketId}: ticket unavailable; commit not confirmed`, { cause: error });
+      throw new Error(`Turn ${entry.body.turnTicketId}: terminal settle error (${error.status}); commit not confirmed`, { cause: error });
     }
     throw error; // Keep the exact body and key for the next attempt.
   }

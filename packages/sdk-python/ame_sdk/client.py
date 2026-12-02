@@ -143,7 +143,8 @@ class AmeApiError(Exception):
     ) -> None:
         self.status_code = int(status_code)
         self.message = str(message)
-        self.code = (body.get("code") or str(body.get("error", "")).upper()) if isinstance(body, dict) else None
+        raw_code = (body.get("code") or str(body.get("error") or "").upper()) if isinstance(body, dict) else None
+        self.code = str(raw_code) if raw_code else None
         self.body = body
         self.endpoint = str(endpoint)
         detail = (
@@ -275,11 +276,11 @@ class AmeClient:
         self.base_url = str(resolved_base).rstrip("/")
         self.api_key = api_key if api_key is not None else os.environ.get("AME_API_KEY")
         self.auth_mode = auth_mode
-        if not math.isfinite(timeout) or timeout <= 0:
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be positive and finite")
-        if not 0 <= max_retry_after <= 60:
+        if isinstance(max_retry_after, bool) or not isinstance(max_retry_after, (int, float)) or not math.isfinite(max_retry_after) or not 0 <= max_retry_after <= 60:
             raise ValueError("max_retry_after must be between 0 and 60 seconds")
-        self.max_retry_after = max_retry_after
+        self.max_retry_after = float(max_retry_after)
         self.visitor_token = visitor_token
         self.timeout = float(timeout)
         self.max_retries = validated_max_retries

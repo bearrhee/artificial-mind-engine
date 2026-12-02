@@ -10,6 +10,8 @@ Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME
 
 ## 1. Mode B (Zero-Key) 아키텍처 흐름도
 
+![AME B2B Mode B (Zero-Key) 아키텍처 흐름도](./charts/ame_mode_b_api_flow_ko.svg)
+
 ### 3단계 실행 루프
 
 1. `userInput`으로 `/prepare`를 호출합니다. 응답에는 메시지, `systemPrompt`, 캐시 힌트와 `turnTicketId`가 들어 있습니다.
@@ -199,7 +201,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 ### 5.2 TypeScript: 공급자 SSE와 Mind별 직렬 큐
 
-이 예제는 워커 하나에서 완성된 답변을 정산 성공까지 보관합니다. 같은 Mind의 다음 턴은 `/prepare` 전에 보류된 티켓·본문·멱등 키 그대로 정산을 재전송합니다. 재전송이 실패하면 새 턴을 시작하지 않습니다. `404 TICKET_NOT_FOUND`이면 보류 항목을 지우고 이전 턴의 정산을 확인할 수 없다고 알립니다. 쓰지 않은 티켓이 만료됐다면 그 턴은 반영되지 않았지만, 성공 응답만 유실됐다면 이미 반영됐을 수 있습니다. 준비나 스트림 실패는 해당 호출만 거절합니다. 여러 워커나 재시작에 걸쳐 복구하려면 보류 항목을 영속 저장하고 Mind별로 직렬 처리하세요.
+이 예제는 워커 하나에서 완성된 답변을 정산 성공까지 보관합니다. 같은 Mind의 다음 턴은 `/prepare` 전에 보류된 티켓·본문·멱등 키 그대로 정산을 재전송합니다. 재전송이 실패하면 새 턴을 시작하지 않습니다. 정산이 `400`, `404`, `409` 같은 종결 오류로 실패하면 보류 항목을 지우고 이전 턴의 정산을 확인할 수 없다고 알립니다. 만료되었거나 무효·오래된 티켓은 같은 본문으로 재시도할 수 없으며, 성공 응답만 유실된 뒤 `404`/`409`가 반환됐다면 이미 반영됐을 수 있습니다. 준비나 스트림 실패는 해당 호출만 거절합니다. 여러 워커나 재시작에 걸쳐 복구하려면 보류 항목을 영속 저장하고 Mind별로 직렬 처리하세요.
 
 ```ts
 import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
@@ -215,9 +217,9 @@ async function settlePending(mindId: string) {
   try {
     await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
   } catch (error) {
-    if (error instanceof AmeApiError && error.status === 404 && error.code === 'TICKET_NOT_FOUND') {
+    if (error instanceof AmeApiError && (error.status === 400 || error.status === 404 || error.status === 409)) {
       pending.delete(mindId);
-      throw new Error(`Turn ${entry.body.turnTicketId}: ticket unavailable; commit not confirmed`, { cause: error });
+      throw new Error(`Turn ${entry.body.turnTicketId}: terminal settle error (${error.status}); commit not confirmed`, { cause: error });
     }
     throw error; // Keep the exact body and key for the next attempt.
   }

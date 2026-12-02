@@ -1679,6 +1679,19 @@ class AmePythonSdkTestCase(unittest.TestCase):
         ]
         self.assertGreaterEqual(len(bearer_reqs), 4)
 
+    def test_api_error_empty_body_code_and_bool_timeout_validation(self) -> None:
+        self.assertIsNone(AmeApiError(400, "Bad request", body={}).code)
+        self.assertIsNone(AmeApiError(400, "Bad request", body={"error": "", "code": ""}).code)
+        self.assertEqual(AmeApiError(404, "Missing", body={"error": "not_found"}).code, "NOT_FOUND")
+        self.assertEqual(AmeApiError(409, "Stale", body={"code": "TICKET_REVISION_STALE"}).code, "TICKET_REVISION_STALE")
+
+        for bad_timeout in (True, False):
+            with self.assertRaises(ValueError):
+                AmeClient(base_url=self.base_url, timeout=bad_timeout)
+        for bad_retry_after in (True, False):
+            with self.assertRaises(ValueError):
+                AmeClient(base_url=self.base_url, max_retry_after=bad_retry_after)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

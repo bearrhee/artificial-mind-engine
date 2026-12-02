@@ -947,3 +947,15 @@ test('Anthropic history breakpoint indexes original messages before system filte
   assert.equal(calls[0].body.messages[1].content, 'uncached');
   assert.equal(prep.messages[1].content, 'cached');
 });
+
+test('Anthropic adapter ignores historyBreakpointIndex safely when prep.messages is absent or not an array', async () => {
+  const {fetchImpl, calls} = makeMockJsonFetch(() => ({json: {content: [{type: 'text', text: 'ok'}]}}));
+  const adapter = createLlmAdapter({provider: 'anthropic', model: 'example', apiKey: 'test', fetchImpl});
+  const prep = makeSamplePrep({
+    messages: undefined,
+    providerCacheHints: {anthropic: {systemCacheControl: {type: 'ephemeral', ttl: '1h'}, historyBreakpointIndex: 0}},
+  });
+  const res = await adapter.generate(prep);
+  assert.equal(res.text, 'ok');
+  assert.deepEqual(calls[0].body.messages, []);
+});

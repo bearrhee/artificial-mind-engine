@@ -183,7 +183,7 @@ If local inference fails, check that the process making the model call can reach
 - [5-Layer Cognitive OS Kernel Architecture](./architecture.md)
 - [3+1 Domain Integration & Schema Guide](./domain-guide.md)
 - [Full Benchmark Proof & Reproducibility Harness Guide](./benchmarks.md)
-- [Enterprise Security · Closed IP Protection · GDPR D3/D4 Guide](./enterprise-security.md)
+- [Enterprise Security · Interface Boundary · D3/D4 Guide](./enterprise-security.md)
 
 ---
 

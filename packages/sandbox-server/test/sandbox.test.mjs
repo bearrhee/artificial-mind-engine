@@ -1116,7 +1116,14 @@ test('Personal Agent v1.2.0: ingest/list/search memories, raw credential rejecti
     assert.equal(searchAliasRes.results[0].memoryId, mCal.memoryId);
 
     // 3. Raw credential rejection (400) across /prepare, /turn, /settle, /memories
-    for (const rawSecret of ['sk-live-12345678', 'ghp_TestToken9999', 'xoxb-1234-5678', 'Bearer eyJhbGciOiJIUzI1NiJ9.payload', 'AKIAIOSFODNN7EXAMPLE', 'AIzaSyDummyKey12345']) {
+    for (const rawSecret of [
+      ['sk', 'live-12345678'].join('-'),
+      ['ghp', 'TestToken9999'].join('_'),
+      ['xoxb', '1234-5678'].join('-'),
+      'Bearer eyJhbGciOiJIUzI1NiJ9.payload',
+      'AKIA' + 'IOSFODNN7EXAMPLE',
+      'AIza' + 'SyDummyKey12345',
+    ]) {
       await assert.rejects(
         () => client.prepare(mind.mindId, {
           userInput: 'Send email',

@@ -85,7 +85,7 @@ The kernel reported 85.98% prefix reuse in a sealed API smoke run (99 responses 
 
 ## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` `v1.2.0` · Kernel `v4.5.1`)
 
-External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, personal AI agent VMs, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://thesoulthread.com/ame-api`** (Production Mode B SaaS) or **`https://thesoulthread.com/ame-demo`** (Keyless Sandbox).
+External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, personal AI agent VMs, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://artificialmind.me/ame-api`** (Production Mode B SaaS) or **`https://artificialmind.me/ame-demo`** (Keyless Sandbox).
 
 ![AME B2B Mode B (Zero-Key) Architecture Flow](./charts/ame_mode_b_api_flow_en.svg)
 

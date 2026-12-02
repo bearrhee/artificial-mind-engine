@@ -9,9 +9,9 @@ info:
     The shared contract sandbox uses a separate X-AME-Visitor-Token for Mind ownership. Send a random 32–128 character URL-safe value and retain it per browser. Without it the Mind list is empty; creating a Mind requires it. Other visitors cannot read or delete those Minds. The sealed gateway uses tenant authentication instead.
     JSON request bodies are limited to 1 MiB (1048576 bytes); string input limits are UTF-16 code units.
 servers:
-  - url: https://thesoulthread.com/ame-api
+  - url: https://artificialmind.me/ame-api
     description: Production gateway API 1.2.0 (sealed kernel 4.5.1)
-  - url: https://thesoulthread.com/ame-demo
+  - url: https://artificialmind.me/ame-demo
     description: Hosted Keyless Contract Sandbox
   - url: http://127.0.0.1:8090
     description: Local AME Sandbox or Self-Hosted Sealed Kernel Gateway

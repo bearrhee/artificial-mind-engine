@@ -312,7 +312,7 @@ External engineers, researchers, and technical due-diligence teams can test ever
 
 ### 6.1 Honest Capabilities Matrix (`Public Contract Sandbox` vs. `Hosted / Self-Hosted Sealed Kernel`)
 
-| Dimension | Public Contract Sandbox (`npm run sandbox` or [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/)) | Option A: Hosted Evaluation Gateway (`AME_BASE_URL=https://thesoulthread.com/ame-api`) | Option B: Self-Hosted Sealed Container (`deploy/docker-compose.sealed.yml`) |
+| Dimension | Public Contract Sandbox (`npm run sandbox` or [artificialmind.me/ame-demo](https://artificialmind.me/ame-demo/)) | Option A: Hosted Evaluation Gateway (`AME_BASE_URL=https://artificialmind.me/ame-api`) | Option B: Self-Hosted Sealed Container (`deploy/docker-compose.sealed.yml`) |
 | :--- | :--- | :--- | :--- |
 | **Health `mode`** | `sandbox-contract` | `sealed-kernel` | `sealed-kernel` |
 | **Supported Endpoints** | Full OpenAPI 3.1 contract (`Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch`) | Full OpenAPI 3.1 contract (`X-AME-API-Key` issued via [help@artificialmind.me](mailto:help@artificialmind.me)) | Full OpenAPI 3.1 contract on your host (`http://127.0.0.1:8090`) |
@@ -328,7 +328,7 @@ At one second per call, one million sequential LLM calls would take about 11.6 d
 
 ```bash
 # Run 1,000,000-turn deterministic convergence against the Hosted Evaluation Gateway (or local :8090)
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000
 ```
 
 > [!NOTE]
@@ -342,7 +342,7 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm ru
 import { AmeClient } from '@ame/sdk';
 
 const client = new AmeClient({
-  baseUrl: process.env.AME_BASE_URL || 'https://thesoulthread.com/ame-api',
+  baseUrl: process.env.AME_BASE_URL || 'https://artificialmind.me/ame-api',
   apiKey: process.env.AME_API_KEY,
   visitorToken: crypto.randomUUID(),
 });
@@ -367,7 +367,7 @@ import uuid
 from ame_sdk import AmeClient
 
 client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
+    base_url=os.environ.get("AME_BASE_URL", "https://artificialmind.me/ame-api"),
     api_key=os.environ.get("AME_API_KEY"),
     visitor_token=str(uuid.uuid4()),
 )
@@ -400,7 +400,7 @@ npm run test:bench
 # 4. Full suite (TypeScript SDK + Sandbox + Python SDK + Benchmark Harness)
 npm test
 ```
-- Environment variables: `AME_BASE_URL` (default `http://127.0.0.1:8090`, or `https://thesoulthread.com/ame-api` for Option A), `AME_API_KEY` (`X-AME-API-Key`), `AME_LLM_API_KEY`, and `AME_JUDGE_API_KEY`.
+- Environment variables: `AME_BASE_URL` (default `http://127.0.0.1:8090`, or `https://artificialmind.me/ame-api` for Option A), `AME_API_KEY` (`X-AME-API-Key`), `AME_LLM_API_KEY`, and `AME_JUDGE_API_KEY`.
 
 ### 6.4 Comparing AME Head-to-Head Against Other Frameworks & `Bare Frontier`
 
@@ -419,7 +419,7 @@ npm run bench:locomo -- \
   --json-out ./artifacts/locomo-smoke.json
 
 # 2. Confirm-304 paired benchmark (conv-26 + conv-30) against the Hosted or Self-Hosted Sealed Kernel
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --conversations conv-26,conv-30 \
@@ -430,7 +430,7 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LL
   --json-out ./artifacts/locomo-confirm-304.json
 
 # 3. Full 10-conversation locomo10.json (n=1,986)
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --arm both \
@@ -481,7 +481,7 @@ flowchart LR
 npm run bench:longmemeval -- --arm both --provider mock --json-only
 
 # 2. Official LongMemEval-S 500-QA full-set 1:1 DD comparison (Hosted Gateway or Self-Hosted Sealed Kernel)
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:longmemeval -- \
   --dataset /path/to/longmemeval_s_cleaned.json \
   --arm both \
@@ -510,7 +510,7 @@ npm run bench:scorecard -- \
 
 ### 6.6 Live External API & 1M-Turn End-to-End Verification (`v4.1.1`)
 
-Verified from a fresh GitHub clone against live `ame-kernel-sealed:v4.1.1` (`https://thesoulthread.com/ame-api`, API base; health: `/v1/health`) and `ame-demo-sandbox:v1.1.1` ([`https://thesoulthread.com/ame-demo`](https://thesoulthread.com/ame-demo)):
+Verified from a fresh GitHub clone against live `ame-kernel-sealed:v4.1.1` (`https://artificialmind.me/ame-api`, API base; health: `/v1/health`) and `ame-demo-sandbox:v1.1.1` ([`https://artificialmind.me/ame-demo`](https://artificialmind.me/ame-demo)):
 
 | Verification Track | Execution Scope & Configuration | Verified Live Output |
 | :--- | :--- | :--- |

@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API Integration Manual (EN)
 
-> **Version:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, 100% backward-compatible with `v1.1.0`) · **Production SaaS:** `https://thesoulthread.com/ame-api` · **Keyless Sandbox:** `https://thesoulthread.com/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
+> **Version:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, 100% backward-compatible with `v1.1.0`) · **Production SaaS:** `https://artificialmind.me/ame-api` · **Keyless Sandbox:** `https://artificialmind.me/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
 
 AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.
 
@@ -24,8 +24,8 @@ In Mode B, the application sends its LLM key only to the provider. AME prepares 
 
 | Environment | Base URL | Purpose | Auth |
 | :--- | :--- | :--- | :--- |
-| **Production B2B SaaS** | `https://thesoulthread.com/ame-api` | Live Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` or `Authorization: Bearer` |
-| **Hosted sandbox** | `https://thesoulthread.com/ame-demo` | Shared demo; do not enter personal data | Public |
+| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | Live Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` or `Authorization: Bearer` |
+| **Hosted sandbox** | `https://artificialmind.me/ame-demo` | Shared demo; do not enter personal data | Public |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | Local `npm run sandbox` CI & integration | Optional `AME_API_KEY` |
 
 The updated sandbox console sends a random `X-AME-Visitor-Token` per browser. For sandbox scripts, configure `visitorToken` (TS) or `visitor_token` (Python) with a random UUID and keep it for later calls. Without it the list is empty; unaffiliated Minds cannot be opened or deleted. `GET /` serves HTML in the sandbox. Mock replies and cache estimates are illustrative.
@@ -160,7 +160,7 @@ python -m pip install ./artificial-mind-engine/packages/sdk-python
 ### 5.1 cURL quickstart
 
 ```bash
-export AME_BASE_URL="https://thesoulthread.com/ame-api"
+export AME_BASE_URL="https://artificialmind.me/ame-api"
 export AME_API_KEY="<YOUR_AME_API_KEY>"
 
 CREATE_KEY=$(node -p "crypto.randomUUID()")
@@ -212,7 +212,7 @@ On one worker, this queue keeps a completed reply pending until settlement succe
 import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
-const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map<string, Promise<void>>();
 const pending = new Map<string, { body: SettleTurnRequest; idempotencyKey: string }>();
 
@@ -284,7 +284,7 @@ import os
 from uuid import uuid4
 from ame_sdk import AmeClient, create_llm_adapter
 
-ame = AmeClient(base_url="https://thesoulthread.com/ame-api", api_key=os.environ["AME_API_KEY"])
+ame = AmeClient(base_url="https://artificialmind.me/ame-api", api_key=os.environ["AME_API_KEY"])
 mind = ame.create_mind(domain="companion_chat", persona={"name": "Aria", "role": "Companion"},
                        idempotency_key=str(uuid4()))
 prep = ame.prepare(mind["mindId"], user_input="Do you remember my favorite tea?", idempotency_key=str(uuid4()))

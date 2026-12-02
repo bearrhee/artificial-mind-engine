@@ -22,7 +22,7 @@ Measure recall, abstention, idle behavior, deletion and state exposure through t
 
 ### Honest Capabilities Matrix (`Public Contract Sandbox` vs. `Hosted / Self-Hosted Sealed Kernel`)
 
-| Capability / Scope | Public Contract Sandbox (`npm run sandbox` · [`thesoulthread.com/ame-demo`](https://thesoulthread.com/ame-demo/)) | Option A: Hosted Evaluation Gateway (`AME_BASE_URL=https://thesoulthread.com/ame-api`) | Option B: Self-Hosted Sealed Container (`deploy/docker-compose.sealed.yml`) |
+| Capability / Scope | Public Contract Sandbox (`npm run sandbox` · [`artificialmind.me/ame-demo`](https://artificialmind.me/ame-demo/)) | Option A: Hosted Evaluation Gateway (`AME_BASE_URL=https://artificialmind.me/ame-api`) | Option B: Self-Hosted Sealed Container (`deploy/docker-compose.sealed.yml`) |
 | :--- | :--- | :--- | :--- |
 | **`/v1/health` `mode`** | `sandbox-contract` | `sealed-kernel` | `sealed-kernel` |
 | **OpenAPI 3.1 Contract** | Full contract: `Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch` | Full contract (`X-AME-API-Key` issued via [`help@artificialmind.me`](mailto:help@artificialmind.me)) | Full contract (set `AME_API_KEY`; authenticated registry access is needed to pull the private image) |
@@ -63,7 +63,7 @@ the harness automatically sends `AME_API_KEY` (default `dev-sandbox-key`) in `X-
 
 ### B. Run Against the Hosted Evaluation Gateway (Option A) or Sealed Kernel Container (Option B)
 
-- **Option A — Hosted Evaluation Gateway**: Set `AME_BASE_URL=https://thesoulthread.com/ame-api` with an issued `AME_API_KEY` (request via [`help@artificialmind.me`](mailto:help@artificialmind.me)) and run the commands below directly without Docker or GHCR auth.
+- **Option A — Hosted Evaluation Gateway**: Set `AME_BASE_URL=https://artificialmind.me/ame-api` with an issued `AME_API_KEY` (request via [`help@artificialmind.me`](mailto:help@artificialmind.me)) and run the commands below directly without Docker or GHCR auth.
 - **Option B — Self-Hosted Sealed Kernel Container**:
 
 1. Start the sealed kernel stack (see `deploy/docker-compose.sealed.yml` and `deploy/.env.example`):
@@ -72,10 +72,10 @@ the harness automatically sends `AME_API_KEY` (default `dev-sandbox-key`) in `X-
    docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d
    ```
 
-2. Run the harness pointing at the sealed gateway (`http://127.0.0.1:8090` or `https://thesoulthread.com/ame-api`):
+2. Run the harness pointing at the sealed gateway (`http://127.0.0.1:8090` or `https://artificialmind.me/ame-api`):
 
    ```bash
-   AME_BASE_URL=https://thesoulthread.com/ame-api \
+   AME_BASE_URL=https://artificialmind.me/ame-api \
    AME_API_KEY=your-gateway-api-key \
    AME_LLM_PROVIDER=openai \
    AME_LLM_MODEL=gpt-4o-mini \
@@ -93,7 +93,7 @@ The three-million-turn run was a deterministic simulation with zero LLM calls: o
 
 ```bash
 # CLI: Run 1,000,000-turn deterministic convergence (pass --json-out ./artifacts/convergence-1m.json for bench:scorecard)
-npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turns 1000000
+npm run bench:convergence -- --base-url https://artificialmind.me/ame-api --turns 1000000
 ```
 
 **TypeScript SDK (`@ame/sdk` — `client.simulateBatch`):**
@@ -102,7 +102,7 @@ npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turn
 import { AmeClient } from '@ame/sdk';
 
 const client = new AmeClient({
-  baseUrl: process.env.AME_BASE_URL || 'https://thesoulthread.com/ame-api',
+  baseUrl: process.env.AME_BASE_URL || 'https://artificialmind.me/ame-api',
   apiKey: process.env.AME_API_KEY,
 });
 const mind = await client.createMind({
@@ -125,7 +125,7 @@ import os
 from ame_sdk import AmeClient
 
 client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
+    base_url=os.environ.get("AME_BASE_URL", "https://artificialmind.me/ame-api"),
     api_key=os.environ.get("AME_API_KEY"),
 )
 mind = client.create_mind(
@@ -164,7 +164,7 @@ npm run bench:locomo -- \
   --arm both \
   --provider deepseek \
   --model deepseek-v4.1-flash \
-  --ame-base-url https://thesoulthread.com/ame-api \
+  --ame-base-url https://artificialmind.me/ame-api \
   --judge-provider openai \
   --json-out ./artifacts/locomo-confirm-304.json
 
@@ -174,7 +174,7 @@ npm run bench:locomo -- \
   --arm both \
   --provider deepseek \
   --model deepseek-v4.1-flash \
-  --ame-base-url https://thesoulthread.com/ame-api \
+  --ame-base-url https://artificialmind.me/ame-api \
   --judge-provider openai \
   --json-out ./artifacts/locomo-full.json
 ```
@@ -206,10 +206,10 @@ node benchmarks/cogeval-locomo-harness/longmemeval_frontier_runner.mjs \
 
 ### Running on the Full 500-QA Official `longmemeval_s_cleaned.json` Dataset
 
-Against the **Hosted Evaluation Gateway** (`https://thesoulthread.com/ame-api`) or **Self-Hosted Sealed Kernel Container** (`http://127.0.0.1:8090`):
+Against the **Hosted Evaluation Gateway** (`https://artificialmind.me/ame-api`) or **Self-Hosted Sealed Kernel Container** (`http://127.0.0.1:8090`):
 
 ```bash
-AME_BASE_URL=https://thesoulthread.com/ame-api \
+AME_BASE_URL=https://artificialmind.me/ame-api \
 AME_API_KEY="$AME_API_KEY" \
 npm run bench:longmemeval -- \
   --dataset /path/to/longmemeval_s_cleaned.json \
@@ -266,7 +266,7 @@ npm run bench:locomo -- \
 
 # 4. Run 100K–1M turn deterministic convergence (POST /v1/minds/{mindId}/simulate-batch)
 npm run bench:convergence -- \
-  --base-url https://thesoulthread.com/ame-api \
+  --base-url https://artificialmind.me/ame-api \
   --turns 1000000 \
   --json-out ./artifacts/convergence-1m.json
 

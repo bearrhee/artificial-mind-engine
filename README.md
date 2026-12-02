@@ -21,7 +21,7 @@
 [![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24652170-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24652170)
 [![alphaXiv Preprint](https://img.shields.io/badge/alphaXiv-2611.stateful--cognition-0f766e.svg)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 
-**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://thesoulthread.com/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Zenodo DOI (10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) · [alphaXiv Preprint](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Technical Report (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Technical Report (Markdown)](./paper/AME_alphaXiv_Technical_Report_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://artificialmind.me/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, How It Differs & Measured Results
 
@@ -293,7 +293,7 @@ Deploy the same cognitive kernel across the 5 built-in domains—`game_npc`, `co
 
 ### 1-Minute Quickstart & Live Interactive Demos (No API Key Required)
 
-- **Online Live Demos**: Try the [Live Hosted Interactive Demo (`thesoulthread.com/ame-demo`)](https://thesoulthread.com/ame-demo/) or browse the [GitHub Pages Interactive Showcase](https://bearrhee.github.io/artificial-mind-engine/) ([`./docs/index.html`](./docs/index.html)) directly in your browser.
+- **Online Live Demos**: Try the [Live Hosted Interactive Demo (`artificialmind.me/ame-demo`)](https://artificialmind.me/ame-demo/) or browse the [GitHub Pages Interactive Showcase](https://bearrhee.github.io/artificial-mind-engine/) ([`./docs/index.html`](./docs/index.html)) directly in your browser.
 
 1. **Local Contract Sandbox + Live Web Console (`GET /` on `:8090`)**:
 ```bash
@@ -313,7 +313,7 @@ npm test                    # Full test suite: TypeScript SDK + Sandbox + Python
 # Start the sandbox console at http://127.0.0.1:8090/
 docker compose -f deploy/docker-compose.demo.yml up --build
 ```
-- Opening `http://127.0.0.1:8090/` runs the [Live Interactive Web Demo Console](./packages/sandbox-server/src/demo-ui.html) (also hosted online at [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/)) to call and verify `/v1/health`, `/v1/minds`, Mode A (`/turn`), Mode B Zero-Key (`/prepare` → `/settle`), `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke`, `/egress-check`, `/memories` (`GET`/`POST`/`DELETE`/`search`), and `D4` telemetry in real time.
+- Opening `http://127.0.0.1:8090/` runs the [Live Interactive Web Demo Console](./packages/sandbox-server/src/demo-ui.html) (also hosted online at [artificialmind.me/ame-demo](https://artificialmind.me/ame-demo/)) to call and verify `/v1/health`, `/v1/minds`, Mode A (`/turn`), Mode B Zero-Key (`/prepare` → `/settle`), `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke`, `/egress-check`, `/memories` (`GET`/`POST`/`DELETE`/`search`), and `D4` telemetry in real time.
 
 ### Deployment templates
 
@@ -472,8 +472,8 @@ In LME-30, AME used Claude Sonnet 5 on 17/30 questions. The single-model DeepSee
 
 | Deployment / Environment | Launch / Connection | What Works Out of the Box | Limits & Valid Benchmark Scope |
 | :--- | :--- | :--- | :--- |
-| **Public contract sandbox** (`sandbox-contract`) | `npm run sandbox` or the [hosted demo](https://thesoulthread.com/ame-demo/) | Test both modes, deletion, telemetry and domain output. | Mock behavior and cache estimates illustrate the contract, not live benchmark performance. |
-| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `AME_BASE_URL=https://thesoulthread.com/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Direct HTTP access to the proprietary sealed kernel with zero local Docker/DB setup | Real production benchmarks: `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) |
+| **Public contract sandbox** (`sandbox-contract`) | `npm run sandbox` or the [hosted demo](https://artificialmind.me/ame-demo/) | Test both modes, deletion, telemetry and domain output. | Mock behavior and cache estimates illustrate the contract, not live benchmark performance. |
+| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `AME_BASE_URL=https://artificialmind.me/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Direct HTTP access to the proprietary sealed kernel with zero local Docker/DB setup | Real production benchmarks: `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) |
 | **Option B — Self-Hosted Sealed Container** (`mode: "sealed-kernel"`) | `docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d` | Full sealed kernel backed by your own PostgreSQL (`pgvector`); the image is private and needs an issued registry credential ([`deploy/README.md`](./deploy/README.md)) | Real production benchmarks inside your VPC, air-gapped `Mode B Zero-Key` local GPU (`vLLM`/`Ollama`), and `D3`/`D4` storage audits |
 
 #### 2. How 100K–1M Turn Testing Works (`POST /v1/minds/{mindId}/simulate-batch`)
@@ -482,7 +482,7 @@ The simulation endpoint exercises long-horizon behavior without paying for a gen
 
 ```bash
 # CLI: Run 1,000,000-turn deterministic convergence against the Hosted Evaluation Gateway (or local :8090)
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000 --json-out ./artifacts/convergence-1m.json
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000 --json-out ./artifacts/convergence-1m.json
 ```
 
 > **CLI Secret Safety:** Always pass API keys via environment variables (`AME_API_KEY`, `AME_LLM_API_KEY`, `AME_JUDGE_API_KEY`) and `npm run --silent` rather than raw CLI flags after `npm run` so `npm` never echoes secrets to stdout or CI logs.
@@ -495,7 +495,7 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm ru
 import { AmeClient } from '@ame/sdk';
 
 const client = new AmeClient({
-  baseUrl: process.env.AME_BASE_URL || 'https://thesoulthread.com/ame-api',
+  baseUrl: process.env.AME_BASE_URL || 'https://artificialmind.me/ame-api',
   apiKey: process.env.AME_API_KEY,
 });
 const mind = await client.createMind({
@@ -517,7 +517,7 @@ import os
 from ame_sdk import AmeClient
 
 client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
+    base_url=os.environ.get("AME_BASE_URL", "https://artificialmind.me/ame-api"),
     api_key=os.environ.get("AME_API_KEY"),
 )
 mind = client.create_mind(
@@ -548,7 +548,7 @@ Run paired black-box comparisons between the `ame-gateway` and `bare-frontier` a
 npm run bench:locomo -- --dataset benchmarks/cogeval-locomo-harness/sample_locomo.json --arm both --provider mock --json-out ./artifacts/locomo-smoke.json
 
 #    Confirm-304 (--conversations conv-26,conv-30) or full locomo10.json (Cat 1..5, optional --judge-provider; pass AME_JUDGE_API_KEY if judge differs from provider):
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --conversations conv-26,conv-30 \
@@ -560,7 +560,7 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LL
 
 # 2. LongMemEval-S 500-QA Paired Comparator (longmemeval_s_cleaned.json)
 npm run bench:longmemeval -- --arm both --provider mock --json-only
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:longmemeval -- \
   --dataset /path/to/longmemeval_s_cleaned.json \
   --arm both \
@@ -569,7 +569,7 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LL
   --json-out ./artifacts/lme-500-dd.json
 
 # 3. 7-Gate CogEval Black-Box Suite
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" \
   npm run --silent bench:smoke -- --json-out ./artifacts/harness.json
 
 # 4. Unified Institutional DD Scorecard (strict sandbox-contract-verification vs sealed-kernel-production-eval separation)
@@ -598,7 +598,7 @@ npm run bench:scorecard -- \
 
 #### 4. Live External API & 1M-Turn End-to-End Verification (`v4.1.1`)
 
-Verified from a fresh GitHub clone (`0046006`) against live `ame-kernel-sealed:v4.1.1` (`https://thesoulthread.com/ame-api`, API base; health: `/v1/health`) and `ame-demo-sandbox:v1.1.1` ([`https://thesoulthread.com/ame-demo`](https://thesoulthread.com/ame-demo)):
+Verified from a fresh GitHub clone (`0046006`) against live `ame-kernel-sealed:v4.1.1` (`https://artificialmind.me/ame-api`, API base; health: `/v1/health`) and `ame-demo-sandbox:v1.1.1` ([`https://artificialmind.me/ame-demo`](https://artificialmind.me/ame-demo)):
 
 | Verification Track | Execution Scope & Configuration | Verified Live Output |
 | :--- | :--- | :--- |
@@ -667,8 +667,8 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 | Document | Target Audience | Key Contents |
 | :--- | :--- | :--- |
 | **[`docs/VC_BRIEF_EN.md`](./docs/VC_BRIEF_EN.md)** | US / Global VC Partners | 1-page English Executive Brief · Market Gap · Verified Benchmarks · Business Model |
-| **[`docs/api-manual.html`](./docs/api-manual.html)** ([EN](./docs/API_MANUAL_EN.md) · [KO](./docs/API_MANUAL_KO.md)) | B2B Platform & Backend Engineers | Standalone Mode B Zero-Key API Manual · `https://thesoulthread.com/ame-api/v1` · SSE & KV Cache Guide |
-| **[`docs/index.html`](./docs/index.html)** ([GitHub Pages](https://bearrhee.github.io/artificial-mind-engine/) · [Live Demo](https://thesoulthread.com/ame-demo/)) | Engineers · Investors · Partners | Interactive Web Showcase & Hosted Live Demo (LLM Hot-Swap · Domain Simulator · Charts) |
+| **[`docs/api-manual.html`](./docs/api-manual.html)** ([EN](./docs/API_MANUAL_EN.md) · [KO](./docs/API_MANUAL_KO.md)) | B2B Platform & Backend Engineers | Standalone Mode B Zero-Key API Manual · `https://artificialmind.me/ame-api/v1` · SSE & KV Cache Guide |
+| **[`docs/index.html`](./docs/index.html)** ([GitHub Pages](https://bearrhee.github.io/artificial-mind-engine/) · [Live Demo](https://artificialmind.me/ame-demo/)) | Engineers · Investors · Partners | Interactive Web Showcase & Hosted Live Demo (LLM Hot-Swap · Domain Simulator · Charts) |
 | **[`docs/architecture.md`](./docs/architecture.md)** | Architects · Systems Engineers | 5-Layer Kernel Architecture · Open/Closed Boundary · Prefix Reuse Measurements |
 | **[`docs/llm-adapters.md`](./docs/llm-adapters.md)** | AI Platform · Backend Teams | 6+1 LLM Adapters · Mode A vs. Mode B Zero-Key · Routing ROI Strategy |
 | **[`docs/domain-guide.md`](./docs/domain-guide.md)** | Game · Chatbot · Health · Robotics · Personal Agent Teams | Integration guide for all 5 built-in domains (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) and `robot_voice` (`v1.2.0`) |

@@ -82,7 +82,7 @@ def copy_charts(charts_dst: pathlib.Path) -> None:
             shutil.copy2(chart, charts_dst / chart.name)
 
 
-def stage_sandbox_space(dest: pathlib.Path, sandbox_api_base: str = "https://thesoulthread.com/ame-demo") -> dict[str, str]:
+def stage_sandbox_space(dest: pathlib.Path, sandbox_api_base: str = "https://artificialmind.me/ame-demo") -> dict[str, str]:
     src_space = HF_ROOT / "spaces" / "ame-sandbox-live"
     shutil.copy2(src_space / "README.md", dest / "README.md")
     html = (REPO_ROOT / "packages" / "sandbox-server" / "src" / "demo-ui.html").read_text(encoding="utf-8")
@@ -261,7 +261,7 @@ def main() -> int:
     parser.add_argument("--org", default="artificial-mind", help="Target HF organization/user namespace")
     parser.add_argument(
         "--sandbox-api-base",
-        default="https://thesoulthread.com/ame-demo",
+        default="https://artificialmind.me/ame-demo",
         help="Public CORS sandbox backend URL injected into ame-sandbox-live Static Space",
     )
     parser.add_argument("--dry-run", action="store_true", help="Stage & verify locally without uploading")

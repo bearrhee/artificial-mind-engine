@@ -316,7 +316,7 @@
   <main id="top" class="container">
 <article lang="ko" id="manual-ko"><h1>Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)</h1>
 <blockquote>
-<p><strong>버전:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, <code>v1.1.0</code>과 100% 하위 호환) · <strong>운영 게이트웨이:</strong> <code>https://thesoulthread.com/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://thesoulthread.com/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
+<p><strong>버전:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, <code>v1.1.0</code>과 100% 하위 호환) · <strong>운영 게이트웨이:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
 </blockquote>
 <p>AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.</p>
 <p>Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME는 스트림 전에 프롬프트를 준비합니다. 스트림이 끝나면 응답을 정산합니다.</p>
@@ -343,13 +343,13 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
-<td style="text-align: left;"><code>https://thesoulthread.com/ame-api</code></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
 <td style="text-align: left;">실서비스 Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
 <td style="text-align: left;"><code>X-AME-API-Key</code> 또는 <code>Authorization: Bearer</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>호스팅 샌드박스</strong></td>
-<td style="text-align: left;"><code>https://thesoulthread.com/ame-demo</code></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-demo</code></td>
 <td style="text-align: left;">공유 데모입니다. 개인정보를 입력하지 마세요.</td>
 <td style="text-align: left;">공개</td>
 </tr>
@@ -559,7 +559,7 @@ npm install ./artificial-mind-engine/packages/sdk-ts
 python -m pip install ./artificial-mind-engine/packages/sdk-python
 </code></pre>
 <h3>5.1 cURL 빠른 검증</h3>
-<pre><code class="language-bash">export AME_BASE_URL=&quot;https://thesoulthread.com/ame-api&quot;
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://artificialmind.me/ame-api&quot;
 export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
 
 CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
@@ -605,7 +605,7 @@ curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
 <pre><code class="language-ts">import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
-const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
 const pending = new Map&lt;string, { body: SettleTurnRequest; idempotencyKey: string }&gt;();
 
@@ -674,7 +674,7 @@ export function streamModeBTurn(mindId: string, userInput: string, onDelta: (tex
 from uuid import uuid4
 from ame_sdk import AmeClient, create_llm_adapter
 
-ame = AmeClient(base_url=&quot;https://thesoulthread.com/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+ame = AmeClient(base_url=&quot;https://artificialmind.me/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
 mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
                        idempotency_key=str(uuid4()))
 prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
@@ -824,7 +824,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <div class="card">
   <pre id="pa-snippet-ko"><code></code></pre>
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center;">
-    <button class="btn btn-sm active" type="button" data-pa-live="https://thesoulthread.com/ame-demo">라이브 샌드박스 v1.2.0 테스트 (/ame-demo)</button>
+    <button class="btn btn-sm active" type="button" data-pa-live="https://artificialmind.me/ame-demo">라이브 샌드박스 v1.2.0 테스트 (/ame-demo)</button>
     <button class="btn btn-sm" type="button" data-pa-live="http://127.0.0.1:8090">로컬 샌드박스 테스트 (:8090)</button>
     <span class="pill blue mono" id="pa-live-status-ko">대기 중</span>
   </div>
@@ -833,7 +833,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 </section></article>
 <article lang="en" id="manual-en" hidden><h1>Artificial Mind Engine (AME) B2B API Integration Manual (EN)</h1>
 <blockquote>
-<p><strong>Version:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, 100% backward-compatible with <code>v1.1.0</code>) · <strong>Production SaaS:</strong> <code>https://thesoulthread.com/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://thesoulthread.com/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
+<p><strong>Version:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, 100% backward-compatible with <code>v1.1.0</code>) · <strong>Production SaaS:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
 </blockquote>
 <p>AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.</p>
 <p>In Mode B, the application sends its LLM key only to the provider. AME prepares the prompt before the stream and settles the completed reply afterward.</p>
@@ -860,13 +860,13 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
-<td style="text-align: left;"><code>https://thesoulthread.com/ame-api</code></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
 <td style="text-align: left;">Live Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
 <td style="text-align: left;"><code>X-AME-API-Key</code> or <code>Authorization: Bearer</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Hosted sandbox</strong></td>
-<td style="text-align: left;"><code>https://thesoulthread.com/ame-demo</code></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-demo</code></td>
 <td style="text-align: left;">Shared demo; do not enter personal data</td>
 <td style="text-align: left;">Public</td>
 </tr>
@@ -1076,7 +1076,7 @@ npm install ./artificial-mind-engine/packages/sdk-ts
 python -m pip install ./artificial-mind-engine/packages/sdk-python
 </code></pre>
 <h3>5.1 cURL quickstart</h3>
-<pre><code class="language-bash">export AME_BASE_URL=&quot;https://thesoulthread.com/ame-api&quot;
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://artificialmind.me/ame-api&quot;
 export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
 
 CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
@@ -1122,7 +1122,7 @@ curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
 <pre><code class="language-ts">import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
-const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
 const pending = new Map&lt;string, { body: SettleTurnRequest; idempotencyKey: string }&gt;();
 
@@ -1191,7 +1191,7 @@ export function streamModeBTurn(mindId: string, userInput: string, onDelta: (tex
 from uuid import uuid4
 from ame_sdk import AmeClient, create_llm_adapter
 
-ame = AmeClient(base_url=&quot;https://thesoulthread.com/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+ame = AmeClient(base_url=&quot;https://artificialmind.me/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
 mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
                        idempotency_key=str(uuid4()))
 prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
@@ -1340,7 +1340,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <div class="card">
   <pre id="pa-snippet-en"><code></code></pre>
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center;">
-    <button class="btn btn-sm active" type="button" data-pa-live="https://thesoulthread.com/ame-demo">Run Live v1.2.0 Smoke (/ame-demo)</button>
+    <button class="btn btn-sm active" type="button" data-pa-live="https://artificialmind.me/ame-demo">Run Live v1.2.0 Smoke (/ame-demo)</button>
     <button class="btn btn-sm" type="button" data-pa-live="http://127.0.0.1:8090">Run Local Sandbox Smoke (:8090)</button>
     <span class="pill blue mono" id="pa-live-status-en">Idle</span>
   </div>

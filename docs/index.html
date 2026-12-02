@@ -1019,7 +1019,7 @@
 
       <div class="diagram-wrap" style="margin-bottom:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <strong style="font-size:0.95rem;">B2B Mode B (Zero-Key) Architecture Flow — <code>https://thesoulthread.com/ame-api/v1</code></strong>
+          <strong style="font-size:0.95rem;">B2B Mode B (Zero-Key) Architecture Flow — <code>https://artificialmind.me/ame-api/v1</code></strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="./api-manual.html" class="btn btn-sm btn-primary">Open Interactive API Manual</a>
             <a href="./API_MANUAL_EN.md" class="btn btn-sm">Manual (EN)</a>
@@ -1096,7 +1096,7 @@
       </div>
     </section>
 <section class="card" id="simulator">
-<span class="sec-eyebrow">04 · Domain outputs</span><h2>One turn, different application outputs</h2><p>Illustrative excerpts from the public domain output contract (not measured model replies). Expand a domain to see what the application consumes.</p><details><summary>Game NPC</summary><pre class="code-pre"><code>{ "dialogue": "The map is still at the gate.", "stance": "engaged" }</code></pre></details><details><summary>Companion</summary><pre class="code-pre"><code>{ "reply": "How was your run?", "memoryTopic": "marathon" }</code></pre></details><details><summary>Coaching</summary><pre class="code-pre"><code>{ "response": "That sounds difficult.", "actionStep": "Pick one realistic small step to try today." }</code></pre></details><details><summary>Personal AI agent (<code>personal_agent</code> · v1.2.0)</summary><pre class="code-pre"><code>{ "reply": "Escalating external transfer for HITL confirmation.", "actionIntent": "stripe.transfers.create", "riskTier": "external_write", "requiresHitl": true }</code></pre></details><details><summary>Custom concierge</summary><pre class="code-pre"><code>{ "reply": "I can send that to support.", "summary": "Refund request" }</code></pre></details><p>Try game, companion and coaching scenarios in the <a href="https://thesoulthread.com/ame-demo/">public contract sandbox</a>. Its synthetic replies do not measure the sealed kernel.</p><p>After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten probes). The Wilson 95% upper bound is 11.35%; the test does not establish erasure from every store.</p><p>The CogEval v2.1 request string scan found internal state keys in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor cross-tenant access was tested.</p><p>The hosted demo is shared infrastructure with visitor-isolated sessions. Use fictional data, not confidential information or production credentials. A deletion receipt reports <code>residualCount</code> within its <code>verificationScope</code>.</p>
+<span class="sec-eyebrow">04 · Domain outputs</span><h2>One turn, different application outputs</h2><p>Illustrative excerpts from the public domain output contract (not measured model replies). Expand a domain to see what the application consumes.</p><details><summary>Game NPC</summary><pre class="code-pre"><code>{ "dialogue": "The map is still at the gate.", "stance": "engaged" }</code></pre></details><details><summary>Companion</summary><pre class="code-pre"><code>{ "reply": "How was your run?", "memoryTopic": "marathon" }</code></pre></details><details><summary>Coaching</summary><pre class="code-pre"><code>{ "response": "That sounds difficult.", "actionStep": "Pick one realistic small step to try today." }</code></pre></details><details><summary>Personal AI agent (<code>personal_agent</code> · v1.2.0)</summary><pre class="code-pre"><code>{ "reply": "Escalating external transfer for HITL confirmation.", "actionIntent": "stripe.transfers.create", "riskTier": "external_write", "requiresHitl": true }</code></pre></details><details><summary>Custom concierge</summary><pre class="code-pre"><code>{ "reply": "I can send that to support.", "summary": "Refund request" }</code></pre></details><p>Try game, companion and coaching scenarios in the <a href="https://artificialmind.me/ame-demo/">public contract sandbox</a>. Its synthetic replies do not measure the sealed kernel.</p><p>After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten probes). The Wilson 95% upper bound is 11.35%; the test does not establish erasure from every store.</p><p>The CogEval v2.1 request string scan found internal state keys in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor cross-tenant access was tested.</p><p>The hosted demo is shared infrastructure with visitor-isolated sessions. Use fictional data, not confidential information or production credentials. A deletion receipt reports <code>residualCount</code> within its <code>verificationScope</code>.</p>
 </section>
     <section id="benchmarks">
       <div class="sec-header">
@@ -1635,12 +1635,12 @@ npm test</code></pre></div>
 <pre class="code-pre" id="qs-4"><code>cp deploy/.env.example deploy/.env
 # Configure evaluation credentials in deploy/.env before starting.
 docker compose --env-file deploy/.env -f deploy/docker-compose.sealed.yml up -d</code></pre></div></div><h3>Reproduce the measurements</h3><p>Set gateway, model and judge keys in your environment, not command-line arguments. A fixture score verifies the contract, not production quality. Batch simulations and live language-model turns are separate experiments. For datasets, versions, costs and interpretive limits, see the <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/benchmarks.md">benchmark methods</a>.</p><div class="split-equal"><div class="code-shell"><div class="code-head"><strong>Run a deterministic simulation (no LLM calls)</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-5">Copy</button></div>
-<pre class="code-pre" id="qs-5"><code>AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000</code></pre></div>
+<pre class="code-pre" id="qs-5"><code>AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:convergence -- --turns 1000000</code></pre></div>
 <div class="code-shell"><div class="code-head"><strong>TypeScript / JavaScript SDK from the repository root</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-6">Copy</button></div>
 <pre class="code-pre" id="qs-6"><code>import { AmeClient } from './packages/sdk-ts/src/index.mjs';
 
 const client = new AmeClient({
-  baseUrl: process.env.AME_BASE_URL || 'https://thesoulthread.com/ame-api',
+  baseUrl: process.env.AME_BASE_URL || 'https://artificialmind.me/ame-api',
   apiKey: process.env.AME_API_KEY,
 });
 const mind = await client.createMind({
@@ -1659,7 +1659,7 @@ console.log(report.d4Redacted, report.deltaVsBaseline, report.arms);</code></pre
 from ame_sdk import AmeClient
 
 client = AmeClient(
-    base_url=os.environ.get("AME_BASE_URL", "https://thesoulthread.com/ame-api"),
+    base_url=os.environ.get("AME_BASE_URL", "https://artificialmind.me/ame-api"),
     api_key=os.environ.get("AME_API_KEY"),
 )
 mind = client.create_mind(
@@ -1679,7 +1679,7 @@ print(report["d4Redacted"], report["deltaVsBaseline"], report["arms"])</code></p
 npm run bench:locomo -- --dataset benchmarks/cogeval-locomo-harness/sample_locomo.json --arm both --provider mock
 
 # Confirm-304 (conv-26,conv-30) or full locomo10.json vs bare-frontier (Cat 1..5, optional --judge-provider; set AME_JUDGE_API_KEY if judge differs)
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$DEEPSEEK_API_KEY" AME_JUDGE_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:locomo -- \
   --dataset /path/to/locomo10.json \
   --conversations conv-26,conv-30 \
@@ -1687,8 +1687,8 @@ AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LL
   --judge-provider openai --json-out ./artifacts/locomo-confirm-304.json</code></pre></div>
 <div class="code-shell"><div class="code-head"><strong>LongMemEval-S, smoke tests and scorecard</strong><button class="btn btn-sm copy-cmd" type="button" data-copy-target="qs-9">Copy</button></div>
 <pre class="code-pre" id="qs-9"><code># 7-Gate CogEval black-box suite &amp; 500-QA LongMemEval-S paired comparator
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:smoke -- --json-out ./artifacts/harness.json
-AME_BASE_URL=https://thesoulthread.com/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" npm run --silent bench:smoke -- --json-out ./artifacts/harness.json
+AME_BASE_URL=https://artificialmind.me/ame-api AME_API_KEY="$AME_API_KEY" AME_LLM_API_KEY="$OPENAI_API_KEY" \
   npm run --silent bench:longmemeval -- --dataset /path/to/longmemeval_s_cleaned.json --arm both --provider openai --model gpt-4o-mini --json-out ./artifacts/lme-500-dd.json
 
 # Unified DD scorecard (strict sandbox-contract-verification vs sealed-kernel-production-eval separation)

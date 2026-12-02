@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)
 
-> **버전:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, `v1.1.0`과 100% 하위 호환) · **운영 게이트웨이:** `https://thesoulthread.com/ame-api` · **무키 샌드박스:** `https://thesoulthread.com/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
+> **버전:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, `v1.1.0`과 100% 하위 호환) · **운영 게이트웨이:** `https://artificialmind.me/ame-api` · **무키 샌드박스:** `https://artificialmind.me/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
 
 AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.
 
@@ -24,8 +24,8 @@ Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME
 
 | 환경 | Base URL | 용도 | 인증 |
 | :--- | :--- | :--- | :--- |
-| **Production B2B SaaS** | `https://thesoulthread.com/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
-| **호스팅 샌드박스** | `https://thesoulthread.com/ame-demo` | 공유 데모입니다. 개인정보를 입력하지 마세요. | 공개 |
+| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
+| **호스팅 샌드박스** | `https://artificialmind.me/ame-demo` | 공유 데모입니다. 개인정보를 입력하지 마세요. | 공개 |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | `npm run sandbox` 로컬 통합 테스트 | 선택(`AME_API_KEY`) |
 
 수정된 샌드박스 콘솔은 브라우저별 무작위 `X-AME-Visitor-Token`을 보냅니다. 스크립트에서는 `visitorToken`(TS) 또는 `visitor_token`(Python)에 임의 UUID를 지정하고 다음 호출에도 유지하세요. 토큰이 없으면 목록은 비어 있고 다른 방문자의 Mind를 조회하거나 삭제할 수 없습니다. 샌드박스 `GET /`는 HTML이며 모의 응답과 캐시 추정치는 예시입니다.
@@ -160,7 +160,7 @@ python -m pip install ./artificial-mind-engine/packages/sdk-python
 ### 5.1 cURL 빠른 검증
 
 ```bash
-export AME_BASE_URL="https://thesoulthread.com/ame-api"
+export AME_BASE_URL="https://artificialmind.me/ame-api"
 export AME_API_KEY="<YOUR_AME_API_KEY>"
 
 CREATE_KEY=$(node -p "crypto.randomUUID()")
@@ -212,7 +212,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
 import { randomUUID } from 'node:crypto';
 
-const ame = new AmeClient({ baseUrl: 'https://thesoulthread.com/ame-api', apiKey: process.env.AME_API_KEY });
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
 const queues = new Map<string, Promise<void>>();
 const pending = new Map<string, { body: SettleTurnRequest; idempotencyKey: string }>();
 
@@ -284,7 +284,7 @@ import os
 from uuid import uuid4
 from ame_sdk import AmeClient, create_llm_adapter
 
-ame = AmeClient(base_url="https://thesoulthread.com/ame-api", api_key=os.environ["AME_API_KEY"])
+ame = AmeClient(base_url="https://artificialmind.me/ame-api", api_key=os.environ["AME_API_KEY"])
 mind = ame.create_mind(domain="companion_chat", persona={"name": "Aria", "role": "Companion"},
                        idempotency_key=str(uuid4()))
 prep = ame.prepare(mind["mindId"], user_input="Do you remember my favorite tea?", idempotency_key=str(uuid4()))

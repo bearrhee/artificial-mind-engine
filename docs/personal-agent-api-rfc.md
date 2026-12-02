@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Specification Status — GA Shipped (`OpenAPI v1.2.0` / Kernel `v4.5.1`):**
-> Originally proposed as the backward-compatible `v5.2 / §13.5.P` RFC, the Personal Agent API contract is now **GA shipped in [`spec/openapi.yaml`](../spec/openapi.yaml) (`v1.2.0`)** on **Sealed Kernel `v4.5.1`** (`https://thesoulthread.com/ame-api`) and the **Keyless Sandbox** (`https://thesoulthread.com/ame-demo`). It is **100% backward-compatible with `v1.1.0`** clients.
+> Originally proposed as the backward-compatible `v5.2 / §13.5.P` RFC, the Personal Agent API contract is now **GA shipped in [`spec/openapi.yaml`](../spec/openapi.yaml) (`v1.2.0`)** on **Sealed Kernel `v4.5.1`** (`https://artificialmind.me/ame-api`) and the **Keyless Sandbox** (`https://artificialmind.me/ame-demo`). It is **100% backward-compatible with `v1.1.0`** clients.
 > - **Built-in Domains (`5`):** `"game_npc"`, `"companion_chat"`, `"counseling_coach"`, `"personal_agent"`, `"custom"`.
 > - **Shipped `v1.2.0` Capabilities:**
 >   1. Native `domain: "personal_agent"` structured output contract & factual grounding.

@@ -50,8 +50,8 @@ Before deploying or benchmarking, choose the execution tier matching your evalua
 
 | Environment | How to Connect / Launch | What Works Out of the Box | Limits & Production Scope |
 | :--- | :--- | :--- | :--- |
-| **Public Contract Sandbox** (`mode: "sandbox-contract"`) | `npm run sandbox` (`http://127.0.0.1:8090`) or [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/) | Full OpenAPI 3.1 contract (`Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch`), BYO LLM keys or offline `mock`, schema/pipeline wiring checks | Illustrative mock results only |
-| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `export AME_BASE_URL=https://thesoulthread.com/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Zero-setup access to the sealed proprietary kernel without pulling GHCR images or provisioning local PostgreSQL | Evaluation results depend on dataset, configuration, provider and scoring method |
+| **Public Contract Sandbox** (`mode: "sandbox-contract"`) | `npm run sandbox` (`http://127.0.0.1:8090`) or [artificialmind.me/ame-demo](https://artificialmind.me/ame-demo/) | Full OpenAPI 3.1 contract (`Mode A /turn`, `Mode B prepare/settle`, `idle-tick`, `DELETE /memories`, `D4 telemetry`, `simulate-batch`), BYO LLM keys or offline `mock`, schema/pipeline wiring checks | Illustrative mock results only |
+| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `export AME_BASE_URL=https://artificialmind.me/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Zero-setup access to the sealed proprietary kernel without pulling GHCR images or provisioning local PostgreSQL | Evaluation results depend on dataset, configuration, provider and scoring method |
 | **Option B — Self-Hosted Sealed Container** (`mode: "sealed-kernel"`) | `docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d` | Full sealed kernel running locally or in your private VPC with your own PostgreSQL (`pgvector`) | Private deployment; Mode B lets your application choose the LLM |
 
 ---
@@ -149,14 +149,14 @@ export AME_BASE_URL="http://127.0.0.1:8090"
 export AME_API_KEY="your-ame-api-key-from-deploy-env"
 
 # OR Option A (Hosted Evaluation Gateway — request key via help@artificialmind.me)
-# export AME_BASE_URL="https://thesoulthread.com/ame-api"
+# export AME_BASE_URL="https://artificialmind.me/ame-api"
 # export AME_API_KEY="your-issued-eval-api-key"
 ```
 
 **PowerShell:**
 
 ```powershell
-$env:AME_BASE_URL = "http://127.0.0.1:8090" # or "https://thesoulthread.com/ame-api"
+$env:AME_BASE_URL = "http://127.0.0.1:8090" # or "https://artificialmind.me/ame-api"
 $env:AME_API_KEY = "your-ame-api-key-from-deploy-env"
 ```
 
@@ -188,7 +188,7 @@ The sealed simulator makes zero LLM calls and does not use the selected Mind’s
 
 ```bash
 # CLI convergence benchmark (works against Hosted Evaluation Gateway or http://127.0.0.1:8090)
-npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turns 1000000
+npm run bench:convergence -- --base-url https://artificialmind.me/ame-api --turns 1000000
 ```
 
 - **TypeScript (`@ame/sdk`):** `await client.simulateBatch(mind.mindId, { turns: 1_000_000, profileCount: 40, checkpoints: 8, compareArms: true })` (evaluates `mind_off`, `aacim_off`, `ame_aacim_on`)
@@ -196,7 +196,7 @@ npm run bench:convergence -- --base-url https://thesoulthread.com/ame-api --turn
 
 ### Head-to-Head External Benchmarks & Unified DD Scorecard
 
-Run the black-box verification suite, `LoCoMo` / `LongMemEval-S` paired comparators (`ame-gateway` vs `bare-frontier`), and unified DD scorecard against your sealed kernel (`http://127.0.0.1:8090` or `https://thesoulthread.com/ame-api`):
+Run the black-box verification suite, `LoCoMo` / `LongMemEval-S` paired comparators (`ame-gateway` vs `bare-frontier`), and unified DD scorecard against your sealed kernel (`http://127.0.0.1:8090` or `https://artificialmind.me/ame-api`):
 
 ```bash
 # 1. 7-Gate CogEval black-box suite

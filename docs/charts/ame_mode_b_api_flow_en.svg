@@ -64,7 +64,7 @@
     <text x="1348" y="234" text-anchor="middle" font-size="23" font-weight="800" fill="#0f172a">AME Sealed SaaS</text>
     <text x="1348" y="266" text-anchor="middle" font-size="17" font-weight="700" fill="#047857">Sealed kernel</text>
     <line x1="1178" y1="294" x2="1518" y2="294" stroke="#a7f3d0" stroke-width="1.2" />
-    <text x="1348" y="324" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065f46" class="mono">https://thesoulthread.com/ame-api/v1</text>
+    <text x="1348" y="324" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065f46" class="mono">https://artificialmind.me/ame-api/v1</text>
     <text x="1348" y="352" text-anchor="middle" font-size="13" font-weight="600" fill="#475569">Public turn API</text>
   </g>
 

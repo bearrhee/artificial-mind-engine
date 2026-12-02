@@ -92,9 +92,9 @@
 \item
   \textbf{Code \& MIT Black-Box Verification Harness:} https://github.com/bearrhee/artificial-mind-engine
 \item
-  \textbf{Keyless Interactive Sandbox:} https://thesoulthread.com/ame-demo
+  \textbf{Keyless Interactive Sandbox:} https://artificialmind.me/ame-demo
 \item
-  \textbf{Hosted Mode B B2B API (base path \texttt{/ame-api/v1}; manual):} https://bearrhee.github.io/artificial-mind-engine/api-manual.html
+  \textbf{Hosted Mode B B2B API (base path \texttt{/ame-api/v1}; manual):} https://artificialmind.me/api-manual.html
 \item
   \textbf{Benchmarks \& Artifacts:} https://huggingface.co/artificial-mind
 \item
@@ -194,11 +194,11 @@ In a sealed-API smoke run (\texttt{99} responses in \texttt{9.58s}), the kernel 
 
 \subsubsection{2.3 Mode B Zero-Key Enterprise VPC \& MIT Black-Box Harness}\label{mode-b-zero-key-enterprise-vpc-mit-black-box-harness}
 
-The Open-Interface / Sealed-Kernel boundary supports two production topologies over identical OpenAPI 3.1 contracts: - \textbf{MIT Open Interface (\texttt{github.com/bearrhee/artificial-mind-engine}):} Open-source TypeScript (\texttt{@ame/sdk}) and Python (\texttt{ame\_sdk}) clients, OpenAPI 3.1 schema, and five black-box evaluation harnesses wired to a keyless public sandbox (\texttt{https://thesoulthread.com/ame-demo}). Default harness runs use bundled mock samples, and the sandbox\textquotesingle s KV ratio is a simulated value. - \textbf{Mode A and Mode B:} In Mode A the hosted gateway manages inference. In Mode B the customer keeps the model credentials, requests context with \texttt{/prepare}, calls its own model, then submits the completed reply with \texttt{/settle}.
+The Open-Interface / Sealed-Kernel boundary supports two production topologies over identical OpenAPI 3.1 contracts: - \textbf{MIT Open Interface (\texttt{github.com/bearrhee/artificial-mind-engine}):} Open-source TypeScript (\texttt{@ame/sdk}) and Python (\texttt{ame\_sdk}) clients, OpenAPI 3.1 schema, and five black-box evaluation harnesses wired to a keyless public sandbox (\texttt{https://artificialmind.me/ame-demo}). Default harness runs use bundled mock samples, and the sandbox\textquotesingle s KV ratio is a simulated value. - \textbf{Mode A and Mode B:} In Mode A the hosted gateway manages inference. In Mode B the customer keeps the model credentials, requests context with \texttt{/prepare}, calls its own model, then submits the completed reply with \texttt{/settle}.
 
 \subsubsection{2.4 Hosted B2B Mode B Production API Architecture}\label{hosted-b2b-mode-b-production-api-architecture}
 
-Beyond air-gapped VPC containers, AME exposes a multi-tenant \textbf{Hosted B2B Mode B (\texttt{Zero-Key}) Production SaaS API} at \texttt{https://thesoulthread.com/ame-api/v1} (kernel \texttt{v4.5.1}, API \texttt{1.1.0}; benchmarks in this report were measured on \texttt{v4.5.0}; interactive manual at \texttt{https://bearrhee.github.io/artificial-mind-engine/api-manual.html}), enabling SaaS platforms and enterprise backends to integrate the sealed cognitive kernel without exposing customer LLM credentials or adding streaming-path proxy latency.
+Beyond air-gapped VPC containers, AME exposes a multi-tenant \textbf{Hosted B2B Mode B (\texttt{Zero-Key}) Production SaaS API} at \texttt{https://artificialmind.me/ame-api/v1} (kernel \texttt{v4.5.1}, API \texttt{1.1.0}; benchmarks in this report were measured on \texttt{v4.5.0}; interactive manual at \texttt{https://artificialmind.me/api-manual.html}), enabling SaaS platforms and enterprise backends to integrate the sealed cognitive kernel without exposing customer LLM credentials or adding streaming-path proxy latency.
 
 \pandocbounded{\includegraphics[keepaspectratio,alt={AME B2B Mode B (Zero-Key) Architecture Flow}]{figures/en/fig4_mode_b_b2b_api_flow.png}} \emph{Figure 2: Mode B API flow. The customer retains its LLM key, calls \texttt{/prepare}, and streams directly from the provider. After the stream completes, the customer calls \texttt{/settle} before the next \texttt{/prepare} for the same Mind.}
 
@@ -929,7 +929,7 @@ Stateful cognition can be separated from stateless foundation-model prompts. Wit
 
 External reviewers can check the public interface contract and the sandbox behavior without API keys or access to kernel internals. The default benchmark commands below run on bundled mock samples: they demonstrate the contract and the harness flow, and they do not reproduce the figures in this report. Reproducing the reported scores requires the stated kernel version, provider and judge keys, and the original dataset splits.
 
-\textbf{Step 1 --- Interactive keyless sandbox (no setup, \textasciitilde60s).} Visit \texttt{https://thesoulthread.com/ame-demo} to run interactive turns, toggle Engine ON vs. OFF, inspect the reported results, and run the 7-gate burst and the deterministic simulator (0 LLM calls). The sandbox is shared by all visitors, so do not enter personal data. The KV ratio shown by the sandbox is a simulated value.
+\textbf{Step 1 --- Interactive keyless sandbox (no setup, \textasciitilde60s).} Visit \texttt{https://artificialmind.me/ame-demo} to run interactive turns, toggle Engine ON vs. OFF, inspect the reported results, and run the 7-gate burst and the deterministic simulator (0 LLM calls). The sandbox is shared by all visitors, so do not enter personal data. The KV ratio shown by the sandbox is a simulated value.
 
 \textbf{Step 2 --- Clone the MIT open-interface repository.}
 

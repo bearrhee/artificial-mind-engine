@@ -20,13 +20,13 @@ tags:
 
 # Artificial Mind Engine (AME) — Live Interactive Sandbox
 
-Welcome to the **Hugging Face Static Space** for **Artificial Mind Engine (`MIT` Open Interface & Contract Sandbox)**, connected live via CORS (`https://thesoulthread.com/ame-demo`) with zero API key and zero cold-start delay.
+Welcome to the **Hugging Face Static Space** for **Artificial Mind Engine (`MIT` Open Interface & Contract Sandbox)**, connected live via CORS (`https://artificialmind.me/ame-demo`) with zero API key and zero cold-start delay.
 
 > **"LLMs are swappable stateless CPUs; Artificial Mind Engine is the proprietary stateful cognitive OS kernel responsible for persistence, adaptability, and emotional coherence."**
 
 ## What You Can Test Here (Zero API Key Required)
 
-This Space renders the interactive **MIT Open Interface Console** (`packages/sandbox-server/src/demo-ui.html`) backed by the live public OpenAPI 3.1 contract sandbox (`https://thesoulthread.com/ame-demo`). You can also self-host locally with the public demo deployment template:
+This Space renders the interactive **MIT Open Interface Console** (`packages/sandbox-server/src/demo-ui.html`) backed by the live public OpenAPI 3.1 contract sandbox (`https://artificialmind.me/ame-demo`). You can also self-host locally with the public demo deployment template:
 
 1. **Pre-populated 1-Click Scenario Presets** — test deterministic cognitive invariants immediately:
    - **D3 memory erasure:** Seed a test canary, request deletion, then check whether it returns.
@@ -39,7 +39,7 @@ This Space renders the interactive **MIT Open Interface Console** (`packages/san
 
 ## Provenance & Scope Disclosure
 
-- **Contract Sandbox vs. Sealed Kernel**: This Space connects to the public **MIT Open Interface Contract Sandbox (`sandbox-contract`)** (`https://thesoulthread.com/ame-demo`), illustrating the OpenAPI 3.1 endpoints, KV prefix hint structure, D2/D3/D4 contracts, and mock replies. It does not run the sealed production kernel (`sealed-kernel`), and mock outputs or cache estimates do not measure live benchmark performance.
+- **Contract Sandbox vs. Sealed Kernel**: This Space connects to the public **MIT Open Interface Contract Sandbox (`sandbox-contract`)** (`https://artificialmind.me/ame-demo`), illustrating the OpenAPI 3.1 endpoints, KV prefix hint structure, D2/D3/D4 contracts, and mock replies. It does not run the sealed production kernel (`sealed-kernel`), and mock outputs or cache estimates do not measure live benchmark performance.
 - **Shared Demo Isolation**: The hosted sandbox isolates browser sessions via a per-visitor `X-AME-Visitor-Token` header; it is a shared public demo, so do not submit personal or confidential data.
 - **Evidence & Scope Separation (`AACIM v2.5.2`)**: Contract schemas and telemetry checks here are engineering specifications (`[공학·E4]`); self-run empirical LLM benchmarks (`v4.5.0` on Mode B, `v4.5.1` live gateway) are reported separately in [`artificial-mind/ame-benchmarks`](https://huggingface.co/spaces/artificial-mind/ame-benchmarks) and [`artificial-mind/ame-eval-traces`](https://huggingface.co/datasets/artificial-mind/ame-eval-traces), kept distinct from unverified cognitive hypotheses (`P9`, `[가정·E4]`).
 

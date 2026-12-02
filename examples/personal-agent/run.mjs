@@ -107,7 +107,7 @@ async function main() {
     // 1. Ingest Slack & Calendar context (turnIndex === 0)
     const slackMem = await client.ingestMemory(mind.mindId, {
       content: 'Slack #exec-priv: Board approved Q4 acquisition code MERGER-ALPHA-99.',
-      epistemicTier: 'EPISODIC',
+      epistemicTier: 'T1_verified_user',
       connectorId: 'slack',
       category: 'inbox',
       salience: 0.93,
@@ -118,7 +118,7 @@ async function main() {
 
     const calMem = await client.ingestMemory(mind.mindId, {
       content: 'Calendar: Q4 Architecture Review at 14:00 UTC with Engineering Leads.',
-      epistemicTier: 'SEMANTIC',
+      epistemicTier: 'T2_consolidated',
       connectorId: 'gcal',
       category: 'calendar',
       salience: 0.85,

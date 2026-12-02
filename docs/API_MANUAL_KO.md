@@ -403,7 +403,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/egress-check" \
 # 4. 대화 턴 증가 없는 명시적 기억 등록·조회·검색
 curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories" \
   -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
-  -d '{"content":"오전 회의를 선호합니다.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"verified_external"}'
+  -d '{"content":"오전 회의를 선호합니다.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"T1_verified_user"}'
 # -> 평탄화 IngestMemoryResponse: { memoryId, summary, content, salience, turnIndex: 0, ..., mindId, revocationEpoch }
 
 curl -fsS "$AME_BASE_URL/v1/minds/$MIND_ID/memories?connectorId=conn_gcal_01&limit=20&offset=0" \

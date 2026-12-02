@@ -498,7 +498,7 @@ await client.ingestMemory(mind.mindId, {
   connectorId: 'conn_gmail_01',
   category: 'finance_policy',
   tags: ['stripe', 'approval'],
-  epistemicTier: 'verified_external',
+  epistemicTier: 'T1_verified_user',
 });
 const hits = await client.searchMemories(mind.mindId, {
   query: 'contractor deposit approval',
@@ -626,7 +626,7 @@ curl -sS "$AME_BASE_URL/v1/minds/$MIND_ID/memories?connectorId=conn_gcal_01&limi
 
 curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories" \
   -H "Content-Type: application/json" -H "X-AME-API-Key: $AME_API_KEY" \
-  -d '{"content":"Prefers morning appointments before 11am.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"verified_external"}'
+  -d '{"content":"Prefers morning appointments before 11am.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"T1_verified_user"}'
 # -> flat IngestMemoryResponse: { memoryId, summary, content, salience, turnIndex: 0, ..., mindId, revocationEpoch }
 
 curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \

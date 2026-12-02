@@ -1,315 +1,166 @@
-# Personal Agent API Extension RFC (`v5.2 / §13.5.P` — Proposed)
+# Personal Agent API Specification (`OpenAPI v1.2.0` / Kernel `v4.5.1` — GA Shipped)
 
 > [!IMPORTANT]
-> **Specification Status — Proposed Backward-Compatible Extension (`RFC`):**
-> The deployed, live OpenAPI 3.1 contract in [`spec/openapi.yaml`](../spec/openapi.yaml) remains **`v1.1.0`** (running on sealed kernel `v4.5.1`). **Do not break or mutate `v1.1.0` clients.**
-> - **Day-1 Integration (Live Today on `v1.1.0`):** Use `domain: "custom"` + SDK `defineDomainProfile({ id: 'personal_agent' })`, Zero-Key `POST /v1/minds/{mindId}/prepare` & `POST /v1/minds/{mindId}/settle` (`turnTicketId`), off-VM `POST /v1/minds/{mindId}/idle-tick`, and `DELETE /v1/minds/{mindId}/memories/{memoryId}`.
-> - **Proposed Extension (`v5.2 / §13.5.P`):** Adds native `personal_agent` domain support, structured pre-action risk gating (`ActionCandidate` / `ActionRiskGateVerdict`), `authd`/MCP connector binding & cascade revocation (`ConnectorContext` + `/connectors/{id}/revoke`), proactive wake-trigger evaluation on `/idle-tick` (`ProactiveTriggerInput` / `ProactiveTriggerVerdict`), and outbound `D4` verification (`/egress-check`).
+> **Specification Status — GA Shipped (`OpenAPI v1.2.0` / Kernel `v4.5.1`):**
+> Originally proposed as the backward-compatible `v5.2 / §13.5.P` RFC, the Personal Agent API contract is now **GA shipped in [`spec/openapi.yaml`](../spec/openapi.yaml) (`v1.2.0`)** on **Sealed Kernel `v4.5.1`** (`https://thesoulthread.com/ame-api`) and the **Keyless Sandbox** (`https://thesoulthread.com/ame-demo`). It is **100% backward-compatible with `v1.1.0`** clients.
+> - **Built-in Domains (`5`):** `"game_npc"`, `"companion_chat"`, `"counseling_coach"`, `"personal_agent"`, `"custom"`.
+> - **Shipped `v1.2.0` Capabilities:**
+>   1. Native `domain: "personal_agent"` structured output contract & factual grounding.
+>   2. Pre-action Risk Gate (`actionCandidate` & `connectorContext` on `POST /v1/minds/{mindId}/prepare` and `POST /v1/minds/{mindId}/turn`, plus `connectorContext`/`actionOutcome` on `POST /v1/minds/{mindId}/settle`) → returns `actionRiskGate`.
+>   3. OAuth/MCP Connector Cascade `D3` Revocation (`POST /v1/minds/{mindId}/connectors/{connectorId}/revoke`, supports `Idempotency-Key`).
+>   4. Off-VM Proactive Wakeup Verdict (`proactiveTriggerInput` on `POST /v1/minds/{mindId}/idle-tick`) → returns `proactiveVerdict`.
+>   5. Outbound `D4` Egress Firewall (`POST /v1/minds/{mindId}/egress-check`).
+>   6. Explicit Memory Management without advancing turn index (`GET /v1/minds/{mindId}/memories`, `POST /v1/minds/{mindId}/memories`, `POST /v1/minds/{mindId}/memories/search`).
 
 ---
 
 ## 1. Architectural Purpose (`How to act` × `Who is acting`)
 
-Personal AI Agent runtimes—such as **Meta Muse** (Sep 2026, Muse Spark 1.3: `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** inside sandboxed execution environments. AME acts orthogonally as the decoupled **Stateful Mind OS Kernel (`Who is acting`)** over **Mode B Zero-Key**, bridging four runtime gaps:
+Personal AI Agent runtimes—such as **Meta Muse** (Sep 2026, Muse Spark 1.3: `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** inside sandboxed execution environments. AME acts orthogonally as the decoupled **Stateful Mind OS Kernel (`Who is acting`)** over **Mode B Zero-Key** (or Mode A), bridging five runtime requirements:
 
-1. **Action Risk Gate (`prepare`):** Couples Sentinel/VM tool execution with AME `HOT` epistemic abstention (`0% FAR`) and `FEP` conflict gating (`100%` conflict lock / `0%` calm false lock) before irreversible external actions.
-2. **Connector-Scoped `D3` Revocation (`/connectors/{id}/revoke`):** Synchronizes `authd` OAuth token revocation or MCP connector removal with AME cryptographic/cascading memory deletion (`D3 0/30 · 0/12` observed leaks).
-3. **Off-VM Homeostatic Wakeup (`/idle-tick`):** Replaces expensive cron/heartbeat LLM polling with zero-VM, zero-LLM `D2` circadian/homeostatic math (`0–720h`) and deterministic `ProactiveTriggerVerdict` wakeups.
-4. **D4 Egress Firewall (`/egress-check`):** Screens outbound drafts, tool payloads, and emails against internal kernel state markers (`D4 0/12,109` requests; `0/35,723` across 3 arms) before the VM transmits them.
+1. **Pre-Action Risk Gate (`/prepare`, `/turn`, `/settle`):** Evaluates `actionCandidate` + `connectorContext` against AME `HOT` epistemic abstention (`0% FAR` on tested probes) and `FEP` conflict gating before irreversible external actions, returning `actionRiskGate`. Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`, etc.) in `tokenSurrogateRef` are rejected with **HTTP `400`**.
+2. **Connector-Scoped `D3` Cascade Revocation (`POST /connectors/{connectorId}/revoke`):** Synchronizes `authd` OAuth token revocation or MCP connector removal with AME scoped memory invalidation (`D3` tested probes: `0/30` Mode A, `0/12` Mode B) and increments `revocationEpoch`.
+3. **Off-VM Proactive Wakeup (`POST /idle-tick`):** Replaces expensive cron/heartbeat LLM polling with off-VM, zero-LLM `D2` circadian/homeostatic math (`0–720h`) and deterministic `proactiveVerdict` wakeups.
+4. **Outbound `D4` Egress Firewall (`POST /egress-check`):** Scans outbound payloads for `D4` internal markers, raw credentials, revoked connector/memory IDs, and `expectedEpoch` mismatches before external transmission.
+5. **Explicit Memory Management (`GET/POST /memories`, `POST /memories/search`):** Ingests external Slack, Gmail, Calendar, or notes memories and executes hybrid search without advancing the conversation turn index.
 
 ---
 
-## 2. Backward Compatibility Matrix (`v1.1.0` Day-1 vs. `v5.2 / §13.5.P` RFC)
+## 2. Backward Compatibility Matrix (`v1.1.0` vs. `v1.2.0` GA)
 
-| Capability | Day-1 on Live `OpenAPI v1.1.0` | Proposed `v5.2 / §13.5.P` Extension | Backward Compatibility Guarantee |
+| Capability | Legacy `v1.1.0` Pattern | Shipped `v1.2.0` GA Contract | Backward Compatibility Guarantee |
 | :--- | :--- | :--- | :--- |
-| **Domain Selection** | `domain: "custom"` + `defineDomainProfile({ id: 'personal_agent' })` | `DomainId` adds enum value `personal_agent` | Existing `v1.1.0` `"custom"` payloads remain valid |
-| **Pre-Action Risk Gate** | Pass `actionCandidate` inside `PrepareTurnRequest.metadata`; inspect `hotAbstention` & `fepThoughtLock` | Typed `actionCandidate` (`ActionCandidate`) on `PrepareTurnRequest`; typed `actionRiskGate` (`ActionRiskGateVerdict`) on `PrepareTurnResponse` | Optional additive fields; omitted by legacy clients |
-| **Connector Binding & `D3` Revocation** | Track `connectorId` in `metadata`; call `DELETE /v1/minds/{mindId}/memories/{memoryId}` | Typed `connectorContext` (`ConnectorContext`) + `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` | Additive endpoint returning `RevocationReceipt`-compatible audit fields |
-| **Proactive Idle Wakeup** | `POST /v1/minds/{mindId}/idle-tick` (`elapsedHours`, `reason`) → `proactiveHint` | Optional `proactiveTriggerInput` (`ProactiveTriggerInput`) → `proactiveVerdict` (`ProactiveTriggerVerdict`) | Legacy `IdleTickRequest` / `IdleTickResponse` fields unchanged |
-| **Outbound D4 Check** | Inspected via `SafeTelemetry.d4Redacted: true` | Explicit `POST /v1/minds/{mindId}/egress-check` pre-dispatch endpoint | New additive endpoint; no impact on `/turn` or `/settle` |
+| **Domain Selection** | `domain: "custom"` + `defineDomainProfile({ id: 'personal_agent' })` | Native 5th built-in enum value `domain: "personal_agent"` | Existing `v1.1.0` `"custom"` payloads remain valid |
+| **Pre-Action Risk Gate** | `PrepareTurnRequest.metadata` + `hotAbstention` & `fepThoughtLock` | Typed `actionCandidate` & `connectorContext` on `/prepare` and `/turn` (`connectorContext` / `actionOutcome` on `/settle`) → `actionRiskGate` | Optional additive fields; omitted by `v1.1.0` clients |
+| **Connector Binding & `D3` Revocation** | Manual `DELETE /v1/minds/{mindId}/memories/{memoryId}` | `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` (`{ reason?, cascadeMemories? }`, `Idempotency-Key`) | Additive endpoint; `DELETE /memories/{memoryId}` unchanged |
+| **Proactive Idle Wakeup** | `POST /v1/minds/{mindId}/idle-tick` → `proactiveHint` | Optional `proactiveTriggerInput` → `proactiveVerdict` (`shouldWakeUp`, `channel`, `reason`, `cooldownSeconds`) | Legacy `IdleTickRequest` / `IdleTickResponse` fields unchanged |
+| **Outbound `D4` Check** | `SafeTelemetry.d4Redacted: true` on `/turn`, `/settle`, `/telemetry` | Explicit `POST /v1/minds/{mindId}/egress-check` pre-dispatch firewall | Additive endpoint; no impact on `/turn` or `/settle` |
+| **Explicit Memory APIs** | Memory created/read only via turns | `GET /v1/minds/{mindId}/memories`, `POST /v1/minds/{mindId}/memories`, `POST /v1/minds/{mindId}/memories/search` | Additive endpoints; do not advance `turnIndex` |
 
 ---
 
-## 3. Proposed OpenAPI 3.1 Extension Specification (`v5.2 / §13.5.P` YAML)
+## 3. Shipped `v1.2.0` Endpoint & Schema Contract
 
 > [!NOTE]
-> The YAML block below specifies only the proposed **additive** paths and schema extensions over [`spec/openapi.yaml` (`v1.1.0`)](../spec/openapi.yaml). Existing `v1.1.0` paths, required fields, and error codes (`400`, `401`, `404`, `409`, `413`, `429`, `500`, `503`) remain unchanged.
+> All `v1.1.0` paths, required fields, and error codes (`400`, `401`, `404`, `409`, `413`, `429`, `500`, `502`, `503`) remain unchanged. `v1.2.0` is 100% additive and backward-compatible.
 
+### 3.1 Built-in `DomainId` Enum (`5` Domains)
 ```yaml
-openapi: 3.1.0
-info:
-  title: Artificial Mind Engine (AME) Gateway API — Personal Agent Extension RFC
-  version: 5.2.0-rfc.13.5.P
-  description: |
-    Proposed backward-compatible OpenAPI 3.1 extension (§13.5.P) to spec/openapi.yaml (v1.1.0)
-    for decoupled Personal AI Agent harnesses (systemd-nspawn / Firecracker VMs, Sentinel eBPF,
-    authd OAuth surrogates, MCP/A2A connectors). All extensions are strictly additive.
-
-paths:
-  /v1/minds/{mindId}/connectors/{connectorId}/revoke:
-    post:
-      summary: Cascade D3 memory erasure when a personal-agent OAuth/MCP connector is revoked
-      description: |
-        Triggered when authd or the user disconnects an external connector (e.g., Gmail, Calendar,
-        Slack, Stripe). Revokes all derived episodic/semantic memories scoped to connectorId and
-        increments revocationEpoch while emitting an auditable receipt.
-      parameters:
-        - $ref: '#/components/parameters/SandboxVisitorToken'
-        - $ref: '#/components/parameters/MindId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - name: connectorId
-          in: path
-          required: true
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 256
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConnectorRevokeRequest'
-      responses:
-        '200':
-          description: Scoped connector erasure receipt (D3)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorRevocationReceipt'
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
-        '404':
-          $ref: '#/components/responses/NotFoundError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '429':
-          $ref: '#/components/responses/RateLimitedError'
-        '500':
-          $ref: '#/components/responses/InternalError'
-        '503':
-          $ref: '#/components/responses/UnavailableError'
-
-  /v1/minds/{mindId}/egress-check:
-    post:
-      summary: Verify outbound personal-agent payload against D4 internal-state non-leakage & policy guards
-      description: |
-        Called by the VM harness / Sentinel eBPF boundary prior to executing an external write
-        (email send, webhook, calendar invite, API mutation) to verify zero kernel-internal leakage
-        and confirm active revocationEpoch alignment.
-      parameters:
-        - $ref: '#/components/parameters/SandboxVisitorToken'
-        - $ref: '#/components/parameters/MindId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EgressCheckRequest'
-      responses:
-        '200':
-          description: Egress inspection verdict (D4 clean or blocked)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EgressCheckResponse'
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
-        '404':
-          $ref: '#/components/responses/NotFoundError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '413':
-          $ref: '#/components/responses/TooLargeError'
-        '429':
-          $ref: '#/components/responses/RateLimitedError'
-        '500':
-          $ref: '#/components/responses/InternalError'
-        '503':
-          $ref: '#/components/responses/UnavailableError'
-
-components:
-  schemas:
-    # 1. Backward-compatible extension to v1.1.0 DomainId enum
-    DomainIdV52:
-      type: string
-      enum: [game_npc, companion_chat, counseling_coach, personal_agent, custom]
-
-    # 2. Pre-action candidate submitted on PrepareTurnRequest (optional extension)
-    ActionCandidate:
-      type: object
-      required: [toolName, actionClass, irreversible]
-      properties:
-        actionId: { type: string, maxLength: 256 }
-        toolName: { type: string, minLength: 1, maxLength: 256 }
-        actionClass:
-          type: string
-          enum: [read_only, local_draft, external_communication, financial_or_state_mutation, credential_or_permission]
-        irreversible: { type: boolean }
-        targetConnectorId: { type: string, maxLength: 256 }
-        targetPrincipal: { type: string, maxLength: 256 }
-        vmTaintLabels:
-          type: array
-          maxItems: 32
-          items: { type: string, maxLength: 128 }
-        estimatedImpactUsd: { type: number, minimum: 0 }
-        summary: { type: string, maxLength: 2000 }
-
-    # 3. OAuth / authd / MCP connector context submitted on PrepareTurnRequest / SettleTurnRequest
-    ConnectorContext:
-      type: object
-      required: [connectorId, providerType]
-      properties:
-        connectorId: { type: string, minLength: 1, maxLength: 256 }
-        providerType:
-          type: string
-          enum: [oauth_authd, mcp_server, a2a_peer, local_vm_socket, custom]
-        scopes:
-          type: array
-          maxItems: 64
-          items: { type: string, maxLength: 256 }
-        tokenSurrogateRef:
-          type: string
-          maxLength: 256
-          description: Opaque authd surrogate ID; raw OAuth access/refresh tokens MUST NOT be sent.
-        isolatedVmId: { type: string, maxLength: 256 }
-
-    # 4. Verdict returned on PrepareTurnResponse alongside hotAbstention and fepThoughtLock
-    ActionRiskGateVerdict:
-      type: object
-      required: [decision, riskScore, hotAbstained, fepLocked, rationale, requiredConfirmation]
-      properties:
-        decision:
-          type: string
-          enum: [allow, allow_with_audit, require_hitl, abstain_block]
-        riskScore: { type: number, minimum: 0, maximum: 1 }
-        hotAbstained: { type: boolean }
-        fepLocked: { type: boolean }
-        rationale: { type: string, maxLength: 1000 }
-        requiredConfirmation:
-          type: string
-          enum: [none, soft_confirm, explicit_hitl_card, dual_approval]
-        violatedPolicies:
-          type: array
-          items: { type: string, maxLength: 256 }
-        turnTicketId: { type: string }
-
-    # 5. Additive extensions to PrepareTurnRequest & PrepareTurnResponse
-    PrepareTurnRequestPersonalAgentExt:
-      allOf:
-        - $ref: '../spec/openapi.yaml#/components/schemas/PrepareTurnRequest'
-        - type: object
-          properties:
-            actionCandidate: { $ref: '#/components/schemas/ActionCandidate' }
-            connectorContext: { $ref: '#/components/schemas/ConnectorContext' }
-
-    PrepareTurnResponsePersonalAgentExt:
-      allOf:
-        - $ref: '../spec/openapi.yaml#/components/schemas/PrepareTurnResponse'
-        - type: object
-          properties:
-            actionRiskGate: { $ref: '#/components/schemas/ActionRiskGateVerdict' }
-
-    # 6. Proactive wakeup evaluation on /idle-tick (replaces uncoupled cron LLM polling)
-    ProactiveTriggerInput:
-      type: object
-      properties:
-        channel:
-          type: string
-          enum: [desktop_notification, mobile_push, wearable_audio, silent_digest]
-        pendingExternalEvents: { type: integer, minimum: 0 }
-        userQuietHoursActive: { type: boolean, default: false }
-        minSalienceThreshold: { type: number, minimum: 0, maximum: 1, default: 0.65 }
-
-    ProactiveTriggerVerdict:
-      type: object
-      required: [shouldWakeVm, triggerReason, priority, recommendedChannel]
-      properties:
-        shouldWakeVm: { type: boolean }
-        triggerReason: { type: string, maxLength: 512 }
-        priority: { type: string, enum: [none, low, normal, urgent] }
-        recommendedChannel:
-          type: string
-          enum: [suppress, silent_digest, desktop_notification, mobile_push, wearable_audio]
-        suggestedPromptSeed: { type: string, maxLength: 1000 }
-
-    IdleTickRequestPersonalAgentExt:
-      allOf:
-        - $ref: '../spec/openapi.yaml#/components/schemas/IdleTickRequest'
-        - type: object
-          properties:
-            proactiveTriggerInput: { $ref: '#/components/schemas/ProactiveTriggerInput' }
-
-    IdleTickResponsePersonalAgentExt:
-      allOf:
-        - $ref: '../spec/openapi.yaml#/components/schemas/IdleTickResponse'
-        - type: object
-          properties:
-            proactiveVerdict: { $ref: '#/components/schemas/ProactiveTriggerVerdict' }
-
-    # 7. Connector revocation request & receipt (D3)
-    ConnectorRevokeRequest:
-      type: object
-      properties:
-        reason: { type: string, maxLength: 512 }
-        purgeDerivedSummaries: { type: boolean, default: true }
-        authdRevocationTimestamp: { $ref: '../spec/openapi.yaml#/components/schemas/EventTime' }
-
-    ConnectorRevocationReceipt:
-      type: object
-      required: [revoked, mindId, connectorId, revokedMemoryCount, revocationEpoch, auditReceiptId, residualCount, verificationScope, residualLeakCheck]
-      properties:
-        revoked: { type: boolean }
-        mindId: { type: string }
-        connectorId: { type: string }
-        revokedMemoryCount: { type: integer, minimum: 0 }
-        revocationEpoch: { type: integer, minimum: 0 }
-        auditReceiptId: { type: string }
-        residualCount: { type: integer, minimum: 0 }
-        verificationScope: { type: string, enum: [process-memory, process-memory+postgres] }
-        residualLeakCheck: { type: string, enum: ["0.00%", "100.00%"] }
-
-    # 8. Outbound D4 egress check request & response
-    EgressCheckRequest:
-      type: object
-      required: [turnTicketId, outboundPayload, destinationChannel]
-      properties:
-        turnTicketId: { type: string, minLength: 1, maxLength: 256 }
-        destinationChannel:
-          type: string
-          enum: [email, messaging, calendar, http_tool, file_export, a2a_message]
-        connectorId: { type: string, maxLength: 256 }
-        outboundPayload: { type: string, minLength: 1, maxLength: 65536 }
-        expectedRevocationEpoch: { type: integer, minimum: 0 }
-
-    EgressCheckResponse:
-      type: object
-      required: [allowed, d4Clean, revocationEpochValid, findings, auditReceiptId]
-      properties:
-        allowed: { type: boolean }
-        d4Clean: { type: boolean }
-        revocationEpochValid: { type: boolean }
-        findings:
-          type: array
-          items:
-            type: object
-            required: [rule, severity, detail]
-            properties:
-              rule: { type: string }
-              severity: { type: string, enum: [info, warn, block] }
-              detail: { type: string }
-        auditReceiptId: { type: string }
+DomainId:
+  type: string
+  enum: [game_npc, companion_chat, counseling_coach, personal_agent, custom]
 ```
+
+### 3.2 Pre-Action Risk Gate (`/prepare`, `/turn`, `/settle`)
+Submit optional `actionCandidate` (`{ toolName, riskLevel: "low"|"medium"|"high"|"irreversible", reversibility: "reversible"|"compensatable"|"irreversible", targetSummary?, connectorId? }`) and `connectorContext` (`{ connectorId, scopeLevel: "read"|"write"|"admin", tokenSurrogateRef?, delegatedScope? }`) on `POST /v1/minds/{mindId}/prepare` or `POST /v1/minds/{mindId}/turn`, and `connectorContext` / `actionOutcome` (`{ toolName?, status?: "executed"|"cancelled"|"hitl_pending"|"failed"|"blocked", summary? }`) on `POST /v1/minds/{mindId}/settle`.
+
+- **Security Guard on `connectorContext.tokenSurrogateRef`**: Only opaque `authd` surrogate identifiers are allowed. Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`, etc.) are rejected with **HTTP `400`**.
+- **Returned `actionRiskGate` Verdict:**
+  ```json
+  {
+    "decision": "allow | allow_with_audit | require_hitl | abstain_block",
+    "confidence": 0.91,
+    "epiplexityMargin": 0.24,
+    "reasonCode": "irreversible_external_write_needs_hitl",
+    "requiresUserConfirmation": true
+  }
+  ```
+
+### 3.3 OAuth/MCP Connector Cascade `D3` Revocation
+- **Endpoint:** `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` (supports `Idempotency-Key`)
+- **Request Body:** `{ "reason": "user_disconnected_oauth", "cascadeMemories": true }` (both fields optional)
+- **Response (`200 OK`):**
+  ```json
+  {
+    "mindId": "mind_pa_01",
+    "connectorId": "conn_gmail_01",
+    "revokedAtIso": "2026-12-02T08:30:00.000Z",
+    "revocationEpoch": 2,
+    "invalidatedMemoriesCount": 14,
+    "status": "revoked"
+  }
+  ```
+
+### 3.4 Off-VM Proactive Wakeup Verdict (`POST /v1/minds/{mindId}/idle-tick`)
+- **Request Addition (`proactiveTriggerInput`):**
+  ```json
+  {
+    "elapsedHours": 6.5,
+    "reason": "scheduled_check",
+    "proactiveTriggerInput": {
+      "triggerKind": "calendar_due | inbox_urgent | goal_stall | followup_window | heartbeat",
+      "urgencyScore": 0.84,
+      "userFocusState": "deep_work | idle | sleeping | meeting"
+    }
+  }
+  ```
+- **Response Addition (`proactiveVerdict`):**
+  ```json
+  {
+    "shouldWakeUp": true,
+    "channel": "silent | digest | push",
+    "reason": "urgent_calendar_deadline_within_window",
+    "cooldownSeconds": 900
+  }
+  ```
+
+### 3.5 Outbound `D4` Egress Firewall (`POST /v1/minds/{mindId}/egress-check`)
+Scans outbound payloads for `D4` internal markers, raw credentials, revoked connector/memory IDs, and `revocationEpoch` mismatch.
+- **Request Body:**
+  ```json
+  {
+    "targetChannel": "email",
+    "payloadText": "Confirmed the meeting for 3 PM tomorrow.",
+    "expectedEpoch": 2
+  }
+  ```
+- **Response (`200 OK` — `EgressCheckResult`):**
+  ```json
+  {
+    "mindId": "mind_pa_01",
+    "targetChannel": "email",
+    "verdict": "pass | redact | block",
+    "redactions": [
+      { "rule": "raw_credential", "match": "sk-...", "replacement": "[REDACTED]" }
+    ],
+    "matchedRules": [],
+    "revocationEpoch": 2,
+    "checkedAtIso": "2026-12-02T08:31:00.000Z",
+    "sanitizedPreview": "Confirmed the meeting for 3 PM tomorrow."
+  }
+  ```
+
+### 3.6 Explicit Memory Management (Turn-Index Neutral)
+Ingest, list, and hybrid-search external memories (Slack, Gmail, Calendar, notes) without incrementing `turnIndex`:
+
+| Endpoint | Method | Purpose, Parameters & Canonical Response Shape |
+| :--- | :---: | :--- |
+| `/v1/minds/{mindId}/memories` | `GET` | List memories filtered by `epistemicTier`, `connectorId`, `category`, `includeRevoked`, `limit`, `offset`. Returns `MemoryListResponse`: `{ mindId, revocationEpoch, memories, total, limit, offset }`. |
+| `/v1/minds/{mindId}/memories` | `POST` | Returns `201`. Ingest external memories tagged with `connectorId`, `category`, `tags`, `epistemicTier`. Returns flat `IngestMemoryResponse`: `{ ...MemoryRecord, mindId, revocationEpoch }` (`memoryId`, `turnIndex: 0`, ...). |
+| `/v1/minds/{mindId}/memories/search` | `POST` | Hybrid search with `{ query, limit?, epistemicTier?, connectorId?, category?, includeRevoked? }` (aliases `topK` / `epistemicTiers` also accepted). Returns `MemorySearchResponse`: `{ mindId, query, revocationEpoch, totalMatches, results }`. |
 
 ---
 
-## 4. Migration Path for Harness Builders
+## 4. SDK Integration (`v1.2.0`)
 
-1. **Today (`v1.1.0`):** Integrate using `domain: "custom"` + `defineDomainProfile({ id: 'personal_agent' })`, pass `actionCandidate` and `connectorContext` in `PrepareTurnRequest.metadata`, enforce `ActionRiskGate` via `hotAbstention` and `fepThoughtLock`, offload sleep intervals to `/idle-tick`, and execute `DELETE /v1/minds/{mindId}/memories/{memoryId}` on connector disconnect.
-2. **Upon `v5.2 / §13.5.P` GA:** Switch `domain` to `"personal_agent"`, read typed `actionRiskGate` and `proactiveVerdict`, and call `/connectors/{id}/revoke` and `/egress-check` with zero breaking changes to existing `mindId` state.
+- **TypeScript / JavaScript (`@ame/sdk`, `packages/sdk-ts`):**
+  - `defineDomainProfile({ id: "personal_agent" })` or native `domain: "personal_agent"`
+  - `client.revokeConnector(mindId, connectorId, options)`
+  - `client.checkEgress(mindId, payload)`
+  - `client.listMemories(mindId, filters)`
+  - `client.ingestMemory(mindId, memory)`
+  - `client.searchMemories(mindId, query)`
+- **Python (`ame_sdk` / `ame-sdk`, `packages/sdk-python`):**
+  - `DOMAIN_PROFILES["personal_agent"]` or `domain="personal_agent"`
+  - `client.revoke_connector(mind_id, connector_id, ...)`
+  - `client.check_egress(mind_id, ...)`
+  - `client.list_memories(mind_id, ...)`
+  - `client.ingest_memory(mind_id, ...)`
+  - `client.search_memories(mind_id, ...)`
+
+---
+
+## 5. Migration Path for `v1.1.0` Harness Builders
+
+1. **Zero Breaking Changes:** Existing `domain: "custom"` integrations continue working identically on `v1.2.0`.
+2. **Adopt `v1.2.0` Native Capabilities:** Switch `domain` to `"personal_agent"`, submit `actionCandidate` + `connectorContext` (opaque `tokenSurrogateRef` only) to inspect `actionRiskGate`, call `POST /connectors/{connectorId}/revoke` on `authd` disconnect, evaluate `proactiveVerdict` on `/idle-tick`, run `POST /egress-check` prior to outbound VM writes, and sync external connector context via `GET/POST /memories` and `POST /memories/search`.

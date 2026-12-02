@@ -9,6 +9,7 @@ VALID_DOMAINS: tuple[str, ...] = (
     "game_npc",
     "companion_chat",
     "counseling_coach",
+    "personal_agent",
     "custom",
 )
 
@@ -232,10 +233,45 @@ def build_counseling_coach_profile(
     )
 
 
+def build_personal_agent_profile(
+    name: str = "Muse",
+    role: str = "Enterprise Personal Agent",
+    *,
+    traits: Mapping[str, float] | None = None,
+    backstory: str = (
+        "Coordinates Slack, Calendar, and Email connectors with HITL action risk gating, "
+        "connector-scoped D3 revocation, and D4 egress guards."
+    ),
+    language: str = "en",
+    safety_policy: Mapping[str, Any] | None = None,
+) -> DomainProfile:
+    """Build a preset profile tailored for Enterprise Personal Agents."""
+    default_traits: dict[str, float] = {
+        "caution": 0.90,
+        "precision": 0.92,
+        "boundaryAwareness": 0.95,
+    }
+    return define_domain_profile(
+        name=name,
+        role=role,
+        domain="personal_agent",
+        traits=traits if traits is not None else default_traits,
+        backstory=backstory,
+        language=language,
+        safety_policy=safety_policy
+        or {
+            "strictAbstention": True,
+            "antiSycophancy": True,
+            "crisisEscalation": False,
+        },
+    )
+
+
 DOMAIN_PROFILES: dict[str, DomainProfile] = {
     "game_npc": build_game_npc_profile(),
     "companion_chat": build_companion_chat_profile(),
     "counseling_coach": build_counseling_coach_profile(),
+    "personal_agent": build_personal_agent_profile(),
     "custom": define_domain_profile(
         name="Nova",
         role="Structured Custom Domain Assistant",

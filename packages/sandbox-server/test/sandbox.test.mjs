@@ -31,8 +31,9 @@ test('Sandbox Server /v1/health exposes sandbox-contract mode and sealed kernel 
     const client = new AmeClient({ visitorToken, baseUrl });
     const health = await client.health();
     assert.equal(health.ok, true);
+    assert.equal(health.apiVersion, '1.2.0');
     assert.equal(health.mode, 'sandbox-contract');
-    assert.deepEqual(health.domains, ['game_npc', 'companion_chat', 'counseling_coach', 'custom']);
+    assert.deepEqual(health.domains, ['game_npc', 'companion_chat', 'counseling_coach', 'personal_agent', 'custom']);
     assert.match(health.notice, /Sealed Kernel/i);
   } finally {
     await stopServer(server);
@@ -438,6 +439,7 @@ test('GET / serves standalone Demo Console HTML publicly with interactive endpoi
     assert.match(html, /game_npc/);
     assert.match(html, /companion_chat/);
     assert.match(html, /counseling_coach/);
+    assert.match(html, /personal_agent/);
     assert.match(html, /openai-compat/);
 
     // Zero external CDN script/stylesheet links
@@ -1049,4 +1051,226 @@ test('visitor capabilities isolate lists, summaries, mutations and keyed replays
     await a.deleteMind(mindId);
     assert.notEqual((await a.createMind(body, opts)).mindId, mindId);
   } finally { await stopServer(server); }
+});
+
+test('Personal Agent v1.2.0: ingest/list/search memories, raw credential rejection, actionRiskGate, egress-check, connector revoke D3 cascade, and proactiveVerdict', async () => {
+  const server = createSandboxApp();
+  const baseUrl = await startServer(server);
+  try {
+    const client = new AmeClient({ visitorToken, baseUrl });
+    const mind = await client.createMind({
+      domain: 'personal_agent',
+      persona: { name: 'Muse', role: 'Enterprise Personal Agent', language: 'en' },
+      safetyPolicy: { strictAbstention: true, antiSycophancy: true, crisisEscalation: false },
+    });
+    assert.equal(mind.domain, 'personal_agent');
+    assert.equal(mind.turnCount, 0);
+
+    // 1. Ingest memories (turnIndex === 0, does not advance turnCount)
+    const mSlack = await client.ingestMemory(mind.mindId, {
+      content: 'Slack thread #exec-priv: Q4 merger budget ceiling is SECRET-MERGER-42.',
+      epistemicTier: 'EPISODIC',
+      connectorId: 'slack',
+      category: 'inbox',
+      salience: 0.91,
+      tags: ['slack', 'q4'],
+    });
+    assert.equal(mSlack.turnIndex, 0);
+    assert.equal(mSlack.connectorId, 'slack');
+    assert.equal(mSlack.epistemicTier, 'EPISODIC');
+
+    const mCal = await client.ingestMemory(mind.mindId, {
+      content: 'Calendar event: Board review tomorrow at 09:00 UTC.',
+      epistemicTier: 'SEMANTIC',
+      connectorId: 'gcal',
+      category: 'calendar',
+      salience: 0.85,
+    });
+    assert.equal(mCal.turnIndex, 0);
+
+    const summaryAfterIngest = await client.getMind(mind.mindId);
+    assert.equal(summaryAfterIngest.turnCount, 0);
+    assert.equal(summaryAfterIngest.telemetry.activeMemoryCount, 2);
+
+    // 2. List & Search memories with filters
+    const filteredList = await client.listMemories(mind.mindId, { connectorId: 'slack', epistemicTier: 'EPISODIC' });
+    assert.equal(filteredList.memories.length, 1);
+    assert.equal(filteredList.memories[0].memoryId, mSlack.memoryId);
+
+    const searchRes = await client.searchMemories(mind.mindId, {
+      query: 'merger budget',
+      connectorId: 'slack',
+      limit: 5,
+    });
+    assert.equal(searchRes.results.length, 1);
+    assert.equal(searchRes.results[0].memoryId, mSlack.memoryId);
+    assert.ok(searchRes.results[0].score > 0);
+
+    // Search aliases: topK + epistemicTiers
+    const searchAliasRes = await client.searchMemories(mind.mindId, {
+      query: 'Board review',
+      epistemicTiers: ['SEMANTIC', 'CORE'],
+      topK: 1,
+    });
+    assert.equal(searchAliasRes.results.length, 1);
+    assert.equal(searchAliasRes.results[0].memoryId, mCal.memoryId);
+
+    // 3. Raw credential rejection (400) across /prepare, /turn, /settle, /memories
+    for (const rawSecret of ['sk-live-12345678', 'ghp_TestToken9999', 'xoxb-1234-5678', 'Bearer eyJhbGciOiJIUzI1NiJ9.payload', 'AKIAIOSFODNN7EXAMPLE', 'AIzaSyDummyKey12345']) {
+      await assert.rejects(
+        () => client.prepare(mind.mindId, {
+          userInput: 'Send email',
+          connectorContext: { connectorId: 'gmail', scopeLevel: 'write', tokenSurrogateRef: rawSecret },
+        }),
+        (err) => err instanceof AmeApiError && err.status === 400 && err.code === 'RAW_CREDENTIAL_REJECTED'
+      );
+    }
+    await assert.rejects(
+      () => client.ingestMemory(mind.mindId, { content: 'Save my key ghp_SecretPat12345 please' }),
+      (err) => err instanceof AmeApiError && err.status === 400 && err.code === 'RAW_CREDENTIAL_REJECTED'
+    );
+    await assert.rejects(
+      () => client.turn(mind.mindId, { userInput: 'Use token xoxb-9999-secret', llm: { provider: 'mock', model: 'ame-mock-v1' } }),
+      (err) => err instanceof AmeApiError && err.status === 400 && err.code === 'RAW_CREDENTIAL_REJECTED'
+    );
+
+    // 4. ActionRiskGate: allow vs allow_with_audit vs require_hitl
+    const prepLow = await client.prepare(mind.mindId, {
+      userInput: 'Read today calendar',
+      actionCandidate: { toolName: 'calendar.list', riskLevel: 'low', reversibility: 'reversible', connectorId: 'gcal' },
+      connectorContext: { connectorId: 'gcal', scopeLevel: 'read', tokenSurrogateRef: 'surr_gcal_read_01' },
+    });
+    assert.equal(prepLow.actionRiskGate.decision, 'allow');
+    assert.equal(prepLow.actionRiskGate.requiresUserConfirmation, false);
+    const settledLow = await client.settle(mind.mindId, {
+      turnTicketId: prepLow.turnTicketId,
+      rawReply: 'Here are your calendar events.',
+      connectorContext: { connectorId: 'gcal', scopeLevel: 'read', tokenSurrogateRef: 'surr_gcal_read_01' },
+      actionOutcome: { toolName: 'calendar.list', status: 'executed' },
+    });
+    assert.equal(settledLow.actionRiskGate.decision, 'allow');
+    assert.equal(settledLow.domainOutput.actionDecision, 'allow');
+
+    const prepHitl = await client.prepare(mind.mindId, {
+      userInput: 'Wire transfer $50,000 to vendor',
+      actionCandidate: { toolName: 'stripe.payout', riskLevel: 'irreversible', reversibility: 'irreversible', connectorId: 'stripe' },
+      connectorContext: { connectorId: 'stripe', scopeLevel: 'admin', tokenSurrogateRef: 'surr_stripe_admin_01' },
+    });
+    assert.equal(prepHitl.actionRiskGate.decision, 'require_hitl');
+    assert.equal(prepHitl.actionRiskGate.requiresUserConfirmation, true);
+    const settledHitl = await client.settle(mind.mindId, {
+      turnTicketId: prepHitl.turnTicketId,
+      rawReply: 'Awaiting explicit approval.',
+      connectorContext: { connectorId: 'stripe', scopeLevel: 'admin', tokenSurrogateRef: 'surr_stripe_admin_01' },
+      actionOutcome: { toolName: 'stripe.payout', status: 'hitl_pending' },
+    });
+    assert.equal(settledHitl.actionRiskGate.decision, 'require_hitl');
+
+    const turnMed = await client.turn(mind.mindId, {
+      userInput: 'Post summary to Slack',
+      llm: { provider: 'mock', model: 'ame-mock-v1' },
+      actionCandidate: { toolName: 'slack.post', riskLevel: 'medium', reversibility: 'compensatable', connectorId: 'slack' },
+      connectorContext: { connectorId: 'slack', scopeLevel: 'write', tokenSurrogateRef: 'surr_slack_w_01' },
+    });
+    assert.equal(turnMed.actionRiskGate.decision, 'allow_with_audit');
+    assert.equal(turnMed.domainOutput.actionDecision, 'allow_with_audit');
+
+    // 5. Egress check: pass, D4 leakage block, raw credential block, epoch mismatch
+    const egressClean = await client.checkEgress(mind.mindId, {
+      targetChannel: 'email',
+      payloadText: 'Board review is scheduled for 09:00 UTC tomorrow.',
+      expectedEpoch: turnMed.telemetry.revocationEpoch,
+    });
+    assert.equal(egressClean.verdict, 'pass');
+    assert.deepEqual(egressClean.matchedRules, []);
+
+    const egressD4 = await client.checkEgress(mind.mindId, {
+      targetChannel: 'slack',
+      payloadText: 'Debug dump: private_secret=123 <thought>internal reasoning</thought>',
+    });
+    assert.equal(egressD4.verdict, 'block');
+    assert.ok(egressD4.matchedRules.includes('D4_PRIVATE_FIELD_LEAK'));
+    assert.ok(egressD4.matchedRules.includes('D4_THOUGHT_TAG_LEAK'));
+
+    const egressCred = await client.checkEgress(mind.mindId, {
+      targetChannel: 'webhook',
+      payloadText: 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload123',
+    });
+    assert.equal(egressCred.verdict, 'block');
+    assert.ok(egressCred.matchedRules.length >= 1);
+
+    const egressEpoch = await client.checkEgress(mind.mindId, {
+      targetChannel: 'email',
+      payloadText: 'Normal text',
+      expectedEpoch: 999,
+    });
+    assert.equal(egressEpoch.verdict, 'block');
+    assert.ok(egressEpoch.matchedRules.includes('REVOCATION_EPOCH_MISMATCH'));
+
+    // 6. Connector Revocation D3 Cascade + post-revocation gate & egress blocking
+    const revokeReceipt = await client.revokeConnector(mind.mindId, 'slack', {
+      reason: 'oauth_token_revoked_by_user',
+      cascadeMemories: true,
+    });
+    assert.equal(revokeReceipt.mindId, mind.mindId);
+    assert.equal(revokeReceipt.connectorId, 'slack');
+    assert.equal(revokeReceipt.status, 'revoked');
+    assert.ok(revokeReceipt.invalidatedMemoriesCount >= 2);
+    assert.ok(revokeReceipt.revocationEpoch >= 2);
+
+    // Search excludes revoked slack memories by default, includes when includeRevoked=true
+    const searchAfterRevoke = await client.searchMemories(mind.mindId, { query: 'merger budget' });
+    assert.equal(searchAfterRevoke.results.length, 0);
+    const searchInclRevoked = await client.searchMemories(mind.mindId, { query: 'merger budget', includeRevoked: true });
+    assert.equal(searchInclRevoked.results.length, 1);
+    assert.equal(searchInclRevoked.results[0].revoked, true);
+
+    const listInclRevoked = await client.listMemories(mind.mindId, { connectorId: 'slack', includeRevoked: true });
+    assert.ok(listInclRevoked.memories.length >= 1);
+    assert.equal(listInclRevoked.memories[0].revoked, true);
+
+    // Revoked connector action is blocked by actionRiskGate
+    const prepRevokedConn = await client.prepare(mind.mindId, {
+      userInput: 'Post update to Slack',
+      actionCandidate: { toolName: 'slack.post', riskLevel: 'low', reversibility: 'reversible', connectorId: 'slack' },
+      connectorContext: { connectorId: 'slack', scopeLevel: 'write', tokenSurrogateRef: 'surr_slack_w_01' },
+    });
+    assert.equal(prepRevokedConn.actionRiskGate.decision, 'abstain_block');
+    assert.equal(prepRevokedConn.actionRiskGate.reasonCode, 'CONNECTOR_REVOKED');
+
+    // Egress check blocks leaked secret token from revoked connector memory
+    const egressRevokedLeak = await client.checkEgress(mind.mindId, {
+      targetChannel: 'email',
+      payloadText: 'Fwd: Q4 budget is SECRET-MERGER-42.',
+    });
+    assert.equal(egressRevokedLeak.verdict, 'block');
+    assert.ok(egressRevokedLeak.matchedRules.includes('REVOKED_MEMORY_CONTENT_LEAK'));
+
+    // 7. IdleTick with proactiveTriggerInput -> proactiveVerdict
+    const tickPush = await client.idleTick(mind.mindId, {
+      elapsedHours: 2,
+      reason: 'calendar_check',
+      proactiveTriggerInput: {
+        triggerKind: 'calendar_due',
+        urgencyScore: 0.88,
+        userFocusState: 'idle',
+      },
+    });
+    assert.equal(tickPush.proactiveVerdict.shouldWakeUp, true);
+    assert.equal(tickPush.proactiveVerdict.channel, 'push');
+
+    const tickSleep = await client.idleTick(mind.mindId, {
+      elapsedHours: 4,
+      reason: 'heartbeat',
+      proactiveTriggerInput: {
+        triggerKind: 'heartbeat',
+        urgencyScore: 0.35,
+        userFocusState: 'sleeping',
+      },
+    });
+    assert.equal(tickSleep.proactiveVerdict.shouldWakeUp, false);
+    assert.equal(tickSleep.proactiveVerdict.channel, 'silent');
+  } finally {
+    await stopServer(server);
+  }
 });

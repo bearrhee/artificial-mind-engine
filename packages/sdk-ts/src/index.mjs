@@ -8,8 +8,16 @@ const BUILTIN_DOMAINS = new Set([
   'game_npc',
   'companion_chat',
   'counseling_coach',
+  'personal_agent',
   'custom',
 ]);
+
+const BUILTIN_PROFILE_DEFAULTS = {
+  personal_agent: {
+    name: 'personal_agent_turn_v1',
+    fields: ['reply', 'actionDecision', 'confidence', 'requiresConfirmation', 'nextAction'],
+  },
+};
 
 const DEFAULT_BASE_URLS = {
   openai: 'https://api.openai.com/v1',
@@ -305,6 +313,96 @@ export class AmeClient {
     return this._request(
       'DELETE',
       `/v1/minds/${encodeURIComponent(mindId)}/memories/${encodeURIComponent(memoryId)}`
+    );
+  }
+
+  /**
+   * List stored memories for a Mind with optional tier, connector, category, and revocation filters.
+   *
+   * @param {string} mindId
+   * @param {import('../types/index.d.ts').ListMemoriesQuery} [query]
+   * @returns {Promise<import('../types/index.d.ts').MemoryListResponse>}
+   */
+  listMemories(mindId, { limit, offset, epistemicTier, connectorId, category, includeRevoked } = {}) {
+    const params = new URLSearchParams();
+    if (limit !== undefined) params.set('limit', String(limit));
+    if (offset !== undefined) params.set('offset', String(offset));
+    if (epistemicTier !== undefined) params.set('epistemicTier', String(epistemicTier));
+    if (connectorId !== undefined) params.set('connectorId', String(connectorId));
+    if (category !== undefined) params.set('category', String(category));
+    if (includeRevoked !== undefined) params.set('includeRevoked', String(Boolean(includeRevoked)));
+    const qs = params.toString();
+    const basePath = `/v1/minds/${encodeURIComponent(mindId)}/memories`;
+    return this._request('GET', qs ? `${basePath}?${qs}` : basePath);
+  }
+
+  /**
+   * Ingest an external connector/system memory without advancing turn count.
+   *
+   * @param {string} mindId
+   * @param {import('../types/index.d.ts').IngestMemoryRequest} input
+   * @param {import('../types/index.d.ts').RequestOptions} [options]
+   * @returns {Promise<import('../types/index.d.ts').IngestMemoryResponse>}
+   */
+  ingestMemory(mindId, input, options) {
+    return this._request(
+      'POST',
+      `/v1/minds/${encodeURIComponent(mindId)}/memories`,
+      input,
+      options
+    );
+  }
+
+  /**
+   * Search Mind memories lexically with optional tier, connector, and category filters.
+   *
+   * @param {string} mindId
+   * @param {string | import('../types/index.d.ts').MemorySearchRequest} query
+   * @param {import('../types/index.d.ts').RequestOptions} [options]
+   * @returns {Promise<import('../types/index.d.ts').MemorySearchResponse>}
+   */
+  searchMemories(mindId, query, options) {
+    const body = typeof query === 'string' ? { query } : query;
+    return this._request(
+      'POST',
+      `/v1/minds/${encodeURIComponent(mindId)}/memories/search`,
+      body,
+      options
+    );
+  }
+
+  /**
+   * Cascade D3 memory revocation for a disconnected OAuth/MCP connector.
+   *
+   * @param {string} mindId
+   * @param {string} connectorId
+   * @param {import('../types/index.d.ts').ConnectorRevokeRequest} [body]
+   * @param {import('../types/index.d.ts').RequestOptions} [options]
+   * @returns {Promise<import('../types/index.d.ts').ConnectorRevocationReceipt>}
+   */
+  revokeConnector(mindId, connectorId, body = {}, options) {
+    return this._request(
+      'POST',
+      `/v1/minds/${encodeURIComponent(mindId)}/connectors/${encodeURIComponent(connectorId)}/revoke`,
+      body,
+      options
+    );
+  }
+
+  /**
+   * Verify outbound payload against D4 leakage markers, raw credentials, and revocation epoch.
+   *
+   * @param {string} mindId
+   * @param {import('../types/index.d.ts').EgressCheckRequest} payload
+   * @param {import('../types/index.d.ts').RequestOptions} [options]
+   * @returns {Promise<import('../types/index.d.ts').EgressCheckResult>}
+   */
+  checkEgress(mindId, payload, options) {
+    return this._request(
+      'POST',
+      `/v1/minds/${encodeURIComponent(mindId)}/egress-check`,
+      payload,
+      options
     );
   }
 
@@ -823,7 +921,18 @@ export function createLlmAdapter({
 export async function runTurnWithLocalLlm(
   client,
   mindId,
-  { userInput, adapter, rewardSignal, outcomeTags, directEval, metadata, idempotencyKey }
+  {
+    userInput,
+    adapter,
+    rewardSignal,
+    outcomeTags,
+    directEval,
+    metadata,
+    actionCandidate,
+    connectorContext,
+    actionOutcome,
+    idempotencyKey,
+  }
 ) {
   if (!client || typeof client.prepare !== 'function' || typeof client.settle !== 'function') {
     throw new TypeError('runTurnWithLocalLlm requires a valid AmeClient instance');
@@ -840,6 +949,12 @@ export async function runTurnWithLocalLlm(
   };
   if (directEval !== undefined) {
     prepPayload.directEval = directEval;
+  }
+  if (actionCandidate !== undefined) {
+    prepPayload.actionCandidate = actionCandidate;
+  }
+  if (connectorContext !== undefined) {
+    prepPayload.connectorContext = connectorContext;
   }
 
   const prep = await client.prepare(mindId, prepPayload, idempotencyKey ? { idempotencyKey: `${idempotencyKey}:prepare` } : undefined);
@@ -872,6 +987,12 @@ export async function runTurnWithLocalLlm(
   if (usage) {
     settlePayload.usage = usage;
   }
+  if (connectorContext !== undefined) {
+    settlePayload.connectorContext = connectorContext;
+  }
+  if (actionOutcome !== undefined) {
+    settlePayload.actionOutcome = actionOutcome;
+  }
 
   return client.settle(
     mindId,
@@ -886,16 +1007,18 @@ export async function runTurnWithLocalLlm(
  * @param {{
  *   id: string,
  *   name?: string,
- *   fields: string[],
+ *   fields?: string[],
  *   parser?: (domainOutput: Record<string, unknown>, turnResult?: any) => any
  * }} options
  */
-export function defineDomainProfile({ id, name, fields = [], parser }) {
+export function defineDomainProfile({ id, name, fields, parser }) {
   if (!id || typeof id !== 'string') {
     throw new TypeError('defineDomainProfile requires a non-empty string "id"');
   }
-  const profileName = name || id;
-  const fieldList = Object.freeze([...fields]);
+  const preset = BUILTIN_PROFILE_DEFAULTS[id];
+  const profileName = name || preset?.name || id;
+  const resolvedFields = Array.isArray(fields) && fields.length > 0 ? fields : preset?.fields || [];
+  const fieldList = Object.freeze([...resolvedFields]);
   const isBuiltin = BUILTIN_DOMAINS.has(id) && id !== 'custom';
 
   return Object.freeze({

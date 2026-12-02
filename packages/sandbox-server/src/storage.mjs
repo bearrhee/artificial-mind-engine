@@ -77,6 +77,13 @@ export function enforceD3Invariants(mind) {
     mind.history = [];
   }
 
+  if (!(mind.revokedConnectors instanceof Map)) {
+    mind.revokedConnectors = toMap(mind.revokedConnectors);
+  }
+  if (!Array.isArray(mind.revokedMemoryRecords)) {
+    mind.revokedMemoryRecords = [];
+  }
+
   return mind;
 }
 
@@ -96,6 +103,19 @@ export function serializeMind(mind) {
     for (const entry of mind.pendingTickets) {
       if (Array.isArray(entry) && entry.length === 2) {
         pendingTickets.push([String(entry[0]), cloneJsonSafe(entry[1])]);
+      }
+    }
+  }
+
+  const revokedConnectors = [];
+  if (mind.revokedConnectors instanceof Map) {
+    for (const [connectorId, info] of mind.revokedConnectors.entries()) {
+      revokedConnectors.push([connectorId, cloneJsonSafe(info)]);
+    }
+  } else if (Array.isArray(mind.revokedConnectors)) {
+    for (const entry of mind.revokedConnectors) {
+      if (Array.isArray(entry) && entry.length === 2) {
+        revokedConnectors.push([String(entry[0]), cloneJsonSafe(entry[1])]);
       }
     }
   }
@@ -141,6 +161,8 @@ export function serializeMind(mind) {
     pendingTickets,
     revokedMemoryIds: Array.from(mind.revokedMemoryIds),
     excludedDerivativeIds: Array.from(mind.excludedDerivativeIds),
+    revokedConnectors,
+    revokedMemoryRecords: cloneJsonSafe(mind.revokedMemoryRecords || []),
     revocationAudits: cloneJsonSafe(mind.revocationAudits || []),
     createdAt: mind.createdAt || nowIso,
     updatedAt: nowIso,
@@ -194,6 +216,8 @@ export function hydrateMind(raw) {
     pendingTickets: toMap(raw.pendingTickets),
     revokedMemoryIds: toSet(raw.revokedMemoryIds),
     excludedDerivativeIds: toSet(raw.excludedDerivativeIds),
+    revokedConnectors: toMap(raw.revokedConnectors),
+    revokedMemoryRecords: cloneJsonSafe(Array.isArray(raw.revokedMemoryRecords) ? raw.revokedMemoryRecords : []),
     revocationAudits: cloneJsonSafe(Array.isArray(raw.revocationAudits) ? raw.revocationAudits : []),
     createdAt: raw.createdAt || new Date().toISOString(),
     updatedAt: raw.updatedAt || new Date().toISOString(),

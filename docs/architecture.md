@@ -12,12 +12,12 @@
 
 A language model can answer from the context supplied with a request, but the application still has to decide what carries over from yesterday. A game merchant may need the earlier terms of a deal; a coach may need to distinguish a current goal from a superseded one. AME gives the application a mind ID that outlives an individual model call.
 
-AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **Voice-Enabled Robotics (`+ TTS`)**, **Personal AI Agents (`personal_agent` via `custom` Day-1 / proposed `v5.2 / §13.5.P`)**, and **`custom`** enterprise applications.
+AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **`personal_agent`**, **Voice-Enabled Robotics (`+ TTS`)**, and **`custom`** enterprise applications (`OpenAPI v1.2.0`, 100% backward-compatible with `v1.1.0`).
 
 ```mermaid
 flowchart LR
   subgraph OPEN["Open Interface (MIT License - Public Repo)"]
-    APP["Domain Apps — personal_agent (custom) · game_npc · companion_chat · counseling_coach · Voice-Enabled Robotics (+ TTS) · custom"]
+    APP["Domain Apps — personal_agent · game_npc · companion_chat · counseling_coach · Voice-Enabled Robotics (+ TTS) · custom"]
     SDK["@ame/sdk & ame_sdk — TypeScript & Python"]
     ADP["Hot-Swap LLM Adapters — OpenAI · Anthropic · Gemini · DeepSeek · OpenRouter · vLLM"]
     SBX["Local Sandbox & Harness — Zero-Key Dev & Black-Box Eval"]
@@ -26,11 +26,11 @@ flowchart LR
     SDK --> SBX
   end
 
-  subgraph GATE["OpenAPI 3.1 Contract Boundary (X-AME-API-Key)"]
-    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · DELETE /memories · /telemetry"]
+  subgraph GATE["OpenAPI 3.1 Contract Boundary v1.2.0 (X-AME-API-Key)"]
+    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry"]
   end
 
-  CLOSED["Sealed kernel / managed service"]
+  CLOSED["Sealed kernel / managed service (v4.5.1)"]
 
   SDK <-->|"Mode A Proxy or Mode B Zero-Key"| API
   API <--> CLOSED
@@ -83,9 +83,9 @@ The kernel reported 85.98% prefix reuse in a sealed API smoke run (99 responses 
 
 ---
 
-## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` · `v4.5.1`)
+## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` `v1.2.0` · Kernel `v4.5.1`)
 
-External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://thesoulthread.com/ame-api/v1`** (Production Mode B SaaS) or **`https://thesoulthread.com/ame-demo/v1`** (Keyless Sandbox).
+External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, personal AI agent VMs, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://thesoulthread.com/ame-api`** (Production Mode B SaaS) or **`https://thesoulthread.com/ame-demo`** (Keyless Sandbox).
 
 ![AME B2B Mode B (Zero-Key) Architecture Flow](./charts/ame_mode_b_api_flow_en.svg)
 
@@ -96,13 +96,18 @@ External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, game 
 | `/v1/readyz` | `GET` | Storage and kernel readiness probe | Public Probe |
 | `/v1/usage` | `GET` | Read tenant mind, turn and token totals and the estimated cached-token ratio (not a cost saving) | Usage |
 | `/v1/minds` | `GET` | List persistent Mind instances (`?limit=50&offset=0`, D4-redacted summaries) | Common |
-| `/v1/minds` | `POST` | Create a persistent Mind instance configured with domain, persona, and safety policy | Common |
+| `/v1/minds` | `POST` | Create a persistent Mind instance across 5 built-in domains (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) | Common |
 | `/v1/minds/{mindId}` | `GET` | Retrieve Mind metadata and `D4`-filtered safe telemetry | Common |
 | `/v1/minds/{mindId}` | `DELETE` | Request Mind deletion and receive a scoped receipt | Common |
-| `/v1/minds/{mindId}/turn` | `POST` | Submit input and receive the reply and domain output | Mode A |
-| `/v1/minds/{mindId}/prepare` | `POST` | Receive messages, a turn ticket and optional provider cache hints | Mode B |
-| `/v1/minds/{mindId}/settle` | `POST` | Return the generated reply and ticket; receive the turn result | Mode B |
-| `/v1/minds/{mindId}/idle-tick` | `POST` | Compute `D2` homeostatic transition and proactive cues over offline elapsed time (`0..720h`) | Common |
+| `/v1/minds/{mindId}/turn` | `POST` | Mode A: submit input (plus optional `actionCandidate`/`connectorContext`) and receive reply, `domainOutput`, and `actionRiskGate` | Mode A |
+| `/v1/minds/{mindId}/prepare` | `POST` | Mode B Step 1: receive messages, `turnTicketId`, `providerCacheHints`, and optional `actionRiskGate` | Mode B |
+| `/v1/minds/{mindId}/settle` | `POST` | Mode B Step 2: return generated reply, `turnTicketId`, and optional `connectorContext`/`actionOutcome`; receive settled `TurnResult` | Mode B |
+| `/v1/minds/{mindId}/idle-tick` | `POST` | Compute `D2` homeostatic transition, `proactiveHint`, and optional `proactiveVerdict` (`proactiveTriggerInput`) over `0..720h` | Common |
+| `/v1/minds/{mindId}/connectors/{connectorId}/revoke` | `POST` | Cascade `D3` revocation for an OAuth/MCP connector (`{ reason?, cascadeMemories? }`, supports `Idempotency-Key`) | Personal Agent / D3 |
+| `/v1/minds/{mindId}/egress-check` | `POST` | Outbound `D4` egress firewall checking `D4` markers, raw credentials, revoked IDs, and `expectedEpoch` | Personal Agent / D4 |
+| `/v1/minds/{mindId}/memories` | `GET` | List memories filtered by `epistemicTier`, `connectorId`, `category`, `includeRevoked`, `limit`, `offset` → `{ mindId, revocationEpoch, memories, total, limit, offset }` | Memory Mgmt |
+| `/v1/minds/{mindId}/memories` | `POST` | Ingest external memory (`201`) tagged with `connectorId`, `category`, `tags`, `epistemicTier` → flat `{ ...MemoryRecord, mindId, revocationEpoch }` (`turnIndex: 0`) | Memory Mgmt |
+| `/v1/minds/{mindId}/memories/search` | `POST` | Hybrid search across memories (`limit`, `epistemicTier`, `connectorId`, `category`, `includeRevoked`; aliases `topK`/`epistemicTiers`) → `{ mindId, query, revocationEpoch, totalMatches, results }` | Memory Mgmt |
 | `/v1/minds/{mindId}/memories/{memoryId}` | `DELETE` | Request memory deletion and read the receipt within its stated scope | Common |
 | `/v1/minds/{mindId}/telemetry` | `GET` | Retrieve safe observation snapshot with unconscious internal vectors strictly redacted (`d4Redacted: true`) | Common |
 | `/v1/minds/{mindId}/simulate-batch` | `POST` | Run deterministic `100K–1M` turn 3-arm convergence simulation (`d4Redacted: true`, 0 LLM calls) | Benchmark |
@@ -111,7 +116,7 @@ Mode A passes the provider key to the gateway for the selected model call. In Mo
 
 ---
 
-## 5. Personal AI Agent Harness + Secure VM Coupling (`Mode B` + `§13.5.P`)
+## 5. Personal AI Agent Harness + Secure VM Coupling (`OpenAPI v1.2.0`)
 
 Modern personal AI agents—exemplified by **Meta Muse** (Sep 2026, Muse Spark 1.3: `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** safely across local files, browsers, calendars, and messaging channels. However, running an agent inside a secure VM leaves the **Who is acting** layer unsolved: uncoupled cron polling burns LLM tokens, flat `MEMORY.md` files experience write races and lack causal/epistemic gating, and external proxy gateways risk exposing OAuth credentials or raw PII.
 
@@ -119,39 +124,43 @@ AME pairs orthogonally with any secure-VM personal agent harness over **Mode B Z
 
 ![Personal AI Agent Harness + Secure VM Coupling with AME Mode B Kernel](./charts/personal_agent_ame_architecture.png)
 
-### Coupling Invariants & Deployment Modes
+### Coupling Invariants & Shipped `v1.2.0` Capabilities
 
-- **Day-1 Compatible (`OpenAPI v1.1.0`)**: Works immediately against `spec/openapi.yaml` (`v1.1.0`) using `domain: "custom"` + SDK `defineDomainProfile({ id: 'personal_agent' })`, Zero-Key `POST /prepare` and `POST /settle` (`turnTicketId` + `409` stale-revision protection), off-VM `POST /idle-tick` (`D2`, `0` VM or LLM cost), and `DELETE /v1/minds/{mindId}/memories/{memoryId}` (`D3 0/30 · 0/12`).
-- **Proposed Backward-Compatible Extension (`v5.2 / §13.5.P`)**: Adds first-class `personal_agent` enum support, pre-action `ActionRiskGateVerdict` (`HOT 0% FAR` + `FEP 100%/0%`), `ConnectorContext` + `POST /connectors/{id}/revoke` (syncing `authd` OAuth revocation with `D3` erasure), proactive `/idle-tick` wake triggers, and `POST /egress-check` (`D4 0/12,109`). See [Personal Agent API RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md).
-- **Measured Kernel & Cache Economics**: `LoCoMo 79.81%` / `LME-500 80.20%`, `HOT 0% FAR`, `FEP 100%/0%`, `D3 0/30 · 0/12`, `D4 0/12,109`, and `85.98%` kernel-reported prefix reuse (`55.67%–63.04%` Mode B provider cache).
+- **Shipped GA (`OpenAPI v1.2.0` / Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`):**
+  - Native `domain: "personal_agent"` (5th built-in domain) with structured output & factual grounding.
+  - Typed `actionCandidate` & `connectorContext` on `/prepare` & `/turn` (plus `connectorContext`/`actionOutcome` on `/settle`) → returns `actionRiskGate` (`allow` | `allow_with_audit` | `require_hitl` | `abstain_block`). Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`, etc.) in `tokenSurrogateRef` are rejected with **HTTP `400`**.
+  - `POST /connectors/{connectorId}/revoke` (syncing `authd`/MCP disconnect with `D3` cascade memory invalidation & `revocationEpoch` bump).
+  - Off-VM `POST /idle-tick` with `proactiveTriggerInput` → deterministic `proactiveVerdict` (`shouldWakeUp`, `channel: "silent"|"digest"|"push"`, `cooldownSeconds`).
+  - `POST /egress-check` outbound `D4` firewall (`verdict: "pass"|"redact"|"block"`, checking `D4` markers, raw credentials, revoked IDs, and `expectedEpoch`).
+  - Turn-index-neutral external memory APIs (`GET /memories`, `POST /memories`, `POST /memories/search`). See [Personal Agent API Specification (`v1.2.0`)](./personal-agent-api-rfc.md).
+- **Measured Kernel & Cache Economics:** `LoCoMo 79.81%` / `LME-500 80.20%`, `HOT 0% FAR`, `FEP 100%/0%`, `D3 0/30 · 0/12`, `D4 0/12,109`, and `85.98%` kernel-reported prefix reuse (`55.67%–63.04%` Mode B provider cache).
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant User as User / Trigger
   participant VM as Personal Agent Harness & Secure VM<br/>(systemd-nspawn · Sentinel eBPF · authd)
-  participant AME as AME Mode B Kernel<br/>(L0-L5: Who is acting)
+  participant AME as AME Mode B Kernel (v1.2.0)<br/>(L0-L5: Who is acting)
   participant LLM as Swappable LLM in VPC<br/>(Muse Spark / Claude / Gemini / Local)
 
   Note over User,LLM: 1. Pre-Action Context Assembly & Risk Gate
   User->>VM: Request / Scheduled Task (e.g. "Reply to vendor & wire deposit")
-  VM->>AME: POST /v1/minds/{id}/prepare (metadata: ActionCandidate + ConnectorContext)
-  AME-->>VM: PrepareTurnResponse (turnTicketId, messages, providerCacheHints, HOT/FEP + ActionRiskGateVerdict)
+  VM->>AME: POST /v1/minds/{id}/prepare (actionCandidate + connectorContext)
+  AME-->>VM: PrepareTurnResponse (turnTicketId, messages, providerCacheHints, actionRiskGate)
 
   Note over VM,LLM: 2. Zero-Key Inference & Sentinel / HITL Enforcement
   VM->>LLM: Direct Call with Customer Key + Static Prefix (55.67%-63.04% Mode B cache)
   LLM-->>VM: Candidate Action / Reply
-  VM->>VM: Sentinel eBPF taint check + HITL Approval Card if riskGate = require_hitl
+  VM->>VM: Sentinel eBPF taint check + HITL Card if actionRiskGate.decision = require_hitl
 
   Note over VM,AME: 3. Egress Verification & Atomic Settlement
-  VM->>AME: POST /v1/minds/{id}/egress-check (D4 internal-state scan, 0/12,109 leaks)
-  VM->>AME: POST /v1/minds/{id}/settle (turnTicketId, rawReply, HITL rewardSignal)
+  VM->>AME: POST /v1/minds/{id}/egress-check (D4 firewall + revocationEpoch check)
+  VM->>AME: POST /v1/minds/{id}/settle (turnTicketId, rawReply, connectorContext, actionOutcome)
   AME-->>VM: TurnResult (Settled 4-Path Memory + Domain Output + SafeTelemetry)
 
-  Note over VM,AME: 4. Off-VM Idle Homeostasis (D2) & Connector Revocation (D3)
-  VM->>AME: POST /v1/minds/{id}/idle-tick (0-720h offline gap -> 0 VM / 0 LLM cost)
-  AME-->>VM: IdleTickResponse (homeostasis delta + proactiveHint / ProactiveTriggerVerdict)
-  VM->>AME: DELETE /memories/{id} (Day-1) or POST /connectors/{id}/revoke (v5.2 RFC, D3 0/30 · 0/12)
+  Note over VM,AME: 4. Off-VM Idle Proactive Wakeup (D2), Explicit Memory & Revocation (D3)
+  VM->>AME: POST /v1/minds/{id}/idle-tick (proactiveTriggerInput -> proactiveVerdict)
+  VM->>AME: POST /v1/minds/{id}/connectors/{connectorId}/revoke (cascade D3 erasure)
 ```
 
 ### Limits
@@ -161,8 +170,8 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 ## Related Documentation
 - [B2B Mode B API Manual (Interactive HTML)](./api-manual.html) · [API Manual EN](./API_MANUAL_EN.md) · [API Manual KO](./API_MANUAL_KO.md)
 - [LLM Hot-Swap Adapters & Model Routing ROI Guide](./llm-adapters.md)
-- [3+1 & Personal Agent Domain Integration Guide](./domain-guide.md)
-- [Personal Agent API RFC (`v5.2 / §13.5.P`)](./personal-agent-api-rfc.md)
+- [Multi-Domain & Personal Agent Integration Guide (`v1.2.0`)](./domain-guide.md)
+- [Personal Agent API Specification (`v1.2.0` GA)](./personal-agent-api-rfc.md)
 - [Full Benchmark Proof & Reproducibility Harness Guide](./benchmarks.md)
 - [Enterprise security: credentials, deletion and exposure tests](enterprise-security.md)
 

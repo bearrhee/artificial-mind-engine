@@ -61,6 +61,10 @@ _TURN_KEY_MAP: dict[str, str] = {
     "voice_examples": "voiceExamples",
     "surfacing_mode": "surfacingMode",
     "speaker": "speaker",
+    "action_candidate": "actionCandidate",
+    "actionCandidate": "actionCandidate",
+    "connector_context": "connectorContext",
+    "connectorContext": "connectorContext",
     "metadata": "metadata",
 }
 
@@ -80,6 +84,10 @@ _PREPARE_KEY_MAP: dict[str, str] = {
     "voice_examples": "voiceExamples",
     "surfacing_mode": "surfacingMode",
     "speaker": "speaker",
+    "action_candidate": "actionCandidate",
+    "actionCandidate": "actionCandidate",
+    "connector_context": "connectorContext",
+    "connectorContext": "connectorContext",
     "metadata": "metadata",
 }
 
@@ -102,6 +110,10 @@ _SETTLE_KEY_MAP: dict[str, str] = {
     "speaker": "speaker",
     "occurred_at": "occurredAt",
     "occurredAt": "occurredAt",
+    "connector_context": "connectorContext",
+    "connectorContext": "connectorContext",
+    "action_outcome": "actionOutcome",
+    "actionOutcome": "actionOutcome",
 }
 
 _USAGE_KEY_MAP: dict[str, str] = {
@@ -118,6 +130,93 @@ _IDLE_TICK_KEY_MAP: dict[str, str] = {
     "elapsed_hours": "elapsedHours",
     "elapsedHours": "elapsedHours",
     "reason": "reason",
+    "proactive_trigger_input": "proactiveTriggerInput",
+    "proactiveTriggerInput": "proactiveTriggerInput",
+}
+
+_ACTION_CANDIDATE_KEY_MAP: dict[str, str] = {
+    "tool_name": "toolName",
+    "toolName": "toolName",
+    "risk_level": "riskLevel",
+    "riskLevel": "riskLevel",
+    "reversibility": "reversibility",
+    "target_summary": "targetSummary",
+    "targetSummary": "targetSummary",
+    "connector_id": "connectorId",
+    "connectorId": "connectorId",
+}
+
+_CONNECTOR_CONTEXT_KEY_MAP: dict[str, str] = {
+    "connector_id": "connectorId",
+    "connectorId": "connectorId",
+    "scope_level": "scopeLevel",
+    "scopeLevel": "scopeLevel",
+    "token_surrogate_ref": "tokenSurrogateRef",
+    "tokenSurrogateRef": "tokenSurrogateRef",
+    "delegated_scope": "delegatedScope",
+    "delegatedScope": "delegatedScope",
+}
+
+_ACTION_OUTCOME_KEY_MAP: dict[str, str] = {
+    "tool_name": "toolName",
+    "toolName": "toolName",
+    "status": "status",
+    "summary": "summary",
+}
+
+_PROACTIVE_TRIGGER_KEY_MAP: dict[str, str] = {
+    "trigger_kind": "triggerKind",
+    "triggerKind": "triggerKind",
+    "urgency_score": "urgencyScore",
+    "urgencyScore": "urgencyScore",
+    "user_focus_state": "userFocusState",
+    "userFocusState": "userFocusState",
+}
+
+_CONNECTOR_REVOKE_KEY_MAP: dict[str, str] = {
+    "reason": "reason",
+    "cascade_memories": "cascadeMemories",
+    "cascadeMemories": "cascadeMemories",
+}
+
+_EGRESS_CHECK_KEY_MAP: dict[str, str] = {
+    "target_channel": "targetChannel",
+    "targetChannel": "targetChannel",
+    "payload_text": "payloadText",
+    "payloadText": "payloadText",
+    "expected_epoch": "expectedEpoch",
+    "expectedEpoch": "expectedEpoch",
+}
+
+_INGEST_MEMORY_KEY_MAP: dict[str, str] = {
+    "content": "content",
+    "summary": "summary",
+    "epistemic_tier": "epistemicTier",
+    "epistemicTier": "epistemicTier",
+    "connector_id": "connectorId",
+    "connectorId": "connectorId",
+    "category": "category",
+    "salience": "salience",
+    "tags": "tags",
+    "metadata": "metadata",
+    "occurred_at": "occurredAt",
+    "occurredAt": "occurredAt",
+}
+
+_MEMORY_SEARCH_KEY_MAP: dict[str, str] = {
+    "query": "query",
+    "limit": "limit",
+    "top_k": "topK",
+    "topK": "topK",
+    "epistemic_tier": "epistemicTier",
+    "epistemicTier": "epistemicTier",
+    "epistemic_tiers": "epistemicTiers",
+    "epistemicTiers": "epistemicTiers",
+    "connector_id": "connectorId",
+    "connectorId": "connectorId",
+    "category": "category",
+    "include_revoked": "includeRevoked",
+    "includeRevoked": "includeRevoked",
 }
 
 _SIMULATE_BATCH_KEY_MAP: dict[str, str] = {
@@ -489,6 +588,8 @@ class AmeClient:
         speaker: str | None = None,
         direct_eval: bool | None = None,
         prompt_cache_key: str | None = None,
+        action_candidate: Mapping[str, Any] | None = None,
+        connector_context: Mapping[str, Any] | None = None,
         metadata: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
@@ -532,6 +633,14 @@ class AmeClient:
             payload["directEval"] = bool(direct_eval)
         if prompt_cache_key is not None:
             payload["promptCacheKey"] = str(prompt_cache_key)
+        if action_candidate is not None:
+            payload["actionCandidate"] = _normalize_mapping_keys(action_candidate, _ACTION_CANDIDATE_KEY_MAP)
+        elif isinstance(payload.get("actionCandidate"), Mapping):
+            payload["actionCandidate"] = _normalize_mapping_keys(payload["actionCandidate"], _ACTION_CANDIDATE_KEY_MAP)
+        if connector_context is not None:
+            payload["connectorContext"] = _normalize_mapping_keys(connector_context, _CONNECTOR_CONTEXT_KEY_MAP)
+        elif isinstance(payload.get("connectorContext"), Mapping):
+            payload["connectorContext"] = _normalize_mapping_keys(payload["connectorContext"], _CONNECTOR_CONTEXT_KEY_MAP)
         if metadata is not None:
             payload["metadata"] = dict(metadata)
 
@@ -556,6 +665,8 @@ class AmeClient:
         speaker: str | None = None,
         direct_eval: bool | None = None,
         prompt_cache_key: str | None = None,
+        action_candidate: Mapping[str, Any] | None = None,
+        connector_context: Mapping[str, Any] | None = None,
         metadata: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
@@ -590,6 +701,14 @@ class AmeClient:
             payload["directEval"] = bool(direct_eval)
         if prompt_cache_key is not None:
             payload["promptCacheKey"] = str(prompt_cache_key)
+        if action_candidate is not None:
+            payload["actionCandidate"] = _normalize_mapping_keys(action_candidate, _ACTION_CANDIDATE_KEY_MAP)
+        elif isinstance(payload.get("actionCandidate"), Mapping):
+            payload["actionCandidate"] = _normalize_mapping_keys(payload["actionCandidate"], _ACTION_CANDIDATE_KEY_MAP)
+        if connector_context is not None:
+            payload["connectorContext"] = _normalize_mapping_keys(connector_context, _CONNECTOR_CONTEXT_KEY_MAP)
+        elif isinstance(payload.get("connectorContext"), Mapping):
+            payload["connectorContext"] = _normalize_mapping_keys(payload["connectorContext"], _CONNECTOR_CONTEXT_KEY_MAP)
         if metadata is not None:
             payload["metadata"] = dict(metadata)
 
@@ -614,6 +733,8 @@ class AmeClient:
         occurred_at: str | None = None,
         speaker: str | None = None,
         usage: Mapping[str, Any] | None = None,
+        connector_context: Mapping[str, Any] | None = None,
+        action_outcome: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
@@ -654,6 +775,14 @@ class AmeClient:
             payload["usage"] = _normalize_mapping_keys(usage, _USAGE_KEY_MAP)
         elif isinstance(payload.get("usage"), Mapping):
             payload["usage"] = _normalize_mapping_keys(payload["usage"], _USAGE_KEY_MAP)
+        if connector_context is not None:
+            payload["connectorContext"] = _normalize_mapping_keys(connector_context, _CONNECTOR_CONTEXT_KEY_MAP)
+        elif isinstance(payload.get("connectorContext"), Mapping):
+            payload["connectorContext"] = _normalize_mapping_keys(payload["connectorContext"], _CONNECTOR_CONTEXT_KEY_MAP)
+        if action_outcome is not None:
+            payload["actionOutcome"] = _normalize_mapping_keys(action_outcome, _ACTION_OUTCOME_KEY_MAP)
+        elif isinstance(payload.get("actionOutcome"), Mapping):
+            payload["actionOutcome"] = _normalize_mapping_keys(payload["actionOutcome"], _ACTION_OUTCOME_KEY_MAP)
 
         return self._request(
             "POST",
@@ -668,6 +797,7 @@ class AmeClient:
         elapsed_hours: Any = None,
         reason: str | None = None,
         *,
+        proactive_trigger_input: Mapping[str, Any] | None = None,
         body: Mapping[str, Any] | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
@@ -685,6 +815,14 @@ class AmeClient:
 
         if reason is not None:
             payload["reason"] = str(reason)
+        if proactive_trigger_input is not None:
+            payload["proactiveTriggerInput"] = _normalize_mapping_keys(
+                proactive_trigger_input, _PROACTIVE_TRIGGER_KEY_MAP
+            )
+        elif isinstance(payload.get("proactiveTriggerInput"), Mapping):
+            payload["proactiveTriggerInput"] = _normalize_mapping_keys(
+                payload["proactiveTriggerInput"], _PROACTIVE_TRIGGER_KEY_MAP
+            )
 
         return self._request(
             "POST",
@@ -698,6 +836,193 @@ class AmeClient:
         encoded_mind = _encode_path_segment(mind_id, "mind_id")
         encoded_memory = _encode_path_segment(memory_id, "memory_id")
         return self._request("DELETE", f"/v1/minds/{encoded_mind}/memories/{encoded_memory}")
+
+    def list_memories(
+        self,
+        mind_id: str,
+        *,
+        limit: int | None = None,
+        offset: int | None = None,
+        epistemic_tier: str | None = None,
+        connector_id: str | None = None,
+        category: str | None = None,
+        include_revoked: bool | None = None,
+    ) -> dict[str, Any]:
+        """GET /v1/minds/{mindId}/memories — List Mind memories with optional filters."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        query_params: dict[str, str | int] = {}
+        if limit is not None:
+            query_params["limit"] = _validate_int_param(limit, "limit", minimum=1, maximum=200)
+        if offset is not None:
+            query_params["offset"] = _validate_int_param(offset, "offset", minimum=0)
+        if epistemic_tier is not None:
+            query_params["epistemicTier"] = str(epistemic_tier)
+        if connector_id is not None:
+            query_params["connectorId"] = str(connector_id)
+        if category is not None:
+            query_params["category"] = str(category)
+        if include_revoked is not None:
+            query_params["includeRevoked"] = "true" if include_revoked else "false"
+        qs = urllib.parse.urlencode(query_params)
+        path = f"/v1/minds/{encoded_mind}/memories?{qs}" if qs else f"/v1/minds/{encoded_mind}/memories"
+        return self._request("GET", path)
+
+    def ingest_memory(
+        self,
+        mind_id: str,
+        content: Any = None,
+        *,
+        summary: str | None = None,
+        epistemic_tier: str | None = None,
+        connector_id: str | None = None,
+        category: str | None = None,
+        salience: float | None = None,
+        tags: Sequence[str] | None = None,
+        metadata: Mapping[str, Any] | None = None,
+        occurred_at: str | None = None,
+        body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """POST /v1/minds/{mindId}/memories — Ingest external memory without advancing turnCount."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        if body is not None:
+            payload = _normalize_mapping_keys(body, _INGEST_MEMORY_KEY_MAP)
+        elif isinstance(content, Mapping):
+            payload = _normalize_mapping_keys(content, _INGEST_MEMORY_KEY_MAP)
+        else:
+            if content is None or not str(content).strip():
+                raise ValueError("content is required for client.ingest_memory().")
+            payload = {"content": str(content)}
+
+        if summary is not None:
+            payload["summary"] = str(summary)
+        if epistemic_tier is not None:
+            payload["epistemicTier"] = str(epistemic_tier)
+        if connector_id is not None:
+            payload["connectorId"] = str(connector_id)
+        if category is not None:
+            payload["category"] = str(category)
+        if salience is not None:
+            payload["salience"] = float(salience)
+        if tags is not None:
+            payload["tags"] = [str(tag) for tag in tags]
+        if metadata is not None:
+            payload["metadata"] = dict(metadata)
+        if occurred_at is not None:
+            payload["occurredAt"] = str(occurred_at)
+
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/memories",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
+
+    def search_memories(
+        self,
+        mind_id: str,
+        query: Any = None,
+        *,
+        limit: int | None = None,
+        epistemic_tier: str | None = None,
+        connector_id: str | None = None,
+        category: str | None = None,
+        include_revoked: bool | None = None,
+        body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """POST /v1/minds/{mindId}/memories/search — Search memories lexically."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        if body is not None:
+            payload = _normalize_mapping_keys(body, _MEMORY_SEARCH_KEY_MAP)
+        elif isinstance(query, Mapping):
+            payload = _normalize_mapping_keys(query, _MEMORY_SEARCH_KEY_MAP)
+        else:
+            if query is None or not str(query).strip():
+                raise ValueError("query is required for client.search_memories().")
+            payload = {"query": str(query)}
+
+        if limit is not None:
+            payload["limit"] = _validate_int_param(limit, "limit", minimum=1, maximum=100)
+        elif "limit" in payload:
+            payload["limit"] = _validate_int_param(payload["limit"], "limit", minimum=1, maximum=100)
+        if epistemic_tier is not None:
+            payload["epistemicTier"] = str(epistemic_tier)
+        if connector_id is not None:
+            payload["connectorId"] = str(connector_id)
+        if category is not None:
+            payload["category"] = str(category)
+        if include_revoked is not None:
+            payload["includeRevoked"] = bool(include_revoked)
+
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/memories/search",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
+
+    def revoke_connector(
+        self,
+        mind_id: str,
+        connector_id: str,
+        *,
+        reason: str | None = None,
+        cascade_memories: bool | None = None,
+        body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """POST /v1/minds/{mindId}/connectors/{connectorId}/revoke — Cascade D3 connector erasure."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        encoded_connector = _encode_path_segment(connector_id, "connector_id")
+        payload = _normalize_mapping_keys(body, _CONNECTOR_REVOKE_KEY_MAP) if body is not None else {}
+        if reason is not None:
+            payload["reason"] = str(reason)
+        if cascade_memories is not None:
+            payload["cascadeMemories"] = bool(cascade_memories)
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/connectors/{encoded_connector}/revoke",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
+
+    def check_egress(
+        self,
+        mind_id: str,
+        target_channel: Any = None,
+        payload_text: str | None = None,
+        *,
+        expected_epoch: int | None = None,
+        body: Mapping[str, Any] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """POST /v1/minds/{mindId}/egress-check — Verify outbound payload against D4 guards."""
+        encoded_mind = _encode_path_segment(mind_id, "mind_id")
+        if body is not None:
+            payload = _normalize_mapping_keys(body, _EGRESS_CHECK_KEY_MAP)
+        elif isinstance(target_channel, Mapping):
+            payload = _normalize_mapping_keys(target_channel, _EGRESS_CHECK_KEY_MAP)
+        else:
+            if not target_channel:
+                raise ValueError("target_channel is required for client.check_egress().")
+            if payload_text is None:
+                raise ValueError("payload_text is required for client.check_egress().")
+            payload = {
+                "targetChannel": str(target_channel),
+                "payloadText": str(payload_text),
+            }
+        if expected_epoch is not None:
+            payload["expectedEpoch"] = _validate_int_param(expected_epoch, "expected_epoch", minimum=0)
+        elif "expectedEpoch" in payload:
+            payload["expectedEpoch"] = _validate_int_param(payload["expectedEpoch"], "expected_epoch", minimum=0)
+
+        return self._request(
+            "POST",
+            f"/v1/minds/{encoded_mind}/egress-check",
+            body=payload,
+            idempotency_key=idempotency_key,
+        )
 
     def get_telemetry(self, mind_id: str) -> dict[str, Any]:
         """GET /v1/minds/{mindId}/telemetry — D4-filtered public telemetry snapshot."""

@@ -1,6 +1,6 @@
 {
   "name": "artificial-mind-engine",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,7 @@
     "example:game": "node examples/game-npc/run.mjs",
     "example:chat": "node examples/companion-chat/run.mjs",
     "example:counseling": "node examples/counseling-coach/run.mjs",
+    "example:personal": "node examples/personal-agent/run.mjs",
     "bench:smoke": "node benchmarks/cogeval-locomo-harness/run_harness.mjs",
     "bench:longmemeval": "node benchmarks/cogeval-locomo-harness/longmemeval_frontier_runner.mjs",
     "bench:locomo": "node benchmarks/cogeval-locomo-harness/locomo_frontier_runner.mjs",

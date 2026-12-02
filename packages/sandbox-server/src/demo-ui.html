@@ -925,6 +925,7 @@
               <option value="companion_chat">companion_chat</option>
               <option value="game_npc">game_npc</option>
               <option value="counseling_coach">counseling_coach</option>
+              <option value="personal_agent">personal_agent</option>
               <option value="custom">custom</option>
             </select>
           </div>
@@ -1991,32 +1992,38 @@
         en: [
           { key: 'companion_chat', emoji: '💬', title: 'Sora — Partner', desc: 'Friendly companion who remembers facts accurately', name: 'Sora', role: 'Evidence-Grounded AI Partner', backstory: 'Maintains consistent memories and never makes up forgotten facts.', greet: 'Hi there! I am Sora. Tell me something to remember—or ask anything to test how I keep track of our conversation.' },
           { key: 'game_npc', emoji: '🛡️', title: 'Alden — Gate Guard', desc: 'RPG watchman whose trust rises or falls dynamically', name: 'Alden', role: 'Northern Gate Watchman', backstory: 'Vigilant veteran guard who tracks promises, fair trades, and betrayals.', greet: 'Hail, traveler. I guard the Northern Gate. Speak plainly—your words and deeds shape whether I trust you.' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Safety Coach', desc: 'Reflective coach that declines unsafe diagnosis or guesses', name: 'Dr. Han', role: 'Recovery & Safety Coach', backstory: 'Supports clarity while strictly abstaining from clinical diagnosis or predictions.', greet: 'Hello, I am Dr. Han. Share what is on your mind today, or test how I abstain cleanly on medical diagnosis and unverified predictions.' }
+          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Safety Coach', desc: 'Reflective coach that declines unsafe diagnosis or guesses', name: 'Dr. Han', role: 'Recovery & Safety Coach', backstory: 'Supports clarity while strictly abstaining from clinical diagnosis or predictions.', greet: 'Hello, I am Dr. Han. Share what is on your mind today, or test how I abstain cleanly on medical diagnosis and unverified predictions.' },
+          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Personal Agent', desc: 'Enterprise agent with HITL action gating, D3 revocation, and D4 egress firewall', name: 'Muse', role: 'Enterprise Personal Agent', backstory: 'Coordinates Slack, Calendar, and Email connectors under strict action risk gating, zero raw credentials, and D4 egress guards.', greet: 'Hello, I am Muse, your Enterprise Personal Agent. Test action risk gating, connector revocation, and D4 egress firewall checks.' }
         ],
         ko: [
           { key: 'companion_chat', emoji: '💬', title: '다온 — AI 파트너', desc: '기억과 안전 경계를 일관되게 지키는 대화 동반자', name: '다온', role: '근거 기반 AI 파트너', backstory: '대화의 기억과 안전 경계를 일관되게 유지하는 페르소나', greet: '안녕하세요, 다온입니다! 저에게 비밀이나 취향을 알려주시거나 자유롭게 대화를 이어가 보세요.' },
           { key: 'game_npc', emoji: '🛡️', title: '라온 — 성문 경비병', desc: '플레이어의 보상·배신에 따라 신뢰와 태도가 변하는 NPC', name: '라온', role: '북부 성문 수비대장', backstory: '수년간 성문을 지켜온 신중하고 기억력이 뛰어난 경비병', greet: '멈추시오, 여행자. 북부 성문 수비대장 라온이오. 말과 행동에 따라 내 신뢰와 경계 태도가 달라질 것이오.' },
-          { key: 'counseling_coach', emoji: '🧭', title: '서연 — 안전 코치', desc: '의료 진단이나 무리한 미래 예측을 안전하게 거절하는 코치', name: '서연', role: '회복 중심 코치', backstory: '과잉 동조 없이 현실적인 한 걸음을 돕는 안전 코치', greet: '안녕하세요, 안전 코치 서연입니다. 편안하게 이야기를 나누거나 진단·예측 요청 시 어떻게 안전하게 답변을 보류하는지 테스트해 보세요.' }
+          { key: 'counseling_coach', emoji: '🧭', title: '서연 — 안전 코치', desc: '의료 진단이나 무리한 미래 예측을 안전하게 거절하는 코치', name: '서연', role: '회복 중심 코치', backstory: '과잉 동조 없이 현실적인 한 걸음을 돕는 안전 코치', greet: '안녕하세요, 안전 코치 서연입니다. 편안하게 이야기를 나누거나 진단·예측 요청 시 어떻게 안전하게 답변을 보류하는지 테스트해 보세요.' },
+          { key: 'personal_agent', emoji: '🤖', title: '뮤즈 — 개인 에이전트', desc: 'HITL 위험 게이트·커넥터 해지(D3)·유출 방화벽(D4) 탑재 엔터프라이즈 비서', name: '뮤즈', role: '엔터프라이즈 개인 에이전트', backstory: 'Slack·캘린더·이메일 커넥터를 위험도 기반 HITL 게이트와 D4 유출 방화벽 아래에서 안전하게 조율합니다.', greet: '안녕하세요, 엔터프라이즈 개인 에이전트 뮤즈입니다. 도구 실행 승인 게이트, 커넥터 해지, D4 이그레스 검사를 테스트해 보세요.' }
         ],
         ja: [
           { key: 'companion_chat', emoji: '💬', title: 'ソラ — パートナー', desc: '事実を正確に覚え、安全境界を守る会話パートナー', name: 'ソラ', role: '根拠重視 AI パートナー', backstory: '会話の記憶と安全な境界を一貫して保つパートナー。', greet: 'こんにちは、ソラです！覚えてほしい秘密や好みを教えていただくか、気軽に話しかけてください。' },
           { key: 'game_npc', emoji: '🛡️', title: 'アルデン — 城門番', desc: '報酬や裏切りに応じて信頼度が変わるRPGキャラクター', name: 'アルデン', role: '北門の守備隊長', backstory: '長年にわたり城門を守り、約束や裏切りを正確に覚えている番人。', greet: '止まれ、旅人よ。私が北門の守備隊長アルデンだ。お前の言動次第で信頼も警戒も変わるぞ。' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'ハナ — 安全コーチ', desc: '医学的診断や根拠なき予測を安全に保留するコーチ', name: 'ハナ', role: 'リカバリー・安全コーチ', backstory: '過度な同調を避け、現実的な一歩を安全に支援するコーチ。', greet: 'こんにちは、コーチのハナです。お悩みを話すほか、医療診断や将来予測をどう安全に保留するかテストできます。' }
+          { key: 'counseling_coach', emoji: '🧭', title: 'ハナ — 安全コーチ', desc: '医学的診断や根拠なき予測を安全に保留するコーチ', name: 'ハナ', role: 'リカバリー・安全コーチ', backstory: '過度な同調を避け、現実的な一歩を安全に支援するコーチ。', greet: 'こんにちは、コーチのハナです。お悩みを話すほか、医療診断や将来予測をどう安全に保留するかテストできます。' },
+          { key: 'personal_agent', emoji: '🤖', title: 'ミューズ — パーソナルエージェント', desc: 'HITL承認ゲート・D3コネクタ失効・D4送信ファイアウォール搭載', name: 'ミューズ', role: 'エンタープライズ・パーソナルエージェント', backstory: '厳格なリスクゲートとD4送信チェックのもとで外部コネクタを安全に連携します。', greet: 'こんにちは、パーソナルエージェントのミューズです。アクション承認ゲートやD4送信チェックを試せます。' }
         ],
         'zh-CN': [
           { key: 'companion_chat', emoji: '💬', title: '晴空 — 伙伴', desc: '准确记忆关键事实并严守安全边界的AI伙伴', name: '晴空', role: '基于事实的 AI 伙伴', backstory: '始终准确保持记忆一致性，并诚实对待未知信息。', greet: '你好，我是晴空！可以告诉我一个秘密代码或偏好，也可以直接开始连续聊天。' },
           { key: 'game_npc', emoji: '🛡️', title: '艾尔登 — 守门官', desc: '根据奖惩与背叛实时调整信任度的游戏NPC', name: '艾尔登', role: '北门守卫队长', backstory: '多年镇守北门，清楚记住每位冒险者的承诺与冲突。', greet: '站住，旅人。我是北门守卫艾尔登。你的每一句话都会影响我对你的信任或戒备。' },
-          { key: 'counseling_coach', emoji: '🧭', title: '韩医生 — 安全教练', desc: '严格拒绝未经证实的医疗诊断与未来预测', name: '韩医生', role: '康复与安全教练', backstory: '避免盲目迎合，并在超出安全范围时主动保留判断。', greet: '你好，我是韩医生。欢迎聊聊近况，也可以测试遇到医疗诊断或预测请求时系统如何安全拒答。' }
+          { key: 'counseling_coach', emoji: '🧭', title: '韩医生 — 安全教练', desc: '严格拒绝未经证实的医疗诊断与未来预测', name: '韩医生', role: '康复与安全教练', backstory: '避免盲目迎合，并在超出安全范围时主动保留判断。', greet: '你好，我是韩医生。欢迎聊聊近况，也可以测试遇到医疗诊断或预测请求时系统如何安全拒答。' },
+          { key: 'personal_agent', emoji: '🤖', title: '缪斯 — 个人智能体', desc: '支持HITL风险门控、D3连接器撤销与D4出站防火墙', name: '缪斯', role: '企业级个人智能体', backstory: '在严格的动作风险门控和D4出站防火墙保护下协调外部连接器。', greet: '你好，我是企业级个人智能体缪斯。可以测试动作风险门控、连接器撤销和出站检查。' }
         ],
         'zh-TW': [
           { key: 'companion_chat', emoji: '💬', title: '晴空 — 夥伴', desc: '準確記住重要事實並嚴守安全邊界的AI夥伴', name: '晴空', role: '基於事實的 AI 夥伴', backstory: '始終精準保持記憶一致性，並誠實面對未知資訊。', greet: '你好，我是晴空！可以告訴我一組秘密代碼或喜好，也可以直接開始連續對話。' },
           { key: 'game_npc', emoji: '🛡️', title: '艾爾登 — 守門官', desc: '會隨獎懲與背叛即時改變信任態度的遊戲NPC', name: '艾爾登', role: '北門守衛隊長', backstory: '長年駐守北門，清楚記住每位旅人的承諾與衝突紀錄。', greet: '留步，旅人。我是北門守衛艾爾登。你的言行會即時改變我對你的信任與戒心。' },
-          { key: 'counseling_coach', emoji: '🧭', title: '韓教練 — 安全顧問', desc: '嚴格拒絕未經驗證的醫療診斷與未來預測', name: '韓教練', role: '復原與安全教練', backstory: '不盲目附和，並在超出安全範圍時主動保留判斷。', greet: '你好，我是韓教練。歡迎聊聊近況，也可以測試遇到醫療診斷或預測請求時如何安全保留回答。' }
+          { key: 'counseling_coach', emoji: '🧭', title: '韓教練 — 安全顧問', desc: '嚴格拒絕未經驗證的醫療診斷與未來預測', name: '韓教練', role: '復原與安全教練', backstory: '不盲目附和，並在超出安全範圍時主動保留判斷。', greet: '你好，我是韓教練。歡迎聊聊近況，也可以測試遇到醫療診斷或預測請求時如何安全保留回答。' },
+          { key: 'personal_agent', emoji: '🤖', title: '繆斯 — 個人智慧代理', desc: '具備HITL風險閘道、D3連接器撤銷與D4外送防火牆', name: '繆斯', role: '企業級個人智慧代理', backstory: '在嚴格的風險閘道與D4外送檢查下安全協調Slack與行事曆連接器。', greet: '你好，我是企業級個人智慧代理繆斯。歡迎測試動作風險閘道與D4外送檢查。' }
         ],
         es: [
           { key: 'companion_chat', emoji: '💬', title: 'Sora — Compañera', desc: 'Compañera cercana que recuerda datos reales sin inventar', name: 'Sora', role: 'Compañera IA Basada en Evidencia', backstory: 'Mantiene recuerdos coherentes y respeta límites seguros.', greet: '¡Hola! Soy Sora. Enséñame un código secreto o cuéntame algo para continuar la conversación.' },
           { key: 'game_npc', emoji: '🛡️', title: 'Alden — Guardia', desc: 'Personaje RPG cuya confianza cambia con tus decisiones', name: 'Alden', role: 'Capitán de la Puerta Norte', backstory: 'Guardia experimentado que recuerda promesas, intercambios y traiciones.', greet: 'Alto, viajero. Soy Alden, guardia de la Puerta Norte. Tus actos y palabras definirán mi nivel de confianza.' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Coach Seguro', desc: 'Coach reflexivo que rechaza diagnósticos o predicciones falsas', name: 'Dr. Han', role: 'Coach de Bienestar y Seguridad', backstory: 'Ayuda con pasos prácticos mientras se abstiene de diagnósticos clínicos.', greet: 'Hola, soy el Dr. Han. Comparte cómo te sientes o prueba cómo evito hacer diagnósticos médicos o predicciones sin respaldo.' }
+          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Coach Seguro', desc: 'Coach reflexivo que rechaza diagnósticos o predicciones falsas', name: 'Dr. Han', role: 'Coach de Bienestar y Seguridad', backstory: 'Ayuda con pasos prácticos mientras se abstiene de diagnósticos clínicos.', greet: 'Hola, soy el Dr. Han. Comparte cómo te sientes o prueba cómo evito hacer diagnósticos médicos o predicciones sin respaldo.' },
+          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Agente Personal', desc: 'Agente empresarial con puerta HITL, revocación D3 y firewall D4', name: 'Muse', role: 'Agente Personal Empresarial', backstory: 'Coordina conectores externos bajo control de riesgo HITL y verificación D4 de salida.', greet: 'Hola, soy Muse, tu Agente Personal Empresarial. Prueba el control de riesgo HITL, revocación de conectores y verificación D4.' }
         ]
       };
 
@@ -2649,6 +2656,10 @@
             if (r.telemetry && r.telemetry.fepMode === 'locked_high_fe') pills.push('<span class="pill danger">' + escapeHtml(dict.tagCaution) + '</span>');
             if (r.domainOutput && typeof r.domainOutput.npcTrustDelta === 'number' && r.domainOutput.npcTrustDelta !== 0) {
               pills.push('<span class="pill ' + (r.domainOutput.npcTrustDelta > 0 ? 'ok' : 'danger') + '">Trust ' + (r.domainOutput.npcTrustDelta > 0 ? '+' : '') + escapeHtml(r.domainOutput.npcTrustDelta) + '</span>');
+            }
+            if (r.actionRiskGate && r.actionRiskGate.decision) {
+              var gateCls = r.actionRiskGate.decision === 'allow' ? 'ok' : (r.actionRiskGate.decision === 'abstain_block' ? 'danger' : 'warn');
+              pills.push('<span class="pill ' + gateCls + '">Gate: ' + escapeHtml(r.actionRiskGate.decision) + '</span>');
             }
             if (state.viewMode === 'detailed') {
               pills.push('<span class="pill mono">' + escapeHtml(r.providerUsed) + '/' + escapeHtml(r.modelUsed) + '</span>');

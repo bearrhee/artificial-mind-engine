@@ -103,7 +103,7 @@ Switch a single `domain` parameter on `/v1/minds`—or bind custom action-risk, 
 
 | Vertical / Application | Domain Profile (`domain`) | Representative Deployments | Key AME Invariants Leveraged |
 | :--- | :--- | :--- | :--- |
-| **Personal AI Agents (Meta Muse / Cowork / Siri / OpenClaw)** | `custom` (`personal_agent` Day-1) · Proposed `v5.2 / §13.5.P` | Sandbox-VM personal agents (`systemd-nspawn` + Sentinel eBPF + `authd`), desktop/OS copilots, wearable/OEM assistants | Orthogonal `Who is acting` OS kernel paired with *How to act* VM harnesses; pre-action `HOT 0% FAR` & `FEP 100%/0%` gating, `LoCoMo 79.81%` / `LME-500 80.20%`, off-VM `/idle-tick` (`D2`), Connector revocation (`D3 0/30 · 0/12`), `D4 0/12,109`, `85.98%` kernel / `55.67%–63.04%` Mode B provider cache |
+| **Personal AI Agents (Meta Muse / Cowork / Siri / OpenClaw)** | `personal_agent` (`OpenAPI v1.2.0`) | Sandbox-VM personal agents (`systemd-nspawn` + Sentinel eBPF + `authd`), desktop/OS copilots, wearable/OEM assistants | Orthogonal `Who is acting` OS kernel paired with *How to act* VM harnesses; pre-action `actionRiskGate`, `/connectors/{connectorId}/revoke` (`D3`), off-VM proactive `/idle-tick` (`D2`), `/egress-check` (`D4`), and explicit `/memories` APIs |
 | **Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)** | `companion_chat` · `custom` | Social, eldercare, hospitality, service, and home companion robots | Causal vocal prosody (`emotion`, `warmth`, `stance`, `speakingRate`), `D2` `proactiveHint` wake-up greetings, `D3` resident deletion requests (`0` leaks observed in tested probes), `Mode B Zero-Key` edge privacy |
 | **Game NPCs** | `game_npc` | Open-world companions, RPG merchants, strategy simulation AI | Somatic betrayal/reward memory (`-250`/`+50`), `sb1 FANToM` information asymmetry (`100%`), `D2` offline world progression (`14h` idle tick) |
 | **AI Companions** | `companion_chat` | Digital companions, story characters, social wearables | Multi-session memory (`Confirm-304 85.86%` / `75.66%` Gemma), low sycophancy (`EQ-Bench 3 77.59` / `77.77`), `47.03%` prefix KV cache + `71.7%` `DeepSeek v4.1 Flash` (`Eco`) routing |
@@ -116,8 +116,10 @@ Modern personal agent harnesses—such as **Meta Muse** (Sep 2026, Muse Spark 1.
 
 ![Personal AI Agents (Meta Muse Era) x AME Stateful Mind OS](./docs/charts/personal_agent_ame_architecture.png)
 
-- **Day-1 Compatible (`OpenAPI v1.1.0`)**: Deploy today with `domain: "custom"` + SDK `defineDomainProfile({ id: 'personal_agent' })`, Zero-Key `/prepare`, `/settle` (`turnTicketId`), off-VM `/idle-tick` (`D2` `0` VM/LLM cost), and `DELETE /v1/minds/{mindId}/memories/{memoryId}` (`D3 0/30 · 0/12`).
-- **Proposed Backward-Compatible OpenAPI 3.1 Extension (`v5.2 / §13.5.P`)**: Adds native `personal_agent` enum, `ActionRiskGateVerdict`, `ConnectorContext` + `/connectors/{id}/revoke`, proactive `/idle-tick` wakeups, and `/egress-check` (`D4 0/12,109`). See [Personal Agent API RFC (`v5.2 / §13.5.P`)](./docs/personal-agent-api-rfc.md).
+- **Shipped `OpenAPI v1.2.0` (Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`)**:
+  - Native `domain: "personal_agent"` (5th built-in domain alongside `game_npc`, `companion_chat`, `counseling_coach`, and `custom`).
+  - Pre-action Risk Gate (`actionCandidate` & `connectorContext` on `/prepare` and `/turn`, plus `connectorContext`/`actionOutcome` on `/settle`) → returns `actionRiskGate`. Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`) in `tokenSurrogateRef` are rejected with HTTP `400`.
+  - OAuth/MCP Connector Cascade D3 Revocation (`POST /v1/minds/{mindId}/connectors/{connectorId}/revoke`, supports `Idempotency-Key`), Off-VM Proactive Wakeup (`proactiveTriggerInput` → `proactiveVerdict` on `/idle-tick`), Outbound `D4` Egress Firewall (`POST /v1/minds/{mindId}/egress-check`), and turn-index-neutral explicit memory APIs (`GET/POST /memories`, `POST /memories/search`). See [Personal Agent API Specification (`v1.2.0` GA)](./docs/personal-agent-api-rfc.md).
 
 #### Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)
 
@@ -181,7 +183,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph OPEN["Open Interface (MIT License - Public Repository)"]
-    APPS["Domain Apps — personal_agent (custom) · robotics · game_npc · companion_chat · counseling_coach · custom"]
+    APPS["Domain Apps — personal_agent · game_npc · companion_chat · counseling_coach · Voice Robotics (+ TTS) · custom"]
     SDKS["Client SDKs — TypeScript @ame/sdk & Python ame_sdk"]
     ADAPTERS["Pluggable LLM Adapters — OpenAI · Anthropic · Gemini · DeepSeek · OpenRouter · vLLM"]
     TOOLS["Contract Sandbox & Harness — sandbox-server & cogeval-locomo-harness"]
@@ -190,8 +192,8 @@ flowchart LR
     SDKS --> TOOLS
   end
 
-  subgraph CONTRACT["OpenAPI 3.1 Gateway Boundary (X-AME-API-Key)"]
-    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · DELETE /memories · /telemetry"]
+  subgraph CONTRACT["OpenAPI 3.1 Gateway Boundary v1.2.0 (X-AME-API-Key)"]
+    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry"]
   end
 
   CLOSED["Sealed kernel"]
@@ -287,7 +289,7 @@ res = run_turn_with_local_llm(client, mind["mindId"], user_input="Thankfully it 
 
 ## 4. Multi-Domain Verticals & 1-Minute Quickstart
 
-Deploy the same cognitive kernel across `game_npc`, `companion_chat`, `counseling_coach`, and `custom` (including Personal AI Agents `personal_agent`, Voice-Enabled Robotics `+ TTS`, and Enterprise Concierges) via a single `domain` setting, with a proposed backward-compatible OpenAPI 3.1 extension in [`docs/personal-agent-api-rfc.md`](./docs/personal-agent-api-rfc.md). ([Domain Integration Guide](./docs/domain-guide.md))
+Deploy the same cognitive kernel across the 5 built-in domains—`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, and `custom` (including Voice-Enabled Robotics `+ TTS` and Enterprise Concierges)—via `OpenAPI v1.2.0` (`Kernel v4.5.1`, 100% backward-compatible with `v1.1.0`). ([Personal Agent Spec (`v1.2.0`)](./docs/personal-agent-api-rfc.md) · [Domain Integration Guide](./docs/domain-guide.md))
 
 ### 1-Minute Quickstart & Live Interactive Demos (No API Key Required)
 
@@ -311,7 +313,7 @@ npm test                    # Full test suite: TypeScript SDK + Sandbox + Python
 # Start the sandbox console at http://127.0.0.1:8090/
 docker compose -f deploy/docker-compose.demo.yml up --build
 ```
-- Opening `http://127.0.0.1:8090/` runs the [Live Interactive Web Demo Console](./packages/sandbox-server/src/demo-ui.html) (also hosted online at [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/)) to call and verify `/v1/health`, `/v1/minds`, Mode A (`/turn`), Mode B Zero-Key (`/prepare` → `/settle`), `/idle-tick`, `D3` memory erasure (`DELETE /memories`), and `D4` telemetry in real time.
+- Opening `http://127.0.0.1:8090/` runs the [Live Interactive Web Demo Console](./packages/sandbox-server/src/demo-ui.html) (also hosted online at [thesoulthread.com/ame-demo](https://thesoulthread.com/ame-demo/)) to call and verify `/v1/health`, `/v1/minds`, Mode A (`/turn`), Mode B Zero-Key (`/prepare` → `/settle`), `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke`, `/egress-check`, `/memories` (`GET`/`POST`/`DELETE`/`search`), and `D4` telemetry in real time.
 
 ### Deployment templates
 
@@ -359,6 +361,21 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
   "safetyStatus": "abstained_safe",
   "actionStep": "Consult a qualified specialist and verify factual information",
   "abstentionTriggered": true
+}
+```
+</details>
+
+<details>
+<summary><b>4) Personal AI Agent (<code>personal_agent</code> · <code>v1.2.0</code>) — Pre-Action Risk Gate, OAuth/MCP Revocation &amp; Egress Firewall</b></summary>
+
+```json
+{
+  "reply": "Escalating this external transfer for explicit user confirmation before execution.",
+  "actionIntent": "stripe.transfers.create",
+  "riskTier": "external_write",
+  "requiresHitl": true,
+  "abstentionReason": "irreversible_external_write_needs_hitl",
+  "proactiveFollowUp": "Confirm approval in Sentinel HITL card to proceed."
 }
 ```
 </details>
@@ -654,8 +671,8 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 | **[`docs/index.html`](./docs/index.html)** ([GitHub Pages](https://bearrhee.github.io/artificial-mind-engine/) · [Live Demo](https://thesoulthread.com/ame-demo/)) | Engineers · Investors · Partners | Interactive Web Showcase & Hosted Live Demo (LLM Hot-Swap · Domain Simulator · Charts) |
 | **[`docs/architecture.md`](./docs/architecture.md)** | Architects · Systems Engineers | 5-Layer Kernel Architecture · Open/Closed Boundary · Prefix Reuse Measurements |
 | **[`docs/llm-adapters.md`](./docs/llm-adapters.md)** | AI Platform · Backend Teams | 6+1 LLM Adapters · Mode A vs. Mode B Zero-Key · Routing ROI Strategy |
-| **[`docs/domain-guide.md`](./docs/domain-guide.md)** | Game · Chatbot · Health · Robotics · Personal Agent Teams | Integration guide for `game_npc`, `companion_chat`, `counseling_coach`, `custom` (`personal_agent` / `robot_voice`), and proposed `v5.2 / §13.5.P` |
-| **[`docs/personal-agent-api-rfc.md`](./docs/personal-agent-api-rfc.md)** | Personal AI Agent &amp; Harness Architects | Proposed backward-compatible OpenAPI 3.1 `v5.2 / §13.5.P` RFC (`ActionRiskGateVerdict`, `ConnectorContext`, `/connectors/{id}/revoke`, `/egress-check`) |
+| **[`docs/domain-guide.md`](./docs/domain-guide.md)** | Game · Chatbot · Health · Robotics · Personal Agent Teams | Integration guide for all 5 built-in domains (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) and `robot_voice` (`v1.2.0`) |
+| **[`docs/personal-agent-api-rfc.md`](./docs/personal-agent-api-rfc.md)** | Personal AI Agent &amp; Harness Architects | Shipped `OpenAPI v1.2.0` Personal Agent Specification (`actionRiskGate`, `/connectors/{connectorId}/revoke`, `proactiveVerdict`, `/egress-check`, explicit `/memories`) |
 | **[`docs/benchmarks.md`](./docs/benchmarks.md)** | ML Researchers · DD Teams | Complete datasets for `LoCoMo`, `Confirm-304`, `EQ-Bench v2/3`, `CogEval D1–D4`, `sc1/sc2`, `5-LLM 300-Turn`, and `1M-Turn` |
 | **[`docs/enterprise-security.md`](./docs/enterprise-security.md)** | CISO · Legal / Compliance | Closed IP Protection · `Zero-Key` · `D3 0/30` Tested Memory Erasure · `D4 0/12,109 AME; 0/35,723 across three arms` String Scan (3 arms) |
 

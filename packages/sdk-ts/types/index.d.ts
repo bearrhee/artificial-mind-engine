@@ -2,7 +2,178 @@ export type DomainId =
   | 'game_npc'
   | 'companion_chat'
   | 'counseling_coach'
+  | 'personal_agent'
   | 'custom';
+
+export type ActionRiskLevel = 'low' | 'medium' | 'high' | 'irreversible';
+export type ActionReversibility = 'reversible' | 'compensatable' | 'irreversible';
+export type ConnectorScopeLevel = 'read' | 'write' | 'admin';
+export type ActionRiskDecision = 'allow' | 'allow_with_audit' | 'require_hitl' | 'abstain_block';
+export type ProactiveTriggerKind =
+  | 'calendar_due'
+  | 'inbox_urgent'
+  | 'goal_stall'
+  | 'followup_window'
+  | 'heartbeat';
+export type UserFocusState = 'deep_work' | 'idle' | 'sleeping' | 'meeting';
+export type ProactiveChannel = 'silent' | 'digest' | 'push';
+export type EgressVerdict = 'pass' | 'redact' | 'block';
+
+export interface ActionCandidate {
+  toolName: string;
+  riskLevel: ActionRiskLevel;
+  reversibility: ActionReversibility;
+  targetSummary?: string;
+  connectorId?: string;
+}
+
+export interface ConnectorContext {
+  connectorId: string;
+  scopeLevel: ConnectorScopeLevel;
+  tokenSurrogateRef?: string;
+  delegatedScope?: string;
+}
+
+export interface ActionRiskGateVerdict {
+  decision: ActionRiskDecision;
+  confidence: number;
+  epiplexityMargin: number;
+  reasonCode: string;
+  requiresUserConfirmation: boolean;
+}
+
+export interface ActionOutcome {
+  toolName?: string;
+  status?: 'executed' | 'cancelled' | 'hitl_pending' | 'failed' | 'blocked';
+  summary?: string;
+  [key: string]: unknown;
+}
+
+export interface ProactiveTriggerInput {
+  triggerKind: ProactiveTriggerKind;
+  urgencyScore: number;
+  userFocusState?: UserFocusState;
+}
+
+export interface ProactiveVerdict {
+  shouldWakeUp: boolean;
+  channel: ProactiveChannel;
+  reason: string;
+  cooldownSeconds: number;
+}
+
+export interface ConnectorRevokeRequest {
+  reason?: string;
+  cascadeMemories?: boolean;
+}
+
+export interface ConnectorRevocationReceipt {
+  mindId: string;
+  connectorId: string;
+  revokedAtIso: string;
+  revocationEpoch: number;
+  invalidatedMemoriesCount: number;
+  status: 'revoked' | 'already_revoked';
+  auditReceiptId?: string;
+  residualCount?: number;
+  verificationScope?: 'process-memory' | 'process-memory+postgres';
+  residualLeakCheck?: string;
+}
+
+export interface EgressCheckRequest {
+  targetChannel: string;
+  payloadText: string;
+  expectedEpoch?: number;
+}
+
+export interface EgressRedactionItem {
+  rule: string;
+  match: string;
+  replacement: string;
+}
+
+export interface EgressCheckResult {
+  mindId: string;
+  targetChannel: string;
+  verdict: EgressVerdict;
+  redactions: EgressRedactionItem[];
+  matchedRules: string[];
+  revocationEpoch: number;
+  checkedAtIso: string;
+  sanitizedPreview?: string;
+}
+
+export interface MemoryRecord {
+  memoryId: string;
+  summary: string;
+  content?: string;
+  salience: number;
+  turnIndex: number;
+  epistemicTier?: string;
+  connectorId?: string | null;
+  category?: string | null;
+  tags: string[];
+  revoked?: boolean;
+  createdAt: number | string;
+}
+
+export interface ListMemoriesQuery {
+  limit?: number;
+  offset?: number;
+  epistemicTier?: string;
+  connectorId?: string;
+  category?: string;
+  includeRevoked?: boolean;
+}
+
+export interface MemoryListResponse {
+  mindId: string;
+  revocationEpoch: number;
+  memories: MemoryRecord[];
+  total?: number;
+  limit?: number;
+  offset?: number;
+}
+
+export interface IngestMemoryRequest {
+  content: string;
+  summary?: string;
+  epistemicTier?: string;
+  connectorId?: string;
+  category?: string;
+  salience?: number;
+  tags?: string[];
+  metadata?: Record<string, unknown>;
+  occurredAt?: string;
+}
+
+export interface IngestMemoryResponse extends MemoryRecord {
+  mindId: string;
+  revocationEpoch: number;
+}
+
+export interface MemorySearchRequest {
+  query: string;
+  limit?: number;
+  topK?: number;
+  epistemicTier?: string;
+  epistemicTiers?: string[];
+  connectorId?: string;
+  category?: string;
+  includeRevoked?: boolean;
+}
+
+export interface MemorySearchHit extends MemoryRecord {
+  score: number;
+}
+
+export interface MemorySearchResponse {
+  mindId: string;
+  query: string;
+  revocationEpoch: number;
+  totalMatches?: number;
+  results: MemorySearchHit[];
+}
 
 export type LlmProvider =
   | 'mock'
@@ -230,6 +401,8 @@ export interface ProxyTurnRequest {
   speaker?: string;
   voiceExamples?: string[];
   surfacingMode?: 'IMPLICIT_COLOR' | 'CASUAL_ALLUSION' | 'DIRECT_RECALL';
+  actionCandidate?: ActionCandidate;
+  connectorContext?: ConnectorContext;
   metadata?: Record<string, unknown>;
 }
 
@@ -244,6 +417,8 @@ export interface PrepareTurnRequest {
   speaker?: string;
   voiceExamples?: string[];
   surfacingMode?: 'IMPLICIT_COLOR' | 'CASUAL_ALLUSION' | 'DIRECT_RECALL';
+  actionCandidate?: ActionCandidate;
+  connectorContext?: ConnectorContext;
   metadata?: Record<string, unknown>;
 }
 
@@ -298,6 +473,7 @@ export interface PrepareTurnResponse {
   activeMemoryContext?: string;
   routingHint?: { tier: string };
   memoryRefs?: MemoryRef[];
+  actionRiskGate?: ActionRiskGateVerdict;
   domainOutputContract: Record<string, unknown>;
 }
 
@@ -312,6 +488,8 @@ export interface SettleTurnRequest {
   eventTimestampIso?: string;
   speaker?: string;
   occurredAt?: string;
+  connectorContext?: ConnectorContext;
+  actionOutcome?: ActionOutcome;
 }
 
 export interface MemoryRef {
@@ -336,6 +514,7 @@ export interface TurnResult {
   providerUsed: string;
   modelUsed: string;
   reply: string;
+  actionRiskGate?: ActionRiskGateVerdict;
   domainOutput: Record<string, unknown>;
   memoryRefs: MemoryRef[];
   kvCache: KvCacheStats;
@@ -351,6 +530,7 @@ export interface TurnResult {
 export interface IdleTickRequest {
   elapsedHours: number;
   reason?: string;
+  proactiveTriggerInput?: ProactiveTriggerInput;
 }
 
 export interface IdleTickResponse {
@@ -359,6 +539,7 @@ export interface IdleTickResponse {
   homeostasisBefore: number;
   homeostasisAfter: number;
   proactiveHint?: string;
+  proactiveVerdict?: ProactiveVerdict;
   telemetry: SafeTelemetry;
 }
 
@@ -477,6 +658,16 @@ export declare class AmeClient {
   settle(mindId: string, body: SettleTurnRequest, options?: RequestOptions): Promise<TurnResult>;
   idleTick(mindId: string, body: IdleTickRequest, options?: RequestOptions): Promise<IdleTickResponse>;
   revokeMemory(mindId: string, memoryId: string): Promise<RevocationReceipt>;
+  listMemories(mindId: string, query?: ListMemoriesQuery): Promise<MemoryListResponse>;
+  ingestMemory(mindId: string, input: IngestMemoryRequest, options?: RequestOptions): Promise<IngestMemoryResponse>;
+  searchMemories(mindId: string, query: string | MemorySearchRequest, options?: RequestOptions): Promise<MemorySearchResponse>;
+  revokeConnector(
+    mindId: string,
+    connectorId: string,
+    body?: ConnectorRevokeRequest,
+    options?: RequestOptions
+  ): Promise<ConnectorRevocationReceipt>;
+  checkEgress(mindId: string, payload: EgressCheckRequest, options?: RequestOptions): Promise<EgressCheckResult>;
   getTelemetry(mindId: string): Promise<SafeTelemetry>;
   simulateBatch(
     mindId: string,
@@ -537,6 +728,9 @@ export interface RunTurnWithLocalLlmOptions {
   outcomeTags?: string[];
   directEval?: boolean;
   metadata?: Record<string, unknown>;
+  actionCandidate?: ActionCandidate;
+  connectorContext?: ConnectorContext;
+  actionOutcome?: ActionOutcome;
   idempotencyKey?: string;
 }
 
@@ -548,8 +742,8 @@ export declare function runTurnWithLocalLlm(
 
 export interface DefineDomainProfileOptions<T = Record<string, unknown>> {
   id: string;
-  name: string;
-  fields: string[];
+  name?: string;
+  fields?: string[];
   parser?: (domainOutput: Record<string, unknown>, turnResult?: TurnResult) => T;
 }
 

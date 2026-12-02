@@ -34,8 +34,8 @@ This Space renders the interactive **MIT Open Interface Console** (`packages/san
    - **Conflict probes:** Compare answers to conflicting and ordinary inputs.
    - **Idle time:** Submit an `idle-tick` and compare the next reply.
    - **D4 internal-state scan:** Inspect request telemetry for forbidden internal keys.
-2. **Domain Profiles**: `companion_chat`, `game_npc`, `counseling_coach`, and `custom` (including Day-1 `v1.1.0` `personal_agent` profile; see proposed `v5.2 / §13.5.P` RFC in `docs/personal-agent-api-rfc.md`).
-3. **Full OpenAPI 3.1 Explorer**: Inspect schemas (`spec/openapi.yaml`) across `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/memories/{id}`, `/telemetry`, and `/simulate-batch`.
+2. **Domain Profiles (`5` Built-in)**: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, and `custom` (`OpenAPI v1.2.0` / Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`; see [`docs/personal-agent-api-rfc.md`](https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/personal-agent-api-rfc.md)).
+3. **Full OpenAPI 3.1 Explorer (`v1.2.0`)**: Inspect schemas (`spec/openapi.yaml`) across `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke` (`D3` cascade), `/egress-check` (`D4` firewall), `/memories` (`GET`/`POST`/`DELETE`), `/memories/search`, `/telemetry`, and `/simulate-batch`.
 
 ## Provenance & Scope Disclosure
 

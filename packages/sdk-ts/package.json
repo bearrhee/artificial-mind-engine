@@ -1,6 +1,6 @@
 {
   "name": "@ame/sdk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "TypeScript/Node ESM SDK for the Artificial Mind Engine (AME) OpenAPI 3.1 Gateway",
   "main": "./src/index.mjs",

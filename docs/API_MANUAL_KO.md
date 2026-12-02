@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)
 
-> **버전:** `API 1.1.0 / Kernel 4.5.1` (`OpenAPI 3.1`) · **운영 게이트웨이:** `https://thesoulthread.com/ame-api` · **무키 샌드박스:** `https://thesoulthread.com/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
+> **버전:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, `v1.1.0`과 100% 하위 호환) · **운영 게이트웨이:** `https://thesoulthread.com/ame-api` · **무키 샌드박스:** `https://thesoulthread.com/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
 
 AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.
 
@@ -44,7 +44,7 @@ Authorization: Bearer <YOUR_AME_API_KEY>
 
 ### 멱등성 (`Idempotency-Key`) 및 레이트 리밋 헤더
 
-- `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/simulate-batch`의 각 논리 POST에 `Idempotency-Key`를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 `409 idempotency_key_reuse`입니다.
+- `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, `/simulate-batch`의 각 논리 POST에 `Idempotency-Key`를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 `409 idempotency_key_reuse`입니다.
 - 재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 `X-Idempotent-Replay: true`를 포함합니다.
 - 분당 제한을 켜면 `X-RateLimit-Limit`과 `X-RateLimit-Remaining`이 붙습니다. `Retry-After`가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.
 - JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. `userInput`, `rawReply`, `backstory`는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.
@@ -64,13 +64,18 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | `GET /v1/readyz` | 공개 | 준비 상태·저장소·프로세스 누적 `persistFailures` / `readFailures` |
 | `GET /v1/usage` | 필수 | 테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값 |
 | `GET /v1/minds` | 필수 | 페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략 |
-| `POST /v1/minds` | 필수 | 테넌트 할당량 내 Mind 생성 |
+| `POST /v1/minds` | 필수 | 테넌트 할당량 내 Mind 생성 (5개 내장 도메인: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
 | `GET /v1/minds/{mindId}` | 필수 | 단일 Mind 메타데이터 및 `SafeTelemetry` 조회 |
 | `DELETE /v1/minds/{mindId}` | 필수 | Mind 삭제 후 검사 범위를 명시한 영수증 반환 |
-| `POST /v1/minds/{mindId}/prepare` | 필수 | **Mode B 1단계**: 프롬프트 패키지 + `providerCacheHints` + `turnTicketId` 발급 |
-| `POST /v1/minds/{mindId}/settle` | 필수 | **Mode B 2단계**: LLM 원문 응답 및 `usage` 정산 → 기억·감정·도메인 JSON 반영 |
-| `POST /v1/minds/{mindId}/turn` | 필수 | Mode A: 한 요청으로 준비·공급자 호출·정산 |
-| `POST /v1/minds/{mindId}/idle-tick` | 필수 | **D2**: 오프라인 공백 시간(`0..720h`) 동안의 일주기/항상성 전이 및 `proactiveHint` 생성 |
+| `POST /v1/minds/{mindId}/prepare` | 필수 | **Mode B 1단계**: 프롬프트 패키지 + `providerCacheHints` + `turnTicketId` 및 선택적 `actionRiskGate` (`actionCandidate` + `connectorContext`) 발급 |
+| `POST /v1/minds/{mindId}/settle` | 필수 | **Mode B 2단계**: LLM 원문 응답·`usage` 및 선택적 `connectorContext` / `actionOutcome` 정산 → 기억·감정·도메인 JSON 반영 |
+| `POST /v1/minds/{mindId}/turn` | 필수 | Mode A: 한 요청으로 준비·공급자 호출·`actionRiskGate` 평가·정산 |
+| `POST /v1/minds/{mindId}/idle-tick` | 필수 | **D2**: 오프라인 공백 시간(`0..720h`) 일주기/항상성 전이, `proactiveHint` 및 선택적 `proactiveVerdict` (`proactiveTriggerInput`) 생성 |
+| `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` | 필수 | **D3 커넥터 연쇄 철회**: OAuth/MCP 커넥터 기억 일괄 무효화 (`{ reason?, cascadeMemories? }`, `Idempotency-Key` 지원) |
+| `POST /v1/minds/{mindId}/egress-check` | 필수 | **D4 송신 방화벽**: 외부 전송 전 `payloadText`에서 D4 표지·원문 자격증명·철회 ID·`expectedEpoch` 불일치 검사 |
+| `GET /v1/minds/{mindId}/memories` | 필수 | 기억 목록 조회 (`epistemicTier`, `connectorId`, `category`, `includeRevoked`, `limit`, `offset` 필터) → `{ mindId, revocationEpoch, memories, total, limit, offset }` |
+| `POST /v1/minds/{mindId}/memories` | 필수 | 대화 턴 증가 없이 외부 기억 등록 (`201`, `connectorId`, `category`, `tags`, `epistemicTier`) → 평탄화 `{ ...MemoryRecord, mindId, revocationEpoch }` (`turnIndex: 0`) |
+| `POST /v1/minds/{mindId}/memories/search` | 필수 | 기억 하이브리드 검색 (`limit`, `epistemicTier`, `connectorId`, `category`, `includeRevoked`; `topK`/`epistemicTiers` 별칭 허용) → `{ mindId, query, revocationEpoch, totalMatches, results }` |
 | `DELETE /v1/minds/{mindId}/memories/{memoryId}` | 필수 | 지정한 기억을 삭제하고 검사 범위가 있는 영수증을 반환 |
 | `GET /v1/minds/{mindId}/telemetry` | 필수 | **D4**: 무의식 내부 벡터가 엄격히 차단(`d4Redacted: true`)된 안전 텔레메트리 스냅샷 |
 | `POST /v1/minds/{mindId}/simulate-batch` | 필수 | LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님 |
@@ -332,7 +337,7 @@ app.post('/api/chat/:mindId/stream', async (request, reply) => {
 
 | HTTP | 코드 | 대응 |
 |---|---|---|
-| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | 스키마·시각·필드 길이·URL을 확인합니다. |
+| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | 스키마·시각·필드 길이·URL을 확인합니다. `tokenSurrogateRef`에는 불투명 대리자 ID만 허용하며 원문 자격증명(`sk-`, `ghp_`, `Bearer`, JWT `eyJ...` 등)은 HTTP `400`으로 거부됩니다. |
 | `401` | `UNAUTHORIZED` | 인증 키를 확인합니다. |
 | `404` | `NOT_FOUND` / `MIND_NOT_FOUND` / `MEMORY_NOT_FOUND` / `TICKET_NOT_FOUND` | 경로와 테넌트를 확인합니다. 티켓이 만료되었거나 소비되었을 수 있습니다. |
 | `409` | `TICKET_REVISION_STALE` / `IDEMPOTENCY_INVALIDATED` | 현재 상태로 다시 준비합니다. |
@@ -348,3 +353,69 @@ app.post('/api/chat/:mindId/stream', async (request, reply) => {
 - Mind 또는 기억 삭제 영수증의 `residualCount`는 `verificationScope` 범위 내 잔여 건수입니다. 범위는 `process-memory` 또는 `process-memory+postgres`입니다. 호환 필드 `residualLeakCheck`는 성공·실패 표지이며 측정 비율이 아닙니다. 백업·복제본·다른 프로세스·공급자 저장소는 검사 대상이 아닙니다. Mind 삭제 후 테넌트 사용량은 Mind 식별자 없이 남습니다.
 - D4는 `TurnResult.telemetry`와 `/telemetry`에서 내부 벡터를 제외합니다. 응답에 `d4Redacted: true`를 표시합니다.
 - `/usage`는 `totalMinds`, `totalTurns`(정산 턴과 프록시 턴의 합), `totalPromptTokens`, `totalCompletionTokens`, `totalCachedTokens`를 반환합니다. `estimatedCacheHitPct`는 비용 절감률이 아니라 토큰 비율입니다. 생성·정산 성공은 영속 저장 확인이 아닙니다. `/v1/readyz`의 프로세스 누적 `persistFailures`를 확인합니다.
+
+---
+
+## 8. 퍼스널 에이전트 및 명시적 기억 관리 API (`v1.2.0`)
+
+`v1.2.0`은 `v1.1.0`과 100% 하위 호환되며, 5개 내장 도메인(`"game_npc"`, `"companion_chat"`, `"counseling_coach"`, `"personal_agent"`, `"custom"`)과 퍼스널 에이전트 전용 기능을 제공합니다.
+
+### 8.1 행동 전 위험 게이트 (`/prepare`, `/turn`, `/settle`)
+`/prepare` 또는 `/turn`에 `actionCandidate`와 `connectorContext`를 함께 전달하고(`/settle`에는 `connectorContext` / `actionOutcome` 전달), 응답의 `actionRiskGate` 판정을 확인합니다.
+
+```json
+{
+  "actionRiskGate": {
+    "decision": "require_hitl",
+    "confidence": 0.91,
+    "epiplexityMargin": 0.24,
+    "reasonCode": "irreversible_external_write_needs_hitl",
+    "requiresUserConfirmation": true
+  }
+}
+```
+- `decision`: `"allow" | "allow_with_audit" | "require_hitl" | "abstain_block"`.
+- `actionOutcome.status` (`/settle`): `"executed" | "cancelled" | "hitl_pending" | "failed" | "blocked"`.
+- **자격증명 위생 (`400`)**: `connectorContext.tokenSurrogateRef`에 원문 자격증명(`sk-`, `ghp_`, `Bearer`, JWT `eyJ...` 등)을 넣으면 HTTP `400`으로 거부됩니다.
+
+### 8.2 커넥터 연쇄 철회 · 능동 기상 · 송신 방화벽 · 기억 관리
+
+```bash
+# 1. OAuth/MCP 커넥터 해제 시 D3 연쇄 기억 무효화 (Idempotency-Key 지원)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/connectors/conn_gmail_01/revoke" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: revoke-$(node -p 'crypto.randomUUID()')" \
+  -d '{"reason":"user_disconnected_oauth","cascadeMemories":true}'
+# -> { mindId, connectorId, revokedAtIso, revocationEpoch, invalidatedMemoriesCount, status: "revoked" }
+
+# 2. VM 밖 능동 기상 판정 (/idle-tick)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/idle-tick" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"elapsedHours":6.5,"proactiveTriggerInput":{"triggerKind":"calendar_due","urgencyScore":0.85,"userFocusState":"idle"}}'
+# -> proactiveVerdict: { shouldWakeUp, channel: "silent"|"digest"|"push", reason, cooldownSeconds }
+
+# 3. 외부 전송 전 D4 송신 방화벽 검사
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/egress-check" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"targetChannel":"email","payloadText":"내일 오후 3시 회의가 확정되었습니다.","expectedEpoch":1}'
+# -> { mindId, targetChannel, verdict: "pass"|"redact"|"block", redactions: [{ rule, match, replacement }], matchedRules, revocationEpoch, checkedAtIso, sanitizedPreview? }
+
+# 4. 대화 턴 증가 없는 명시적 기억 등록·조회·검색
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"content":"오전 회의를 선호합니다.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"verified_external"}'
+# -> 평탄화 IngestMemoryResponse: { memoryId, summary, content, salience, turnIndex: 0, ..., mindId, revocationEpoch }
+
+curl -fsS "$AME_BASE_URL/v1/minds/$MIND_ID/memories?connectorId=conn_gcal_01&limit=20&offset=0" \
+  -H "X-AME-API-Key: $AME_API_KEY"
+# -> { mindId, revocationEpoch, memories, total, limit, offset }
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"query":"오전 회의 선호","limit":5,"connectorId":"conn_gcal_01","includeRevoked":false}'
+# -> { mindId, query, revocationEpoch, totalMatches, results } (topK/epistemicTiers 별칭도 허용)
+```
+
+### 8.3 SDK 메서드 (`v1.2.0`)
+- **TypeScript (`@ame/sdk`)**: `defineDomainProfile({ id: "personal_agent" })`, `revokeConnector`, `checkEgress`, `listMemories`, `ingestMemory`, `searchMemories`.
+- **Python (`ame_sdk` / `ame-sdk`)**: `DOMAIN_PROFILES["personal_agent"]`, `revoke_connector`, `check_egress`, `list_memories`, `ingest_memory`, `search_memories`.

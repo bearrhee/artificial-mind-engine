@@ -9,6 +9,7 @@ from .domains import (
     build_companion_chat_profile,
     build_counseling_coach_profile,
     build_game_npc_profile,
+    build_personal_agent_profile,
     define_domain_profile,
 )
 from .llm_adapters import (
@@ -21,7 +22,7 @@ from .llm_adapters import (
     run_turn_with_local_llm,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "__version__",
@@ -39,5 +40,6 @@ __all__ = [
     "build_game_npc_profile",
     "build_companion_chat_profile",
     "build_counseling_coach_profile",
+    "build_personal_agent_profile",
     "DOMAIN_PROFILES",
 ]

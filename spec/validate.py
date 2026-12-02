@@ -33,7 +33,7 @@ def validate(spec):
                 walk(value)
 
     walk(spec)
-    assert spec['openapi'] == '3.1.0' and spec['info']['version'] == '1.1.0'
+    assert spec['openapi'] == '3.1.0' and spec['info']['version'] == '1.2.0'
     for path, methods in spec['paths'].items():
         for method, operation in methods.items():
             parameters = [resolve(p['$ref']) if '$ref' in p else p for p in operation.get('parameters', [])]

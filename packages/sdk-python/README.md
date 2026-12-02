@@ -1,6 +1,6 @@
 # `ame-sdk` — Artificial Mind Engine Python SDK
 
-Zero-dependency Python 3.10+ SDK (standard library only) implementing the full Artificial Mind Engine (AME) Gateway contract ([`openapi.yaml`](../../spec/openapi.yaml)).
+Zero-dependency Python 3.10+ SDK (standard library only) implementing the full Artificial Mind Engine (AME) Gateway `v1.2.0` contract ([`openapi.yaml`](../../spec/openapi.yaml), 100% backward-compatible with `v1.1.0`).
 
 ## Installation
 
@@ -14,9 +14,9 @@ No third-party `pip` dependencies are required (`dependencies = []`).
 
 ## Quickstart
 
-### Domain Profiles (`define_domain_profile`)
+### Domain Profiles (`DOMAIN_PROFILES` & `define_domain_profile`)
 
-Create Minds from built-in domain presets (`game_npc`, `companion_chat`, `counseling_coach`, `custom`) or define a custom structured output schema:
+Create Minds from the 5 built-in domain presets (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) or define a custom structured output schema:
 
 ```python
 from ame_sdk import (
@@ -31,9 +31,15 @@ from uuid import uuid4
 # Reuse this visitor token to access the same Minds on the local contract sandbox.
 client = AmeClient(base_url="http://127.0.0.1:8090", visitor_token=str(uuid4()))
 
-# Built-in preset or builder
+# Built-in preset or builder (5 domains incl. personal_agent)
 npc_profile = build_game_npc_profile(name="Kaelen", role="Guild Quartermaster")
 mind = client.create_mind(npc_profile)
+
+pa_mind = client.create_mind(
+    domain="personal_agent",
+    persona={"name": "Muse", "role": "Personal AI Agent", "language": "en"},
+)
+# Or inspect DOMAIN_PROFILES["personal_agent"] directly.
 
 # Custom domain with customSchema fields
 custom_profile = define_domain_profile(
@@ -95,22 +101,42 @@ result = run_turn_with_local_llm(
 | `openai-compat` | `openai_compat`, `openai-compat` | `http://127.0.0.1:11434/v1/chat/completions` | Optional (`api_key`) |
 | `mock` | `mock` | Zero-network deterministic local adapter | None |
 
-## Core Guarantees (D2, D3, D4)
+## Core Guarantees (D2, D3, D4) & Personal Agent API (`v1.2.0`)
 
-- **D2 Offline Homeostasis (`idle_tick`)**: Advance circadian/homeostasis state across absence gaps (`elapsed_hours` in `0..720`):
+- **D2 Offline Homeostasis & Proactive Wakeup (`idle_tick`)**: Advance circadian/homeostasis state across absence gaps (`elapsed_hours` in `0..720`) and optionally evaluate `proactive_trigger_input` → `proactiveVerdict`:
   ```python
-  tick = client.idle_tick(mind["mindId"], elapsed_hours=12.5, reason="overnight_rest")
+  tick = client.idle_tick(
+      mind["mindId"],
+      elapsed_hours=12.5,
+      reason="overnight_rest",
+      proactive_trigger_input={"triggerKind": "calendar_due", "urgencyScore": 0.85},
+  )
+  print(tick.get("proactiveVerdict"))
   ```
-- **Scoped memory revocation (`revoke_memory`)**: Check the number of remaining references in the reported scope (not backups or provider storage):
+- **Scoped Memory & Connector Cascade Revocation (`revoke_memory`, `revoke_connector`)**: Delete a single memory or cascade-revoke an OAuth/MCP connector (`POST /connectors/{connectorId}/revoke`):
   ```python
   receipt = client.revoke_memory(mind["mindId"], memory_id)
   assert receipt["revoked"] is True and receipt["residualCount"] == 0
-  print(receipt["verificationScope"])
+
+  conn_receipt = client.revoke_connector(mind["mindId"], "conn_gmail_01", reason="user_disconnected", cascade_memories=True)
+  assert conn_receipt["status"] == "revoked"
   ```
-- **D4 Telemetry Isolation (`get_telemetry`)**: Inspect `affectiveBand`, `fepMode`, `freeEnergy`, `kvPrefixEpoch`, and `revocationEpoch` with `d4Redacted == True` in the documented public response:
+- **D4 Telemetry Isolation & Outbound Egress Firewall (`get_telemetry`, `check_egress`)**: Inspect `d4Redacted == True` telemetry and scan outbound payloads before transmission (`POST /egress-check`):
   ```python
   telemetry = client.get_telemetry(mind["mindId"])
   assert telemetry["d4Redacted"] is True
+
+  egress = client.check_egress(mind["mindId"], target_channel="email", payload_text="Meeting confirmed at 3 PM.")
+  assert egress["verdict"] in ("pass", "redact", "block")
+  ```
+- **Explicit Memory Management (`list_memories`, `ingest_memory`, `search_memories`)**: Manage external memories without advancing `turnIndex`:
+  ```python
+  ingested = client.ingest_memory(mind["mindId"], content="Prefers morning syncs.", connector_id="conn_gcal_01", category="preference", tags=["calendar"])
+  # flat IngestMemoryResponse: { memoryId, turnIndex: 0, ..., mindId, revocationEpoch }
+  listed = client.list_memories(mind["mindId"], connector_id="conn_gcal_01", limit=20)
+  # MemoryListResponse: { mindId, revocationEpoch, memories, total, limit, offset }
+  hits = client.search_memories(mind["mindId"], query="morning sync", limit=5)
+  # MemorySearchResponse: { mindId, query, revocationEpoch, totalMatches, results }
   ```
 
 ## Running Tests

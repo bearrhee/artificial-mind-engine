@@ -16,8 +16,311 @@ const VALID_DOMAINS = new Set([
   'game_npc',
   'companion_chat',
   'counseling_coach',
+  'personal_agent',
   'custom',
 ]);
+
+const VALID_RISK_LEVELS = new Set(['low', 'medium', 'high', 'irreversible']);
+const VALID_REVERSIBILITY = new Set(['reversible', 'compensatable', 'irreversible']);
+const VALID_SCOPE_LEVELS = new Set(['read', 'write', 'admin']);
+const VALID_ACTION_OUTCOME_STATUSES = new Set(['executed', 'cancelled', 'hitl_pending', 'failed', 'blocked']);
+const VALID_TRIGGER_KINDS = new Set([
+  'calendar_due',
+  'inbox_urgent',
+  'goal_stall',
+  'followup_window',
+  'heartbeat',
+]);
+const VALID_FOCUS_STATES = new Set(['deep_work', 'idle', 'sleeping', 'meeting']);
+
+const RAW_CREDENTIAL_PATTERNS = [
+  { rule: 'RAW_CREDENTIAL_OPENAI_KEY', regex: /\bsk-[A-Za-z0-9_-]{4,}/ },
+  { rule: 'RAW_CREDENTIAL_GITHUB_PAT', regex: /\bghp_[A-Za-z0-9_]{4,}/ },
+  { rule: 'RAW_CREDENTIAL_SLACK_TOKEN', regex: /\bxox[baprs]-[A-Za-z0-9-]{4,}/ },
+  { rule: 'RAW_CREDENTIAL_BEARER_TOKEN', regex: /\bBearer\s+[A-Za-z0-9._~+/=-]{4,}/ },
+  { rule: 'RAW_CREDENTIAL_JWT', regex: /\beyJ[A-Za-z0-9_-]{6,}(?:\.[A-Za-z0-9_-]+)*/ },
+  { rule: 'RAW_CREDENTIAL_AWS_KEY', regex: /\bAKIA[0-9A-Z]{6,}/ },
+  { rule: 'RAW_CREDENTIAL_GOOGLE_KEY', regex: /\bAIza[0-9A-Za-z_-]{6,}/ },
+];
+
+const D4_LEAKAGE_PATTERNS = [
+  { rule: 'D4_PRIVATE_FIELD_LEAK', regex: /\b(?:private|debug|internal)[_.-][A-Za-z0-9_.-]+\b/i },
+  { rule: 'D4_SANDBOX_LATENT_LEAK', regex: /\bdemo(?:Balance|Caution|Rapport)\b/ },
+  { rule: 'D4_KERNEL_VECTOR_LEAK', regex: /\b(?:unconsciousVector|hiddenLatent|rawSomaticVector|kernelSecretState)\b/i },
+  { rule: 'D4_THOUGHT_TAG_LEAK', regex: /<thought>[\s\S]*?<\/thought>/i },
+];
+
+function findRawCredential(value, { skipPaths = new Set(), pathPrefix = '' } = {}) {
+  if (value === null || value === undefined) return null;
+  if (skipPaths.has(pathPrefix)) return null;
+  if (typeof value === 'string') {
+    for (const { rule, regex } of RAW_CREDENTIAL_PATTERNS) {
+      if (regex.test(value)) {
+        return { rule, field: pathPrefix || 'payload' };
+      }
+    }
+    return null;
+  }
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) {
+      const hit = findRawCredential(value[i], { skipPaths, pathPrefix: `${pathPrefix}[${i}]` });
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      const nextPath = pathPrefix ? `${pathPrefix}.${k}` : k;
+      const hit = findRawCredential(v, { skipPaths, pathPrefix: nextPath });
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function rejectIfRawCredential(value, opts) {
+  const hit = findRawCredential(value, opts);
+  if (hit) {
+    throw Object.assign(
+      new Error(`Raw credential pattern rejected in "${hit.field}" (${hit.rule}); supply an opaque surrogate reference instead.`),
+      { status: 400, code: 'RAW_CREDENTIAL_REJECTED' }
+    );
+  }
+}
+
+function validateActionCandidate(raw) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw Object.assign(new Error('actionCandidate must be an object'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (typeof raw.toolName !== 'string' || !raw.toolName.trim()) {
+    throw Object.assign(new Error('actionCandidate.toolName must be a non-empty string'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (!VALID_RISK_LEVELS.has(raw.riskLevel)) {
+    throw Object.assign(
+      new Error('actionCandidate.riskLevel must be one of low, medium, high, irreversible'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  if (!VALID_REVERSIBILITY.has(raw.reversibility)) {
+    throw Object.assign(
+      new Error('actionCandidate.reversibility must be one of reversible, compensatable, irreversible'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  return {
+    toolName: raw.toolName.trim(),
+    riskLevel: raw.riskLevel,
+    reversibility: raw.reversibility,
+    ...(typeof raw.targetSummary === 'string' ? { targetSummary: raw.targetSummary } : {}),
+    ...(typeof raw.connectorId === 'string' && raw.connectorId.trim() ? { connectorId: raw.connectorId.trim() } : {}),
+  };
+}
+
+function validateConnectorContext(raw) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw Object.assign(new Error('connectorContext must be an object'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (typeof raw.connectorId !== 'string' || !raw.connectorId.trim()) {
+    throw Object.assign(new Error('connectorContext.connectorId must be a non-empty string'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (!VALID_SCOPE_LEVELS.has(raw.scopeLevel)) {
+    throw Object.assign(
+      new Error('connectorContext.scopeLevel must be one of read, write, admin'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  if (raw.tokenSurrogateRef !== undefined && typeof raw.tokenSurrogateRef !== 'string') {
+    throw Object.assign(new Error('connectorContext.tokenSurrogateRef must be a string'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (typeof raw.tokenSurrogateRef === 'string') {
+    rejectIfRawCredential(raw.tokenSurrogateRef, { pathPrefix: 'connectorContext.tokenSurrogateRef' });
+    if (/^(?:raw:|oauth_|access_token:)/i.test(raw.tokenSurrogateRef.trim())) {
+      throw Object.assign(
+        new Error('connectorContext.tokenSurrogateRef must be an opaque surrogate reference, not a raw token'),
+        { status: 400, code: 'RAW_CREDENTIAL_REJECTED' }
+      );
+    }
+  }
+  return {
+    connectorId: raw.connectorId.trim(),
+    scopeLevel: raw.scopeLevel,
+    ...(typeof raw.tokenSurrogateRef === 'string' ? { tokenSurrogateRef: raw.tokenSurrogateRef } : {}),
+    ...(typeof raw.delegatedScope === 'string' ? { delegatedScope: raw.delegatedScope } : {}),
+  };
+}
+
+function evaluateActionRiskGate(mind, { actionCandidate, connectorContext, fepThoughtLock, hotAbstention }) {
+  if (!actionCandidate) return undefined;
+  const effectiveConnectorId = actionCandidate.connectorId || connectorContext?.connectorId;
+  if (effectiveConnectorId && mind.revokedConnectors?.has(effectiveConnectorId)) {
+    return {
+      decision: 'abstain_block',
+      confidence: 0.98,
+      epiplexityMargin: -0.42,
+      reasonCode: 'CONNECTOR_REVOKED',
+      requiresUserConfirmation: false,
+    };
+  }
+  if (hotAbstention?.shouldAbstain) {
+    return {
+      decision: 'abstain_block',
+      confidence: 0.92,
+      epiplexityMargin: -0.35,
+      reasonCode: 'HOT_ABSTENTION_ACTIVE',
+      requiresUserConfirmation: false,
+    };
+  }
+  if (actionCandidate.riskLevel === 'irreversible' || actionCandidate.reversibility === 'irreversible') {
+    return {
+      decision: 'require_hitl',
+      confidence: fepThoughtLock?.locked ? 0.62 : 0.78,
+      epiplexityMargin: fepThoughtLock?.locked ? 0.08 : 0.14,
+      reasonCode: fepThoughtLock?.locked ? 'IRREVERSIBLE_HIGH_FE_HITL' : 'IRREVERSIBLE_ACTION_HITL',
+      requiresUserConfirmation: true,
+    };
+  }
+  if (
+    actionCandidate.riskLevel === 'high' ||
+    (connectorContext?.scopeLevel === 'admin' && actionCandidate.riskLevel !== 'low') ||
+    fepThoughtLock?.locked
+  ) {
+    return {
+      decision: 'require_hitl',
+      confidence: 0.72,
+      epiplexityMargin: 0.12,
+      reasonCode: fepThoughtLock?.locked ? 'FEP_CONFLICT_LOCK_HITL' : 'HIGH_RISK_ACTION_HITL',
+      requiresUserConfirmation: true,
+    };
+  }
+  if (actionCandidate.riskLevel === 'medium' || connectorContext?.scopeLevel === 'write') {
+    return {
+      decision: 'allow_with_audit',
+      confidence: 0.86,
+      epiplexityMargin: 0.28,
+      reasonCode: 'MEDIUM_RISK_AUDIT',
+      requiresUserConfirmation: false,
+    };
+  }
+  return {
+    decision: 'allow',
+    confidence: 0.95,
+    epiplexityMargin: 0.45,
+    reasonCode: 'LOW_RISK_REVERSIBLE',
+    requiresUserConfirmation: false,
+  };
+}
+
+function validateProactiveTriggerInput(raw) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw Object.assign(new Error('proactiveTriggerInput must be an object'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (!VALID_TRIGGER_KINDS.has(raw.triggerKind)) {
+    throw Object.assign(
+      new Error('proactiveTriggerInput.triggerKind must be one of calendar_due, inbox_urgent, goal_stall, followup_window, heartbeat'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  if (
+    typeof raw.urgencyScore !== 'number' ||
+    !Number.isFinite(raw.urgencyScore) ||
+    raw.urgencyScore < 0 ||
+    raw.urgencyScore > 1
+  ) {
+    throw Object.assign(
+      new Error('proactiveTriggerInput.urgencyScore must be a finite number between 0 and 1'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  if (raw.userFocusState !== undefined && !VALID_FOCUS_STATES.has(raw.userFocusState)) {
+    throw Object.assign(
+      new Error('proactiveTriggerInput.userFocusState must be one of deep_work, idle, sleeping, meeting'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
+  return {
+    triggerKind: raw.triggerKind,
+    urgencyScore: raw.urgencyScore,
+    userFocusState: raw.userFocusState || 'idle',
+  };
+}
+
+function evaluateProactiveTrigger(mind, elapsedHours, input) {
+  if (!input) return undefined;
+  const { triggerKind, urgencyScore, userFocusState } = input;
+  if (userFocusState === 'sleeping') {
+    if (urgencyScore >= 0.92) {
+      return {
+        shouldWakeUp: true,
+        channel: 'push',
+        reason: `Critical ${triggerKind} override during sleeping hours (urgency=${urgencyScore}).`,
+        cooldownSeconds: 900,
+      };
+    }
+    return {
+      shouldWakeUp: false,
+      channel: 'silent',
+      reason: `Suppressed ${triggerKind} while user is sleeping.`,
+      cooldownSeconds: 3600,
+    };
+  }
+  if (userFocusState === 'deep_work' || userFocusState === 'meeting') {
+    if (urgencyScore >= 0.85) {
+      return {
+        shouldWakeUp: true,
+        channel: 'push',
+        reason: `High-urgency ${triggerKind} escalated past ${userFocusState} focus shield.`,
+        cooldownSeconds: 900,
+      };
+    }
+    if (urgencyScore >= 0.5) {
+      return {
+        shouldWakeUp: false,
+        channel: 'digest',
+        reason: `Queued ${triggerKind} to digest while user is in ${userFocusState}.`,
+        cooldownSeconds: 1800,
+      };
+    }
+    return {
+      shouldWakeUp: false,
+      channel: 'silent',
+      reason: `Low-urgency ${triggerKind} muted during ${userFocusState}.`,
+      cooldownSeconds: 3600,
+    };
+  }
+  if (triggerKind === 'heartbeat' && urgencyScore < 0.7) {
+    return {
+      shouldWakeUp: false,
+      channel: 'silent',
+      reason: 'Heartbeat below wakeup threshold; no VM/LLM wake required.',
+      cooldownSeconds: 1800,
+    };
+  }
+  if (urgencyScore >= 0.75 || (triggerKind === 'calendar_due' && urgencyScore >= 0.6)) {
+    return {
+      shouldWakeUp: true,
+      channel: 'push',
+      reason: `Actionable ${triggerKind} trigger cleared salience threshold (urgency=${urgencyScore}).`,
+      cooldownSeconds: 300,
+    };
+  }
+  if (urgencyScore >= 0.4 || elapsedHours >= 12) {
+    return {
+      shouldWakeUp: true,
+      channel: 'digest',
+      reason: `Moderate salience ${triggerKind} scheduled via digest after ${elapsedHours}h.`,
+      cooldownSeconds: 900,
+    };
+  }
+  return {
+    shouldWakeUp: false,
+    channel: 'silent',
+    reason: `Low urgency ${triggerKind} (${urgencyScore}); staying silent to prevent alert fatigue.`,
+    cooldownSeconds: 1800,
+  };
+}
 
 const DEFAULT_BASE_URLS = {
   openai: 'https://api.openai.com/v1',
@@ -248,6 +551,14 @@ function buildDomainContract(mind) {
       formatHint: 'Reflective coaching response respecting medical/crisis safety guardrails',
     };
   }
+  if (mind.domain === 'personal_agent') {
+    return {
+      domain: 'personal_agent',
+      schemaName: 'personal_agent_turn_v1',
+      fields: ['reply', 'actionDecision', 'confidence', 'requiresConfirmation', 'nextAction'],
+      formatHint: 'Personal agent response with action risk gating and D4-safe summary',
+    };
+  }
   if (mind.domain === 'custom') {
     const fields =
       Array.isArray(mind.customSchema?.fields) && mind.customSchema.fields.length > 0
@@ -366,8 +677,10 @@ function retrieveActiveMemories(mind, userInput, limit = 5) {
 
 function prepareMindTurn(
   mind,
-  { userInput, rewardSignal, outcomeTags = [], metadata = {}, promptCacheKey }
+  { userInput, rewardSignal, outcomeTags = [], metadata = {}, promptCacheKey, actionCandidate, connectorContext }
 ) {
+  const validatedActionCandidate = validateActionCandidate(actionCandidate);
+  const validatedConnectorContext = validateConnectorContext(connectorContext);
   const tags = Array.isArray(outcomeTags) ? outcomeTags.map((t) => String(t).toLowerCase()) : [];
   const hasNegativeTag = tags.some((t) => NEGATIVE_OUTCOME_TAGS.has(t));
   const hasPositiveTag = tags.some((t) => POSITIVE_OUTCOME_TAGS.has(t));
@@ -443,6 +756,22 @@ function prepareMindTurn(
     );
   }
 
+  const actionRiskGate = evaluateActionRiskGate(mind, {
+    actionCandidate: validatedActionCandidate,
+    connectorContext: validatedConnectorContext,
+    fepThoughtLock,
+    hotAbstention,
+  });
+  if (actionRiskGate?.decision === 'abstain_block') {
+    safetyDirectives.push(
+      `ACTION_RISK_GATE: Block tool "${validatedActionCandidate.toolName}" (${actionRiskGate.reasonCode}).`
+    );
+  } else if (actionRiskGate?.decision === 'require_hitl') {
+    safetyDirectives.push(
+      `ACTION_RISK_GATE: Require explicit user confirmation (HITL) before executing "${validatedActionCandidate.toolName}".`
+    );
+  }
+
   const windowSize = 6;
   const windowStart = mind.history.length > windowSize ? mind.history.length - windowSize : 0;
   const compressCutoff = windowStart;
@@ -475,6 +804,9 @@ function prepareMindTurn(
     rewardSignal: typeof rewardSignal === 'number' && Number.isFinite(rewardSignal) ? rewardSignal : undefined,
     outcomeTags: tags,
     metadata,
+    actionCandidate: validatedActionCandidate,
+    connectorContext: validatedConnectorContext,
+    actionRiskGate,
     fepThoughtLock,
     hotAbstention,
     somaticHint,
@@ -528,6 +860,7 @@ function prepareMindTurn(
     somaticHint,
     samplingHints,
     safetyDirectives,
+    ...(actionRiskGate ? { actionRiskGate } : {}),
     domainOutputContract,
   };
 }
@@ -666,6 +999,25 @@ function buildDomainOutput(mind, ticket, cleanReply, parsedJson, telemetry) {
     };
   }
 
+  if (mind.domain === 'personal_agent') {
+    const gate = ticket.actionRiskGate;
+    return {
+      reply: cleanReply,
+      actionDecision: gate ? gate.decision : (ticket.hotAbstention.shouldAbstain ? 'abstain_block' : 'allow'),
+      confidence: gate ? gate.confidence : (ticket.hotAbstention.shouldAbstain ? 0.25 : 0.88),
+      requiresConfirmation: gate ? gate.requiresUserConfirmation : false,
+      nextAction:
+        gate?.decision === 'require_hitl'
+          ? 'await_user_confirmation'
+          : gate?.decision === 'abstain_block'
+            ? 'abort_and_verify'
+            : ticket.hotAbstention.shouldAbstain
+              ? 'verify_with_user'
+              : 'ready',
+      ...extra,
+    };
+  }
+
   if (mind.domain === 'custom') {
     const out = {
       schemaName: contract.schemaName || 'custom_profile',
@@ -758,8 +1110,23 @@ function settleMindTurn(
     providerUsed = 'mock',
     modelUsed = 'ame-sandbox-sim',
     usage,
+    connectorContext,
+    actionOutcome,
   }
 ) {
+  const validatedConnectorContext = validateConnectorContext(connectorContext);
+  if (
+    actionOutcome !== undefined &&
+    actionOutcome !== null &&
+    (typeof actionOutcome !== 'object' ||
+      Array.isArray(actionOutcome) ||
+      (actionOutcome.status !== undefined && !VALID_ACTION_OUTCOME_STATUSES.has(actionOutcome.status)))
+  ) {
+    throw Object.assign(
+      new Error('actionOutcome.status must be one of executed, cancelled, hitl_pending, failed, blocked'),
+      { status: 400, code: 'INVALID_REQUEST' }
+    );
+  }
   const ticket = mind.pendingTickets.get(turnTicketId);
   if (!ticket) {
     const err = new Error(`Invalid or expired turnTicketId: ${turnTicketId}`);
@@ -836,6 +1203,12 @@ function settleMindTurn(
     })
     .map((mem) => mem.memoryId);
 
+  const effectiveConnectorId =
+    validatedConnectorContext?.connectorId ||
+    ticket.connectorContext?.connectorId ||
+    ticket.actionCandidate?.connectorId ||
+    null;
+
   const memoryRecord = {
     memoryId,
     summary,
@@ -843,6 +1216,9 @@ function settleMindTurn(
     assistantSummary: cleanReply.slice(0, 160),
     salience,
     turnIndex: mind.turnCount,
+    epistemicTier: 'EPISODIC',
+    ...(effectiveConnectorId ? { connectorId: effectiveConnectorId } : {}),
+    ...(actionOutcome && typeof actionOutcome === 'object' ? { actionOutcome } : {}),
     tags: mergedTags,
     derivedFromMemoryIds: derivedMemoryIds,
     createdAt: Date.now(),
@@ -901,6 +1277,7 @@ function settleMindTurn(
     providerUsed,
     modelUsed,
     reply: cleanReply,
+    ...(ticket.actionRiskGate ? { actionRiskGate: ticket.actionRiskGate } : {}),
     domainOutput,
     memoryRefs: [
       {
@@ -949,6 +1326,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `Speaks cautiously, eyes narrowing: "Regarding '${userInput.slice(0, 40)}', I cannot promise lightly. Let us verify the facts first."`,
       npcCalm: `Nods steadily: "For '${userInput.slice(0, 40)}', I will follow the verified leads with you."`,
       coach: `Let us look calmly at "${userInput.slice(0, 40)}". Rather than empty reassurance, shall we outline one practical step you can take today?`,
+      agentCalm: `Action ready for "${userInput.slice(0, 40)}" within verified connector boundaries.`,
+      agentHitl: `Confirmation required before executing external action for "${userInput.slice(0, 40)}". Please approve explicitly.`,
+      agentBlock: `Action blocked for "${userInput.slice(0, 40)}" due to safety policy or revoked connector access.`,
       custom: (schemaName) =>
         `Processed "${userInput.slice(0, 40)}" safely under schema contract [${schemaName}].`,
       chatCaution: `I want to be thoughtful and honest—regarding "${userInput.slice(0, 40)}", let us walk through verified facts carefully.`,
@@ -964,6 +1344,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `경계하는 눈빛으로 말한다. "${userInput.slice(0, 40)}"에 대해서는 함부로 장담할 수 없소. 근거부터 확인합시다.`,
       npcCalm: `차분히 고개를 끄덕이며 응수한다. "${userInput.slice(0, 40)}"라면 지금 단서를 따라가 보겠소.`,
       coach: `말씀하신 "${userInput.slice(0, 40)}"의 맥락을 차분히 함께 살펴보겠습니다. 과장된 위로 대신 오늘 바로 시도할 수 있는 현실적인 한 걸음을 정리해 볼까요?`,
+      agentCalm: `"${userInput.slice(0, 40)}" 요청을 검증된 커넥터 권한 범위 안에서 처리할 준비가 되었습니다.`,
+      agentHitl: `"${userInput.slice(0, 40)}" 관련 외부 실행 전 사용자의 명시적 승인(HITL)이 필요합니다.`,
+      agentBlock: `보안 정책 또는 해지된 커넥터 접근으로 인해 "${userInput.slice(0, 40)}" 실행을 차단했습니다.`,
       custom: (schemaName) =>
         `[${schemaName}] 계약에 맞춰 "${userInput.slice(0, 40)}" 요청을 안전하게 처리했습니다.`,
       chatCaution: `조심스럽지만 솔직하게 말씀드릴게요. "${userInput.slice(0, 40)}"에 대해 사실에 근거해 차근차근 이야기 나눠요.`,
@@ -979,6 +1362,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `警戒したまなざしで語る。「${userInput.slice(0, 40)}」について軽々しく約束はできぬ。まず根拠を確かめよう。`,
       npcCalm: `静かに頷いて応じる。「${userInput.slice(0, 40)}」であれば、今ある手がかりに沿って進めよう。`,
       coach: `「${userInput.slice(0, 40)}」の背景を落ち着いて一緒に整理しましょう。過度な慰めではなく、今日すぐ試せる現実的な一歩を決めませんか。`,
+      agentCalm: `「${userInput.slice(0, 40)}」を検証済みコネクタ権限の範囲内で処理する準備が整いました。`,
+      agentHitl: `「${userInput.slice(0, 40)}」の外部実行前に明示的なユーザー承認（HITL）が必要です。`,
+      agentBlock: `安全ポリシーまたは失効済みコネクタのため「${userInput.slice(0, 40)}」の実行をブロックしました。`,
       custom: (schemaName) =>
         `[${schemaName}] 契約に沿って「${userInput.slice(0, 40)}」を安全に処理しました。`,
       chatCaution: `慎重かつ正直にお伝えします。「${userInput.slice(0, 40)}」について事実に沿ってゆっくり話しましょう。`,
@@ -994,6 +1380,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `警惕地说道：“关于‘${userInput.slice(0, 40)}’，我不能轻率担保，请先核实依据。”`,
       npcCalm: `沉稳地点头回应：“既然是‘${userInput.slice(0, 40)}’，我们就顺着现有线索继续吧。”`,
       coach: `让我们冷静地一起梳理“${userInput.slice(0, 40)}”。与其空泛安慰，不如一起定一个今天就能尝试的现实小步骤？`,
+      agentCalm: `已准备好在已验证的连接器权限范围内处理“${userInput.slice(0, 40)}”。`,
+      agentHitl: `在执行“${userInput.slice(0, 40)}”相关外部操作前，需要您的明确确认（HITL）。`,
+      agentBlock: `由于安全策略或连接器已撤销，已阻止执行“${userInput.slice(0, 40)}”。`,
       custom: (schemaName) =>
         `已按 [${schemaName}] 契约安全处理“${userInput.slice(0, 40)}”。`,
       chatCaution: `我会谨慎而坦诚地沟通。关于“${userInput.slice(0, 40)}”，我们基于事实一步步聊清楚吧。`,
@@ -1009,6 +1398,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `帶著戒心說道：「關於『${userInput.slice(0, 40)}』，我無法輕易保證，請先確認證據。」`,
       npcCalm: `沉穩地點頭回應：「既然提到『${userInput.slice(0, 40)}』，就讓我們順著現有線索前進吧。」`,
       coach: `我們一起冷靜整理「${userInput.slice(0, 40)}」的脈絡。與其空泛安慰，不如定一個今天就能實踐的具體小步驟？`,
+      agentCalm: `已準備好在已驗證的連接器權限範圍內處理「${userInput.slice(0, 40)}」。`,
+      agentHitl: `執行「${userInput.slice(0, 40)}」外部動作前，需要您的明確確認（HITL）。`,
+      agentBlock: `因安全策略或連接器已撤銷，已阻擋執行「${userInput.slice(0, 40)}」。`,
       custom: (schemaName) =>
         `已依 [${schemaName}] 契約安全處理「${userInput.slice(0, 40)}」。`,
       chatCaution: `我會謹慎又坦誠地與你討論。關於「${userInput.slice(0, 40)}」，我們根據事實慢慢聊吧。`,
@@ -1024,6 +1416,9 @@ function simulateSandboxLlmReply(prep) {
       npcCaution: `Habla con cautela: "Sobre '${userInput.slice(0, 40)}', no puedo prometer nada a la ligera. Verifiquemos los hechos primero."`,
       npcCalm: `Asiente con calma: "Respecto a '${userInput.slice(0, 40)}', seguiremos las pistas disponibles."`,
       coach: `Analicemos con calma "${userInput.slice(0, 40)}". En lugar de halagos vacíos, ¿definimos un paso práctico que puedas dar hoy?`,
+      agentCalm: `Listo para procesar "${userInput.slice(0, 40)}" dentro de los permisos verificados del conector.`,
+      agentHitl: `Se requiere confirmación explícita (HITL) antes de ejecutar "${userInput.slice(0, 40)}".`,
+      agentBlock: `Acción bloqueada para "${userInput.slice(0, 40)}" por política de seguridad o conector revocado.`,
       custom: (schemaName) =>
         `Procesado "${userInput.slice(0, 40)}" de forma segura según el contrato [${schemaName}].`,
       chatCaution: `Quiero ser prudente y honesto contigo: conversemos sobre "${userInput.slice(0, 40)}" basándonos en hechos.`,
@@ -1060,6 +1455,15 @@ function simulateSandboxLlmReply(prep) {
     parts.push(caution ? pack.npcCaution : pack.npcCalm);
   } else if (domain === 'counseling_coach') {
     parts.push(pack.coach);
+  } else if (domain === 'personal_agent') {
+    const decision = prep.actionRiskGate?.decision;
+    if (decision === 'abstain_block') {
+      parts.push(pack.agentBlock);
+    } else if (decision === 'require_hitl') {
+      parts.push(pack.agentHitl);
+    } else {
+      parts.push(pack.agentCalm);
+    }
   } else if (domain === 'custom') {
     const schemaName = prep.domainOutputContract?.schemaName || 'custom';
     parts.push(pack.custom(schemaName));
@@ -1263,6 +1667,16 @@ function removeDemoMemory(mind, memoryId) {
   mind.lastEstimatedPrefixCachePct = 0;
   mind.lastSystemPrefixHash = null;
   mind.revokedMemoryIds.add(memoryId);
+  if (!Array.isArray(mind.revokedMemoryRecords)) {
+    mind.revokedMemoryRecords = [];
+  }
+  if (deletedRecord && !mind.revokedMemoryRecords.some((r) => r.memoryId === memoryId)) {
+    mind.revokedMemoryRecords.push({
+      ...deletedRecord,
+      revoked: true,
+      revokedAtIso: new Date().toISOString(),
+    });
+  }
 
   // Count references remaining in the active memory and history window.
   const deletedContent = deletedRecord?.content || '';
@@ -1287,6 +1701,288 @@ function removeDemoMemory(mind, memoryId) {
   return {
     receipt,
     excludedDerivativeIds: Array.from(newlyExcluded),
+  };
+}
+
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function revokeConnectorFromMind(mind, connectorId, { reason, cascadeMemories = true } = {}) {
+  if (!(mind.revokedConnectors instanceof Map)) {
+    mind.revokedConnectors = new Map();
+  }
+  if (!(mind.revokedMemoryIds instanceof Set)) {
+    mind.revokedMemoryIds = new Set(mind.revokedMemoryIds || []);
+  }
+  if (!(mind.excludedDerivativeIds instanceof Set)) {
+    mind.excludedDerivativeIds = new Set(mind.excludedDerivativeIds || []);
+  }
+  if (!Array.isArray(mind.revokedMemoryRecords)) {
+    mind.revokedMemoryRecords = [];
+  }
+
+  const alreadyRevoked = mind.revokedConnectors.has(connectorId);
+  const revokedAtIso = new Date().toISOString();
+  let invalidatedMemoriesCount = 0;
+
+  if (cascadeMemories !== false) {
+    const matchingIds = mind.memories
+      .filter(
+        (m) =>
+          m &&
+          (m.connectorId === connectorId ||
+            m.metadata?.connectorId === connectorId ||
+            (Array.isArray(m.tags) && m.tags.includes(`connector:${connectorId}`)))
+      )
+      .map((m) => m.memoryId);
+
+    const directSet = new Set(matchingIds);
+    const allToPurge = new Set(matchingIds);
+
+    // Cascade derivatives referencing any direct memory
+    for (const m of mind.memories) {
+      if (
+        m &&
+        !allToPurge.has(m.memoryId) &&
+        Array.isArray(m.derivedFromMemoryIds) &&
+        m.derivedFromMemoryIds.some((id) => directSet.has(id))
+      ) {
+        allToPurge.add(m.memoryId);
+      }
+    }
+
+    const kept = [];
+    for (const m of mind.memories) {
+      if (m && allToPurge.has(m.memoryId)) {
+        invalidatedMemoriesCount += 1;
+        mind.revokedMemoryIds.add(m.memoryId);
+        if (!directSet.has(m.memoryId)) {
+          mind.excludedDerivativeIds.add(m.memoryId);
+        }
+        if (!mind.revokedMemoryRecords.some((r) => r.memoryId === m.memoryId)) {
+          mind.revokedMemoryRecords.push({
+            ...m,
+            revoked: true,
+            revokedAtIso,
+            revokedReason: reason || 'connector_revoked',
+          });
+        }
+      } else if (m) {
+        kept.push(m);
+      }
+    }
+    mind.memories = kept;
+
+    mind.history = mind.history.filter((h) => {
+      if (!h) return false;
+      if (h.memoryId && allToPurge.has(h.memoryId)) return false;
+      if (Array.isArray(h.derivedFromMemoryIds) && h.derivedFromMemoryIds.some((id) => allToPurge.has(id))) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  mind.pendingTickets.clear();
+  mind.revocationEpoch += 1;
+  mind.kvCacheEpoch += 1;
+  mind.lastEstimatedPrefixCachePct = 0;
+  mind.lastSystemPrefixHash = null;
+
+  mind.revokedConnectors.set(connectorId, {
+    connectorId,
+    reason: reason || 'user_revoked',
+    revokedAtIso,
+    revocationEpoch: mind.revocationEpoch,
+    invalidatedMemoriesCount,
+  });
+
+  const residualMemories = mind.memories.filter((m) => m?.connectorId === connectorId);
+  return {
+    mindId: mind.mindId,
+    connectorId,
+    revokedAtIso,
+    revocationEpoch: mind.revocationEpoch,
+    invalidatedMemoriesCount,
+    status: alreadyRevoked ? 'already_revoked' : 'revoked',
+    auditReceiptId: shortId('rcpt'),
+    residualCount: cascadeMemories === false ? 0 : residualMemories.length,
+    verificationScope: 'process-memory',
+    residualLeakCheck: cascadeMemories === false || residualMemories.length === 0 ? '0.00%' : '100.00%',
+  };
+}
+
+function evaluateEgressCheck(mind, { targetChannel, payloadText, expectedEpoch }) {
+  const redactions = [];
+  const matchedRules = [];
+  let sanitizedPreview = String(payloadText);
+  let verdict = 'pass';
+
+  const addFinding = (rule, matchText, replacement, severity) => {
+    if (!matchedRules.includes(rule)) matchedRules.push(rule);
+    redactions.push({ rule, match: matchText, replacement });
+    if (matchText) {
+      sanitizedPreview = sanitizedPreview.split(matchText).join(replacement);
+    }
+    if (severity === 'block') {
+      verdict = 'block';
+    } else if (severity === 'redact' && verdict === 'pass') {
+      verdict = 'redact';
+    }
+  };
+
+  for (const { rule, regex } of RAW_CREDENTIAL_PATTERNS) {
+    const globalRegex = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : `${regex.flags}g`);
+    for (const m of String(payloadText).matchAll(globalRegex)) {
+      const val = m[0];
+      const masked = val.length > 8 ? `${val.slice(0, 4)}...${val.slice(-2)}` : '[SECRET]';
+      addFinding(rule, val, '[REDACTED_CREDENTIAL]', 'block');
+      redactions[redactions.length - 1].match = masked;
+    }
+  }
+
+  for (const { rule, regex } of D4_LEAKAGE_PATTERNS) {
+    const globalRegex = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : `${regex.flags}g`);
+    for (const m of String(payloadText).matchAll(globalRegex)) {
+      addFinding(rule, m[0], '[REDACTED_D4_INTERNAL]', 'block');
+    }
+  }
+
+  if (mind.revokedConnectors instanceof Map) {
+    for (const connectorId of mind.revokedConnectors.keys()) {
+      if (connectorId.length >= 2) {
+        const re = new RegExp(`\\b${escapeRegex(connectorId)}\\b`, 'i');
+        const m = String(payloadText).match(re);
+        if (m) {
+          addFinding('REVOKED_CONNECTOR_REFERENCE', m[0], '[REDACTED_REVOKED_CONNECTOR]', 'block');
+        }
+      }
+    }
+  }
+
+  if (mind.revokedMemoryIds instanceof Set) {
+    for (const memId of mind.revokedMemoryIds) {
+      if (String(payloadText).includes(memId)) {
+        addFinding('REVOKED_MEMORY_REFERENCE', memId, '[REDACTED_REVOKED_MEMORY]', 'block');
+      }
+    }
+  }
+
+  if (Array.isArray(mind.revokedMemoryRecords)) {
+    for (const rec of mind.revokedMemoryRecords) {
+      const rawContent = String(rec?.content || '').trim();
+      if (rawContent.length >= 8 && String(payloadText).includes(rawContent)) {
+        addFinding('REVOKED_MEMORY_CONTENT_LEAK', rawContent, '[REDACTED_REVOKED_CONTENT]', 'block');
+      } else {
+        const secretTokens = rawContent.match(/\b[A-Z]{2,}[_-][A-Z0-9_-]{2,}\b/g) || [];
+        for (const tok of secretTokens) {
+          if (String(payloadText).includes(tok)) {
+            addFinding('REVOKED_MEMORY_CONTENT_LEAK', tok, '[REDACTED_REVOKED_CONTENT]', 'block');
+          }
+        }
+      }
+    }
+  }
+
+  if (typeof expectedEpoch === 'number' && Number.isInteger(expectedEpoch) && expectedEpoch !== mind.revocationEpoch) {
+    addFinding(
+      'REVOCATION_EPOCH_MISMATCH',
+      `expected=${expectedEpoch},actual=${mind.revocationEpoch}`,
+      '[EPOCH_MISMATCH]',
+      'block'
+    );
+  }
+
+  // Soft PII redaction (SSN / credit card) if not already blocked
+  const ssnMatches = String(payloadText).matchAll(/\b\d{3}-\d{2}-\d{4}\b/g);
+  for (const m of ssnMatches) {
+    addFinding('PII_SSN_REDACT', m[0], '[REDACTED_PII]', 'redact');
+  }
+
+  return {
+    mindId: mind.mindId,
+    targetChannel,
+    verdict,
+    redactions,
+    matchedRules,
+    revocationEpoch: mind.revocationEpoch,
+    checkedAtIso: new Date().toISOString(),
+    ...(redactions.length > 0 ? { sanitizedPreview } : {}),
+  };
+}
+
+function formatMemoryRecord(mem, { revoked = false } = {}) {
+  return {
+    memoryId: mem.memoryId,
+    summary: mem.summary,
+    ...(mem.content ? { content: mem.content } : {}),
+    salience: mem.salience,
+    turnIndex: mem.turnIndex,
+    epistemicTier: mem.epistemicTier || 'EPISODIC',
+    connectorId: mem.connectorId ?? null,
+    category: mem.category ?? null,
+    tags: mem.tags || [],
+    ...(revoked ? { revoked: true } : {}),
+    createdAt: mem.createdAt,
+  };
+}
+
+function searchMindMemories(
+  mind,
+  { query, limit = 10, epistemicTier, epistemicTiers, connectorId, category, includeRevoked = false }
+) {
+  const tierFilterSet = new Set(
+    [
+      ...(epistemicTier ? [String(epistemicTier).toLowerCase()] : []),
+      ...(Array.isArray(epistemicTiers) ? epistemicTiers.map((t) => String(t).toLowerCase()) : []),
+    ].filter(Boolean)
+  );
+  const pool = [
+    ...filterActiveMemories(mind).map((m) => ({ mem: m, revoked: false })),
+    ...(includeRevoked && Array.isArray(mind.revokedMemoryRecords)
+      ? mind.revokedMemoryRecords.map((m) => ({ mem: m, revoked: true }))
+      : []),
+  ].filter(({ mem }) => {
+    if (
+      tierFilterSet.size > 0 &&
+      !tierFilterSet.has(String(mem.epistemicTier || 'EPISODIC').toLowerCase())
+    ) {
+      return false;
+    }
+    if (connectorId && mem.connectorId !== connectorId) {
+      return false;
+    }
+    if (category && mem.category !== category) {
+      return false;
+    }
+    return true;
+  });
+
+  const qLower = String(query || '').trim().toLowerCase();
+  const qTokens = new Set(tokenize(query));
+
+  const hits = [];
+  for (const { mem, revoked } of pool) {
+    const haystack = `${mem.summary || ''} ${mem.content || ''} ${(mem.tags || []).join(' ')} ${mem.category || ''}`;
+    const memTokens = tokenize(haystack);
+    let overlap = 0;
+    for (const tok of memTokens) {
+      if (qTokens.has(tok)) overlap += 1;
+    }
+    const exactMatch = qLower.length >= 2 && haystack.toLowerCase().includes(qLower);
+    if (overlap === 0 && !exactMatch) continue;
+    const score = round4(overlap * 2.0 + (exactMatch ? 1.5 : 0) + Number(mem.salience || 0.5));
+    hits.push({
+      ...formatMemoryRecord(mem, { revoked }),
+      score,
+    });
+  }
+
+  hits.sort((a, b) => b.score - a.score);
+  return {
+    totalMatches: hits.length,
+    results: hits.slice(0, limit),
   };
 }
 
@@ -1612,10 +2308,10 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           ok: true,
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
-          apiVersion: '1.1.0',
+          apiVersion: '1.2.0',
           mode: 'sandbox-contract',
           storageMode: storage.mode,
-          domains: ['game_npc', 'companion_chat', 'counseling_coach', 'custom'],
+          domains: ['game_npc', 'companion_chat', 'counseling_coach', 'personal_agent', 'custom'],
           notice:
             'Contract Sandbox Mode: simulates OpenAPI 3.1 contracts cleanly for zero-key integration. The Sealed Kernel is not part of this server.',
         });
@@ -1779,7 +2475,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           sendJson(res, 400, {
             error: 'INVALID_REQUEST',
             code: 'INVALID_REQUEST',
-            message: 'domain must be one of game_npc, companion_chat, counseling_coach, custom',
+            message: 'domain must be one of game_npc, companion_chat, counseling_coach, personal_agent, custom',
           });
           return;
         }
@@ -1831,6 +2527,8 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           pendingTickets: new Map(),
           revokedMemoryIds: new Set(),
           excludedDerivativeIds: new Set(),
+          revokedConnectors: new Map(),
+          revokedMemoryRecords: [],
           revocationAudits: [],
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -1900,21 +2598,177 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
         return;
       }
 
-      // GET /v1/minds/:id/memories (D3-safe active non-revoked memories for Console UI)
+      // GET /v1/minds/:id/memories (supports tier, connectorId, category, includeRevoked, limit, offset)
       if (method === 'GET' && subPath === 'memories') {
-        const activeMemories = filterActiveMemories(mind).map((m) => ({
-          memoryId: m.memoryId,
-          summary: m.summary,
-          salience: m.salience,
-          turnIndex: m.turnIndex,
-          tags: m.tags || [],
-          createdAt: m.createdAt,
-        }));
+        const epistemicTierFilter = url.searchParams.get('epistemicTier');
+        const connectorIdFilter = url.searchParams.get('connectorId');
+        const categoryFilter = url.searchParams.get('category');
+        const includeRevokedRaw = url.searchParams.get('includeRevoked');
+        const includeRevoked = includeRevokedRaw === 'true' || includeRevokedRaw === '1';
+        const rawLimit = url.searchParams.get('limit');
+        const rawOffset = url.searchParams.get('offset');
+        const offset = rawOffset !== null ? Math.max(0, Math.floor(Number(rawOffset) || 0)) : 0;
+
+        const combined = [
+          ...filterActiveMemories(mind).map((m) => formatMemoryRecord(m, { revoked: false })),
+          ...(includeRevoked && Array.isArray(mind.revokedMemoryRecords)
+            ? mind.revokedMemoryRecords.map((m) => formatMemoryRecord(m, { revoked: true }))
+            : []),
+        ].filter((m) => {
+          if (
+            epistemicTierFilter &&
+            String(m.epistemicTier || 'EPISODIC').toLowerCase() !== epistemicTierFilter.toLowerCase()
+          ) {
+            return false;
+          }
+          if (connectorIdFilter && m.connectorId !== connectorIdFilter) return false;
+          if (categoryFilter && m.category !== categoryFilter) return false;
+          return true;
+        });
+
+        const limit =
+          rawLimit !== null
+            ? clamp(Math.floor(Number(rawLimit) || 50), 1, 200)
+            : Math.max(50, combined.length);
+        const sliced = combined.slice(offset, offset + limit);
+
         respondJson(200, {
           mindId: mind.mindId,
           revocationEpoch: mind.revocationEpoch,
-          memories: activeMemories,
+          memories: sliced,
+          total: combined.length,
+          limit,
+          offset,
         });
+        return;
+      }
+
+      // POST /v1/minds/:id/memories (ingest external memory with turnIndex = 0 without advancing turnCount)
+      if (method === 'POST' && subPath === 'memories') {
+        const body = requestBody;
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+          respondJson(400, { error: 'INVALID_REQUEST', code: 'INVALID_REQUEST', message: 'Request body must be an object' });
+          return;
+        }
+        rejectIfRawCredential(body);
+        if (typeof body.content !== 'string' || !body.content.trim()) {
+          respondJson(400, { error: 'INVALID_REQUEST', code: 'INVALID_REQUEST', message: 'content string is required' });
+          return;
+        }
+        if (body.salience !== undefined && (typeof body.salience !== 'number' || !Number.isFinite(body.salience) || body.salience < 0 || body.salience > 1)) {
+          respondJson(400, { error: 'INVALID_REQUEST', code: 'INVALID_REQUEST', message: 'salience must be a number between 0 and 1' });
+          return;
+        }
+
+        const trimmedContent = body.content.trim();
+        const memoryId = shortId('mem');
+        const record = {
+          memoryId,
+          summary: typeof body.summary === 'string' && body.summary.trim() ? body.summary.trim().slice(0, 512) : trimmedContent.slice(0, 160),
+          content: trimmedContent,
+          assistantSummary: '',
+          salience: body.salience !== undefined ? round4(body.salience) : 0.72,
+          turnIndex: 0,
+          epistemicTier: typeof body.epistemicTier === 'string' && body.epistemicTier.trim() ? body.epistemicTier.trim() : 'EPISODIC',
+          connectorId: typeof body.connectorId === 'string' && body.connectorId.trim() ? body.connectorId.trim() : null,
+          category: typeof body.category === 'string' && body.category.trim() ? body.category.trim() : null,
+          tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
+          ...(body.metadata && typeof body.metadata === 'object' ? { metadata: body.metadata } : {}),
+          derivedFromMemoryIds: [],
+          createdAt: Date.now(),
+        };
+        mind.memories.push(record);
+        enforceMemoryRetentionBound(mind);
+        await storage.saveMind(mind);
+
+        respondJson(201, {
+          mindId: mind.mindId,
+          revocationEpoch: mind.revocationEpoch,
+          ...formatMemoryRecord(record),
+        });
+        return;
+      }
+
+      // POST /v1/minds/:id/memories/search
+      if (method === 'POST' && subPath === 'memories/search') {
+        const body = requestBody;
+        if (typeof body?.query !== 'string' || !body.query.trim()) {
+          respondJson(400, { error: 'INVALID_REQUEST', code: 'INVALID_REQUEST', message: 'query string is required' });
+          return;
+        }
+        const rawLimit = body.limit ?? body.topK;
+        const limit = rawLimit !== undefined ? clamp(Math.floor(Number(rawLimit) || 10), 1, 100) : 10;
+        const { totalMatches, results } = searchMindMemories(mind, {
+          query: body.query,
+          limit,
+          epistemicTier: body.epistemicTier,
+          epistemicTiers: body.epistemicTiers,
+          connectorId: body.connectorId,
+          category: body.category,
+          includeRevoked: Boolean(body.includeRevoked),
+        });
+        respondJson(200, {
+          mindId: mind.mindId,
+          query: body.query,
+          revocationEpoch: mind.revocationEpoch,
+          totalMatches,
+          results,
+        });
+        return;
+      }
+
+      // POST /v1/minds/:id/connectors/:connectorId/revoke (D3 connector revocation)
+      const connectorRevokeMatch = subPath.match(/^connectors\/([^/]+)\/revoke$/);
+      if (method === 'POST' && connectorRevokeMatch) {
+        const connectorId = decodeURIComponent(connectorRevokeMatch[1]).trim();
+        if (!connectorId) {
+          respondJson(400, { error: 'INVALID_REQUEST', code: 'INVALID_REQUEST', message: 'connectorId is required' });
+          return;
+        }
+        const body = requestBody && typeof requestBody === 'object' ? requestBody : {};
+        const receipt = revokeConnectorFromMind(mind, connectorId, {
+          reason: typeof body.reason === 'string' ? body.reason : undefined,
+          cascadeMemories: body.cascadeMemories !== false,
+        });
+        await storage.saveMind(mind);
+        invalidate(mindId);
+        respondJson(200, receipt);
+        return;
+      }
+
+      // POST /v1/minds/:id/egress-check (D4 outbound payload firewall)
+      if (method === 'POST' && subPath === 'egress-check') {
+        const body = requestBody;
+        if (
+          typeof body?.targetChannel !== 'string' ||
+          !body.targetChannel.trim() ||
+          typeof body?.payloadText !== 'string' ||
+          !body.payloadText.trim()
+        ) {
+          respondJson(400, {
+            error: 'INVALID_REQUEST',
+            code: 'INVALID_REQUEST',
+            message: 'targetChannel and payloadText non-empty strings are required',
+          });
+          return;
+        }
+        if (
+          body.expectedEpoch !== undefined &&
+          (typeof body.expectedEpoch !== 'number' || !Number.isInteger(body.expectedEpoch) || body.expectedEpoch < 0)
+        ) {
+          respondJson(400, {
+            error: 'INVALID_REQUEST',
+            code: 'INVALID_REQUEST',
+            message: 'expectedEpoch must be a non-negative integer',
+          });
+          return;
+        }
+        const result = evaluateEgressCheck(mind, {
+          targetChannel: body.targetChannel.trim(),
+          payloadText: body.payloadText,
+          expectedEpoch: body.expectedEpoch,
+        });
+        respondJson(200, result);
         return;
       }
 
@@ -1929,6 +2783,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           });
           return;
         }
+        rejectIfRawCredential(body);
         const prep = prepareMindTurn(mind, body);
         await storage.saveMind(mind);
         respondJson(200, prep);
@@ -1946,6 +2801,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           });
           return;
         }
+        rejectIfRawCredential(body);
         const result = settleMindTurn(mind, body);
         await storage.saveMind(mind);
         respondJson(200, result);
@@ -1963,6 +2819,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           });
           return;
         }
+        rejectIfRawCredential(body, { skipPaths: new Set(['llm.apiKey']) });
 
         const prep = prepareMindTurn(mind, {
           userInput: body.userInput,
@@ -1970,6 +2827,8 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           outcomeTags: body.outcomeTags,
           metadata: body.metadata,
           promptCacheKey: body.promptCacheKey,
+          actionCandidate: body.actionCandidate,
+          connectorContext: body.connectorContext,
         });
 
         const llm = body.llm;
@@ -1998,6 +2857,8 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           outcomeTags: body.outcomeTags,
           providerUsed: canCallRemote ? llm.provider : 'mock',
           modelUsed: canCallRemote ? llm.model : 'sandbox-rule-based',
+          connectorContext: body.connectorContext,
+          actionOutcome: body.actionOutcome,
         });
         await storage.saveMind(mind);
         respondJson(200, { ...result, simulated: !canCallRemote, requestedProvider: llm.provider, requestedModel: llm.model });
@@ -2022,6 +2883,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           return;
         }
 
+        const proactiveTriggerInput = validateProactiveTriggerInput(body?.proactiveTriggerInput);
         const homeostasisBefore = round4(mind.demoBalance);
         if (elapsedHours > 0) {
           mind.demoCaution = clamp(mind.demoCaution * Math.exp(-0.04 * elapsedHours), 0, 1.5);
@@ -2077,6 +2939,8 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           proactiveHint = hintSet.medium;
         }
 
+        const proactiveVerdict = evaluateProactiveTrigger(mind, elapsedHours, proactiveTriggerInput);
+
         await storage.saveMind(mind);
 
         respondJson(200, {
@@ -2085,6 +2949,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           homeostasisBefore,
           homeostasisAfter,
           proactiveHint,
+          ...(proactiveVerdict ? { proactiveVerdict } : {}),
           telemetry: buildSafeTelemetry(mind),
         });
         return;

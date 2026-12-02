@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API Integration Manual (EN)
 
-> **Version:** `API 1.1.0 / Kernel 4.5.1` (`OpenAPI 3.1`) · **Production SaaS:** `https://thesoulthread.com/ame-api` · **Keyless Sandbox:** `https://thesoulthread.com/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
+> **Version:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, 100% backward-compatible with `v1.1.0`) · **Production SaaS:** `https://thesoulthread.com/ame-api` · **Keyless Sandbox:** `https://thesoulthread.com/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
 
 AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.
 
@@ -44,7 +44,7 @@ Authorization: Bearer <YOUR_AME_API_KEY>
 
 ### Idempotency (`Idempotency-Key`) & Rate-Limit Headers
 
-- Use one `Idempotency-Key` (up to 255 characters) per logical POST to `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick` or `/simulate-batch`. Retry the same body with the same key. A different body gets `409 idempotency_key_reuse`.
+- Use one `Idempotency-Key` (up to 255 characters) per logical POST to `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, or `/simulate-batch`. Retry the same body with the same key. A different body gets `409 idempotency_key_reuse`.
 - Replay is not guaranteed indefinitely or after deletion. A replayed response includes `X-Idempotent-Replay: true`.
 - When the per-minute limit is enabled, inspect `X-RateLimit-Limit` and `X-RateLimit-Remaining`. Wait at least `Retry-After` seconds when that header is present. Batch-concurrency and quota errors need not include a delay.
 - JSON body limit: 1 MiB (1,048,576 bytes). `userInput`, `rawReply` and `backstory`: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.
@@ -64,13 +64,18 @@ SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idem
 | `GET /v1/readyz` | Public | Readiness, storage and process-lifetime `persistFailures` / `readFailures` |
 | `GET /v1/usage` | Required | Tenant Mind, turn and token counts (Mode B tokens are caller-reported) |
 | `GET /v1/minds` | Required | Paginated list; telemetry is omitted when the stored snapshot lacks measurements |
-| `POST /v1/minds` | Required | Create a Mind within the configured tenant quota |
+| `POST /v1/minds` | Required | Create a Mind within the configured tenant quota (`domain`: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
 | `GET /v1/minds/{mindId}` | Required | Retrieve Mind metadata and `SafeTelemetry` |
 | `DELETE /v1/minds/{mindId}` | Required | Delete the Mind and return a scoped receipt |
-| `POST /v1/minds/{mindId}/prepare` | Required | **Mode B Step 1**: Compute prefix-stable prompt package, `providerCacheHints`, and `turnTicketId` |
-| `POST /v1/minds/{mindId}/settle` | Required | **Mode B Step 2**: Settle raw LLM completion and `usage` into memory, affect, and `domainOutput` |
-| `POST /v1/minds/{mindId}/turn` | Required | Mode A: prepare, call the provider and settle in one request |
-| `POST /v1/minds/{mindId}/idle-tick` | Required | **D2**: Offline circadian/homeostatic progression (`0..720h`) and `proactiveHint` |
+| `POST /v1/minds/{mindId}/prepare` | Required | **Mode B Step 1**: Compute prefix-stable prompt package, `providerCacheHints`, `turnTicketId`, and optional `actionRiskGate` (`actionCandidate` + `connectorContext`) |
+| `POST /v1/minds/{mindId}/settle` | Required | **Mode B Step 2**: Settle raw LLM completion, `usage`, and optional `connectorContext` / `actionOutcome` into memory, affect, and `domainOutput` |
+| `POST /v1/minds/{mindId}/turn` | Required | Mode A: prepare, call the provider, evaluate optional `actionRiskGate`, and settle in one request |
+| `POST /v1/minds/{mindId}/idle-tick` | Required | **D2**: Offline circadian/homeostatic progression (`0..720h`), `proactiveHint`, and optional `proactiveVerdict` (`proactiveTriggerInput`) |
+| `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` | Required | **D3 Connector Cascade**: Revoke OAuth/MCP connector memories (`{ reason?, cascadeMemories? }`, supports `Idempotency-Key`) |
+| `POST /v1/minds/{mindId}/egress-check` | Required | **D4 Egress Firewall**: Scan outbound `payloadText` for `D4` markers, raw credentials, revoked IDs, and `expectedEpoch` mismatch |
+| `GET /v1/minds/{mindId}/memories` | Required | List memories filtered by `epistemicTier`, `connectorId`, `category`, `includeRevoked`, `limit`, `offset` → `{ mindId, revocationEpoch, memories, total, limit, offset }` |
+| `POST /v1/minds/{mindId}/memories` | Required | Ingest external memory (`201`, `connectorId`, `category`, `tags`, `epistemicTier`) → flat `{ ...MemoryRecord, mindId, revocationEpoch }` (`turnIndex: 0`) |
+| `POST /v1/minds/{mindId}/memories/search` | Required | Hybrid search across memories (`limit`, `epistemicTier`, `connectorId`, `category`, `includeRevoked`; aliases `topK`/`epistemicTiers` accepted) → `{ mindId, query, revocationEpoch, totalMatches, results }` |
 | `DELETE /v1/minds/{mindId}/memories/{memoryId}` | Required | Delete the specified memory and return a scoped receipt |
 | `GET /v1/minds/{mindId}/telemetry` | Required | **D4**: Public telemetry snapshot with unconscious vectors strictly redacted (`d4Redacted: true`) |
 | `POST /v1/minds/{mindId}/simulate-batch` | Required | Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors |
@@ -330,7 +335,7 @@ app.post('/api/chat/:mindId/stream', async (request, reply) => {
 
 | HTTP | Code | Action |
 |---|---|---|
-| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | Check schema, timestamps, field limits and URL. |
+| `400` | `INVALID_REQUEST` / `BAD_REQUEST` / `INVALID_LLM_BASE_URL` / `MISSING_BASE_URL` | Check schema, timestamps, field limits, URL, and ensure `tokenSurrogateRef` contains an opaque surrogate ID (raw credentials `sk-`, `ghp_`, `Bearer`, JWT `eyJ...` are rejected with `400`). |
 | `401` | `UNAUTHORIZED` | Check the API key. |
 | `404` | `NOT_FOUND` / `MIND_NOT_FOUND` / `MEMORY_NOT_FOUND` / `TICKET_NOT_FOUND` | Check path and tenant; tickets may be expired or consumed. |
 | `409` | `TICKET_REVISION_STALE` / `IDEMPOTENCY_INVALIDATED` | Prepare again against current state. |
@@ -346,3 +351,69 @@ app.post('/api/chat/:mindId/stream', async (request, reply) => {
 - A Mind or memory receipt reports `residualCount` within `verificationScope` (`process-memory` or `process-memory+postgres`). `residualLeakCheck` is a legacy pass/fail marker, not a measured percentage. The receipt does not cover backups, replicas, other processes or provider storage. After Mind deletion, tenant usage totals remain without the Mind ID.
 - D4 filters internal vectors from `TurnResult.telemetry` and `/telemetry`; these responses set `d4Redacted: true`.
 - `/usage` returns `totalMinds`, `totalTurns` (settle + proxy turns), `totalPromptTokens`, `totalCompletionTokens` and `totalCachedTokens`. `estimatedCacheHitPct` is a token ratio, not cost savings. Successful creation or settlement does not confirm persistence: check the process-lifetime `persistFailures` counter in `/v1/readyz`.
+
+---
+
+## 8. Personal Agent & Explicit Memory APIs (`v1.2.0`)
+
+`v1.2.0` is 100% backward-compatible with `v1.1.0` and ships five built-in domains (`"game_npc"`, `"companion_chat"`, `"counseling_coach"`, `"personal_agent"`, `"custom"`) plus dedicated Personal Agent & Memory Management capabilities:
+
+### 8.1 Pre-Action Risk Gate (`/prepare`, `/turn`, `/settle`)
+Pass `actionCandidate` and `connectorContext` on `/prepare` or `/turn` (and `connectorContext` / `actionOutcome` on `/settle`) to receive `actionRiskGate`:
+
+```json
+{
+  "actionRiskGate": {
+    "decision": "require_hitl",
+    "confidence": 0.91,
+    "epiplexityMargin": 0.24,
+    "reasonCode": "irreversible_external_write_needs_hitl",
+    "requiresUserConfirmation": true
+  }
+}
+```
+- `decision`: `"allow" | "allow_with_audit" | "require_hitl" | "abstain_block"`.
+- `actionOutcome.status` (on `/settle`): `"executed" | "cancelled" | "hitl_pending" | "failed" | "blocked"`.
+- **Credential Hygiene (`400`)**: Passing raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`, etc.) inside `connectorContext.tokenSurrogateRef` is rejected with HTTP `400`.
+
+### 8.2 Connector Cascade Revocation, Proactive Wakeup, Egress Firewall & Memory Management
+
+```bash
+# 1. Cascade D3 revocation on OAuth/MCP disconnect (supports Idempotency-Key)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/connectors/conn_gmail_01/revoke" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: revoke-$(node -p 'crypto.randomUUID()')" \
+  -d '{"reason":"user_disconnected_oauth","cascadeMemories":true}'
+# -> { mindId, connectorId, revokedAtIso, revocationEpoch, invalidatedMemoriesCount, status: "revoked" }
+
+# 2. Off-VM proactive wakeup verdict on /idle-tick
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/idle-tick" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"elapsedHours":6.5,"proactiveTriggerInput":{"triggerKind":"calendar_due","urgencyScore":0.85,"userFocusState":"idle"}}'
+# -> proactiveVerdict: { shouldWakeUp, channel: "silent"|"digest"|"push", reason, cooldownSeconds }
+
+# 3. Outbound D4 egress firewall before VM dispatch
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/egress-check" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"targetChannel":"email","payloadText":"Confirmed for 3 PM tomorrow.","expectedEpoch":1}'
+# -> { mindId, targetChannel, verdict: "pass"|"redact"|"block", redactions: [{ rule, match, replacement }], matchedRules, revocationEpoch, checkedAtIso, sanitizedPreview? }
+
+# 4. Explicit memory management (without advancing turnIndex)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"content":"Prefers morning meetings.","connectorId":"conn_gcal_01","category":"preference","tags":["calendar"],"epistemicTier":"verified_external"}'
+# -> flat IngestMemoryResponse: { memoryId, summary, content, salience, turnIndex: 0, ..., mindId, revocationEpoch }
+
+curl -fsS "$AME_BASE_URL/v1/minds/$MIND_ID/memories?connectorId=conn_gcal_01&limit=20&offset=0" \
+  -H "X-AME-API-Key: $AME_API_KEY"
+# -> { mindId, revocationEpoch, memories, total, limit, offset }
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{"query":"morning meeting preference","limit":5,"connectorId":"conn_gcal_01","includeRevoked":false}'
+# -> { mindId, query, revocationEpoch, totalMatches, results } (aliases topK/epistemicTiers also accepted)
+```
+
+### 8.3 SDK Methods (`v1.2.0`)
+- **TypeScript (`@ame/sdk`)**: `defineDomainProfile({ id: "personal_agent" })`, `revokeConnector`, `checkEgress`, `listMemories`, `ingestMemory`, `searchMemories`.
+- **Python (`ame_sdk` / `ame-sdk`)**: `DOMAIN_PROFILES["personal_agent"]`, `revoke_connector`, `check_egress`, `list_memories`, `ingest_memory`, `search_memories`.

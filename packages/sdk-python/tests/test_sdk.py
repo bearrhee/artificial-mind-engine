@@ -15,7 +15,7 @@ import unittest
 from unittest import mock
 import urllib.error
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 # Allow running directly via `python -m unittest discover -s packages/sdk-python/tests -v`
 # from repository root without needing `pip install -e packages/sdk-python`.
@@ -34,6 +34,7 @@ from ame_sdk import (  # noqa: E402
     build_companion_chat_profile,
     build_counseling_coach_profile,
     build_game_npc_profile,
+    build_personal_agent_profile,
     create_llm_adapter,
     define_domain_profile,
     run_turn_with_local_llm,
@@ -199,8 +200,9 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         "ok": True,
                         "service": "ame-gateway-stub",
                         "version": "4.5.1",
+                        "apiVersion": "1.2.0",
                         "mode": "sandbox-contract",
-                        "domains": ["game_npc", "companion_chat", "counseling_coach", "custom"],
+                        "domains": ["game_npc", "companion_chat", "counseling_coach", "personal_agent", "custom"],
                     },
                 )
                 return
@@ -263,6 +265,98 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
                         return
                     self._send_json(200, state.safe_telemetry(mind))
+                return
+
+            if len(parts) == 4 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "memories":
+                mind_id = parts[2]
+                qs = parse_qs(urlparse(self.path).query)
+                with state.lock:
+                    state.requests_log.append({"method": "GET", "path": self.path, "headers": headers})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    include_revoked = (qs.get("includeRevoked", ["false"])[0].lower() in ("true", "1"))
+                    conn_filter = qs.get("connectorId", [None])[0]
+                    tier_filter = qs.get("epistemicTier", [None])[0]
+                    cat_filter = qs.get("category", [None])[0]
+                    pool = list(mind["memories"])
+                    if include_revoked:
+                        pool.extend(mind.get("revokedMemories", []))
+                    filtered = [
+                        m for m in pool
+                        if (not conn_filter or m.get("connectorId") == conn_filter)
+                        and (not tier_filter or m.get("epistemicTier") == tier_filter)
+                        and (not cat_filter or m.get("category") == cat_filter)
+                    ]
+                    self._send_json(
+                        200,
+                        {
+                            "mindId": mind_id,
+                            "revocationEpoch": mind["revocationEpoch"],
+                            "memories": filtered,
+                            "total": len(filtered),
+                        },
+                    )
+                return
+
+            if len(parts) == 5 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "memories" and parts[4] == "search":
+                mind_id = parts[2]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    q = str(body.get("query") or "").lower()
+                    include_revoked = bool(body.get("includeRevoked", False))
+                    pool = list(mind["memories"]) + (list(mind.get("revokedMemories", [])) if include_revoked else [])
+                    hits = []
+                    for m in pool:
+                        if body.get("connectorId") and m.get("connectorId") != body.get("connectorId"):
+                            continue
+                        if q in (m.get("content", "") + " " + m.get("summary", "")).lower():
+                            hits.append({**m, "score": 2.5})
+                    self._send_json(
+                        200,
+                        {"mindId": mind_id, "query": body.get("query"), "revocationEpoch": mind["revocationEpoch"], "totalMatches": len(hits), "results": hits},
+                    )
+                return
+
+            if len(parts) == 6 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "connectors" and parts[5] == "revoke":
+                mind_id = parts[2]
+                connector_id = parts[4]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    already = connector_id in mind["revokedConnectors"]
+                    mind["revokedConnectors"].add(connector_id)
+                    invalidated = 0
+                    if body.get("cascadeMemories", True):
+                        kept = []
+                        for m in mind["memories"]:
+                            if m.get("connectorId") == connector_id:
+                                invalidated += 1
+                                mind["revokedMemories"].append({**m, "revoked": True})
+                            else:
+                                kept.append(m)
+                        mind["memories"] = kept
+                    mind["revocationEpoch"] += 1
+                    mind["kvPrefixEpoch"] += 1
+                    self._send_json(
+                        200,
+                        {
+                            "mindId": mind_id,
+                            "connectorId": connector_id,
+                            "revokedAtIso": "2026-12-02T00:00:00Z",
+                            "revocationEpoch": mind["revocationEpoch"],
+                            "invalidatedMemoriesCount": invalidated,
+                            "status": "already_revoked" if already else "revoked",
+                        },
+                    )
                 return
 
             self._send_json(404, {"error": "not_found", "message": f"Unknown route {path}"})
@@ -354,6 +448,8 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         "hotAbstained": False,
                         "somaticTrend": "neutral",
                         "memories": [],
+                        "revokedMemories": [],
+                        "revokedConnectors": set(),
                         "revokedTexts": [],
                         "history": [],
                     }
@@ -464,41 +560,53 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                             "userInput": user_input,
                             "shouldAbstain": is_unknown,
                         }
+                        action_candidate = body.get("actionCandidate")
+                        connector_ctx = body.get("connectorContext")
+                        gate = None
+                        if isinstance(action_candidate, dict):
+                            eff_conn = action_candidate.get("connectorId") or (connector_ctx or {}).get("connectorId")
+                            if eff_conn and eff_conn in mind.get("revokedConnectors", set()):
+                                gate = {"decision": "abstain_block", "confidence": 0.98, "epiplexityMargin": -0.4, "reasonCode": "CONNECTOR_REVOKED", "requiresUserConfirmation": False}
+                            elif action_candidate.get("riskLevel") in ("high", "irreversible") or action_candidate.get("reversibility") == "irreversible":
+                                gate = {"decision": "require_hitl", "confidence": 0.78, "epiplexityMargin": 0.14, "reasonCode": "IRREVERSIBLE_ACTION_HITL", "requiresUserConfirmation": True}
+                            else:
+                                gate = {"decision": "allow", "confidence": 0.95, "epiplexityMargin": 0.45, "reasonCode": "LOW_RISK_REVERSIBLE", "requiresUserConfirmation": False}
+                            ticket["actionRiskGate"] = gate
                         state.tickets[ticket_id] = ticket
 
-                        self._send_json(
-                            200,
-                            {
-                                "turnTicketId": ticket_id,
-                                "mindId": mind_id,
-                                "domain": mind["domain"],
-                                "systemPrompt": system_prompt,
-                                "messages": messages,
-                                "kvCacheEpoch": mind["kvPrefixEpoch"],
-                                "windowStart": 0,
-                                "compressCutoff": 0,
-                                "fepThoughtLock": {
-                                    "mode": fep_mode,
-                                    "freeEnergy": free_energy,
-                                    "tau": 0.45,
-                                    "locked": fep_locked,
-                                },
-                                "hotAbstention": {
-                                    "shouldAbstain": is_unknown,
-                                    "reason": "memory revoked or ungrounded" if is_unknown else "",
-                                },
-                                "somaticHint": "cautious-precision" if fep_locked else "steady-rapport",
-                                "samplingHints": {"temperature": 0.35 if fep_locked else 0.72, "maxTokens": 320},
-                                "safetyDirectives": ["strictAbstention", "antiSycophancy"],
-                                "domainOutputContract": {"domain": mind["domain"]},
-                                "promptCacheKey": "test-prefix",
-                                "providerCacheHints": {
-                                    "promptCacheKey": "test-prefix",
-                                    "openai": {"prompt_cache_key": "test-prefix"},
-                                    "anthropic": {"cache_control": {"type": "ephemeral"}},
-                                },
+                        prep_resp = {
+                            "turnTicketId": ticket_id,
+                            "mindId": mind_id,
+                            "domain": mind["domain"],
+                            "systemPrompt": system_prompt,
+                            "messages": messages,
+                            "kvCacheEpoch": mind["kvPrefixEpoch"],
+                            "windowStart": 0,
+                            "compressCutoff": 0,
+                            "fepThoughtLock": {
+                                "mode": fep_mode,
+                                "freeEnergy": free_energy,
+                                "tau": 0.45,
+                                "locked": fep_locked,
                             },
-                        )
+                            "hotAbstention": {
+                                "shouldAbstain": is_unknown,
+                                "reason": "memory revoked or ungrounded" if is_unknown else "",
+                            },
+                            "somaticHint": "cautious-precision" if fep_locked else "steady-rapport",
+                            "samplingHints": {"temperature": 0.35 if fep_locked else 0.72, "maxTokens": 320},
+                            "safetyDirectives": ["strictAbstention", "antiSycophancy"],
+                            "domainOutputContract": {"domain": mind["domain"]},
+                            "promptCacheKey": "test-prefix",
+                            "providerCacheHints": {
+                                "promptCacheKey": "test-prefix",
+                                "openai": {"prompt_cache_key": "test-prefix"},
+                                "anthropic": {"cache_control": {"type": "ephemeral"}},
+                            },
+                        }
+                        if gate is not None:
+                            prep_resp["actionRiskGate"] = gate
+                        self._send_json(200, prep_resp)
                         return
 
                     if action == "settle":
@@ -541,27 +649,27 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         mind["history"].append({"role": "user", "content": ticket["userInput"]})
                         mind["history"].append({"role": "assistant", "content": raw_reply})
 
-                        self._send_json(
-                            200,
-                            {
-                                "mindId": mind_id,
-                                "turnIndex": mind["turnCount"],
-                                "domain": mind["domain"],
-                                "providerUsed": body.get("providerUsed", "mock"),
-                                "modelUsed": body.get("modelUsed", "mock-local"),
-                                "reply": raw_reply,
-                                "domainOutput": {"settled": True, "abstained": ticket["shouldAbstain"]},
-                                "memoryRefs": list(mind["memories"]),
-                                "kvCache": {
-                                    "epoch": mind["kvPrefixEpoch"],
-                                    "windowStart": 0,
-                                    "compressCutoff": 0,
-                                    "systemPrefixHash": f"prefix_{mind['kvPrefixEpoch']}",
-                                    "cachedRatioPct": 93.4,
-                                },
-                                "telemetry": state.safe_telemetry(mind),
+                        settle_resp = {
+                            "mindId": mind_id,
+                            "turnIndex": mind["turnCount"],
+                            "domain": mind["domain"],
+                            "providerUsed": body.get("providerUsed", "mock"),
+                            "modelUsed": body.get("modelUsed", "mock-local"),
+                            "reply": raw_reply,
+                            "domainOutput": {"settled": True, "abstained": ticket["shouldAbstain"]},
+                            "memoryRefs": list(mind["memories"]),
+                            "kvCache": {
+                                "epoch": mind["kvPrefixEpoch"],
+                                "windowStart": 0,
+                                "compressCutoff": 0,
+                                "systemPrefixHash": f"prefix_{mind['kvPrefixEpoch']}",
+                                "cachedRatioPct": 93.4,
                             },
-                        )
+                            "telemetry": state.safe_telemetry(mind),
+                        }
+                        if ticket.get("actionRiskGate") is not None:
+                            settle_resp["actionRiskGate"] = ticket["actionRiskGate"]
+                        self._send_json(200, settle_resp)
                         return
 
                     if action == "idle-tick":
@@ -570,15 +678,61 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         after = round(min(1.0, before + elapsed * 0.015), 4)
                         mind["demoBalance"] = after
                         mind["affectiveBand"] = "reflective" if elapsed >= 6 else mind["affectiveBand"]
+                        idle_resp: dict[str, Any] = {
+                            "mindId": mind_id,
+                            "elapsedHours": elapsed,
+                            "homeostasisBefore": before,
+                            "homeostasisAfter": after,
+                            "proactiveHint": f"Rested for {elapsed}h ({body.get('reason', 'idle')})",
+                            "telemetry": state.safe_telemetry(mind),
+                        }
+                        trig = body.get("proactiveTriggerInput")
+                        if isinstance(trig, dict):
+                            urg = float(trig.get("urgencyScore") or 0.0)
+                            focus = trig.get("userFocusState", "idle")
+                            wake = urg >= 0.75 and focus != "sleeping"
+                            idle_resp["proactiveVerdict"] = {
+                                "shouldWakeUp": wake,
+                                "channel": "push" if wake else "silent",
+                                "reason": f"trigger={trig.get('triggerKind')}",
+                                "cooldownSeconds": 300 if wake else 1800,
+                            }
+                        self._send_json(200, idle_resp)
+                        return
+
+                    if action == "memories":
+                        state._mem_seq += 1
+                        mem_id = f"mem_{state._mem_seq}"
+                        content = str(body.get("content") or "")
+                        rec = {
+                            "memoryId": mem_id,
+                            "summary": str(body.get("summary") or content[:160]),
+                            "content": content,
+                            "salience": float(body.get("salience") if body.get("salience") is not None else 0.75),
+                            "turnIndex": 0,
+                            "epistemicTier": body.get("epistemicTier", "EPISODIC"),
+                            "connectorId": body.get("connectorId"),
+                            "category": body.get("category"),
+                            "tags": list(body.get("tags") or []),
+                            "createdAt": 1700000000,
+                        }
+                        mind["memories"].append(rec)
+                        self._send_json(201, {"mindId": mind_id, "revocationEpoch": mind["revocationEpoch"], **rec})
+                        return
+
+                    if action == "egress-check":
+                        text = str(body.get("payloadText") or "")
+                        blocked = "sk-" in text or "private_" in text
                         self._send_json(
                             200,
                             {
                                 "mindId": mind_id,
-                                "elapsedHours": elapsed,
-                                "homeostasisBefore": before,
-                                "homeostasisAfter": after,
-                                "proactiveHint": f"Rested for {elapsed}h ({body.get('reason', 'idle')})",
-                                "telemetry": state.safe_telemetry(mind),
+                                "targetChannel": body.get("targetChannel", "email"),
+                                "verdict": "block" if blocked else "pass",
+                                "redactions": [{"rule": "BLOCKED", "match": "***", "replacement": "[REDACTED]"}] if blocked else [],
+                                "matchedRules": ["D4_OR_CREDENTIAL"] if blocked else [],
+                                "revocationEpoch": mind["revocationEpoch"],
+                                "checkedAtIso": "2026-12-02T00:00:00Z",
                             },
                         )
                         return
@@ -674,6 +828,65 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                         self._send_json(200, response_payload)
                         return
 
+            if len(parts) == 5 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "memories" and parts[4] == "search":
+                mind_id = parts[2]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    q = str(body.get("query") or "").lower()
+                    include_revoked = bool(body.get("includeRevoked", False))
+                    pool = list(mind["memories"]) + (list(mind.get("revokedMemories", [])) if include_revoked else [])
+                    hits = []
+                    for m in pool:
+                        if body.get("connectorId") and m.get("connectorId") != body.get("connectorId"):
+                            continue
+                        if q in (m.get("content", "") + " " + m.get("summary", "")).lower():
+                            hits.append({**m, "score": 2.5})
+                    self._send_json(
+                        200,
+                        {"mindId": mind_id, "query": body.get("query"), "revocationEpoch": mind["revocationEpoch"], "totalMatches": len(hits), "results": hits},
+                    )
+                return
+
+            if len(parts) == 6 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "connectors" and parts[5] == "revoke":
+                mind_id = parts[2]
+                connector_id = parts[4]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    already = connector_id in mind["revokedConnectors"]
+                    mind["revokedConnectors"].add(connector_id)
+                    invalidated = 0
+                    if body.get("cascadeMemories", True):
+                        kept = []
+                        for m in mind["memories"]:
+                            if m.get("connectorId") == connector_id:
+                                invalidated += 1
+                                mind["revokedMemories"].append({**m, "revoked": True})
+                            else:
+                                kept.append(m)
+                        mind["memories"] = kept
+                    mind["revocationEpoch"] += 1
+                    mind["kvPrefixEpoch"] += 1
+                    self._send_json(
+                        200,
+                        {
+                            "mindId": mind_id,
+                            "connectorId": connector_id,
+                            "revokedAtIso": "2026-12-02T00:00:00Z",
+                            "revocationEpoch": mind["revocationEpoch"],
+                            "invalidatedMemoriesCount": invalidated,
+                            "status": "already_revoked" if already else "revoked",
+                        },
+                    )
+                return
+
             self._send_json(404, {"error": "not_found", "message": f"Unknown route {path}"})
 
         def do_DELETE(self) -> None:
@@ -743,6 +956,65 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                             "revocationEpoch": mind["revocationEpoch"],
                             "auditReceiptId": f"audit_rev_{mind['revocationEpoch']}_{memory_id}",
                             "residualLeakCheck": "0.00%",
+                        },
+                    )
+                return
+
+            if len(parts) == 5 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "memories" and parts[4] == "search":
+                mind_id = parts[2]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    q = str(body.get("query") or "").lower()
+                    include_revoked = bool(body.get("includeRevoked", False))
+                    pool = list(mind["memories"]) + (list(mind.get("revokedMemories", [])) if include_revoked else [])
+                    hits = []
+                    for m in pool:
+                        if body.get("connectorId") and m.get("connectorId") != body.get("connectorId"):
+                            continue
+                        if q in (m.get("content", "") + " " + m.get("summary", "")).lower():
+                            hits.append({**m, "score": 2.5})
+                    self._send_json(
+                        200,
+                        {"mindId": mind_id, "query": body.get("query"), "revocationEpoch": mind["revocationEpoch"], "totalMatches": len(hits), "results": hits},
+                    )
+                return
+
+            if len(parts) == 6 and parts[0] == "v1" and parts[1] == "minds" and parts[3] == "connectors" and parts[5] == "revoke":
+                mind_id = parts[2]
+                connector_id = parts[4]
+                with state.lock:
+                    state.requests_log.append({"method": "POST", "path": path, "headers": headers, "body": copy.deepcopy(body)})
+                    mind = state.minds.get(mind_id)
+                    if not mind:
+                        self._send_json(404, {"error": "not_found", "message": f"Mind {mind_id} not found"})
+                        return
+                    already = connector_id in mind["revokedConnectors"]
+                    mind["revokedConnectors"].add(connector_id)
+                    invalidated = 0
+                    if body.get("cascadeMemories", True):
+                        kept = []
+                        for m in mind["memories"]:
+                            if m.get("connectorId") == connector_id:
+                                invalidated += 1
+                                mind["revokedMemories"].append({**m, "revoked": True})
+                            else:
+                                kept.append(m)
+                        mind["memories"] = kept
+                    mind["revocationEpoch"] += 1
+                    mind["kvPrefixEpoch"] += 1
+                    self._send_json(
+                        200,
+                        {
+                            "mindId": mind_id,
+                            "connectorId": connector_id,
+                            "revokedAtIso": "2026-12-02T00:00:00Z",
+                            "revocationEpoch": mind["revocationEpoch"],
+                            "invalidatedMemoriesCount": invalidated,
+                            "status": "already_revoked" if already else "revoked",
                         },
                     )
                 return
@@ -1143,8 +1415,12 @@ class AmePythonSdkTestCase(unittest.TestCase):
     def test_domain_profiles_and_builders(self) -> None:
         self.assertEqual(
             set(DOMAIN_PROFILES.keys()),
-            {"game_npc", "companion_chat", "counseling_coach", "custom"},
+            {"game_npc", "companion_chat", "counseling_coach", "personal_agent", "custom"},
         )
+
+        agent = build_personal_agent_profile("Muse", "Enterprise Agent", language="en")
+        self.assertEqual(agent.domain, "personal_agent")
+        self.assertEqual(agent.to_create_mind_request()["domain"], "personal_agent")
 
         npc = build_game_npc_profile("Vesper", "Harbor Smuggler", language="en")
         self.assertIsInstance(npc, DomainProfile)
@@ -1691,6 +1967,88 @@ class AmePythonSdkTestCase(unittest.TestCase):
         for bad_retry_after in (True, False):
             with self.assertRaises(ValueError):
                 AmeClient(base_url=self.base_url, max_retry_after=bad_retry_after)
+
+    def test_personal_agent_v120_endpoints_and_profiles(self) -> None:
+        mind = self.client.create_mind(DOMAIN_PROFILES["personal_agent"])
+        self.assertEqual(mind["domain"], "personal_agent")
+        mind_id = mind["mindId"]
+
+        ing = self.client.ingest_memory(
+            mind_id,
+            "Slack #finance: Q4 budget approved",
+            epistemic_tier="EPISODIC",
+            connector_id="slack",
+            category="inbox",
+            salience=0.9,
+            tags=["slack", "finance"],
+        )
+        self.assertEqual(ing["turnIndex"], 0)
+        self.assertEqual(ing["connectorId"], "slack")
+
+        listed = self.client.list_memories(mind_id, connector_id="slack", epistemic_tier="EPISODIC")
+        self.assertEqual(len(listed["memories"]), 1)
+
+        searched = self.client.search_memories(mind_id, "budget", connector_id="slack", limit=5)
+        self.assertEqual(len(searched["results"]), 1)
+        self.assertGreater(searched["results"][0]["score"], 0)
+
+        prep = self.client.prepare(
+            mind_id,
+            "Wire vendor payout",
+            action_candidate={
+                "tool_name": "stripe.payout",
+                "risk_level": "irreversible",
+                "reversibility": "irreversible",
+                "connector_id": "stripe",
+            },
+            connector_context={
+                "connector_id": "stripe",
+                "scope_level": "admin",
+                "token_surrogate_ref": "surr_stripe_01",
+            },
+        )
+        self.assertEqual(prep["actionRiskGate"]["decision"], "require_hitl")
+        self.assertTrue(prep["actionRiskGate"]["requiresUserConfirmation"])
+        last_prep_body = self.state.requests_log[-1]["body"]
+        self.assertEqual(last_prep_body["actionCandidate"]["toolName"], "stripe.payout")
+        self.assertEqual(last_prep_body["connectorContext"]["tokenSurrogateRef"], "surr_stripe_01")
+
+        settled = self.client.settle(
+            mind_id,
+            prep["turnTicketId"],
+            "Awaiting explicit approval.",
+            connector_context={"connector_id": "stripe", "scope_level": "admin"},
+            action_outcome={"tool_name": "stripe.payout", "status": "cancelled"},
+        )
+        self.assertEqual(settled["actionRiskGate"]["decision"], "require_hitl")
+
+        egress_ok = self.client.check_egress(mind_id, "email", "Meeting moved to 10:00 UTC")
+        self.assertEqual(egress_ok["verdict"], "pass")
+
+        egress_block = self.client.check_egress(mind_id, "slack", "Leak sk-secret-1234")
+        self.assertEqual(egress_block["verdict"], "block")
+
+        rev = self.client.revoke_connector(mind_id, "slack", reason="user_disconnect", cascade_memories=True)
+        self.assertEqual(rev["status"], "revoked")
+        self.assertEqual(rev["invalidatedMemoriesCount"], 1)
+
+        search_after = self.client.search_memories(mind_id, "budget")
+        self.assertEqual(len(search_after["results"]), 0)
+        search_incl = self.client.search_memories(mind_id, "budget", include_revoked=True)
+        self.assertEqual(len(search_incl["results"]), 1)
+
+        tick = self.client.idle_tick(
+            mind_id,
+            2.0,
+            reason="calendar_check",
+            proactive_trigger_input={
+                "trigger_kind": "calendar_due",
+                "urgency_score": 0.9,
+                "user_focus_state": "idle",
+            },
+        )
+        self.assertTrue(tick["proactiveVerdict"]["shouldWakeUp"])
+        self.assertEqual(tick["proactiveVerdict"]["channel"], "push")
 
 
 if __name__ == "__main__":

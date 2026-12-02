@@ -674,6 +674,9 @@ def run_turn_with_local_llm(
     reward_signal: float | None = None,
     outcome_tags: Sequence[str] | None = None,
     direct_eval: bool | None = None,
+    action_candidate: Mapping[str, Any] | None = None,
+    connector_context: Mapping[str, Any] | None = None,
+    action_outcome: Mapping[str, Any] | None = None,
     metadata: Mapping[str, Any] | None = None,
     idempotency_key: str | None = None,
 ) -> dict[str, Any]:
@@ -686,6 +689,8 @@ def run_turn_with_local_llm(
         reward_signal=reward_signal,
         outcome_tags=tags_list,
         direct_eval=direct_eval,
+        action_candidate=action_candidate,
+        connector_context=connector_context,
         metadata=metadata,
         idempotency_key=f"{idempotency_key}:prepare" if idempotency_key else None,
     )
@@ -701,5 +706,7 @@ def run_turn_with_local_llm(
         provider_used=adapter.provider,
         model_used=adapter.model,
         usage=getattr(adapter, "last_usage", None),
+        connector_context=connector_context,
+        action_outcome=action_outcome,
         idempotency_key=f"{idempotency_key}:settle" if idempotency_key else None,
     )

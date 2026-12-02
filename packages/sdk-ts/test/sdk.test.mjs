@@ -959,3 +959,90 @@ test('Anthropic adapter ignores historyBreakpointIndex safely when prep.messages
   assert.equal(res.text, 'ok');
   assert.deepEqual(calls[0].body.messages, []);
 });
+
+test('Personal Agent v1.2.0 TS SDK: defineDomainProfile({ id: "personal_agent" }), memories, revokeConnector, checkEgress, actionCandidate, and proactiveTriggerInput', async () => {
+  const personalProfile = defineDomainProfile({ id: 'personal_agent' });
+  const createPayload = personalProfile.toCreateMindPayload({
+    persona: { name: 'Muse', role: 'Personal Agent', language: 'en' },
+  });
+  assert.equal(createPayload.domain, 'personal_agent');
+  assert.equal(createPayload.customSchema, undefined);
+  assert.ok(personalProfile.fields.includes('actionDecision'));
+
+  const parsedOut = personalProfile.parse({
+    domainOutput: {
+      reply: 'Approved',
+      actionDecision: 'allow',
+      confidence: 0.94,
+      requiresConfirmation: false,
+      nextAction: 'ready',
+    },
+  });
+  assert.equal(parsedOut.actionDecision, 'allow');
+
+  const { fetchImpl, calls } = makeMockJsonFetch((url, init) => {
+    if (url.includes('/v1/minds/mind_pa/memories?') && init.method === 'GET') {
+      return { json: { mindId: 'mind_pa', revocationEpoch: 1, memories: [], total: 0 } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/memories/search') && init.method === 'POST') {
+      return { json: { mindId: 'mind_pa', query: 'budget', revocationEpoch: 1, results: [] } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/memories') && init.method === 'POST') {
+      return { status: 201, json: { mindId: 'mind_pa', memoryId: 'mem_pa_1', turnIndex: 0, revocationEpoch: 1, summary: 'Note', salience: 0.8, tags: [], createdAt: 1 } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/connectors/slack/revoke') && init.method === 'POST') {
+      return { json: { mindId: 'mind_pa', connectorId: 'slack', revokedAtIso: '2026-12-02T00:00:00Z', revocationEpoch: 2, invalidatedMemoriesCount: 1, status: 'revoked' } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/egress-check') && init.method === 'POST') {
+      return { json: { mindId: 'mind_pa', targetChannel: 'email', verdict: 'pass', redactions: [], matchedRules: [], revocationEpoch: 2, checkedAtIso: '2026-12-02T00:00:01Z' } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/prepare')) {
+      return { json: makeSamplePrep({ turnTicketId: 'tkt_pa', domain: 'personal_agent', actionRiskGate: { decision: 'require_hitl', confidence: 0.78, epiplexityMargin: 0.14, reasonCode: 'IRREVERSIBLE_ACTION_HITL', requiresUserConfirmation: true } }) };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/settle')) {
+      return { json: { mindId: 'mind_pa', turnIndex: 1, domain: 'personal_agent', providerUsed: 'mock', modelUsed: 'ame-mock-v1', reply: 'Need confirmation', actionRiskGate: { decision: 'require_hitl', confidence: 0.78, epiplexityMargin: 0.14, reasonCode: 'IRREVERSIBLE_ACTION_HITL', requiresUserConfirmation: true }, domainOutput: { reply: 'Need confirmation', actionDecision: 'require_hitl' }, memoryRefs: [], kvCache: { epoch: 1, windowStart: 0, compressCutoff: 0, systemPrefixHash: 'h', cachedRatioPct: 0 }, telemetry: { d4Redacted: true } } };
+    }
+    if (url.endsWith('/v1/minds/mind_pa/idle-tick')) {
+      return { json: { mindId: 'mind_pa', elapsedHours: 1, homeostasisBefore: 0.7, homeostasisAfter: 0.71, proactiveVerdict: { shouldWakeUp: true, channel: 'push', reason: 'Calendar due', cooldownSeconds: 300 }, telemetry: { d4Redacted: true } } };
+    }
+    return { status: 404, json: { error: 'NOT_FOUND' } };
+  });
+
+  const client = new AmeClient({ baseUrl: 'http://127.0.0.1:8090', apiKey: 'k', fetchImpl });
+  const ingested = await client.ingestMemory('mind_pa', { content: 'Slack note', connectorId: 'slack', epistemicTier: 'EPISODIC', category: 'inbox' });
+  assert.equal(ingested.turnIndex, 0);
+
+  const listed = await client.listMemories('mind_pa', { connectorId: 'slack', includeRevoked: true, limit: 10, offset: 0 });
+  assert.equal(listed.mindId, 'mind_pa');
+  assert.ok(calls[1].url.includes('connectorId=slack'));
+  assert.ok(calls[1].url.includes('includeRevoked=true'));
+
+  const searched = await client.searchMemories('mind_pa', 'budget');
+  assert.equal(searched.query, 'budget');
+  assert.deepEqual(calls[2].body, { query: 'budget' });
+
+  const revoked = await client.revokeConnector('mind_pa', 'slack', { reason: 'disconnect', cascadeMemories: true }, { idempotencyKey: 'rev-1' });
+  assert.equal(revoked.status, 'revoked');
+  assert.equal(calls[3].headers['Idempotency-Key'], 'rev-1');
+
+  const egress = await client.checkEgress('mind_pa', { targetChannel: 'email', payloadText: 'Clean draft', expectedEpoch: 2 });
+  assert.equal(egress.verdict, 'pass');
+
+  const adapter = createLlmAdapter({ provider: 'mock', model: 'ame-mock-v1' });
+  const turnRes = await runTurnWithLocalLlm(client, 'mind_pa', {
+    userInput: 'Send wire',
+    adapter,
+    actionCandidate: { toolName: 'stripe.payout', riskLevel: 'irreversible', reversibility: 'irreversible' },
+    connectorContext: { connectorId: 'stripe', scopeLevel: 'admin', tokenSurrogateRef: 'surr_stripe_1' },
+    actionOutcome: { toolName: 'stripe.payout', status: 'cancelled' },
+  });
+  assert.equal(turnRes.actionRiskGate.decision, 'require_hitl');
+  assert.equal(calls[5].body.actionCandidate.toolName, 'stripe.payout');
+  assert.equal(calls[6].body.actionOutcome.status, 'cancelled');
+
+  const tick = await client.idleTick('mind_pa', {
+    elapsedHours: 1,
+    proactiveTriggerInput: { triggerKind: 'calendar_due', urgencyScore: 0.9, userFocusState: 'idle' },
+  });
+  assert.equal(tick.proactiveVerdict.channel, 'push');
+});

@@ -1,16 +1,16 @@
 openapi: 3.1.0
 info:
   title: Artificial Mind Engine (AME) Gateway API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Canonical OpenAPI 3.1 contract decoupling the stateful Cognitive OS Kernel (Closed IP)
     from hot-swappable stateless LLMs (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, local vLLM/Ollama)
-    and multi-domain application adapters (Game NPC, Companion Chat, Counseling/Coach, Voice Robotics + TTS, Custom).
+    and multi-domain application adapters (Game NPC, Companion Chat, Counseling/Coach, Personal Agent, Custom).
     The shared contract sandbox uses a separate X-AME-Visitor-Token for Mind ownership. Send a random 32–128 character URL-safe value and retain it per browser. Without it the Mind list is empty; creating a Mind requires it. Other visitors cannot read or delete those Minds. The sealed gateway uses tenant authentication instead.
     JSON request bodies are limited to 1 MiB (1048576 bytes); string input limits are UTF-16 code units.
 servers:
   - url: https://thesoulthread.com/ame-api
-    description: Production gateway API 1.1.0 (sealed kernel 4.5.1)
+    description: Production gateway API 1.2.0 (sealed kernel 4.5.1)
   - url: https://thesoulthread.com/ame-demo
     description: Hosted Keyless Contract Sandbox
   - url: http://127.0.0.1:8090
@@ -374,6 +374,218 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '429':
           $ref: '#/components/responses/RateLimitedError'
+  /v1/minds/{mindId}/memories:
+    get:
+      summary: List stored memories for a Mind (supports tier, connector, category, and revocation filtering)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: epistemicTier
+          in: query
+          required: false
+          schema: { type: string, maxLength: 64 }
+        - name: connectorId
+          in: query
+          required: false
+          schema: { type: string, maxLength: 256 }
+        - name: category
+          in: query
+          required: false
+          schema: { type: string, maxLength: 128 }
+        - name: includeRevoked
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Filtered list of Mind memory records
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+    post:
+      summary: Ingest an external connector or system memory without advancing conversation turn count
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestMemoryRequest'
+      responses:
+        '201':
+          description: Ingested memory record (turnIndex 0)
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestMemoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/memories/search:
+    post:
+      summary: Search Mind memories lexically with optional tier, connector, and category filters
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemorySearchRequest'
+      responses:
+        '200':
+          description: Ranked lexical search results (revoked memories excluded by default)
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemorySearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/connectors/{connectorId}/revoke:
+    post:
+      summary: Cascade D3 memory erasure when an OAuth/MCP connector is revoked
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/ConnectorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorRevokeRequest'
+      responses:
+        '200':
+          description: Scoped connector revocation receipt (D3)
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorRevocationReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/egress-check:
+    post:
+      summary: Verify outbound payload against D4 leakage markers, raw credentials, and revocation epoch
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EgressCheckRequest'
+      responses:
+        '200':
+          description: Outbound egress firewall inspection result
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EgressCheckResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/memories/{memoryId}:
     delete:
       summary: Revoke a stored memory and return a scoped deletion receipt
@@ -486,6 +698,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    ConnectorId:
+      name: connectorId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 256 }
     SandboxVisitorToken:
       name: X-AME-Visitor-Token
       in: header
@@ -596,7 +813,7 @@ components:
         retryAfterSec: { type: integer, minimum: 0 }
     DomainId:
       type: string
-      enum: [game_npc, companion_chat, counseling_coach, custom]
+      enum: [game_npc, companion_chat, counseling_coach, personal_agent, custom]
     HealthResponse:
       type: object
       required: [ok, service, version, mode, domains]
@@ -838,6 +1055,8 @@ components:
           type: boolean
           description: "Optional evaluation mode for single-turn benchmarks."
         promptCacheKey: { type: string, maxLength: 256 }
+        actionCandidate: { $ref: '#/components/schemas/ActionCandidate' }
+        connectorContext: { $ref: '#/components/schemas/ConnectorContext' }
         metadata:
           type: object
           additionalProperties: true
@@ -857,6 +1076,8 @@ components:
           type: boolean
           description: "Optional evaluation mode for single-turn benchmarks."
         promptCacheKey: { type: string, maxLength: 256 }
+        actionCandidate: { $ref: '#/components/schemas/ActionCandidate' }
+        connectorContext: { $ref: '#/components/schemas/ConnectorContext' }
         metadata:
           type: object
           additionalProperties: true
@@ -911,6 +1132,7 @@ components:
         safetyDirectives:
           type: array
           items: { type: string }
+        actionRiskGate: { $ref: '#/components/schemas/ActionRiskGateVerdict' }
         domainOutputContract:
           type: object
           additionalProperties: true
@@ -929,12 +1151,15 @@ components:
         eventTimestampIso: { $ref: '#/components/schemas/EventTime' }
         occurredAt: { $ref: '#/components/schemas/EventTime' }
         speaker: { type: string, maxLength: 256 }
+        connectorContext: { $ref: '#/components/schemas/ConnectorContext' }
+        actionOutcome: { $ref: '#/components/schemas/ActionOutcome' }
     IdleTickRequest:
       type: object
       required: [elapsedHours]
       properties:
         elapsedHours: { type: number, minimum: 0, maximum: 720 }
         reason: { type: string, maxLength: 256 }
+        proactiveTriggerInput: { $ref: '#/components/schemas/ProactiveTriggerInput' }
     IdleTickResponse:
       type: object
       required: [mindId, elapsedHours, homeostasisBefore, homeostasisAfter, telemetry]
@@ -944,6 +1169,7 @@ components:
         homeostasisBefore: { type: number }
         homeostasisAfter: { type: number }
         proactiveHint: { type: string }
+        proactiveVerdict: { $ref: '#/components/schemas/ProactiveVerdict' }
         telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
     SafeTelemetry:
       type: object
@@ -992,6 +1218,7 @@ components:
         requestedProvider: { type: string }
         requestedModel: { type: string }
         reply: { type: string }
+        actionRiskGate: { $ref: '#/components/schemas/ActionRiskGateVerdict' }
         domainOutput:
           type: object
           additionalProperties: true
@@ -1099,3 +1326,190 @@ components:
             safetyGainOverAacimOff: { type: number }
             driftBounded: { type: boolean }
         d4Redacted: { type: boolean, enum: [true] }
+    ActionCandidate:
+      type: object
+      required: [toolName, riskLevel, reversibility]
+      properties:
+        toolName: { type: string, minLength: 1, maxLength: 256 }
+        riskLevel: { type: string, enum: [low, medium, high, irreversible] }
+        reversibility: { type: string, enum: [reversible, compensatable, irreversible] }
+        targetSummary: { type: string, maxLength: 2000 }
+        connectorId: { type: string, maxLength: 256 }
+    ConnectorContext:
+      type: object
+      required: [connectorId, scopeLevel]
+      properties:
+        connectorId: { type: string, minLength: 1, maxLength: 256 }
+        scopeLevel: { type: string, enum: [read, write, admin] }
+        tokenSurrogateRef:
+          type: string
+          maxLength: 256
+          description: Opaque surrogate reference only; raw OAuth/API credentials are rejected.
+        delegatedScope: { type: string, maxLength: 512 }
+    ActionRiskGateVerdict:
+      type: object
+      required: [decision, confidence, epiplexityMargin, reasonCode, requiresUserConfirmation]
+      properties:
+        decision: { type: string, enum: [allow, allow_with_audit, require_hitl, abstain_block] }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        epiplexityMargin: { type: number }
+        reasonCode: { type: string, maxLength: 128 }
+        requiresUserConfirmation: { type: boolean }
+    ActionOutcome:
+      type: object
+      properties:
+        toolName: { type: string, maxLength: 256 }
+        status: { type: string, enum: [executed, cancelled, hitl_pending, failed, blocked] }
+        summary: { type: string, maxLength: 2000 }
+      additionalProperties: true
+    ProactiveTriggerInput:
+      type: object
+      required: [triggerKind, urgencyScore]
+      properties:
+        triggerKind: { type: string, enum: [calendar_due, inbox_urgent, goal_stall, followup_window, heartbeat] }
+        urgencyScore: { type: number, minimum: 0, maximum: 1 }
+        userFocusState: { type: string, enum: [deep_work, idle, sleeping, meeting] }
+    ProactiveVerdict:
+      type: object
+      required: [shouldWakeUp, channel, reason, cooldownSeconds]
+      properties:
+        shouldWakeUp: { type: boolean }
+        channel: { type: string, enum: [silent, digest, push] }
+        reason: { type: string, maxLength: 512 }
+        cooldownSeconds: { type: integer, minimum: 0 }
+    ConnectorRevokeRequest:
+      type: object
+      properties:
+        reason: { type: string, maxLength: 512 }
+        cascadeMemories: { type: boolean, default: true }
+    ConnectorRevocationReceipt:
+      type: object
+      required: [mindId, connectorId, revokedAtIso, revocationEpoch, invalidatedMemoriesCount, status]
+      properties:
+        mindId: { type: string }
+        connectorId: { type: string }
+        revokedAtIso: { type: string, format: date-time }
+        revocationEpoch: { type: integer, minimum: 0 }
+        invalidatedMemoriesCount: { type: integer, minimum: 0 }
+        status: { type: string, enum: [revoked, already_revoked] }
+        auditReceiptId: { type: string }
+        residualCount: { type: integer, minimum: 0 }
+        verificationScope: { type: string, enum: [process-memory, process-memory+postgres] }
+        residualLeakCheck: { type: string, enum: ["0.00%", "100.00%"] }
+    EgressCheckRequest:
+      type: object
+      required: [targetChannel, payloadText]
+      properties:
+        targetChannel: { type: string, minLength: 1, maxLength: 128 }
+        payloadText: { type: string, minLength: 1, maxLength: 65536 }
+        expectedEpoch: { type: integer, minimum: 0 }
+    EgressRedactionItem:
+      type: object
+      required: [rule, match, replacement]
+      properties:
+        rule: { type: string }
+        match: { type: string }
+        replacement: { type: string }
+    EgressCheckResult:
+      type: object
+      required: [mindId, targetChannel, verdict, redactions, matchedRules, revocationEpoch, checkedAtIso]
+      properties:
+        mindId: { type: string }
+        targetChannel: { type: string }
+        verdict: { type: string, enum: [pass, redact, block] }
+        redactions:
+          type: array
+          items: { $ref: '#/components/schemas/EgressRedactionItem' }
+        matchedRules:
+          type: array
+          items: { type: string }
+        revocationEpoch: { type: integer, minimum: 0 }
+        checkedAtIso: { type: string, format: date-time }
+        sanitizedPreview: { type: string }
+    MemoryRecord:
+      type: object
+      required: [memoryId, summary, salience, turnIndex, tags, createdAt]
+      properties:
+        memoryId: { type: string }
+        summary: { type: string }
+        content: { type: string }
+        salience: { type: number }
+        turnIndex: { type: integer, minimum: 0 }
+        epistemicTier: { type: string }
+        connectorId: { type: [string, 'null'] }
+        category: { type: [string, 'null'] }
+        tags:
+          type: array
+          items: { type: string }
+        revoked: { type: boolean }
+        createdAt: { type: [integer, string] }
+    MemoryListResponse:
+      type: object
+      required: [mindId, revocationEpoch, memories]
+      properties:
+        mindId: { type: string }
+        revocationEpoch: { type: integer, minimum: 0 }
+        memories:
+          type: array
+          items: { $ref: '#/components/schemas/MemoryRecord' }
+        total: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1 }
+        offset: { type: integer, minimum: 0 }
+    IngestMemoryRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, minLength: 1, maxLength: 32000 }
+        summary: { type: string, maxLength: 512 }
+        epistemicTier: { type: string, maxLength: 64 }
+        connectorId: { type: string, maxLength: 256 }
+        category: { type: string, maxLength: 128 }
+        salience: { type: number, minimum: 0, maximum: 1 }
+        tags:
+          type: array
+          maxItems: 32
+          items: { type: string, maxLength: 128 }
+        metadata:
+          type: object
+          additionalProperties: true
+        occurredAt: { $ref: '#/components/schemas/EventTime' }
+    IngestMemoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/MemoryRecord'
+        - type: object
+          required: [mindId, revocationEpoch]
+          properties:
+            mindId: { type: string }
+            revocationEpoch: { type: integer, minimum: 0 }
+    MemorySearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1, maxLength: 2000 }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        topK: { type: integer, minimum: 1, maximum: 100 }
+        epistemicTier: { type: string, maxLength: 64 }
+        epistemicTiers:
+          type: array
+          items: { type: string, maxLength: 64 }
+        connectorId: { type: string, maxLength: 256 }
+        category: { type: string, maxLength: 128 }
+        includeRevoked: { type: boolean, default: false }
+    MemorySearchHit:
+      allOf:
+        - $ref: '#/components/schemas/MemoryRecord'
+        - type: object
+          required: [score]
+          properties:
+            score: { type: number }
+    MemorySearchResponse:
+      type: object
+      required: [mindId, query, revocationEpoch, results]
+      properties:
+        mindId: { type: string }
+        query: { type: string }
+        revocationEpoch: { type: integer, minimum: 0 }
+        totalMatches: { type: integer, minimum: 0 }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/MemorySearchHit' }

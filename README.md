@@ -285,6 +285,32 @@ local_llm = create_llm_adapter(provider="openai-compat", model="qwen2.5:14b", ba
 res = run_turn_with_local_llm(client, mind["mindId"], user_input="Thankfully it went smoothly!", adapter=local_llm, reward_signal=40)
 ```
 
+### MCP Server (`@ame/mcp-server` · Zero-Dependency stdio)
+
+Connect Claude Desktop, Cursor, Windsurf, or VS Code directly to AME Mode B (`10` tools across `/minds`, `/prepare`, `/settle`, `/memories`, `/idle-tick`, `/connectors/{id}/revoke`, `/egress-check`, plus `2` resources) via [`packages/mcp-server`](./packages/mcp-server/README.md):
+
+```json
+{
+  "mcpServers": {
+    "artificial-mind-engine-sandbox": {
+      "command": "npx",
+      "args": ["-y", "github:bearrhee/artificial-mind-engine", "--sandbox"]
+    },
+    "artificial-mind-engine-live": {
+      "command": "npx",
+      "args": ["-y", "github:bearrhee/artificial-mind-engine"],
+      "env": {
+        "AME_API_KEY": "YOUR_AME_API_KEY",
+        "AME_BASE_URL": "https://artificialmind.me/ame-api/v1",
+        "AME_DEFAULT_DOMAIN": "personal_agent"
+      }
+    }
+  }
+}
+```
+
+> `--sandbox` targets the keyless rule-based contract simulator at `https://artificialmind.me/ame-demo` (not the sealed kernel). Live Mode B API access requires `AME_API_KEY` from [artificialmind.me/#pricing](https://artificialmind.me/#pricing) (Mode B API is live; 0 signed B2B contracts today).
+
 ---
 
 ## 4. Multi-Domain Verticals & 1-Minute Quickstart

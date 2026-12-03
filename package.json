@@ -5,9 +5,13 @@
   "license": "MIT",
   "type": "module",
   "description": "Artificial Mind Engine (AME): Pluggable-LLM Cognitive OS Kernel Interface, Multi-Domain SDKs & Benchmarks",
+  "bin": {
+    "ame-mcp-server": "./packages/mcp-server/bin/ame-mcp-server.mjs"
+  },
   "scripts": {
     "sandbox": "node packages/sandbox-server/bin/serve.mjs",
     "test:ts": "node --test packages/sdk-ts/test/*.test.mjs packages/sandbox-server/test/*.test.mjs",
+    "test:mcp": "node --test packages/mcp-server/test/*.test.mjs",
     "test:py": "python -m unittest discover -s packages/sdk-python/tests -v",
     "example:game": "node examples/game-npc/run.mjs",
     "example:chat": "node examples/companion-chat/run.mjs",
@@ -19,7 +23,7 @@
     "bench:convergence": "node benchmarks/cogeval-locomo-harness/batch_convergence_runner.mjs",
     "bench:scorecard": "node benchmarks/cogeval-locomo-harness/dd_scorecard_generator.mjs",
     "test:bench": "node --test benchmarks/cogeval-locomo-harness/test/*.test.mjs",
-    "test": "npm run test:ts && npm run test:py && npm run test:bench"
+    "test": "npm run test:ts && npm run test:mcp && npm run test:py && npm run test:bench"
   },
   "engines": {
     "node": ">=20.0.0"

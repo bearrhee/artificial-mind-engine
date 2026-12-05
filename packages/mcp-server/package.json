@@ -1,6 +1,7 @@
 {
-  "name": "@ame/mcp-server",
+  "name": "ame-mcp-server",
   "version": "0.1.0",
+  "mcpName": "io.github.bearrhee/ame-mcp-server",
   "type": "module",
   "license": "MIT",
   "description": "Official MCP server for Artificial Mind Engine (AME) Mode B OpenAPI 3.1",

@@ -29,7 +29,7 @@ startCommand:
     # A JS function that produces the CLI command based on the given config
     |-
     (config) => {
-      const args = ['-y', '@ame/mcp-server'];
+      const args = ['-y', 'ame-mcp-server'];
       if (config.sandbox) args.push('--sandbox');
       const env = {
         AME_BASE_URL: config.ameBaseUrl || (config.sandbox ? 'https://artificialmind.me/ame-demo' : 'https://artificialmind.me/ame-api/v1'),

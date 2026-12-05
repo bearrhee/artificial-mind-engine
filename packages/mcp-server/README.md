@@ -1,10 +1,10 @@
-# @ame/mcp-server
+# ame-mcp-server
 
 Official Model Context Protocol (MCP) stdio server for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.2.0` GA, Kernel `v4.5.1`).
 
 Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `zep`, `letta`-style transcript/RAG overlays) that mutate prefixes and invalidate provider KV/prompt caches on every turn, AME separates a **static cacheable prefix** from a **volatile memory and cognitive-state tail** (`Mode B Zero-Key`: `/prepare` -> your LLM -> `/settle`) while providing pre-action governance (`ActionRiskGate`), one-call OAuth/MCP connector D3 memory revocation (`/connectors/{id}/revoke`), offline homeostasis (`/idle-tick`), and outbound D4 egress checking (`/egress-check`).
 
-> **Prerequisite & Scope Notice**: `@ame/mcp-server` is a zero-dependency MIT-licensed MCP client wrapper around the hosted AME Mode B API (`https://artificialmind.me/ame-api/v1`). You can try the keyless **rule-based contract simulator** (not the sealed cognitive kernel) via `--sandbox` (`https://artificialmind.me/ame-demo`) or locally with `npm run sandbox`. For a live Mode B evaluation API key, request access at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) or contact `help@artificialmind.me` (**Mode B API is live; 0 signed B2B contracts today**).
+> **Prerequisite & Scope Notice**: `ame-mcp-server` is a zero-dependency MIT-licensed MCP client wrapper around the hosted AME Mode B API (`https://artificialmind.me/ame-api/v1`). You can try the keyless **rule-based contract simulator** (not the sealed cognitive kernel) via `--sandbox` (`https://artificialmind.me/ame-demo`) or locally with `npm run sandbox`. For a live Mode B evaluation API key, request access at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) or contact `help@artificialmind.me` (**Mode B API is live; 0 signed B2B contracts today**).
 
 ## Tools (10)
 
@@ -54,7 +54,7 @@ Or via npm once published:
   "mcpServers": {
     "artificial-mind-engine-sandbox": {
       "command": "npx",
-      "args": ["-y", "@ame/mcp-server", "--sandbox"]
+      "args": ["-y", "ame-mcp-server", "--sandbox"]
     }
   }
 }
@@ -110,4 +110,4 @@ Paste into `claude_desktop_config.json` or `.cursor/mcp.json`:
 
 ## License
 
-MIT (`@ame/mcp-server` & Open Interface SDK). The hosted AME kernel (`v4.5.1`) is proprietary SaaS / VPC.
+MIT (`ame-mcp-server` & Open Interface SDK). The hosted AME kernel (`v4.5.1`) is proprietary SaaS / VPC.

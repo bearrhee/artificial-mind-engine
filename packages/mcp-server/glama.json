@@ -3,7 +3,7 @@
   "maintainers": [
     "bearrhee"
   ],
-  "name": "@ame/mcp-server",
+  "name": "ame-mcp-server",
   "description": "Zero-dependency MIT MCP wrapper over Artificial Mind Engine (AME) Mode B OpenAPI 3.1: Mind lifecycle, prefix-aligned turn preparation, turn settlement, hybrid memory search, offline idle ticks, D3 connector revocation, and D4 egress checks.",
   "homepage": "https://artificialmind.me",
   "repository": "https://github.com/bearrhee/artificial-mind-engine",

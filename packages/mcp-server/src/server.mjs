@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 
-export const PACKAGE_NAME = '@ame/mcp-server';
+export const PACKAGE_NAME = 'ame-mcp-server';
 export const PACKAGE_VERSION = '0.1.0';
 export const DEFAULT_LIVE_BASE_URL = 'https://artificialmind.me/ame-api';
 export const DEFAULT_SANDBOX_BASE_URL = 'https://artificialmind.me/ame-demo';

@@ -190,7 +190,7 @@ test('JSON-RPC lifecycle: initialize version negotiation, notifications/initiali
     params: { protocolVersion: '2025-03-26', clientInfo: { name: 'test', version: '1.0' } },
   });
   assert.equal(initNew.result.protocolVersion, '2025-03-26');
-  assert.equal(initNew.result.serverInfo.name, '@ame/mcp-server');
+  assert.equal(initNew.result.serverInfo.name, 'ame-mcp-server');
   assert.equal(initNew.result.serverInfo.version, PACKAGE_VERSION);
 
   const initOld = await mcp.handleMessage({

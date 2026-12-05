@@ -285,7 +285,7 @@ local_llm = create_llm_adapter(provider="openai-compat", model="qwen2.5:14b", ba
 res = run_turn_with_local_llm(client, mind["mindId"], user_input="Thankfully it went smoothly!", adapter=local_llm, reward_signal=40)
 ```
 
-### MCP Server (`@ame/mcp-server` · Zero-Dependency stdio)
+### MCP Server (`ame-mcp-server` · Zero-Dependency stdio)
 
 Connect Claude Desktop, Cursor, Windsurf, or VS Code directly to AME Mode B (`10` tools across `/minds`, `/prepare`, `/settle`, `/memories`, `/idle-tick`, `/connectors/{id}/revoke`, `/egress-check`, plus `2` resources) via [`packages/mcp-server`](./packages/mcp-server/README.md):
 

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.bearrhee/ame-mcp-server",
   "title": "Artificial Mind Engine (AME) MCP Server",
-  "description": "Stateful cognitive OS & long-horizon memory MCP server over OpenAPI 3.1 Mode B (/minds, /prepare, /settle, /memories, /idle-tick, /connectors/{id}/revoke, /egress-check).",
+  "description": "Stateful cognitive OS & long-horizon memory MCP server over AME Mode B OpenAPI 3.1.",
   "version": "0.1.0",
   "repository": {
     "url": "https://github.com/bearrhee/artificial-mind-engine",
@@ -13,7 +13,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "@ame/mcp-server",
+      "identifier": "ame-mcp-server",
       "version": "0.1.0",
       "transport": {
         "type": "stdio"

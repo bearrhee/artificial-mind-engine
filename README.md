@@ -119,7 +119,7 @@ Modern personal agent harnesses—such as **Meta Muse** (Sep 2026, Muse Spark 1.
 - **Shipped `OpenAPI v1.2.0` (Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`)**:
   - Native `domain: "personal_agent"` (5th built-in domain alongside `game_npc`, `companion_chat`, `counseling_coach`, and `custom`).
   - Pre-action Risk Gate (`actionCandidate` & `connectorContext` on `/prepare` and `/turn`, plus `connectorContext`/`actionOutcome` on `/settle`) → returns `actionRiskGate`. Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`) in `tokenSurrogateRef` are rejected with HTTP `400`.
-  - OAuth/MCP Connector Cascade D3 Revocation (`POST /v1/minds/{mindId}/connectors/{connectorId}/revoke`, supports `Idempotency-Key`), Off-VM Proactive Wakeup (`proactiveTriggerInput` → `proactiveVerdict` on `/idle-tick`), Outbound `D4` Egress Firewall (`POST /v1/minds/{mindId}/egress-check`), and turn-index-neutral explicit memory APIs (`GET/POST /memories`, `POST /memories/search`). See [Personal Agent API Specification (`v1.2.0` GA)](./docs/personal-agent-api-rfc.md).
+  - OAuth/MCP Connector Cascade D3 Revocation (`POST /v1/minds/{mindId}/connectors/{connectorId}/revoke`, supports `Idempotency-Key` — scopes strictly to AME-stored connector memories and does not delete originals on external OAuth/MCP services), Off-VM Proactive Wakeup (`proactiveTriggerInput` → `proactiveVerdict` on `/idle-tick`), Outbound `D4` Egress Firewall (`POST /v1/minds/{mindId}/egress-check`), and turn-index-neutral explicit memory APIs (`GET/POST /memories`, `POST /memories/search`). See [Personal Agent API Specification (`v1.2.0` GA)](./docs/personal-agent-api-rfc.md).
 
 #### Voice-Enabled Robotics & Physical AI (`+ TTS / ASR`)
 
@@ -193,7 +193,7 @@ flowchart LR
   end
 
   subgraph CONTRACT["OpenAPI 3.1 Gateway Boundary v1.2.0 (X-AME-API-Key)"]
-    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry"]
+    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry · /billing/paypal/{config,prepare,confirm}"]
   end
 
   CLOSED["Sealed kernel"]
@@ -294,11 +294,11 @@ Connect Claude Desktop, Cursor, Windsurf, or VS Code directly to AME Mode B (`10
   "mcpServers": {
     "artificial-mind-engine-sandbox": {
       "command": "npx",
-      "args": ["-y", "github:bearrhee/artificial-mind-engine", "--sandbox"]
+      "args": ["-y", "ame-mcp-server@0.1.0", "--sandbox"]
     },
     "artificial-mind-engine-live": {
       "command": "npx",
-      "args": ["-y", "github:bearrhee/artificial-mind-engine"],
+      "args": ["-y", "ame-mcp-server@0.1.0"],
       "env": {
         "AME_API_KEY": "YOUR_AME_API_KEY",
         "AME_BASE_URL": "https://artificialmind.me/ame-api/v1",
@@ -309,7 +309,7 @@ Connect Claude Desktop, Cursor, Windsurf, or VS Code directly to AME Mode B (`10
 }
 ```
 
-> `--sandbox` targets the keyless rule-based contract simulator at `https://artificialmind.me/ame-demo` (not the sealed kernel). Live Mode B API access requires `AME_API_KEY` from [artificialmind.me/#pricing](https://artificialmind.me/#pricing) (Mode B API is live; 0 signed B2B contracts today).
+> `--sandbox` targets the keyless rule-based contract simulator at `https://artificialmind.me/ame-demo` (not the sealed kernel); you can also run directly from GitHub via `"args": ["-y", "github:bearrhee/artificial-mind-engine"]`. Live Mode B API access requires `AME_API_KEY` — **Open (`$0`)** (`10K` eval turns/mo), **Pro (`$49/mo`)** (PayPal USD checkout + automatic `X-AME-API-Key` issuance at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) backed by `GET /v1/billing/paypal/config`, `POST /v1/billing/paypal/prepare`, and `POST /v1/billing/paypal/confirm`), and **Enterprise (`$2,000+/mo`)** (VPC / custom SLAs; 0 signed B2B contracts today). Note: `ame_revoke_connector` / `D3` revocation invalidates AME-stored connector memories only and does not delete originals on external OAuth/MCP services.
 
 ---
 
@@ -499,7 +499,7 @@ In LME-30, AME used Claude Sonnet 5 on 17/30 questions. The single-model DeepSee
 | Deployment / Environment | Launch / Connection | What Works Out of the Box | Limits & Valid Benchmark Scope |
 | :--- | :--- | :--- | :--- |
 | **Public contract sandbox** (`sandbox-contract`) | `npm run sandbox` or the [hosted demo](https://artificialmind.me/ame-demo/) | Test both modes, deletion, telemetry and domain output. | Mock behavior and cache estimates illustrate the contract, not live benchmark performance. |
-| **Option A — Hosted Evaluation Gateway** (`mode: "sealed-kernel"`) | `AME_BASE_URL=https://artificialmind.me/ame-api` + issued `AME_API_KEY` (`X-AME-API-Key`, requestable via [help@artificialmind.me](mailto:help@artificialmind.me)) | Direct HTTP access to the proprietary sealed kernel with zero local Docker/DB setup | Real production benchmarks: `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) |
+| **Option A — Hosted Evaluation / Pro Gateway** (`mode: "sealed-kernel"`) | `AME_BASE_URL=https://artificialmind.me/ame-api` + `AME_API_KEY` (`X-AME-API-Key`): **Open (`$0`, `10K` eval turns/mo)**, **Pro (`$49/mo`, PayPal USD checkout + auto `X-AME-API-Key` at [`artificialmind.me/#pricing`](https://artificialmind.me/#pricing) via `/v1/billing/paypal/{config,prepare,confirm}`)**, or **Enterprise (`$2,000+/mo`, VPC / custom SLAs; 0 signed B2B contracts today)** | Direct HTTP access to the proprietary sealed kernel with zero local Docker/DB setup | Real production benchmarks: `LoCoMo`, `EQ-Bench 3`, `CogEval-v1`, `LongMemEval-S`, and real `100K–1M` kernel convergence (`sealed-kernel-production-eval`) |
 | **Option B — Self-Hosted Sealed Container** (`mode: "sealed-kernel"`) | `docker compose -f deploy/docker-compose.sealed.yml --env-file deploy/.env up -d` | Full sealed kernel backed by your own PostgreSQL (`pgvector`); the image is private and needs an issued registry credential ([`deploy/README.md`](./deploy/README.md)) | Real production benchmarks inside your VPC, air-gapped `Mode B Zero-Key` local GPU (`vLLM`/`Ollama`), and `D3`/`D4` storage audits |
 
 #### 2. How 100K–1M Turn Testing Works (`POST /v1/minds/{mindId}/simulate-batch`)

@@ -362,7 +362,8 @@
 </tbody>
 </table>
 <p>수정된 샌드박스 콘솔은 브라우저별 무작위 <code>X-AME-Visitor-Token</code>을 보냅니다. 스크립트에서는 <code>visitorToken</code>(TS) 또는 <code>visitor_token</code>(Python)에 임의 UUID를 지정하고 다음 호출에도 유지하세요. 토큰이 없으면 목록은 비어 있고 다른 방문자의 Mind를 조회하거나 삭제할 수 없습니다. 샌드박스 <code>GET /</code>는 HTML이며 모의 응답과 캐시 추정치는 예시입니다.</p>
-<h3>인증 헤더 (모두 동일하게 지원)</h3>
+<h3>인증 헤더 및 요금제·키 발급 (모두 동일하게 지원)</h3>
+<p>호스팅 요금제 (<strong>체결된 B2B 계약 0건</strong>): <strong>Open (<code>$0</code>)</strong> (월 <code>10K</code> 평가 턴) · <strong>Pro (<code>$49/mo</code>)</strong> (<a href="https://artificialmind.me/#pricing"><code>artificialmind.me/#pricing</code></a>에서 PayPal USD 결제 시 <code>/v1/billing/paypal/{config,prepare,confirm}</code>를 통해 <code>X-AME-API-Key</code> 즉시 자동 발급, <code>600</code> RPM / <code>5,000</code> Minds / 30일) · <strong>Enterprise (<code>$2,000+/mo</code>)</strong> (전용 VPC / 맞춤 SLA).</p>
 <pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
 </code></pre>
 <p>또는 표준 Bearer 헤더:</p>
@@ -407,6 +408,21 @@
 <td style="text-align: left;"><code>GET /v1/readyz</code></td>
 <td style="text-align: center;">공개</td>
 <td style="text-align: left;">준비 상태·저장소·프로세스 누적 <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/billing/paypal/config</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">PayPal USD 체크아웃 공개 설정 및 Pro (<code>$49/mo</code>) 플랜 정보 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/prepare</code></td>
+<td style="text-align: center;">공개 (IP 20 RPM)</td>
+<td style="text-align: left;">Pro (<code>$49/mo</code>) PayPal USD 주문 생성 (<code>{ planId?, email, orgName?, country? }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/confirm</code></td>
+<td style="text-align: center;">공개 (IP 20 RPM)</td>
+<td style="text-align: left;">PayPal USD 결제 검증 및 <code>X-AME-API-Key</code> 즉시 자동 발급 (<code>{ paymentKey, orderId, amount }</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/usage</code></td>
@@ -456,7 +472,7 @@
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/connectors/{connectorId}/revoke</code></td>
 <td style="text-align: center;">필수</td>
-<td style="text-align: left;"><strong>D3 커넥터 연쇄 철회</strong>: OAuth/MCP 커넥터 기억 일괄 무효화 (<code>{ reason?, cascadeMemories? }</code>, <code>Idempotency-Key</code> 지원)</td>
+<td style="text-align: left;"><strong>D3 커넥터 연쇄 철회</strong>: AME 내부에 저장된 해당 OAuth/MCP 커넥터 기억만 무효화 (외부 서비스 원본은 삭제하지 않음; <code>{ reason?, cascadeMemories? }</code>, <code>Idempotency-Key</code> 지원)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/egress-check</code></td>
@@ -806,7 +822,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 </tbody>
 </table>
 <ul>
-<li>삭제 요청은 해당 Mind 또는 기억을 서비스에서 지웁니다. 영수증은 인증이나 외부 감사가 아닙니다.</li>
+<li>삭제 요청은 해당 Mind 또는 기억을 서비스에서 지웁니다. 커넥터 철회(<code>/connectors/{connectorId}/revoke</code>)를 포함한 D3 삭제는 <strong>AME 내부에 저장된 기억에만 적용</strong>되며, 외부 OAuth/MCP 서비스의 원본 데이터는 삭제하지 않습니다. 영수증은 인증이나 외부 감사가 아닙니다.</li>
 <li>Mind 또는 기억 삭제 영수증의 <code>residualCount</code>는 <code>verificationScope</code> 범위 내 잔여 건수입니다. 범위는 <code>process-memory</code> 또는 <code>process-memory+postgres</code>입니다. 호환 필드 <code>residualLeakCheck</code>는 성공·실패 표지이며 측정 비율이 아닙니다. 백업·복제본·다른 프로세스·공급자 저장소는 검사 대상이 아닙니다. Mind 삭제 후 테넌트 사용량은 Mind 식별자 없이 남습니다.</li>
 <li>D4는 <code>TurnResult.telemetry</code>와 <code>/telemetry</code>에서 내부 벡터를 제외합니다. 응답에 <code>d4Redacted: true</code>를 표시합니다.</li>
 <li><code>/usage</code>는 <code>totalMinds</code>, <code>totalTurns</code>(정산 턴과 프록시 턴의 합), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code>, <code>totalCachedTokens</code>를 반환합니다. <code>estimatedCacheHitPct</code>는 비용 절감률이 아니라 토큰 비율입니다. 생성·정산 성공은 영속 저장 확인이 아닙니다. <code>/v1/readyz</code>의 프로세스 누적 <code>persistFailures</code>를 확인합니다.</li>
@@ -879,7 +895,8 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 </tbody>
 </table>
 <p>The updated sandbox console sends a random <code>X-AME-Visitor-Token</code> per browser. For sandbox scripts, configure <code>visitorToken</code> (TS) or <code>visitor_token</code> (Python) with a random UUID and keep it for later calls. Without it the list is empty; unaffiliated Minds cannot be opened or deleted. <code>GET /</code> serves HTML in the sandbox. Mock replies and cache estimates are illustrative.</p>
-<h3>Supported Auth Headers</h3>
+<h3>Supported Auth Headers &amp; Hosted Tiers</h3>
+<p>Hosted tiers (<strong>0 signed B2B contracts today</strong>): <strong>Open (<code>$0</code>)</strong> (<code>10K</code> eval turns/mo) · <strong>Pro (<code>$49/mo</code>)</strong> (PayPal USD checkout + automatic <code>X-AME-API-Key</code> provisioning at <a href="https://artificialmind.me/#pricing"><code>artificialmind.me/#pricing</code></a> via <code>/v1/billing/paypal/{config,prepare,confirm}</code>; <code>600</code> RPM, <code>5,000</code> Minds, 30 days) · <strong>Enterprise (<code>$2,000+/mo</code>)</strong> (dedicated VPC / custom SLAs).</p>
 <pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
 </code></pre>
 <p>or standard Bearer authentication:</p>
@@ -924,6 +941,21 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <td style="text-align: left;"><code>GET /v1/readyz</code></td>
 <td style="text-align: center;">Public</td>
 <td style="text-align: left;">Readiness, storage and process-lifetime <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/billing/paypal/config</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Public PayPal USD checkout configuration and Pro (<code>$49/mo</code>) plan metadata</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/prepare</code></td>
+<td style="text-align: center;">Public (20 RPM/IP)</td>
+<td style="text-align: left;">Prepare a Pro (<code>$49/mo</code>) PayPal USD order (<code>{ planId?, email, orgName?, country? }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/confirm</code></td>
+<td style="text-align: center;">Public (20 RPM/IP)</td>
+<td style="text-align: left;">Confirm PayPal USD payment and auto-provision <code>X-AME-API-Key</code> (<code>{ paymentKey, orderId, amount }</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/usage</code></td>
@@ -973,7 +1005,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/connectors/{connectorId}/revoke</code></td>
 <td style="text-align: center;">Required</td>
-<td style="text-align: left;"><strong>D3 Connector Cascade</strong>: Revoke OAuth/MCP connector memories (<code>{ reason?, cascadeMemories? }</code>, supports <code>Idempotency-Key</code>)</td>
+<td style="text-align: left;"><strong>D3 Connector Cascade</strong>: Revoke AME-stored OAuth/MCP connector memories only (does not delete originals on external services; <code>{ reason?, cascadeMemories? }</code>, supports <code>Idempotency-Key</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/egress-check</code></td>
@@ -1322,7 +1354,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 </tbody>
 </table>
 <ul>
-<li>A deletion request removes the specified Mind or memory from the service. A receipt is not certification or an independent audit.</li>
+<li>A deletion request removes the specified Mind or memory from the service. D3 revocation (including <code>/connectors/{connectorId}/revoke</code>) scopes strictly to <strong>AME-stored memories</strong> and does not delete originals on external OAuth/MCP services. A receipt is not certification or an independent audit.</li>
 <li>A Mind or memory receipt reports <code>residualCount</code> within <code>verificationScope</code> (<code>process-memory</code> or <code>process-memory+postgres</code>). <code>residualLeakCheck</code> is a legacy pass/fail marker, not a measured percentage. The receipt does not cover backups, replicas, other processes or provider storage. After Mind deletion, tenant usage totals remain without the Mind ID.</li>
 <li>D4 filters internal vectors from <code>TurnResult.telemetry</code> and <code>/telemetry</code>; these responses set <code>d4Redacted: true</code>.</li>
 <li><code>/usage</code> returns <code>totalMinds</code>, <code>totalTurns</code> (settle + proxy turns), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code> and <code>totalCachedTokens</code>. <code>estimatedCacheHitPct</code> is a token ratio, not cost savings. Successful creation or settlement does not confirm persistence: check the process-lifetime <code>persistFailures</code> counter in <code>/v1/readyz</code>.</li>
@@ -1362,7 +1394,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\
     "connectorContext": { "connectorId": "conn_stripe_01", "scopeLevel": "write", "tokenSurrogateRef": "authd_surr_9f2a" }
   }'
 # -> actionRiskGate: { decision: "allow"|"allow_with_audit"|"require_hitl"|"abstain_block", confidence, epiplexityMargin, reasonCode, requiresUserConfirmation }`,
-      revoke: `# Cascade D3 revocation on OAuth/MCP disconnect (supports Idempotency-Key)
+      revoke: `# Cascade D3 revocation of AME-stored connector memories only (does not delete external service originals; supports Idempotency-Key)
 curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/connectors/conn_gmail_01/revoke" \\
   -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
   -H "Idempotency-Key: revoke-conn-gmail-01" \\

@@ -7,6 +7,8 @@ info:
     from hot-swappable stateless LLMs (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, local vLLM/Ollama)
     and multi-domain application adapters (Game NPC, Companion Chat, Counseling/Coach, Personal Agent, Custom).
     The shared contract sandbox uses a separate X-AME-Visitor-Token for Mind ownership. Send a random 32–128 character URL-safe value and retain it per browser. Without it the Mind list is empty; creating a Mind requires it. Other visitors cannot read or delete those Minds. The sealed gateway uses tenant authentication instead.
+    Hosted tiers (0 signed B2B contracts today): Open $0 (10K eval turns/mo), Pro $49/mo (PayPal USD checkout + auto X-AME-API-Key issuance at https://artificialmind.me/#pricing via /v1/billing/paypal/{config,prepare,confirm}), and Enterprise $2,000+/mo (VPC / custom SLAs).
+    D3 revocation endpoints (/v1/minds/{mindId}/memories/{memoryId} and /v1/minds/{mindId}/connectors/{connectorId}/revoke) scope exclusively to AME-stored memories and do not delete originals on external OAuth/MCP services.
     JSON request bodies are limited to 1 MiB (1048576 bytes); string input limits are UTF-16 code units.
 servers:
   - url: https://artificialmind.me/ame-api
@@ -507,7 +509,10 @@ paths:
           $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/connectors/{connectorId}/revoke:
     post:
-      summary: Cascade D3 memory erasure when an OAuth/MCP connector is revoked
+      summary: Cascade D3 revocation of AME-stored connector memories (does not delete external service originals)
+      description: |
+        Invalidates connector-scoped memories stored inside AME and advances `revocationEpoch`.
+        Scopes strictly to AME-stored memories; does not delete originals on external OAuth or MCP services.
       parameters:
         - $ref: '#/components/parameters/SandboxVisitorToken'
         - $ref: '#/components/parameters/MindId'
@@ -682,6 +687,78 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '429':
           $ref: '#/components/responses/RateLimitedError'
+  /v1/billing/paypal/config:
+    get:
+      summary: Public PayPal USD checkout configuration and Pro plan metadata ($49/mo)
+      security: []
+      responses:
+        '200':
+          description: Public billing availability and Pro plan parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaypalPublicConfig'
+  /v1/billing/paypal/prepare:
+    post:
+      summary: Prepare a PayPal USD order for Pro ($49/mo) hosted API access (20 RPM/IP limit)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaypalPrepareRequest'
+      responses:
+        '200':
+          description: Prepared order payload for PayPal USD checkout
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaypalPrepareResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/billing/paypal/confirm:
+    post:
+      summary: Confirm PayPal USD payment and auto-provision an X-AME-API-Key (20 RPM/IP limit)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaypalConfirmRequest'
+      responses:
+        '200':
+          description: Confirmed order and provisioned X-AME-API-Key (returned once on initial confirmation)
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaypalConfirmResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '502':
+          description: Upstream PayPal/Toss verification error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '503':
+          $ref: '#/components/responses/UnavailableError'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -788,6 +865,12 @@ components:
         health: { type: string }
         livez: { type: string }
         readyz: { type: string }
+        docs: { type: string }
+        llmsTxt: { type: string }
+        openapiYaml: { type: string }
+        openapiJson: { type: string }
+        mcpServer: { type: string }
+        billingConfig: { type: string }
     EventTime:
       type: string
       format: date-time
@@ -1384,6 +1467,7 @@ components:
         cascadeMemories: { type: boolean, default: true }
     ConnectorRevocationReceipt:
       type: object
+      description: Scoped D3 revocation receipt for AME-stored connector memories only (does not delete originals on external OAuth/MCP services).
       required: [mindId, connectorId, revokedAtIso, revocationEpoch, invalidatedMemoriesCount, status]
       properties:
         mindId: { type: string }
@@ -1513,3 +1597,68 @@ components:
         results:
           type: array
           items: { $ref: '#/components/schemas/MemorySearchHit' }
+    PaypalPublicConfig:
+      type: object
+      required: [enabled, clientKey, testMode, planId, orderName, amountUsd, currency, durationDays, rpmLimit, maxMinds]
+      properties:
+        enabled: { type: boolean }
+        clientKey: { type: [string, 'null'] }
+        testMode: { type: boolean }
+        planId: { type: string }
+        orderName: { type: string }
+        amountUsd: { type: number }
+        currency: { type: string, enum: [USD] }
+        durationDays: { type: integer, minimum: 1 }
+        rpmLimit: { type: integer, minimum: 1 }
+        maxMinds: { type: integer, minimum: 1 }
+    PaypalPrepareRequest:
+      type: object
+      required: [email]
+      properties:
+        planId: { type: string, minLength: 1, maxLength: 64, default: pro_beta_monthly }
+        email: { type: string, format: email, maxLength: 254 }
+        orgName: { type: [string, 'null'], maxLength: 120 }
+        country: { type: [string, 'null'], maxLength: 16 }
+    PaypalPrepareResponse:
+      type: object
+      required: [ok, clientKey, customerKey, orderId, orderName, amount, country, testMode]
+      properties:
+        ok: { const: true }
+        clientKey: { type: string }
+        customerKey: { type: string }
+        orderId: { type: string }
+        orderName: { type: string }
+        amount:
+          type: object
+          required: [currency, value]
+          properties:
+            currency: { type: string, enum: [USD] }
+            value: { type: number }
+        country: { type: string }
+        testMode: { type: boolean }
+    PaypalConfirmRequest:
+      type: object
+      required: [paymentKey, orderId, amount]
+      properties:
+        paymentKey: { type: string, minLength: 1, maxLength: 200 }
+        orderId: { type: string, minLength: 1, maxLength: 64 }
+        amount:
+          oneOf:
+            - type: number
+            - type: string
+    PaypalConfirmResponse:
+      type: object
+      required: [ok, alreadyConfirmed, orderId, planId, amountUsd, currency, tenantId, apiKeyPrefix, expiresAt]
+      properties:
+        ok: { const: true }
+        alreadyConfirmed: { type: boolean }
+        orderId: { type: string }
+        planId: { type: string }
+        amountUsd: { type: number }
+        currency: { type: string, enum: [USD] }
+        tenantId: { type: string }
+        apiKey: { type: string, description: Newly provisioned X-AME-API-Key (returned once on initial confirmation). }
+        apiKeyPrefix: { type: string }
+        rpmLimit: { type: integer }
+        maxMinds: { type: integer }
+        expiresAt: { type: [string, 'null'], format: date-time }

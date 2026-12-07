@@ -129,11 +129,11 @@ AME pairs orthogonally with any secure-VM personal agent harness over **Mode B Z
 - **Shipped GA (`OpenAPI v1.2.0` / Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`):**
   - Native `domain: "personal_agent"` (5th built-in domain) with structured output & factual grounding.
   - Typed `actionCandidate` & `connectorContext` on `/prepare` & `/turn` (plus `connectorContext`/`actionOutcome` on `/settle`) → returns `actionRiskGate` (`allow` | `allow_with_audit` | `require_hitl` | `abstain_block`). Raw credentials (`sk-`, `ghp_`, `Bearer`, JWT `eyJ...`, etc.) in `tokenSurrogateRef` are rejected with **HTTP `400`**.
-  - `POST /connectors/{connectorId}/revoke` (syncing `authd`/MCP disconnect with `D3` cascade memory invalidation & `revocationEpoch` bump).
+  - `POST /connectors/{connectorId}/revoke` (syncing `authd`/MCP disconnect with `D3` cascade invalidation of AME-stored connector memories & `revocationEpoch` bump; scopes to AME memory only and does not delete originals on external OAuth/MCP services).
   - Off-VM `POST /idle-tick` with `proactiveTriggerInput` → deterministic `proactiveVerdict` (`shouldWakeUp`, `channel: "silent"|"digest"|"push"`, `cooldownSeconds`).
   - `POST /egress-check` outbound `D4` firewall (`verdict: "pass"|"redact"|"block"`, checking `D4` markers, raw credentials, revoked IDs, and `expectedEpoch`).
   - Turn-index-neutral external memory APIs (`GET /memories`, `POST /memories`, `POST /memories/search`). See [Personal Agent API Specification (`v1.2.0`)](./personal-agent-api-rfc.md).
-- **Measured Kernel & Cache Economics:** `LoCoMo 79.81%` / `LME-500 80.20%`, `HOT 0% FAR`, `FEP 100%/0%`, `D3 0/30 · 0/12`, `D4 0/12,109`, and `85.98%` kernel-reported prefix reuse (`55.67%–63.04%` Mode B provider cache).
+- **Measured Kernel & Cache Economics:** `LoCoMo 79.81%` / `LME-500 80.20%`, `HOT 0% FAR`, `FEP 100%/0%`, `D3 0/30 · 0/12` (AME-stored memories only), `D4 0/12,109`, and `85.98%` 99-response sealed-API smoke kernel prefix reuse (not an operational hit rate; Mode B `v4.5.0` provider-reported cache `0.00%–63.04%`, `v4.4.0` LoCoMo `55.67%`).
 
 ```mermaid
 sequenceDiagram
@@ -149,7 +149,7 @@ sequenceDiagram
   AME-->>VM: PrepareTurnResponse (turnTicketId, messages, providerCacheHints, actionRiskGate)
 
   Note over VM,LLM: 2. Zero-Key Inference & Sentinel / HITL Enforcement
-  VM->>LLM: Direct Call with Customer Key + Static Prefix (55.67%-63.04% Mode B cache)
+  VM->>LLM: Direct Call with Customer Key + Static Prefix (0.00%-63.04% Mode B v4.5.0 cache; v4.4.0 LoCoMo 55.67%)
   LLM-->>VM: Candidate Action / Reply
   VM->>VM: Sentinel eBPF taint check + HITL Card if actionRiskGate.decision = require_hitl
 

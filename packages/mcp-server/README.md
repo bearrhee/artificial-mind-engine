@@ -4,7 +4,7 @@ Official Model Context Protocol (MCP) stdio server for **Artificial Mind Engine 
 
 Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `zep`, `letta`-style transcript/RAG overlays) that mutate prefixes and invalidate provider KV/prompt caches on every turn, AME separates a **static cacheable prefix** from a **volatile memory and cognitive-state tail** (`Mode B Zero-Key`: `/prepare` -> your LLM -> `/settle`) while providing pre-action governance (`ActionRiskGate`), one-call OAuth/MCP connector D3 memory revocation (`/connectors/{id}/revoke`), offline homeostasis (`/idle-tick`), and outbound D4 egress checking (`/egress-check`).
 
-> **Prerequisite & Scope Notice**: `ame-mcp-server` is a zero-dependency MIT-licensed MCP client wrapper around the hosted AME Mode B API (`https://artificialmind.me/ame-api/v1`). You can try the keyless **rule-based contract simulator** (not the sealed cognitive kernel) via `--sandbox` (`https://artificialmind.me/ame-demo`) or locally with `npm run sandbox`. For a live Mode B evaluation API key, request access at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) or contact `help@artificialmind.me` (**Mode B API is live; 0 signed B2B contracts today**).
+> **Prerequisite, Pricing & Scope Notice**: `ame-mcp-server` is a zero-dependency MIT-licensed MCP client wrapper around the hosted AME Mode B API (`https://artificialmind.me/ame-api/v1`). You can try the keyless **rule-based contract simulator** (not the sealed cognitive kernel) via `--sandbox` (`https://artificialmind.me/ame-demo`) or locally with `npm run sandbox`. Hosted plans (**0 signed B2B contracts today**): **Open (`$0`)** (`10K` eval turns/mo), **Pro (`$49/mo`)** (PayPal USD checkout + automatic `X-AME-API-Key` issuance at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) via `/v1/billing/paypal/{config,prepare,confirm}`), and **Enterprise (`$2,000+/mo`)** (VPC / custom SLAs via `help@artificialmind.me`).
 
 ## Tools (10)
 
@@ -30,49 +30,31 @@ Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `
 
 ### 1. Keyless Sandbox (Zero Config, Uses Contract Simulator)
 
-Run directly from GitHub without installing or requesting an API key:
+Run directly via `npx` without requesting an API key:
 
 ```json
 {
   "mcpServers": {
     "artificial-mind-engine-sandbox": {
       "command": "npx",
-      "args": [
-        "-y",
-        "github:bearrhee/artificial-mind-engine",
-        "--sandbox"
-      ]
+      "args": ["-y", "ame-mcp-server@0.1.0", "--sandbox"]
     }
   }
 }
 ```
 
-Or via npm once published:
-
-```json
-{
-  "mcpServers": {
-    "artificial-mind-engine-sandbox": {
-      "command": "npx",
-      "args": ["-y", "ame-mcp-server", "--sandbox"]
-    }
-  }
-}
-```
+Or run directly from the GitHub repository (`"args": ["-y", "github:bearrhee/artificial-mind-engine", "--sandbox"]`).
 
 ### 2. Live Mode B API (`https://artificialmind.me/ame-api/v1`)
 
-Paste into `claude_desktop_config.json` or `.cursor/mcp.json`:
+Paste into `claude_desktop_config.json` or `.cursor/mcp.json` (provision `AME_API_KEY` instantly on the Pro `$49/mo` PayPal USD plan or request Open `$0` eval access at [artificialmind.me/#pricing](https://artificialmind.me/#pricing)):
 
 ```json
 {
   "mcpServers": {
     "artificial-mind-engine": {
       "command": "npx",
-      "args": [
-        "-y",
-        "github:bearrhee/artificial-mind-engine"
-      ],
+      "args": ["-y", "ame-mcp-server@0.1.0"],
       "env": {
         "AME_API_KEY": "YOUR_AME_API_KEY",
         "AME_BASE_URL": "https://artificialmind.me/ame-api/v1",
@@ -82,6 +64,8 @@ Paste into `claude_desktop_config.json` or `.cursor/mcp.json`:
   }
 }
 ```
+
+Or from GitHub (`"args": ["-y", "github:bearrhee/artificial-mind-engine"]`).
 
 ### Environment Variables & CLI Flags
 

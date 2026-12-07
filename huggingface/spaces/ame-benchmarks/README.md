@@ -43,7 +43,8 @@ Interactive results for the production dual-router and sealed Mode B. Live kerne
 | `5Y` Est. Customer Net Savings (After ACV) | `$68.18M` | **`$229.12M`** (`$128.67M/yr` in 2031E) | `$527.45M` |
 | Net Customer ROI (`5Y` / `2031E`) &amp; Modeled B2B GM | `3.93×` / `91.1%` | **`3.90×` (`3.88×` 2031E; `3.5×–4.5×` by vertical)** / **`91.3%`** | `3.87×` / `91.3%` |
 
-- **Vertical #6 — Personal AI Agents (`[Model Assumption]`):** `$160K` ACV, `$7.20M` 2031E ARR (`45` accts), `+$672K/yr` customer net saved (`4.20×` ROI), `$12.99M` 5Y rev, `$54.56M` 5Y net savings. Integrates Day-1 on `OpenAPI v1.1.0` (`domain: "custom"` + `personal_agent` profile) alongside proposed `v5.2 / §13.5.P` RFC (`docs/personal-agent-api-rfc.md`).
+- **Vertical #6 — Personal AI Agents (`[Model Assumption]`):** `$160K` ACV, `$7.20M` 2031E ARR (`45` accts), `+$672K/yr` customer net saved (`4.20×` ROI), `$12.99M` 5Y rev, `$54.56M` 5Y net savings. Ships on `OpenAPI v1.2.0` (`Kernel v4.5.1`, native `personal_agent` domain, 100% backward-compatible with `v1.1.0`; `docs/personal-agent-api-rfc.md`). D3 connector revocation scopes to AME-stored connector memories only (does not delete external service originals).
+- **Hosted Pricing Tiers (`0` signed B2B contracts today):** **Open (`$0`)** (`10K` eval turns/mo), **Pro (`$49/mo`)** (PayPal USD checkout + auto `X-AME-API-Key` at [`artificialmind.me/#pricing`](https://artificialmind.me/#pricing) via `/v1/billing/paypal/{config,prepare,confirm}`), and **Enterprise (`$2,000+/mo`)** (VPC / custom SLAs).
 - **Market Sizing &amp; Valuation (`[Model Assumption]`):** Personal Agent Middleware SAM `+$280M` (`2026E`) → `+$1.5B–$2.1B` (`2030–2031E`); Combined 6-vertical SAM `$728M → $2.0B–$2.5B+`. Standalone 2031E valuation `$662.6M` Base (`20×`), `$1.93B` Upside (`25×`); comp-grounded M&amp;A bands Stage A `$60M–$150M`, Stage B `$250M–$1.0B`, Stage C `$700M–$2.5B+`.
 
 ## Related Hugging Face Assets & Technical Report

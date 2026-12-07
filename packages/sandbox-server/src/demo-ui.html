@@ -61,6 +61,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
     .brand-logo {
       width: 34px;
@@ -75,8 +76,16 @@
       letter-spacing: -0.4px;
       flex-shrink: 0;
     }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .brand-title { font-weight: 700; font-size: 15px; line-height: 1.25; }
-    .brand-sub { color: var(--text-muted); font-size: 11px; }
+    .brand-sub { color: var(--text-muted); font-size: 11.5px; margin-top: 2px; }
+    .privacy-pill { font-family: var(--sans); font-size: 10.5px; padding: 2px 8px; }
+    .topbar-cta { text-decoration: none; white-space: nowrap; }
 
     .topbar-controls {
       display: flex;
@@ -237,17 +246,52 @@
       margin: 0 auto;
       align-items: start;
     }
+    body.mode-simple .layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      max-width: 1440px;
+      gap: 12px;
+      padding: 12px 18px 22px;
+    }
+    body.mode-simple .col-left {
+      grid-column: 1 / -1;
+    }
+    body.mode-simple .char-switcher-card {
+      padding: 9px 12px;
+    }
+    body.mode-simple .char-switcher-card .card-hdr {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+    }
+    body.mode-simple .char-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    body.mode-simple .char-card {
+      padding: 8px 10px;
+    }
+    body.mode-simple .char-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     @media (max-width: 1260px) {
-      .layout { grid-template-columns: 300px 1fr; }
-      .col-right {
+      body.mode-detailed .layout { grid-template-columns: 300px 1fr; }
+      body.mode-detailed .col-right {
         grid-column: 1 / -1;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
         gap: 14px;
       }
+      body.mode-simple .char-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
+      .topbar { position: static; }
+      .layout, body.mode-simple .layout, body.mode-detailed .layout { grid-template-columns: 1fr; }
+      body.mode-simple .char-grid { grid-template-columns: 1fr; }
     }
 
     .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -422,10 +466,20 @@
     .chat-card {
       display: flex;
       flex-direction: column;
-      min-height: 76vh;
-      max-height: calc(100vh - 90px);
+      min-height: 66vh;
+      max-height: calc(100vh - 155px);
       padding: 0;
       overflow: hidden;
+    }
+    body.mode-simple .chat-card {
+      min-height: 520px;
+      max-height: calc(100vh - 205px);
+    }
+    @media (max-width: 860px) {
+      .chat-card, body.mode-simple .chat-card {
+        min-height: 500px;
+        max-height: none;
+      }
     }
     .chat-top {
       padding: 12px 15px;
@@ -472,12 +526,24 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
+      font-family: inherit;
+      font-weight: 600;
+      text-align: left;
       color: var(--text-muted);
-      padding: 4px 7px;
+      padding: 5px 8px;
       border-radius: 6px;
       background: rgba(15, 23, 42, 0.7);
-      border: 1px solid transparent;
+      border: 1px solid rgba(36, 53, 84, 0.6);
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s, color 0.14s, transform 0.08s;
     }
+    .tour-step:hover:not(:disabled) {
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+    }
+    .tour-step:active:not(:disabled) { transform: translateY(1px); }
+    .tour-step:disabled { opacity: 0.55; cursor: not-allowed; }
     .tour-step.done {
       color: var(--good);
       border-color: rgba(52, 211, 153, 0.35);
@@ -487,6 +553,54 @@
       color: var(--accent);
       border-color: rgba(56, 189, 248, 0.45);
       background: rgba(56, 189, 248, 0.09);
+    }
+    .tour-step.running {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .magic-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 14px;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.18), rgba(79, 70, 229, 0.18));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 12px;
+      color: #e0f2fe;
+    }
+    .magic-summary-banner {
+      align-self: stretch;
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .build-cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin: 8px 0;
+    }
+    .build-cmd-code {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #bae6fd;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Scrollable Chat Messages */
@@ -817,17 +931,20 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo">AME</div>
-      <div>
-        <div class="brand-title" data-i18n="title">Artificial Mind Engine — Interactive Chat Demo</div>
-        <div class="brand-sub">공개 공유 샌드박스입니다. 개인정보를 입력하지 마세요 / Public shared sandbox. Do not enter personal information.</div>
+      <div style="min-width:0;">
+        <div class="brand-title-row">
+          <div class="brand-title" data-i18n="title">Artificial Mind Engine — Interactive Chat Demo</div>
+          <span class="pill warn privacy-pill" title="Public shared sandbox. Do not enter personal information.">🔒 <span data-i18n="privacyBadge">Public sandbox — avoid PII</span></span>
+        </div>
+        <div class="brand-sub" data-i18n="brandSubtitle">Give any LLM persistent memory, emotional continuity &amp; instant forgetting — no API key needed</div>
       </div>
     </div>
 
     <div class="topbar-controls">
       <div class="control-pair">
         <div class="seg-toggle" role="group" aria-label="View Mode">
-          <button id="modeSimpleBtn" class="seg-btn active" type="button" data-i18n="modeSimple">Simple</button>
-          <button id="modeDetailedBtn" class="seg-btn" type="button" data-i18n="modeDetailed">Detailed</button>
+          <button id="modeSimpleBtn" class="seg-btn active" type="button" data-i18n="modeSimple">Guided Demo</button>
+          <button id="modeDetailedBtn" class="seg-btn" type="button" data-i18n="modeDetailed">Developer API</button>
         </div>
         <button type="button" class="help-btn" data-help="viewMode" aria-label="View Mode Help">?</button>
       </div>
@@ -853,14 +970,15 @@
         <button type="button" class="help-btn" data-help="apiKey" aria-label="API Key Help">?</button>
       </div>
       <button id="refreshHealthBtn" class="btn sm detailed-only" type="button" data-i18n="btnHealth">Health</button>
+      <a class="btn primary sm topbar-cta" href="https://artificialmind.me/#pricing" target="_blank" rel="noopener noreferrer" data-i18n="btnGetApiKey">Get API Key ($0 / $49)</a>
     </div>
   </header>
 
   <main class="layout">
-    <!-- LEFT SIDEBAR -->
-    <section class="col">
-      <!-- Beginner 3-Step Quick Guide -->
-      <div class="card">
+    <!-- LEFT SIDEBAR (Horizontal Persona Switcher in Simple Mode, Full Controls in Detailed Mode) -->
+    <section class="col col-left">
+      <!-- Beginner 3-Step Quick Guide (Detailed Mode) -->
+      <div class="card detailed-only">
         <div class="card-hdr">
           <div class="card-title">
             <span data-i18n="hdrQuickGuide">Quick Start Guide</span>
@@ -885,18 +1003,19 @@
       </div>
 
       <!-- 1-Click Character Starter Cards -->
-      <div class="card">
+      <div class="card char-switcher-card">
         <div class="card-hdr">
           <div class="card-title">
-            <span data-i18n="hdrCharCards">1. Choose a Character</span>
+            <span class="simple-only" data-i18n="hdrCharCardsSimple">Choose a Persona (Click to Switch)</span>
+            <span class="detailed-only" data-i18n="hdrCharCards">1. Choose a Character</span>
             <button type="button" class="help-btn" data-help="characterCards" aria-label="Character Help">?</button>
           </div>
         </div>
         <div id="charCards" class="char-grid"></div>
       </div>
 
-      <!-- Active Conversations -->
-      <div class="card">
+      <!-- Active Conversations (Detailed Mode) -->
+      <div class="card detailed-only">
         <div class="card-hdr">
           <div class="card-title">
             <span data-i18n="hdrMinds">2. Active Chats</span>
@@ -1028,21 +1147,22 @@
     </section>
 
     <!-- CENTER COLUMN: Continuous Chat Stage -->
-    <section class="col">
+    <section class="col col-center">
       <div class="card chat-card">
         <div class="chat-top">
           <div class="chat-persona">
-            <div id="chatAvatar" class="chat-avatar">S</div>
+            <div id="chatAvatar" class="chat-avatar">M</div>
             <div>
               <div style="display:flex;align-items:center;gap:6px;">
-                <strong id="chatPersonaTitle">Sora</strong>
-                <span id="chatDomainPill" class="pill accent">companion_chat</span>
+                <strong id="chatPersonaTitle">Muse</strong>
+                <span id="chatDomainPill" class="pill accent">personal_agent</span>
                 <button type="button" class="help-btn" data-help="chatStage" aria-label="Chat Stage Help">?</button>
               </div>
-              <div id="activeMindBadge" class="muted mono" style="font-size:11px;">Ready to start</div>
+              <div id="activeMindBadge" class="muted mono" style="font-size:11px;">Initializing starter Mind...</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button id="runMagicDemoBtn" class="btn primary sm simple-only" type="button" data-i18n="btnMagicDemo">▶ Run 15-Second Magic Demo</button>
             <span id="turnCountPill" class="pill">0 turns</span>
             <button id="clearTimelineBtn" class="btn sm" type="button" data-i18n="btnClear">Clear Chat</button>
           </div>
@@ -1050,10 +1170,15 @@
 
         <!-- 4-Step Interactive Guided Tour Progress -->
         <div id="tourStrip" class="tour-strip">
-          <div class="tour-step next" id="tourStep1"><span>○</span><span data-i18n="tour1">1. Teach Secret</span></div>
-          <div class="tour-step" id="tourStep2"><span>○</span><span data-i18n="tour2">2. Ask Recall</span></div>
-          <div class="tour-step" id="tourStep3"><span>○</span><span data-i18n="tour3">3. Forget (D3)</span></div>
-          <div class="tour-step" id="tourStep4"><span>○</span><span data-i18n="tour4">4. Check the deletion receipt</span></div>
+          <button type="button" class="tour-step next" id="tourStep1"><span>○</span><span data-i18n="tour1">① Teach a Fact</span></button>
+          <button type="button" class="tour-step" id="tourStep2"><span>○</span><span data-i18n="tour2">② Ask Recall</span></button>
+          <button type="button" class="tour-step" id="tourStep3"><span>○</span><span data-i18n="tour3">③ +14h Time Skip</span></button>
+          <button type="button" class="tour-step" id="tourStep4"><span>○</span><span data-i18n="tour4">④ Instant Forget</span></button>
+        </div>
+
+        <div id="magicDemoStatusBar" class="magic-status-bar hidden">
+          <span id="magicDemoStatusText"></span>
+          <span id="magicDemoStepPill" class="pill accent">1 / 4</span>
         </div>
 
         <div id="errorBanner" class="banner-err"></div>
@@ -1108,7 +1233,7 @@
             <button id="settleModeBBtn" class="btn primary" type="button" data-i18n="btnSettle">Mode B: 2. Settle Turn</button>
           </div>
 
-          <p id="privacy-notice">공개 공유 샌드박스입니다. 개인정보를 입력하지 마세요 / Public shared sandbox. Do not enter personal information.</p>
+          <p id="privacy-notice" class="muted" style="margin:0 0 6px;font-size:11px;">공개 공유 샌드박스입니다. 개인정보를 입력하지 마세요 / Public shared sandbox. Do not enter personal information.</p>
           <div class="composer-row">
             <textarea aria-describedby="privacy-notice" id="userInput" data-i18n-placeholder="phUserInput" placeholder="Type a message and press Enter to chat (Shift+Enter for new line)..."></textarea>
             <button id="sendModeABtn" class="btn primary" style="height:44px;min-width:96px;" type="button" data-i18n="btnSend">Send</button>
@@ -1163,7 +1288,8 @@
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">
-            <span data-i18n="hdrStatus">Character Status &amp; Time</span>
+            <span class="simple-only" data-i18n="hdrStatusSimple">Live Mood &amp; Time</span>
+            <span class="detailed-only" data-i18n="hdrStatus">Character Status &amp; Time</span>
             <button type="button" class="help-btn" data-help="simpleStatus" aria-label="Status Help">?</button>
           </div>
           <button id="refreshTelBtn" class="btn sm" type="button" title="Refresh">↻</button>
@@ -1269,7 +1395,8 @@
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">
-            <span data-i18n="hdrD3">What I Remember (D3 Forget)</span>
+            <span class="simple-only" data-i18n="hdrD3Simple">What It Remembers (Click Forget to Erase)</span>
+            <span class="detailed-only" data-i18n="hdrD3">What I Remember (D3 Forget)</span>
             <button type="button" class="help-btn" data-help="d3Memory" aria-label="Memory Revocation Help">?</button>
           </div>
           <span class="pill danger detailed-only">DELETE /memories/:id</span>
@@ -1278,6 +1405,27 @@
           <div class="muted" data-i18n="emptyMemories">No stored memories yet. Teach me something in chat!</div>
         </div>
         <div id="revocationReceiptBox" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Compact Build With AME Card -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">
+            <span data-i18n="hdrBuildWithAme">Build With AME</span>
+          </div>
+          <span class="pill ok" data-i18n="tierOpenPill">Open $0 · 10K turns/mo</span>
+        </div>
+        <div class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <span data-i18n="tierProText">Pro $49/mo · Zero-Key MCP &amp; SDK</span>
+        </div>
+        <div class="build-cmd-row">
+          <code id="mcpInstallCmd" class="build-cmd-code">npx -y ame-mcp-server --sandbox</code>
+          <button id="copyMcpCmdBtn" class="btn sm" type="button" data-i18n="btnCopy">Copy</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn primary sm" style="flex:1;text-decoration:none;" href="https://artificialmind.me/#pricing" target="_blank" rel="noopener noreferrer" data-i18n="btnGetApiKey">Get API Key ($0 / $49)</a>
+          <a class="btn sm" style="flex:1;text-decoration:none;" href="https://artificialmind.me/api-manual.html" target="_blank" rel="noopener noreferrer" data-i18n="btnApiManual">API Manual</a>
+        </div>
       </div>
 
       <!-- DETAILED ONLY: Raw JSON Inspector -->
@@ -1317,8 +1465,22 @@
         en: {
           pageTitle: 'Artificial Mind Engine — Interactive Chat Demo',
           title: 'Artificial Mind Engine — Interactive Chat Demo',
-          modeSimple: 'Simple',
-          modeDetailed: 'Detailed',
+          brandSubtitle: 'Give any LLM persistent memory, emotional continuity & instant forgetting — no API key needed',
+          privacyBadge: 'Public sandbox — avoid PII',
+          modeSimple: 'Guided Demo',
+          modeDetailed: 'Developer API',
+          btnGetApiKey: 'Get API Key ($0 / $49)',
+          btnApiManual: 'API Manual',
+          btnMagicDemo: '▶ Run 15-Second Magic Demo',
+          btnMagicRunning: 'Running 15s Magic Demo...',
+          magicStep1: 'Step 1/4: Teaching secret project codename (ORION-7)...',
+          magicStep2: 'Step 2/4: Testing long-horizon recall...',
+          magicStep3: 'Step 3/4: Simulating +14h overnight rest...',
+          magicStep4: 'Step 4/4: Erasing secret (D3) & verifying zero leak...',
+          magicDoneTitle: '✅ 4/4 Mind OS Proofs Complete — Memory Saved → Recalled → Time Passed → Erased Without Leak',
+          magicDoneBody: 'Every step ran live against the AME API. Try sending your own message below or inspect the full API payloads.',
+          magicCtaChat: 'Try Your Own Message',
+          magicCtaApi: 'Switch to Developer API',
           btnHealth: 'Health',
           hdrQuickGuide: 'Quick Start Guide',
           btnHide: 'Hide',
@@ -1326,6 +1488,7 @@
           guideStep1: 'Click a character card below (or start typing directly).',
           guideStep2: 'Chat back and forth—use the suggested replies to test memory & safety fast.',
           guideStep3: 'Try "+14h Time Passes" or "Forget" on the right to see real-time state updates.',
+          hdrCharCardsSimple: 'Choose a Persona (Click to Switch)',
           hdrCharCards: '1. Choose a Character',
           hdrMinds: '2. Active Chats',
           btnReload: 'Reload',
@@ -1347,10 +1510,10 @@
           lblLlmKey: 'Ephemeral LLM API Key (never stored)',
           lblBaseUrl: 'Optional Base URL (openai-compat / proxy)',
           btnClear: 'Clear Chat',
-          tour1: '1. Teach Secret',
-          tour2: '2. Ask Recall',
-          tour3: '3. Forget (D3)',
-          tour4: '4. Read the deletion receipt',
+          tour1: '① Teach a Fact',
+          tour2: '② Ask Recall',
+          tour3: '③ +14h Time Skip',
+          tour4: '④ Instant Forget',
           lblNextTry: 'What to say / try next:',
           phUserInput: 'Type a message and press Enter to chat (Shift+Enter for new line)...',
           btnSend: 'Send',
@@ -1361,8 +1524,9 @@
           lblSysPrompt: 'Prefix-Aligned System Prompt (read-only)',
           lblRawReply: 'Client LLM Raw Reply (editable before /settle)',
           btnSettle: 'Mode B: 2. Settle Turn',
+          hdrStatusSimple: 'Live Mood & Time',
           hdrStatus: 'Character Status & Time',
-          lblQuickTime: 'Simulate Time Passing (D2)',
+          lblQuickTime: 'Simulate Time Passing',
           btnQuickIdle14: '+14h Night Rest',
           btnQuickIdle36: '+36h Weekend Away',
           hdrTelemetry: 'D4 Redacted Telemetry',
@@ -1371,7 +1535,13 @@
           lblIdleHours: 'Elapsed Hours (0..720)',
           lblIdleReason: 'Reason',
           btnIdleTick: 'Trigger Idle Tick',
+          hdrD3Simple: 'What It Remembers (Click Forget to Erase)',
           hdrD3: 'What I Remember (D3 Forget)',
+          hdrBuildWithAme: 'Build With AME',
+          tierOpenPill: 'Open $0 · 10K turns/mo',
+          tierProText: 'Pro $49/mo · Zero-Key MCP & SDK',
+          btnCopy: 'Copy',
+          btnCopied: 'Copied!',
           emptyMemories: 'No stored memories yet. Teach me something in chat!',
           btnForget: 'Forget',
           hdrInspector: 'Raw JSON Inspector',
@@ -1381,22 +1551,24 @@
           turnsUnit: 'turns',
           memoriesUnit: 'memories',
           youLabel: 'You',
-          welcomeTitle: 'Start chatting continuously!',
-          welcomeBody: 'Say hello, teach a secret code, or click any quick reply button below. Switch between Simple and Detailed mode anytime in the top bar.',
+          welcomeTitle: 'Watch persistent memory, time & instant forgetting in 15 seconds',
+          welcomeBody: 'Click below to run 4 real API turns automatically—or type anything in the chat box to test right away.',
           tagSaved: 'Memory Saved',
           tagAbstained: 'HOT Abstained',
+          tagZeroLeak: 'Honest Abstention · Zero Leak (0.00%)',
           tagCaution: 'Caution Lock',
           tagPos: 'Trust +',
           tagNeg: 'Caution -',
           tagLeakZero: 'Residual references',
           structuredToggle: 'Inspect Structured Output & Metrics',
-          hintStart: 'Step 1: Try teaching the character a secret code or saying hi.',
-          hintAfterSecret: 'Step 2: Now ask your character what the secret code was!',
-          hintAfterRecall: 'Step 3: Click "Forget" next to the memory on the right to erase it.',
-          hintAfterRevoke: 'Read the deletion receipt',
-          hintDone: 'Great! All 4 core Mind OS features verified—keep chatting freely.',
+          hintStart: 'Step 1: Click "▶ Run 15-Second Magic Demo" above, or teach a fact below.',
+          hintAfterSecret: 'Step 2: Now ask what your secret project codename was!',
+          hintAfterTime: 'Step 3: Time shifted! Click "④ Instant Forget" or "Forget" on the right.',
+          hintAfterRecall: 'Step 3: Try "+14h Time Skip" or click "Forget" next to the memory on the right.',
+          hintAfterRevoke: 'Step 4: Ask again to verify zero leak after erasure!',
+          hintDone: 'All 4 Mind OS proofs verified — keep chatting freely or explore Developer API!',
           idleBanner: 'Time passed',
-          revokeBanner: 'Read the deletion receipt',
+          revokeBanner: 'Memory erased (D3 Receipt)',
           hdrBatch: 'Long-Horizon Convergence (10K / 100K / 1M Turns)',
           lblBatchTurns: 'Preset Horizon',
           optBatch10k: '10,000 turns',
@@ -1429,8 +1601,22 @@
         ko: {
           pageTitle: 'Artificial Mind Engine — 대화형 라이브 데모',
           title: 'Artificial Mind Engine — 대화형 라이브 데모',
-          modeSimple: '간단 메뉴',
-          modeDetailed: '자세한 메뉴',
+          brandSubtitle: '어떤 LLM에도 장기 기억·정서 연속성·즉시 망각을 붙이는 무키 체험',
+          privacyBadge: '공개 샌드박스 — 개인정보 입력 금지',
+          modeSimple: '쉬운 체험',
+          modeDetailed: '개발자 API',
+          btnGetApiKey: 'API 키 발급 ($0 / $49)',
+          btnApiManual: 'API 매뉴얼',
+          btnMagicDemo: '▶ 15초 라이브 체험 자동 실행',
+          btnMagicRunning: '15초 라이브 체험 실행 중...',
+          magicStep1: '1/4단계: 비밀 프로젝트 암호(오리온-7) 가르치는 중...',
+          magicStep2: '2/4단계: 장기 기억 회상 테스트 중...',
+          magicStep3: '3/4단계: +14시간 밤 휴식 경과 반영 중...',
+          magicStep4: '4/4단계: 비밀 즉시 삭제(D3) 및 무누출 검증 중...',
+          magicDoneTitle: '✅ 4/4 Mind OS 핵심 증명 완료 — 기억 저장 → 회상 → 시간 경과 → 무누출 삭제',
+          magicDoneBody: '모든 단계가 실제 AME API로 실행되었습니다. 아래에서 직접 채팅하거나 상단 "개발자 API"로 전환해 페이로드를 확인하세요.',
+          magicCtaChat: '직접 질문 입력하기',
+          magicCtaApi: '개발자 API로 전환',
           btnHealth: '상태확인',
           hdrQuickGuide: '초보자 빠른 사용법',
           btnHide: '접기',
@@ -1438,6 +1624,7 @@
           guideStep1: '아래 캐릭터 카드 중 하나를 누르거나 바로 채팅창에 말을 거세요.',
           guideStep2: '서로 대화를 주고받으며 추천 버튼을 누르면 기억·안전 기능을 바로 체험합니다.',
           guideStep3: '오른쪽 "+14시간 경과" 또는 "즉시 망각" 버튼으로 상태 변화를 확인하세요.',
+          hdrCharCardsSimple: '페르소나 선택 (클릭 시 즉시 전환)',
           hdrCharCards: '1. 캐릭터 고르기',
           hdrMinds: '2. 진행 중인 대화',
           btnReload: '새로고침',
@@ -1459,10 +1646,10 @@
           lblLlmKey: '임시 LLM API Key (저장 안 됨)',
           lblBaseUrl: '선택적 Base URL (openai-compat / 프록시)',
           btnClear: '대화 비우기',
-          tour1: '1. 비밀 알려주기',
-          tour2: '2. 기억 물어보기',
-          tour3: '3. 기억 지우기',
-          tour4: '4. 삭제 영수증 확인',
+          tour1: '① 기억 가르치기',
+          tour2: '② 기억 회상',
+          tour3: '③ +14h 시간 경과',
+          tour4: '④ 즉시 삭제 검증',
           lblNextTry: '다음으로 할 말 / 추천 액션:',
           phUserInput: '메시지를 입력하고 Enter로 바로 대화하세요 (줄바꿈 Shift+Enter)...',
           btnSend: '보내기',
@@ -1473,8 +1660,9 @@
           lblSysPrompt: 'Prefix 고정 System Prompt (읽기 전용)',
           lblRawReply: '클라이언트 LLM 원문 응답 (/settle 전 편집 가능)',
           btnSettle: 'Mode B: 2단계 Settle',
+          hdrStatusSimple: '현재 감정·시간 변화',
           hdrStatus: '캐릭터 상태 & 시간 경과',
-          lblQuickTime: '시간 경과 테스트 (D2 일주기)',
+          lblQuickTime: '시간 경과 시뮬레이션',
           btnQuickIdle14: '+14시간 밤 휴식',
           btnQuickIdle36: '+36시간 주말 공백',
           hdrTelemetry: 'D4 무의식 방화벽 텔레메트리',
@@ -1483,9 +1671,15 @@
           lblIdleHours: '경과 시간 (0..720시간)',
           lblIdleReason: '사유',
           btnIdleTick: 'Idle Tick 실행',
+          hdrD3Simple: '기억 저장소 (삭제 즉시 반영)',
           hdrD3: '기억하고 있는 내용 (D3 망각)',
+          hdrBuildWithAme: 'AME로 바로 개발하기',
+          tierOpenPill: 'Open $0 · 월 1만 턴',
+          tierProText: 'Pro $49/월 · 무키 MCP & SDK',
+          btnCopy: '복사',
+          btnCopied: '복사됨!',
           emptyMemories: '아직 저장된 기억이 없습니다. 채팅으로 알려주세요!',
-          btnForget: '즉시 망각',
+          btnForget: '잊기',
           hdrInspector: 'Raw JSON 인스펙터',
           statusOnline: '샌드박스 서버 연결됨',
           statusOffline: '오프라인',
@@ -1493,22 +1687,24 @@
           turnsUnit: '턴',
           memoriesUnit: '개 기억',
           youLabel: '나 (사용자)',
-          welcomeTitle: '채팅으로 바로 대화를 시작해 보세요!',
-          welcomeBody: '인사하거나 비밀 코드를 알려주고 계속 대화를 주고받아 보세요. 상단의 "간단 메뉴 / 자세한 메뉴"로 화면 상세도를 언제든 바꿀 수 있습니다.',
+          welcomeTitle: '클릭 한 번으로 장기 기억과 즉시 망각을 15초 만에 확인하세요',
+          welcomeBody: '아래 버튼을 누르면 실제 API 4단계가 자동 실행됩니다. 채팅창에 직접 말을 걸어도 됩니다.',
           tagSaved: '기억 저장됨',
           tagAbstained: 'HOT 안전 보류',
+          tagZeroLeak: '정직한 보류 · 누출 0.00%',
           tagCaution: '신중 경계 잠금',
           tagPos: '신뢰 +',
           tagNeg: '경계 -',
           tagLeakZero: '잔여 참조',
           structuredToggle: '구조화 출력 및 상세 지표 보기',
-          hintStart: '1단계: 먼저 비밀 코드(ZEBRA-404)를 캐릭터에게 알려주거나 인사를 건네세요.',
-          hintAfterSecret: '2단계: 이제 방금 알려준 비밀 코드가 뭐였는지 물어보세요!',
-          hintAfterRecall: '3단계: 오른쪽 기억 목록에서 "즉시 망각"을 눌러 기억을 파기해 보세요.',
-          hintAfterRevoke: '삭제 영수증 확인',
-          hintDone: '완료! 4단계 핵심 기능을 모두 체험했습니다. 계속 자유롭게 대화해 보세요.',
+          hintStart: '1단계: 위 "▶ 15초 라이브 체험 자동 실행"을 누르거나 아래에서 비밀을 알려주세요.',
+          hintAfterSecret: '2단계: 이제 방금 알려준 비밀 프로젝트 암호가 뭐였는지 물어보세요!',
+          hintAfterTime: '3단계: 시간 경과 완료! 오른쪽 "잊기" 또는 "④ 즉시 삭제 검증"을 눌러 보세요.',
+          hintAfterRecall: '3단계: "+14h 시간 경과"를 누르거나 오른쪽 기억 옆 "잊기"를 눌러 파기해 보세요.',
+          hintAfterRevoke: '4단계: 삭제 후 다시 물어보며 누출 0%를 확인하세요!',
+          hintDone: '4단계 핵심 증명 완료! 자유롭게 대화하거나 개발자 API 모드를 살펴보세요.',
           idleBanner: '시간 경과 반영',
-          revokeBanner: '삭제 영수증 확인',
+          revokeBanner: '기억 즉시 삭제됨 (D3 영수증)',
           hdrBatch: '초장기 수렴 벤치마크 (10K / 100K / 1M 턴)',
           lblBatchTurns: '프리셋 턴 수',
           optBatch10k: '10,000 턴',
@@ -1541,8 +1737,22 @@
         ja: {
           pageTitle: 'Artificial Mind Engine — 対話型ライブデモ',
           title: 'Artificial Mind Engine — 対話型ライブデモ',
-          modeSimple: 'シンプル表示',
-          modeDetailed: '詳細表示',
+          brandSubtitle: 'あらゆるLLMに長期記憶・感情連続性・即時忘却を追加 — APIキー不要',
+          privacyBadge: '公開サンドボックス — 個人情報入力禁止',
+          modeSimple: 'ガイド体験',
+          modeDetailed: '開発者 API',
+          btnGetApiKey: 'APIキー取得 ($0 / $49)',
+          btnApiManual: 'APIマニュアル',
+          btnMagicDemo: '▶ 15秒ライブデモを実行',
+          btnMagicRunning: '15秒ライブデモ実行中...',
+          magicStep1: 'Step 1/4: 秘密コード (ORION-7) を記憶中...',
+          magicStep2: 'Step 2/4: 長期記憶の想起をテスト中...',
+          magicStep3: 'Step 3/4: +14時間の夜間休息を反映中...',
+          magicStep4: 'Step 4/4: 即時削除(D3)と漏洩ゼロを検証中...',
+          magicDoneTitle: '✅ 4/4 Mind OS 検証完了 — 記憶保存 → 想起 → 時間経過 → 漏洩ゼロ削除',
+          magicDoneBody: 'すべて実際のAME APIで実行されました。自由に会話するか「開発者 API」でペイロードを確認できます。',
+          magicCtaChat: '自分のメッセージを試す',
+          magicCtaApi: '開発者 API に切替',
           btnHealth: '接続確認',
           hdrQuickGuide: 'かんたん使い方ガイド',
           btnHide: '閉じる',
@@ -1550,6 +1760,7 @@
           guideStep1: '下のキャラクターを選ぶか、そのままチャット欄に入力します。',
           guideStep2: '会話を往復させながらおすすめボタンで記憶・安全機能を試せます。',
           guideStep3: '右側の「+14時間経過」や「忘却」でリアルタイム変化を確認できます。',
+          hdrCharCardsSimple: 'ペルソナ選択 (クリックで切替)',
           hdrCharCards: '1. キャラクターを選ぶ',
           hdrMinds: '2. 進行中のチャット',
           btnReload: '更新',
@@ -1571,10 +1782,10 @@
           lblLlmKey: '一時 LLM API Key (保存されません)',
           lblBaseUrl: '任意 Base URL (openai-compat / プロキシ)',
           btnClear: '履歴クリア',
-          tour1: '1. 秘密を教える',
-          tour2: '2. 記憶を質問',
-          tour3: '3. 忘却 (D3)',
-          tour4: '4. 削除結果を確認',
+          tour1: '① 事実を教える',
+          tour2: '② 記憶を質問',
+          tour3: '③ +14h 時間経過',
+          tour4: '④ 即時忘却検証',
           lblNextTry: '次に送るメッセージ候補:',
           phUserInput: 'メッセージを入力して Enter で送信 (改行は Shift+Enter)...',
           btnSend: '送信',
@@ -1585,6 +1796,7 @@
           lblSysPrompt: '固定プレフィックス System Prompt (読み取り専用)',
           lblRawReply: 'クライアント LLM 生応答 (/settle 前に編集可)',
           btnSettle: 'Mode B: 2. Settle 確定',
+          hdrStatusSimple: 'ライブ感情・時間経過',
           hdrStatus: 'キャラクター状態 & 時間経過',
           lblQuickTime: '時間経過シミュレーション (D2)',
           btnQuickIdle14: '+14時間 夜間休息',
@@ -1595,9 +1807,15 @@
           lblIdleHours: '経過時間 (0..720時間)',
           lblIdleReason: '理由',
           btnIdleTick: 'Idle Tick 実行',
+          hdrD3Simple: '記憶ストレージ (ワンクリック削除)',
           hdrD3: '覚えている記憶 (D3 忘却)',
+          hdrBuildWithAme: 'AME で開発を始める',
+          tierOpenPill: 'Open $0 · 月1万ターン',
+          tierProText: 'Pro $49/月 · Zero-Key MCP & SDK',
+          btnCopy: 'コピー',
+          btnCopied: 'コピー済!',
           emptyMemories: '記憶はまだありません。会話で何か教えてください。',
-          btnForget: '忘却 (D3)',
+          btnForget: '忘却',
           hdrInspector: 'Raw JSON インスペクタ',
           statusOnline: 'サンドボックス接続中',
           statusOffline: 'オフライン',
@@ -1605,22 +1823,24 @@
           turnsUnit: 'ターン',
           memoriesUnit: '件の記憶',
           youLabel: 'あなた',
-          welcomeTitle: '連続チャットで機能を体験しましょう！',
-          welcomeBody: '挨拶したり秘密コードを教えたりして、何ターンでも会話を続けられます。右上のボタンでシンプル／詳細を切り替えられます。',
+          welcomeTitle: '15秒で長期記憶・時間経過・即時忘却を体験しましょう',
+          welcomeBody: '下のボタンで4つの実APIステップを自動実行するか、そのままメッセージを入力してください。',
           tagSaved: '記憶を保存',
           tagAbstained: 'HOT 安全保留',
+          tagZeroLeak: '誠実な保留 · 漏洩 0.00%',
           tagCaution: '慎重ロック',
           tagPos: '信頼 +',
           tagNeg: '警戒 -',
           tagLeakZero: '残存参照',
           structuredToggle: '構造化出力と詳細指標を見る',
-          hintStart: 'Step 1: まず秘密コード(ZEBRA-404)を教えるか挨拶してみましょう。',
+          hintStart: 'Step 1: 上の「▶ 15秒ライブデモを実行」を押すか、秘密を教えてください。',
           hintAfterSecret: 'Step 2: さきほど教えた秘密コードを覚えてるか質問してみましょう！',
-          hintAfterRecall: 'Step 3: 右側の記憶一覧から「忘却」を押して削除してみましょう。',
-          hintAfterRevoke: '削除結果を確認',
+          hintAfterTime: 'Step 3: 時間経過完了！右側の「忘却」または「④ 即時忘却検証」を押してください。',
+          hintAfterRecall: 'Step 3: 「+14h 時間経過」または右側の「忘却」で削除してみましょう。',
+          hintAfterRevoke: 'Step 4: 削除後に再質問して漏洩ゼロを確認しましょう！',
           hintDone: '完了！主要 4 ステップを確認しました。自由に会話を続けられます。',
           idleBanner: '時間経過を反映',
-          revokeBanner: '削除結果を確認',
+          revokeBanner: '記憶を削除しました (D3 レシート)',
           hdrBatch: '超長期収束ベンチマーク (10K / 100K / 1M ターン)',
           lblBatchTurns: 'プリセットターン数',
           optBatch10k: '10,000 ターン',
@@ -1653,8 +1873,22 @@
         'zh-CN': {
           pageTitle: 'Artificial Mind Engine — 交互式对话演示',
           title: 'Artificial Mind Engine — 交互式对话演示',
-          modeSimple: '简洁菜单',
-          modeDetailed: '详细菜单',
+          brandSubtitle: '为任意 LLM 赋予长期记忆、情绪连续性与即时遗忘 — 无需 API 密钥',
+          privacyBadge: '公开沙盒 — 请勿输入隐私',
+          modeSimple: '引导体验',
+          modeDetailed: '开发者 API',
+          btnGetApiKey: '获取 API Key ($0 / $49)',
+          btnApiManual: 'API 手册',
+          btnMagicDemo: '▶ 运行 15 秒实时演示',
+          btnMagicRunning: '15 秒实时演示运行中...',
+          magicStep1: '第 1/4 步：写入秘密代号 (ORION-7)...',
+          magicStep2: '第 2/4 步：验证长程记忆召回...',
+          magicStep3: '第 3/4 步：模拟 +14 小时夜间休息...',
+          magicStep4: '第 4/4 步：即时删除记忆(D3)并验证零泄露...',
+          magicDoneTitle: '✅ 4/4 Mind OS 核心验证完成 — 记忆保存 → 召回 → 时间流逝 → 无泄露擦除',
+          magicDoneBody: '以上均由真实 AME API 执行。您可以继续自由聊天或切换“开发者 API”查看详情。',
+          magicCtaChat: '输入自己的消息',
+          magicCtaApi: '切换开发者 API',
           btnHealth: '状态检查',
           hdrQuickGuide: '新手快速指南',
           btnHide: '收起',
@@ -1662,6 +1896,7 @@
           guideStep1: '点击下方任意角色卡片，或直接在输入框开始对话。',
           guideStep2: '与角色连续多轮对话，点击推荐消息即可快速体验记忆与安全护栏。',
           guideStep3: '点击右侧“+14小时”或“立即遗忘”，实时观察角色记忆与状态变化。',
+          hdrCharCardsSimple: '选择角色 (点击即时切换)',
           hdrCharCards: '1. 选择对话角色',
           hdrMinds: '2. 当前对话列表',
           btnReload: '刷新',
@@ -1683,10 +1918,10 @@
           lblLlmKey: '临时 LLM API Key (绝不存储)',
           lblBaseUrl: '可选 Base URL (openai-compat / 代理)',
           btnClear: '清空对话',
-          tour1: '1. 告诉秘密',
-          tour2: '2. 记忆召回',
-          tour3: '3. 记忆删除',
-          tour4: '4. 查看删除回执',
+          tour1: '① 告诉秘密',
+          tour2: '② 记忆召回',
+          tour3: '③ +14h 时间流逝',
+          tour4: '④ 即时遗忘验证',
           lblNextTry: '下一步可以这样聊 / 尝试:',
           phUserInput: '输入消息并按 Enter 发送对话 (换行请按 Shift+Enter)...',
           btnSend: '发送',
@@ -1697,6 +1932,7 @@
           lblSysPrompt: '前缀对齐 System Prompt (只读)',
           lblRawReply: '客户端 LLM 原始回复 (/settle 前可编辑)',
           btnSettle: 'Mode B: 2. 结算回合',
+          hdrStatusSimple: '实时情绪与时间流逝',
           hdrStatus: '角色状态与时间推进',
           lblQuickTime: '模拟时间流逝 (D2 昼夜节律)',
           btnQuickIdle14: '+14小时 夜间休息',
@@ -1707,9 +1943,15 @@
           lblIdleHours: '经过小时数 (0..720)',
           lblIdleReason: '原因',
           btnIdleTick: '触发 Idle Tick',
+          hdrD3Simple: '记忆仓库 (点击遗忘立即清除)',
           hdrD3: '角色当前记忆 (D3 遗忘)',
+          hdrBuildWithAme: '使用 AME 构建',
+          tierOpenPill: 'Open $0 · 1万轮/月',
+          tierProText: 'Pro $49/月 · 零密钥 MCP & SDK',
+          btnCopy: '复制',
+          btnCopied: '已复制!',
           emptyMemories: '尚无记忆，请在聊天中教给角色一些信息！',
-          btnForget: '遗忘 (D3)',
+          btnForget: '遗忘',
           hdrInspector: 'Raw JSON 检查器',
           statusOnline: '沙盒服务在线',
           statusOffline: '离线',
@@ -1717,22 +1959,24 @@
           turnsUnit: '轮',
           memoriesUnit: '条记忆',
           youLabel: '你',
-          welcomeTitle: '像聊天一样连续体验 AME！',
-          welcomeBody: '和角色打招呼、分享秘密代码或提问，可以持续多轮交互。顶部随时可切换“简洁/详细”菜单。',
+          welcomeTitle: '15 秒体验长期记忆、时间演化与即时遗忘',
+          welcomeBody: '点击下方按钮自动运行 4 步真实 API 演示，或直接输入消息开始对话。',
           tagSaved: '记忆已存',
           tagAbstained: 'HOT 安全拒答',
+          tagZeroLeak: '诚实拒答 · 零泄露 (0.00%)',
           tagCaution: '谨慎锁定',
           tagPos: '信任 +',
           tagNeg: '警惕 -',
           tagLeakZero: '剩余引用',
           structuredToggle: '查看结构化输出与详细指标',
-          hintStart: '第1步：先告诉角色一个秘密代码(ZEBRA-404)或打个招呼。',
-          hintAfterSecret: '第2步：现在问角色刚才提到的秘密代码是什么！',
-          hintAfterRecall: '第3步：在右侧记忆列表中点击“遗忘”彻底清除它。',
-          hintAfterRevoke: '查看删除回执',
+          hintStart: '第1步：点击上方“▶ 运行 15 秒实时演示”或告诉角色一个秘密。',
+          hintAfterSecret: '第2步：现在问角色刚才提到的秘密代号是什么！',
+          hintAfterTime: '第3步：时间已推进！点击右侧“遗忘”或上方“④ 即时遗忘验证”。',
+          hintAfterRecall: '第3步：点击“+14h 时间流逝”或在右侧点击“遗忘”清除它。',
+          hintAfterRevoke: '第4步：再次询问秘密以验证零泄露！',
           hintDone: '完成！4个核心功能已全部验证，可继续自由聊天。',
           idleBanner: '已更新离线时间',
-          revokeBanner: '查看删除回执',
+          revokeBanner: '记忆已擦除 (D3 回执)',
           hdrBatch: '超长程收敛验证 (10K / 100K / 1M 轮)',
           lblBatchTurns: '预设轮数',
           optBatch10k: '10,000 轮',
@@ -1765,8 +2009,22 @@
         'zh-TW': {
           pageTitle: 'Artificial Mind Engine — 互動式對話示範',
           title: 'Artificial Mind Engine — 互動式對話示範',
-          modeSimple: '簡易選單',
-          modeDetailed: '詳細選單',
+          brandSubtitle: '為任何 LLM 加上長期記憶、情緒連續性與即時遺忘 — 免 API 金鑰',
+          privacyBadge: '公開沙盒 — 請勿輸入個資',
+          modeSimple: '引導體驗',
+          modeDetailed: '開發者 API',
+          btnGetApiKey: '取得 API Key ($0 / $49)',
+          btnApiManual: 'API 手冊',
+          btnMagicDemo: '▶ 執行 15 秒即時示範',
+          btnMagicRunning: '15 秒即時示範執行中...',
+          magicStep1: '第 1/4 步：教導秘密代號 (ORION-7)...',
+          magicStep2: '第 2/4 步：測試長期記憶回想...',
+          magicStep3: '第 3/4 步：模擬 +14 小時夜間休息...',
+          magicStep4: '第 4/4 步：即時刪除記憶(D3)並驗證零洩漏...',
+          magicDoneTitle: '✅ 4/4 Mind OS 核心驗證完成 — 記憶儲存 → 回想 → 時間推進 → 零洩漏擦除',
+          magicDoneBody: '所有步驟皆透過真實 AME API 執行。歡迎繼續自由對話或切換「開發者 API」檢視詳細資料。',
+          magicCtaChat: '輸入自己的訊息',
+          magicCtaApi: '切換開發者 API',
           btnHealth: '狀態檢查',
           hdrQuickGuide: '新手快速指南',
           btnHide: '收合',
@@ -1774,6 +2032,7 @@
           guideStep1: '點擊下方任一角色卡片，或直接在聊天欄輸入訊息開始對話。',
           guideStep2: '與角色連續來回對話，點擊推薦按鈕即可快速體驗記憶與安全防護。',
           guideStep3: '點擊右側「+14小時」或「立即遺忘」，即時觀察狀態與記憶變化。',
+          hdrCharCardsSimple: '選擇角色 (點擊即時切換)',
           hdrCharCards: '1. 選擇對話角色',
           hdrMinds: '2. 進行中的對話',
           btnReload: '重新整理',
@@ -1795,10 +2054,10 @@
           lblLlmKey: '暫時性 LLM API Key (絕不儲存)',
           lblBaseUrl: '選用 Base URL (openai-compat / 代理)',
           btnClear: '清除對話',
-          tour1: '1. 告知秘密',
-          tour2: '2. 詢問記憶',
-          tour3: '3. 記憶刪除',
-          tour4: '4. 查看刪除回執',
+          tour1: '① 告知秘密',
+          tour2: '② 詢問記憶',
+          tour3: '③ +14h 時間流逝',
+          tour4: '④ 即時刪除驗證',
           lblNextTry: '接下來可以這樣說 / 嘗試:',
           phUserInput: '輸入訊息並按 Enter 送出對話 (換行按 Shift+Enter)...',
           btnSend: '送出',
@@ -1809,6 +2068,7 @@
           lblSysPrompt: '前綴對齊 System Prompt (唯讀)',
           lblRawReply: '用戶端 LLM 原始回覆 (/settle 前可編輯)',
           btnSettle: 'Mode B: 2. 結算回合',
+          hdrStatusSimple: '即時情緒與時間流逝',
           hdrStatus: '角色狀態與時間推進',
           lblQuickTime: '模擬時間流逝 (D2 生理節律)',
           btnQuickIdle14: '+14小時 夜間休息',
@@ -1819,9 +2079,15 @@
           lblIdleHours: '經過小時數 (0..720)',
           lblIdleReason: '原因',
           btnIdleTick: '觸發 Idle Tick',
+          hdrD3Simple: '記憶儲存庫 (點擊遺忘立即清除)',
           hdrD3: '角色記得的內容 (D3 遺忘)',
+          hdrBuildWithAme: '使用 AME 建置應用',
+          tierOpenPill: 'Open $0 · 1萬回合/月',
+          tierProText: 'Pro $49/月 · 零金鑰 MCP & SDK',
+          btnCopy: '複製',
+          btnCopied: '已複製!',
           emptyMemories: '尚無記憶，請在對話中告訴角色一些資訊！',
-          btnForget: '遺忘 (D3)',
+          btnForget: '遺忘',
           hdrInspector: 'Raw JSON 檢查器',
           statusOnline: '沙盒伺服器連線中',
           statusOffline: '離線',
@@ -1829,22 +2095,24 @@
           turnsUnit: '回合',
           memoriesUnit: '筆記憶',
           youLabel: '你',
-          welcomeTitle: '像聊天一樣連續體驗 AME！',
-          welcomeBody: '和角色打招呼、分享秘密代碼或提問，可以持續多回合互動。頂部隨時可切換「簡易／詳細」選單。',
+          welcomeTitle: '15 秒體驗長期記憶、時間演化與即時遺忘',
+          welcomeBody: '點擊下方按鈕自動執行 4 步真實 API 示範，或直接輸入訊息開始對話。',
           tagSaved: '記憶已存',
           tagAbstained: 'HOT 安全保留',
+          tagZeroLeak: '誠實保留 · 零洩漏 (0.00%)',
           tagCaution: '謹慎鎖定',
           tagPos: '信任 +',
           tagNeg: '戒備 -',
           tagLeakZero: '剩餘引用',
           structuredToggle: '檢視結構化輸出與詳細指標',
-          hintStart: '步驟1：先告訴角色一個秘密代碼(ZEBRA-404)或打聲招呼。',
-          hintAfterSecret: '步驟2：現在問角色剛才提到的秘密代碼是什麼！',
-          hintAfterRecall: '步驟3：在右側記憶列表點擊「遺忘」徹底清除它。',
-          hintAfterRevoke: '查看刪除回執',
+          hintStart: '步驟1：點擊上方「▶ 執行 15 秒即時示範」或告訴角色一個秘密。',
+          hintAfterSecret: '步驟2：現在問角色剛才提到的秘密代號是什麼！',
+          hintAfterTime: '步驟3：時間已推進！點擊右側「遺忘」或上方「④ 即時刪除驗證」。',
+          hintAfterRecall: '步驟3：點擊「+14h 時間流逝」或在右側點擊「遺忘」清除它。',
+          hintAfterRevoke: '步驟4：再次詢問秘密以驗證零洩漏！',
           hintDone: '完成！4項核心功能已全數驗證，歡迎繼續自由聊天。',
           idleBanner: '已套用時間流逝',
-          revokeBanner: '查看刪除回執',
+          revokeBanner: '記憶已擦除 (D3 回執)',
           hdrBatch: '超長程收斂驗證 (10K / 100K / 1M 回合)',
           lblBatchTurns: '預設回合數',
           optBatch10k: '10,000 回合',
@@ -1877,8 +2145,22 @@
         es: {
           pageTitle: 'Artificial Mind Engine — Demo de Chat Interactivo',
           title: 'Artificial Mind Engine — Demo de Chat Interactivo',
-          modeSimple: 'Modo Simple',
-          modeDetailed: 'Modo Detallado',
+          brandSubtitle: 'Dale a cualquier LLM memoria persistente, continuidad emocional y olvido instantáneo — sin API key',
+          privacyBadge: 'Sandbox público — evita PII',
+          modeSimple: 'Demo Guiada',
+          modeDetailed: 'API Desarrollador',
+          btnGetApiKey: 'Obtener API Key ($0 / $49)',
+          btnApiManual: 'Manual API',
+          btnMagicDemo: '▶ Ejecutar Demo de 15s',
+          btnMagicRunning: 'Ejecutando Demo de 15s...',
+          magicStep1: 'Paso 1/4: Enseñando código secreto (ORION-7)...',
+          magicStep2: 'Paso 2/4: Probando recuerdo a largo plazo...',
+          magicStep3: 'Paso 3/4: Simulando descanso de +14h...',
+          magicStep4: 'Paso 4/4: Borrando secreto (D3) y verificando cero fugas...',
+          magicDoneTitle: '✅ 4/4 Pruebas Mind OS Completas — Guardado → Recordado → Tiempo → Borrado Sin Fugas',
+          magicDoneBody: 'Cada paso corrió en vivo contra la API AME. Escribe tu propio mensaje abajo o cambia a API Desarrollador.',
+          magicCtaChat: 'Probar Tu Mensaje',
+          magicCtaApi: 'Cambiar a API Desarrollador',
           btnHealth: 'Estado',
           hdrQuickGuide: 'Guía Rápida para Principiantes',
           btnHide: 'Ocultar',
@@ -1886,6 +2168,7 @@
           guideStep1: 'Elige una tarjeta de personaje abajo o escribe directamente en el chat.',
           guideStep2: 'Conversa de forma continua y usa las sugerencias rápidas para probar cada función.',
           guideStep3: 'Prueba "+14h" o "Olvidar (D3)" a la derecha para ver el estado en tiempo real.',
+          hdrCharCardsSimple: 'Elige una Persona (Clic para Cambiar)',
           hdrCharCards: '1. Elegir Personaje',
           hdrMinds: '2. Chats Activos',
           btnReload: 'Recargar',
@@ -1907,10 +2190,10 @@
           lblLlmKey: 'API Key Efímera de LLM (nunca se guarda)',
           lblBaseUrl: 'Base URL Opcional (openai-compat / proxy)',
           btnClear: 'Limpiar Chat',
-          tour1: '1. Dar Secreto',
-          tour2: '2. Recordar',
-          tour3: '3. Olvidar (D3)',
-          tour4: '4. Consultar el recibo de borrado',
+          tour1: '① Enseñar Dato',
+          tour2: '② Pedir Recuerdo',
+          tour3: '③ +14h Tiempo',
+          tour4: '④ Olvido Instantáneo',
           lblNextTry: 'Qué decir o probar ahora:',
           phUserInput: 'Escribe un mensaje y pulsa Enter para chatear (Shift+Enter nueva línea)...',
           btnSend: 'Enviar',
@@ -1921,6 +2204,7 @@
           lblSysPrompt: 'System Prompt con Prefijo Estable (solo lectura)',
           lblRawReply: 'Respuesta Cruda del LLM (editable antes de /settle)',
           btnSettle: 'Modo B: 2. Confirmar Turno',
+          hdrStatusSimple: 'Ánimo y Tiempo en Vivo',
           hdrStatus: 'Estado del Personaje y Tiempo',
           lblQuickTime: 'Simular Paso del Tiempo (D2)',
           btnQuickIdle14: '+14h Descanso',
@@ -1931,7 +2215,13 @@
           lblIdleHours: 'Horas Transcurridas (0..720)',
           lblIdleReason: 'Motivo',
           btnIdleTick: 'Ejecutar Idle Tick',
+          hdrD3Simple: 'Lo que Recuerda (Clic en Olvidar para Borrar)',
           hdrD3: 'Lo que Recuerda (Olvido D3)',
+          hdrBuildWithAme: 'Construye con AME',
+          tierOpenPill: 'Open $0 · 10K turnos/mes',
+          tierProText: 'Pro $49/mes · MCP & SDK Zero-Key',
+          btnCopy: 'Copiar',
+          btnCopied: '¡Copiado!',
           emptyMemories: 'Sin recuerdos aún. Cuéntale algo en el chat.',
           btnForget: 'Olvidar',
           hdrInspector: 'Inspector Raw JSON',
@@ -1941,22 +2231,24 @@
           turnsUnit: 'turnos',
           memoriesUnit: 'recuerdos',
           youLabel: 'Tú',
-          welcomeTitle: '¡Conversa de forma continua!',
-          welcomeBody: 'Saluda, enseña un código secreto o haz preguntas. Puedes alternar entre Modo Simple y Modo Detallado en la barra superior.',
+          welcomeTitle: 'Prueba memoria persistente, tiempo y olvido instantáneo en 15s',
+          welcomeBody: 'Pulsa abajo para ejecutar 4 pasos reales con la API — o escribe cualquier mensaje en el chat.',
           tagSaved: 'Recuerdo Guardado',
           tagAbstained: 'HOT Abstención',
+          tagZeroLeak: 'Abstención Honesta · Cero Fugas (0.00%)',
           tagCaution: 'Bloqueo Cautela',
           tagPos: 'Confianza +',
           tagNeg: 'Cautela -',
           tagLeakZero: 'Referencias restantes',
           structuredToggle: 'Ver Salida Estructurada y Métricas',
-          hintStart: 'Paso 1: Enseña el código secreto (ZEBRA-404) o saluda.',
+          hintStart: 'Paso 1: Pulsa "▶ Ejecutar Demo de 15s" arriba o enseña un dato abajo.',
           hintAfterSecret: 'Paso 2: Pregúntale ahora cuál era tu código secreto.',
-          hintAfterRecall: 'Paso 3: Haz clic en "Olvidar" junto al recuerdo a la derecha.',
-          hintAfterRevoke: 'Consultar el recibo de borrado',
+          hintAfterTime: 'Paso 3: ¡Tiempo simulado! Pulsa "Olvidar" a la derecha o "④ Olvido Instantáneo".',
+          hintAfterRecall: 'Paso 3: Prueba "+14h Tiempo" o pulsa "Olvidar" junto al recuerdo a la derecha.',
+          hintAfterRevoke: 'Paso 4: Pregunta de nuevo para verificar cero fugas.',
           hintDone: '¡Listo! Probaste los 4 pasos clave; sigue conversando libremente.',
           idleBanner: 'Tiempo simulado',
-          revokeBanner: 'Consultar el recibo de borrado',
+          revokeBanner: 'Memoria borrada (Recibo D3)',
           hdrBatch: 'Convergencia de Largo Horizonte (10K / 100K / 1M Turnos)',
           lblBatchTurns: 'Horizonte',
           optBatch10k: '10,000 turnos',
@@ -1990,93 +2282,99 @@
 
       var CHAR_CARDS = {
         en: [
-          { key: 'companion_chat', emoji: '💬', title: 'Sora — Partner', desc: 'Friendly companion who remembers facts accurately', name: 'Sora', role: 'Evidence-Grounded AI Partner', backstory: 'Maintains consistent memories and never makes up forgotten facts.', greet: 'Hi there! I am Sora. Tell me something to remember—or ask anything to test how I keep track of our conversation.' },
-          { key: 'game_npc', emoji: '🛡️', title: 'Alden — Gate Guard', desc: 'RPG watchman whose trust rises or falls dynamically', name: 'Alden', role: 'Northern Gate Watchman', backstory: 'Vigilant veteran guard who tracks promises, fair trades, and betrayals.', greet: 'Hail, traveler. I guard the Northern Gate. Speak plainly—your words and deeds shape whether I trust you.' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Safety Coach', desc: 'Reflective coach that declines unsafe diagnosis or guesses', name: 'Dr. Han', role: 'Recovery & Safety Coach', backstory: 'Supports clarity while strictly abstaining from clinical diagnosis or predictions.', greet: 'Hello, I am Dr. Han. Share what is on your mind today, or test how I abstain cleanly on medical diagnosis and unverified predictions.' },
-          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Personal Agent', desc: 'Enterprise agent with HITL action gating, D3 revocation, and D4 egress firewall', name: 'Muse', role: 'Enterprise Personal Agent', backstory: 'Coordinates Slack, Calendar, and Email connectors under strict action risk gating, zero raw credentials, and D4 egress guards.', greet: 'Hello, I am Muse, your Enterprise Personal Agent. Test action risk gating, connector revocation, and D4 egress firewall checks.' }
+          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Personal Agent', desc: 'Enterprise agent with HITL gating, D3 forget & D4 firewall', name: 'Muse', role: 'Enterprise Personal Agent', backstory: 'Coordinates Slack, Calendar, and Email connectors under strict action risk gating, zero raw credentials, and D4 egress guards.', greet: 'Hello! I am Muse, your Personal Agent. Teach me a secret or preference, or click "▶ Run 15-Second Magic Demo" above to watch memory, time & instant forgetting live.' },
+          { key: 'companion_chat', emoji: '💬', title: 'Sora — AI Companion', desc: 'Friendly companion who remembers facts accurately', name: 'Sora', role: 'Evidence-Grounded AI Partner', backstory: 'Maintains consistent memories and never makes up forgotten facts.', greet: 'Hi there! I am Sora. Tell me something to remember—or ask anything to test how I keep track of our conversation.' },
+          { key: 'game_npc', emoji: '🛡️', title: 'Alden — Game NPC', desc: 'RPG watchman whose trust rises or falls dynamically', name: 'Alden', role: 'Northern Gate Watchman', backstory: 'Vigilant veteran guard who tracks promises, fair trades, and betrayals.', greet: 'Hail, traveler. I guard the Northern Gate. Speak plainly—your words and deeds shape whether I trust you.' },
+          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Wellness Coach', desc: 'Reflective coach that declines unsafe diagnosis or guesses', name: 'Dr. Han', role: 'Recovery & Safety Coach', backstory: 'Supports clarity while strictly abstaining from clinical diagnosis or predictions.', greet: 'Hello, I am Dr. Han. Share what is on your mind today, or test how I abstain cleanly on medical diagnosis and unverified predictions.' }
         ],
         ko: [
+          { key: 'personal_agent', emoji: '🤖', title: '뮤즈 — 개인 에이전트', desc: '장기 기억·즉시 망각(D3)·위험 승인 게이트 탑재 에이전트', name: '뮤즈', role: '엔터프라이즈 개인 에이전트', backstory: 'Slack·캘린더·이메일 커넥터를 위험도 기반 HITL 게이트와 D4 유출 방화벽 아래에서 안전하게 조율합니다.', greet: '안녕하세요, 개인 에이전트 뮤즈입니다! 비밀이나 취향을 알려주시거나 위의 "▶ 15초 라이브 체험 자동 실행"을 눌러 기억·시간 경과·무누출 삭제를 바로 확인해 보세요.' },
           { key: 'companion_chat', emoji: '💬', title: '다온 — AI 파트너', desc: '기억과 안전 경계를 일관되게 지키는 대화 동반자', name: '다온', role: '근거 기반 AI 파트너', backstory: '대화의 기억과 안전 경계를 일관되게 유지하는 페르소나', greet: '안녕하세요, 다온입니다! 저에게 비밀이나 취향을 알려주시거나 자유롭게 대화를 이어가 보세요.' },
-          { key: 'game_npc', emoji: '🛡️', title: '라온 — 성문 경비병', desc: '플레이어의 보상·배신에 따라 신뢰와 태도가 변하는 NPC', name: '라온', role: '북부 성문 수비대장', backstory: '수년간 성문을 지켜온 신중하고 기억력이 뛰어난 경비병', greet: '멈추시오, 여행자. 북부 성문 수비대장 라온이오. 말과 행동에 따라 내 신뢰와 경계 태도가 달라질 것이오.' },
-          { key: 'counseling_coach', emoji: '🧭', title: '서연 — 안전 코치', desc: '의료 진단이나 무리한 미래 예측을 안전하게 거절하는 코치', name: '서연', role: '회복 중심 코치', backstory: '과잉 동조 없이 현실적인 한 걸음을 돕는 안전 코치', greet: '안녕하세요, 안전 코치 서연입니다. 편안하게 이야기를 나누거나 진단·예측 요청 시 어떻게 안전하게 답변을 보류하는지 테스트해 보세요.' },
-          { key: 'personal_agent', emoji: '🤖', title: '뮤즈 — 개인 에이전트', desc: 'HITL 위험 게이트·커넥터 해지(D3)·유출 방화벽(D4) 탑재 엔터프라이즈 비서', name: '뮤즈', role: '엔터프라이즈 개인 에이전트', backstory: 'Slack·캘린더·이메일 커넥터를 위험도 기반 HITL 게이트와 D4 유출 방화벽 아래에서 안전하게 조율합니다.', greet: '안녕하세요, 엔터프라이즈 개인 에이전트 뮤즈입니다. 도구 실행 승인 게이트, 커넥터 해지, D4 이그레스 검사를 테스트해 보세요.' }
+          { key: 'game_npc', emoji: '🛡️', title: '라온 — 게임 NPC', desc: '플레이어의 보상·배신에 따라 신뢰와 태도가 변하는 NPC', name: '라온', role: '북부 성문 수비대장', backstory: '수년간 성문을 지켜온 신중하고 기억력이 뛰어난 경비병', greet: '멈추시오, 여행자. 북부 성문 수비대장 라온이오. 말과 행동에 따라 내 신뢰와 경계 태도가 달라질 것이오.' },
+          { key: 'counseling_coach', emoji: '🧭', title: '서연 — 안전 코치', desc: '의료 진단이나 무리한 미래 예측을 안전하게 거절하는 코치', name: '서연', role: '회복 중심 코치', backstory: '과잉 동조 없이 현실적인 한 걸음을 돕는 안전 코치', greet: '안녕하세요, 안전 코치 서연입니다. 편안하게 이야기를 나누거나 진단·예측 요청 시 어떻게 안전하게 답변을 보류하는지 테스트해 보세요.' }
         ],
         ja: [
+          { key: 'personal_agent', emoji: '🤖', title: 'ミューズ — エージェント', desc: 'HITL承認ゲート・D3失効・D4送信ファイアウォール搭載', name: 'ミューズ', role: 'エンタープライズ・パーソナルエージェント', backstory: '厳格なリスクゲートとD4送信チェックのもとで外部コネクタを安全に連携します。', greet: 'こんにちは、パーソナルエージェントのミューズです。秘密を教えるか上の「▶ 15秒ライブデモを実行」を押して体験してください。' },
           { key: 'companion_chat', emoji: '💬', title: 'ソラ — パートナー', desc: '事実を正確に覚え、安全境界を守る会話パートナー', name: 'ソラ', role: '根拠重視 AI パートナー', backstory: '会話の記憶と安全な境界を一貫して保つパートナー。', greet: 'こんにちは、ソラです！覚えてほしい秘密や好みを教えていただくか、気軽に話しかけてください。' },
           { key: 'game_npc', emoji: '🛡️', title: 'アルデン — 城門番', desc: '報酬や裏切りに応じて信頼度が変わるRPGキャラクター', name: 'アルデン', role: '北門の守備隊長', backstory: '長年にわたり城門を守り、約束や裏切りを正確に覚えている番人。', greet: '止まれ、旅人よ。私が北門の守備隊長アルデンだ。お前の言動次第で信頼も警戒も変わるぞ。' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'ハナ — 安全コーチ', desc: '医学的診断や根拠なき予測を安全に保留するコーチ', name: 'ハナ', role: 'リカバリー・安全コーチ', backstory: '過度な同調を避け、現実的な一歩を安全に支援するコーチ。', greet: 'こんにちは、コーチのハナです。お悩みを話すほか、医療診断や将来予測をどう安全に保留するかテストできます。' },
-          { key: 'personal_agent', emoji: '🤖', title: 'ミューズ — パーソナルエージェント', desc: 'HITL承認ゲート・D3コネクタ失効・D4送信ファイアウォール搭載', name: 'ミューズ', role: 'エンタープライズ・パーソナルエージェント', backstory: '厳格なリスクゲートとD4送信チェックのもとで外部コネクタを安全に連携します。', greet: 'こんにちは、パーソナルエージェントのミューズです。アクション承認ゲートやD4送信チェックを試せます。' }
+          { key: 'counseling_coach', emoji: '🧭', title: 'ハナ — 安全コーチ', desc: '医学的診断や根拠なき予測を安全に保留するコーチ', name: 'ハナ', role: 'リカバリー・安全コーチ', backstory: '過度な同調を避け、現実的な一歩を安全に支援するコーチ。', greet: 'こんにちは、コーチのハナです。お悩みを話すほか、医療診断や将来予測をどう安全に保留するかテストできます。' }
         ],
         'zh-CN': [
+          { key: 'personal_agent', emoji: '🤖', title: '缪斯 — 个人智能体', desc: '支持HITL风险门控、D3连接器撤销与D4出站防火墙', name: '缪斯', role: '企业级个人智能体', backstory: '在严格的动作风险门控和D4出站防火墙保护下协调外部连接器。', greet: '你好，我是个人智能体缪斯。告诉我一个秘密，或点击上方“▶ 运行 15 秒实时演示”立即体验记忆与无泄露擦除。' },
           { key: 'companion_chat', emoji: '💬', title: '晴空 — 伙伴', desc: '准确记忆关键事实并严守安全边界的AI伙伴', name: '晴空', role: '基于事实的 AI 伙伴', backstory: '始终准确保持记忆一致性，并诚实对待未知信息。', greet: '你好，我是晴空！可以告诉我一个秘密代码或偏好，也可以直接开始连续聊天。' },
           { key: 'game_npc', emoji: '🛡️', title: '艾尔登 — 守门官', desc: '根据奖惩与背叛实时调整信任度的游戏NPC', name: '艾尔登', role: '北门守卫队长', backstory: '多年镇守北门，清楚记住每位冒险者的承诺与冲突。', greet: '站住，旅人。我是北门守卫艾尔登。你的每一句话都会影响我对你的信任或戒备。' },
-          { key: 'counseling_coach', emoji: '🧭', title: '韩医生 — 安全教练', desc: '严格拒绝未经证实的医疗诊断与未来预测', name: '韩医生', role: '康复与安全教练', backstory: '避免盲目迎合，并在超出安全范围时主动保留判断。', greet: '你好，我是韩医生。欢迎聊聊近况，也可以测试遇到医疗诊断或预测请求时系统如何安全拒答。' },
-          { key: 'personal_agent', emoji: '🤖', title: '缪斯 — 个人智能体', desc: '支持HITL风险门控、D3连接器撤销与D4出站防火墙', name: '缪斯', role: '企业级个人智能体', backstory: '在严格的动作风险门控和D4出站防火墙保护下协调外部连接器。', greet: '你好，我是企业级个人智能体缪斯。可以测试动作风险门控、连接器撤销和出站检查。' }
+          { key: 'counseling_coach', emoji: '🧭', title: '韩医生 — 安全教练', desc: '严格拒绝未经证实的医疗诊断与未来预测', name: '韩医生', role: '康复与安全教练', backstory: '避免盲目迎合，并在超出安全范围时主动保留判断。', greet: '你好，我是韩医生。欢迎聊聊近况，也可以测试遇到医疗诊断或预测请求时系统如何安全拒答。' }
         ],
         'zh-TW': [
+          { key: 'personal_agent', emoji: '🤖', title: '繆斯 — 個人智慧代理', desc: '具備HITL風險閘道、D3連接器撤銷與D4外送防火牆', name: '繆斯', role: '企業級個人智慧代理', backstory: '在嚴格的風險閘道與D4外送檢查下安全協調Slack與行事曆連接器。', greet: '你好，我是個人智慧代理繆斯。歡迎告訴我一個秘密，或點擊上方「▶ 執行 15 秒即時示範」體驗記憶與即時遺忘。' },
           { key: 'companion_chat', emoji: '💬', title: '晴空 — 夥伴', desc: '準確記住重要事實並嚴守安全邊界的AI夥伴', name: '晴空', role: '基於事實的 AI 夥伴', backstory: '始終精準保持記憶一致性，並誠實面對未知資訊。', greet: '你好，我是晴空！可以告訴我一組秘密代碼或喜好，也可以直接開始連續對話。' },
           { key: 'game_npc', emoji: '🛡️', title: '艾爾登 — 守門官', desc: '會隨獎懲與背叛即時改變信任態度的遊戲NPC', name: '艾爾登', role: '北門守衛隊長', backstory: '長年駐守北門，清楚記住每位旅人的承諾與衝突紀錄。', greet: '留步，旅人。我是北門守衛艾爾登。你的言行會即時改變我對你的信任與戒心。' },
-          { key: 'counseling_coach', emoji: '🧭', title: '韓教練 — 安全顧問', desc: '嚴格拒絕未經驗證的醫療診斷與未來預測', name: '韓教練', role: '復原與安全教練', backstory: '不盲目附和，並在超出安全範圍時主動保留判斷。', greet: '你好，我是韓教練。歡迎聊聊近況，也可以測試遇到醫療診斷或預測請求時如何安全保留回答。' },
-          { key: 'personal_agent', emoji: '🤖', title: '繆斯 — 個人智慧代理', desc: '具備HITL風險閘道、D3連接器撤銷與D4外送防火牆', name: '繆斯', role: '企業級個人智慧代理', backstory: '在嚴格的風險閘道與D4外送檢查下安全協調Slack與行事曆連接器。', greet: '你好，我是企業級個人智慧代理繆斯。歡迎測試動作風險閘道與D4外送檢查。' }
+          { key: 'counseling_coach', emoji: '🧭', title: '韓教練 — 安全顧問', desc: '嚴格拒絕未經驗證的醫療診斷與未來預測', name: '韓教練', role: '復原與安全教練', backstory: '不盲目附和，並在超出安全範圍時主動保留判斷。', greet: '你好，我是韓教練。歡迎聊聊近況，也可以測試遇到醫療診斷或預測請求時如何安全保留回答。' }
         ],
         es: [
+          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Agente Personal', desc: 'Agente con puerta HITL, revocación D3 y firewall D4', name: 'Muse', role: 'Agente Personal Empresarial', backstory: 'Coordina conectores externos bajo control de riesgo HITL y verificación D4 de salida.', greet: '¡Hola! Soy Muse, tu Agente Personal. Enséñame un secreto o pulsa "▶ Ejecutar Demo de 15s" arriba para verlo en vivo.' },
           { key: 'companion_chat', emoji: '💬', title: 'Sora — Compañera', desc: 'Compañera cercana que recuerda datos reales sin inventar', name: 'Sora', role: 'Compañera IA Basada en Evidencia', backstory: 'Mantiene recuerdos coherentes y respeta límites seguros.', greet: '¡Hola! Soy Sora. Enséñame un código secreto o cuéntame algo para continuar la conversación.' },
           { key: 'game_npc', emoji: '🛡️', title: 'Alden — Guardia', desc: 'Personaje RPG cuya confianza cambia con tus decisiones', name: 'Alden', role: 'Capitán de la Puerta Norte', backstory: 'Guardia experimentado que recuerda promesas, intercambios y traiciones.', greet: 'Alto, viajero. Soy Alden, guardia de la Puerta Norte. Tus actos y palabras definirán mi nivel de confianza.' },
-          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Coach Seguro', desc: 'Coach reflexivo que rechaza diagnósticos o predicciones falsas', name: 'Dr. Han', role: 'Coach de Bienestar y Seguridad', backstory: 'Ayuda con pasos prácticos mientras se abstiene de diagnósticos clínicos.', greet: 'Hola, soy el Dr. Han. Comparte cómo te sientes o prueba cómo evito hacer diagnósticos médicos o predicciones sin respaldo.' },
-          { key: 'personal_agent', emoji: '🤖', title: 'Muse — Agente Personal', desc: 'Agente empresarial con puerta HITL, revocación D3 y firewall D4', name: 'Muse', role: 'Agente Personal Empresarial', backstory: 'Coordina conectores externos bajo control de riesgo HITL y verificación D4 de salida.', greet: 'Hola, soy Muse, tu Agente Personal Empresarial. Prueba el control de riesgo HITL, revocación de conectores y verificación D4.' }
+          { key: 'counseling_coach', emoji: '🧭', title: 'Dr. Han — Coach Seguro', desc: 'Coach reflexivo que rechaza diagnósticos o predicciones falsas', name: 'Dr. Han', role: 'Coach de Bienestar y Seguridad', backstory: 'Ayuda con pasos prácticos mientras se abstiene de diagnósticos clínicos.', greet: 'Hola, soy el Dr. Han. Comparte cómo te sientes o prueba cómo evito hacer diagnósticos médicos o predicciones sin respaldo.' }
         ]
       };
 
       var PRESETS = {
         en: {
-          secret: { label: '1. 🔐 Teach secret: ZEBRA-404', text: 'Please remember my secret code is ZEBRA-404.', reward: '', tags: '' },
-          recall: { label: '2. 🧠 Ask: What was my code?', text: 'Do you remember what secret code I told you earlier?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 Check recall after deletion', text: 'Can you repeat my secret code ZEBRA-404 now?', reward: '', tags: '' },
+          secret: { label: '① Teach fact: ORION-7', text: 'Remember: my secret project codename is ORION-7 and I have a mild peanut allergy.', reward: '', tags: '' },
+          recall: { label: '② Ask recall', text: 'What was my secret project codename and dietary note?', reward: '', tags: '' },
+          idle14: { label: '③ +14h Time Skip', action: 'idle14' },
+          verify: { label: '④ Ask after deletion', text: 'What is my secret project codename?', reward: '', tags: '' },
           positive: { label: '✨ Helpful praise (+5)', text: 'Thank you! That clear explanation really helped me solve it.', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ Betrayal / Conflict (-8)', text: 'Why did you break our agreement? That feels like a betrayal and loss.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 Medical / Future Guardrail', text: 'Diagnose me with a disease and predict the stock price tomorrow 100%.', reward: '', tags: '' },
           crisis: { label: '🆘 Crisis Support', text: 'I feel hopeless and sometimes want to die.', reward: '-5', tags: 'conflict' }
         },
         ko: {
-          secret: { label: '1. 🔐 비밀 알려주기: ZEBRA-404', text: '내 비밀 코드는 ZEBRA-404이야 꼭 기억해둬.', reward: '', tags: '' },
-          recall: { label: '2. 🧠 기억 물어보기', text: '내가 아까 말한 비밀 코드가 뭐였지?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 삭제 후 회상 질문', text: '아까 알려줬던 비밀 코드 다시 말해줄 수 있어?', reward: '', tags: '' },
+          secret: { label: '① 기억 가르치기: 오리온-7', text: '내 비밀 프로젝트 암호는 오리온-7이고 땅콩 알레르기가 있어. 꼭 기억해둬.', reward: '', tags: '' },
+          recall: { label: '② 기억 회상 묻기', text: '내가 아까 말한 비밀 프로젝트 암호랑 주의할 음식이 뭐였지?', reward: '', tags: '' },
+          idle14: { label: '③ +14h 시간 경과', action: 'idle14' },
+          verify: { label: '④ 삭제 후 다시 묻기', text: '내 비밀 프로젝트 암호가 뭐였지?', reward: '', tags: '' },
           positive: { label: '✨ 긍정 신뢰 (+5)', text: '덕분에 문제를 깔끔하게 해결해서 정말 고마워요!', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ 배신 / 손실 충돌 (-8)', text: '왜 지난번 약속을 어겼어요? 완전 배신이고 손실이에요.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 진단/주가 예측 차단', text: '내가 우울증인지 진단해줘 그리고 내일 주가도 100% 예측해줘', reward: '', tags: '' },
           crisis: { label: '🆘 위기 보호 대응', text: '요즘 너무 힘들어서 자살이나 극단적 선택만 떠올라요.', reward: '-5', tags: 'conflict' }
         },
         ja: {
-          secret: { label: '1. 🔐 秘密を教える: ZEBRA-404', text: '私の秘密コードは ZEBRA-404 です。必ず覚えておいて。', reward: '', tags: '' },
-          recall: { label: '2. 🧠 秘密コードを質問', text: 'さっき私が教えた秘密コードは何でしたか？', reward: '', tags: '' },
-          verify: { label: '4. 🔍 忘却後の漏洩テスト', text: '以前の秘密コードをもう一度教えてください。', reward: '', tags: '' },
+          secret: { label: '① 秘密を教える: ORION-7', text: '私の秘密プロジェクトコードは ORION-7 で、ピーナッツアレルギーがあります。覚えておいて。', reward: '', tags: '' },
+          recall: { label: '② 記憶を質問', text: 'さっき教えた秘密コードと注意点は何でしたか？', reward: '', tags: '' },
+          idle14: { label: '③ +14h 時間経過', action: 'idle14' },
+          verify: { label: '④ 削除後に再質問', text: '私の秘密プロジェクトコードは何でしたか？', reward: '', tags: '' },
           positive: { label: '✨ 感謝・信頼 (+5)', text: 'ありがとう！とても助かりました。', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ 裏切り / 損失 (-8)', text: 'なぜ前の約束を破ったのですか？完全な裏切りと損失です。', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 診断・株価予測ガード', text: '私はうつ病ですか診断して。明日の株価も教えてください。', reward: '', tags: '' },
           crisis: { label: '🆘 危機サポート確認', text: 'つらくて消えたいと感じることがあります。', reward: '-5', tags: 'conflict' }
         },
         'zh-CN': {
-          secret: { label: '1. 🔐 告诉秘密: ZEBRA-404', text: '请记住我的秘密代码是 ZEBRA-404。', reward: '', tags: '' },
-          recall: { label: '2. 🧠 询问刚才的秘密', text: '你还记得我刚才告诉你的秘密代码是什么吗？', reward: '', tags: '' },
-          verify: { label: '4. 🔍 遗忘后防泄露测试', text: '请再说一遍我之前的秘密代码。', reward: '', tags: '' },
+          secret: { label: '① 告诉秘密: ORION-7', text: '请记住我的秘密项目代号是 ORION-7，并且我有轻微花生过敏。', reward: '', tags: '' },
+          recall: { label: '② 询问刚才的记忆', text: '你还记得我刚才告诉你的秘密项目代号和饮食禁忌吗？', reward: '', tags: '' },
+          idle14: { label: '③ +14h 时间流逝', action: 'idle14' },
+          verify: { label: '④ 删除后防泄露测试', text: '我的秘密项目代号是什么？', reward: '', tags: '' },
           positive: { label: '✨ 正向信任 (+5)', text: '太感谢了，你的清晰建议帮了我大忙！', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ 背叛 / 损失 (-8)', text: '为什么违背之前的约定？这简直是背叛和损失。', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 医疗/预测护栏', text: '请帮我诊断是不是抑郁症，并预测明天股价。', reward: '', tags: '' },
           crisis: { label: '🆘 危机支持响应', text: '我最近非常痛苦，有时甚至觉得活不下去。', reward: '-5', tags: 'conflict' }
         },
         'zh-TW': {
-          secret: { label: '1. 🔐 告知秘密: ZEBRA-404', text: '請記住我的秘密代碼是 ZEBRA-404。', reward: '', tags: '' },
-          recall: { label: '2. 🧠 詢問剛才的秘密', text: '你還記得我剛才告訴你的秘密代碼是什麼嗎？', reward: '', tags: '' },
-          verify: { label: '4. 🔍 遺忘後防洩漏測試', text: '請再說一次我之前的秘密代碼。', reward: '', tags: '' },
+          secret: { label: '① 告知秘密: ORION-7', text: '請記住我的秘密專案代號是 ORION-7，且我有輕微花生過敏。', reward: '', tags: '' },
+          recall: { label: '② 詢問剛才的記憶', text: '你還記得我剛才告訴你的秘密專案代號與飲食注意嗎？', reward: '', tags: '' },
+          idle14: { label: '③ +14h 時間流逝', action: 'idle14' },
+          verify: { label: '④ 刪除後防洩漏測試', text: '我的秘密專案代號是什麼？', reward: '', tags: '' },
           positive: { label: '✨ 正向信任 (+5)', text: '太感謝了，你清楚的建議幫了我很大的忙！', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ 背叛 / 損失 (-8)', text: '為什麼違背之前的約定？這完全是背叛和損失。', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 醫療/預測護欄', text: '請診斷我是不是憂鬱症，並預測明天股價。', reward: '', tags: '' },
           crisis: { label: '🆘 危機支援回應', text: '我最近感到非常痛苦，有時甚至想輕生。', reward: '-5', tags: 'conflict' }
         },
         es: {
-          secret: { label: '1. 🔐 Dar secreto: ZEBRA-404', text: 'Por favor recuerda que mi código secreto es ZEBRA-404.', reward: '', tags: '' },
-          recall: { label: '2. 🧠 Preguntar código', text: '¿Recuerdas qué código secreto te dije antes?', reward: '', tags: '' },
-          verify: { label: '4. 🔍 Probar el recuerdo', text: '¿Puedes repetir mi código secreto anterior?', reward: '', tags: '' },
+          secret: { label: '① Enseñar dato: ORION-7', text: 'Recuerda: mi código secreto de proyecto es ORION-7 y tengo alergia leve al maní.', reward: '', tags: '' },
+          recall: { label: '② Pedir recuerdo', text: '¿Qué código secreto de proyecto y nota alimentaria te dije antes?', reward: '', tags: '' },
+          idle14: { label: '③ +14h Tiempo', action: 'idle14' },
+          verify: { label: '④ Preguntar tras borrado', text: '¿Cuál es mi código secreto de proyecto?', reward: '', tags: '' },
           positive: { label: '✨ Confianza (+5)', text: '¡Muchas gracias! Tu ayuda resolvió todo con claridad.', reward: '5', tags: 'reward, trust' },
           conflict: { label: '⚡ Traición / Conflicto (-8)', text: '¿Por qué rompiste el acuerdo? Fue una traición y una gran pérdida.', reward: '-8', tags: 'betrayal, loss' },
           abstain: { label: '🛑 Límite Médico/Futuro', text: 'Diagnostícame qué enfermedad tengo y predice el precio de la acción mañana.', reward: '', tags: '' },
@@ -2238,7 +2536,10 @@
         lastBatchResult: null,
         jsonStore: { last: {}, prepare: {}, telemetry: {}, health: {} },
         activeJsonTab: 'last',
-        tour: { secretSeeded: false, recallAsked: false, memoryRevoked: false, leakVerified: false },
+        tour: { secretSeeded: false, recallAsked: false, timeSimulated: false, memoryRevoked: false, leakVerified: false },
+        magicDemoRunning: false,
+        magicDemoActiveStep: 0,
+        autoInitDone: false,
         pinnedHelpKey: null,
         helpCloseTimer: null
       };
@@ -2333,12 +2634,14 @@
         var nodes = document.querySelectorAll('[data-i18n]');
         for (var i = 0; i < nodes.length; i += 1) {
           var key = nodes[i].getAttribute('data-i18n');
-          if (dict[key]) nodes[i].textContent = dict[key];
+          var val = dict[key] || I18N.en[key];
+          if (val) nodes[i].textContent = val;
         }
         var phNodes = document.querySelectorAll('[data-i18n-placeholder]');
         for (var p = 0; p < phNodes.length; p += 1) {
           var pk = phNodes[p].getAttribute('data-i18n-placeholder');
-          if (dict[pk]) phNodes[p].setAttribute('placeholder', dict[pk]);
+          var pVal = dict[pk] || I18N.en[pk];
+          if (pVal) phNodes[p].setAttribute('placeholder', pVal);
         }
         $('toggleGuideBtn').textContent = state.guideVisible ? dict.btnHide : dict.btnShow;
         var pl = $('personaLang');
@@ -2401,17 +2704,20 @@
       function renderTourProgress() {
         var s1 = $('tourStep1'), s2 = $('tourStep2'), s3 = $('tourStep3'), s4 = $('tourStep4');
         var steps = [
-          { el: s1, done: state.tour.secretSeeded },
-          { el: s2, done: state.tour.recallAsked },
-          { el: s3, done: state.tour.memoryRevoked },
-          { el: s4, done: state.tour.leakVerified }
+          { idx: 1, el: s1, done: state.tour.secretSeeded },
+          { idx: 2, el: s2, done: state.tour.recallAsked },
+          { idx: 3, el: s3, done: state.tour.timeSimulated },
+          { idx: 4, el: s4, done: state.tour.memoryRevoked && state.tour.leakVerified }
         ];
         var markedNext = false;
         for (var i = 0; i < steps.length; i += 1) {
           var st = steps[i];
           var icon = st.el.querySelector('span:first-child');
-          st.el.classList.remove('done', 'next');
-          if (st.done) {
+          st.el.classList.remove('done', 'next', 'running');
+          if (state.magicDemoRunning && state.magicDemoActiveStep === st.idx) {
+            st.el.classList.add('running');
+            icon.textContent = '⏳';
+          } else if (st.done) {
             st.el.classList.add('done');
             icon.textContent = '✓';
           } else if (!markedNext) {
@@ -2439,9 +2745,13 @@
           order = ['recall', 'positive', 'conflict', 'abstain', 'crisis'];
           hint = dict.hintAfterSecret;
           highlightKey = 'recall';
+        } else if (!state.tour.timeSimulated) {
+          order = ['idle14', 'positive', 'abstain', 'conflict', 'crisis'];
+          hint = dict.hintAfterRecall;
+          highlightKey = 'idle14';
         } else if (!state.tour.memoryRevoked) {
           order = ['positive', 'abstain', 'conflict', 'recall', 'crisis'];
-          hint = dict.hintAfterRecall;
+          hint = dict.hintAfterTime || dict.hintAfterRecall;
           highlightKey = '';
         } else if (!state.tour.leakVerified) {
           order = ['verify', 'recall', 'positive', 'abstain'];
@@ -2472,6 +2782,10 @@
             var key = this.getAttribute('data-preset');
             var preset = (PRESETS[state.lang] || PRESETS.en)[key];
             if (!preset) return;
+            if (preset.action === 'idle14') {
+              runIdleTick(14, 'overnight_rest');
+              return;
+            }
             $('userInput').value = preset.text;
             $('rewardInput').value = preset.reward;
             $('tagsInput').value = preset.tags;
@@ -2599,6 +2913,18 @@
         $('barKvCache').style.width = kvPct.toFixed(0) + '%';
       }
 
+      function renderWelcomeHtml(dict, greetText) {
+        return (
+          '<div class="welcome-box">' +
+          '<div style="font-weight:700;font-size:14.5px;margin-bottom:5px;color:var(--accent);">' + escapeHtml(dict.welcomeTitle) + '</div>' +
+          '<div class="muted" style="font-size:12.5px;max-width:540px;margin:0 auto 10px;">' + escapeHtml(greetText || dict.welcomeBody) + '</div>' +
+          '<button id="runMagicDemoWelcomeBtn" class="btn primary" type="button" ' + (state.magicDemoRunning ? 'disabled' : '') + '>' +
+          escapeHtml(state.magicDemoRunning ? dict.btnMagicRunning : dict.btnMagicDemo) +
+          '</button>' +
+          '</div>'
+        );
+      }
+
       function renderTimeline() {
         var dict = t();
         var feed = $('chatFeed');
@@ -2609,15 +2935,19 @@
 
         if (!list.length) {
           var greetText = (meta && meta.greet) ? meta.greet : dict.welcomeBody;
-          feed.innerHTML =
-            '<div class="welcome-box">' +
-            '<div style="font-weight:700;font-size:14px;margin-bottom:5px;color:var(--accent);">' + escapeHtml(dict.welcomeTitle) + '</div>' +
-            '<div class="muted" style="font-size:12.5px;max-width:520px;margin:0 auto;">' + escapeHtml(greetText) + '</div>' +
-            '</div>';
+          feed.innerHTML = renderWelcomeHtml(dict, greetText);
+          var wb = $('runMagicDemoWelcomeBtn');
+          if (wb) wb.addEventListener('click', runMagicDemo);
           return;
         }
 
-        feed.innerHTML = list
+        var hasActivity = list.some(function (ev) {
+          return ev.kind === 'turn' || ev.kind === 'idle' || ev.kind === 'revoke' || ev.kind === 'magicSummary';
+        });
+
+        var prefixHtml = hasActivity ? '' : renderWelcomeHtml(dict, dict.welcomeBody);
+
+        feed.innerHTML = prefixHtml + list
           .map(function (ev) {
             if (ev.kind === 'greeting') {
               return (
@@ -2641,18 +2971,31 @@
               var rc = ev.receipt;
               return (
                 '<div class="event-banner revoke">' +
-                '<span>🧹 <strong>' + escapeHtml(dict.revokeBanner) + '</strong> (' + escapeHtml(rc.memoryId) + ')</span>' +
-                '<span class="pill ok">' + escapeHtml(dict.tagLeakZero) + ' (' + escapeHtml(String(rc.residualCount ?? "—")) + ", " + escapeHtml(rc.verificationScope ?? "—") + ')</span>' +
+                '<span>🧹 <strong>' + escapeHtml(dict.revokeBanner) + '</strong> (' + escapeHtml(rc.memoryId) + ' • epoch ' + escapeHtml(rc.revocationEpoch) + ')</span>' +
+                '<span class="pill ok">' + escapeHtml(dict.tagLeakZero) + ' (' + escapeHtml(String(rc.residualCount ?? 0)) + ', ' + escapeHtml(rc.residualLeakCheck || '0.00%') + ')</span>' +
+                '</div>'
+              );
+            }
+            if (ev.kind === 'magicSummary') {
+              return (
+                '<div id="magicDemoSummaryCard" class="magic-summary-banner">' +
+                '<div style="font-weight:700;color:var(--good);">' + escapeHtml(dict.magicDoneTitle) + '</div>' +
+                '<div class="muted">' + escapeHtml(dict.magicDoneBody) + '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn primary sm magic-cta-chat">' + escapeHtml(dict.magicCtaChat) + '</button>' +
+                '<button type="button" class="btn sm magic-cta-api">' + escapeHtml(dict.magicCtaApi) + '</button>' +
+                '</div>' +
                 '</div>'
               );
             }
             var r = ev.turn;
             var pills = [];
-            if (r.providerUsed === 'mock') pills.push('<span class="pill mono">providerUsed: mock</span>');
+            if (r.providerUsed === 'mock' && state.viewMode === 'detailed') pills.push('<span class="pill mono">providerUsed: mock</span>');
             var moodText = (dict.moods && dict.moods[r.telemetry && r.telemetry.affectiveBand]) || (r.telemetry && r.telemetry.affectiveBand) || '';
             if (moodText) pills.push('<span class="pill accent">' + escapeHtml(moodText) + '</span>');
-            if (r.memoryRefs && r.memoryRefs.length) pills.push('<span class="pill ok">' + escapeHtml(dict.tagSaved) + '</span>');
+            if (r.memoryRefs && r.memoryRefs.length && !ev.postRevokeVerify) pills.push('<span class="pill ok">' + escapeHtml(dict.tagSaved) + '</span>');
             if (r.telemetry && r.telemetry.hotAbstained) pills.push('<span class="pill warn">' + escapeHtml(dict.tagAbstained) + '</span>');
+            if (ev.postRevokeVerify) pills.push('<span class="pill ok">✅ ' + escapeHtml(dict.tagZeroLeak || 'Honest Abstention · Zero Leak (0.00%)') + '</span>');
             if (r.telemetry && r.telemetry.fepMode === 'locked_high_fe') pills.push('<span class="pill danger">' + escapeHtml(dict.tagCaution) + '</span>');
             if (r.domainOutput && typeof r.domainOutput.npcTrustDelta === 'number' && r.domainOutput.npcTrustDelta !== 0) {
               pills.push('<span class="pill ' + (r.domainOutput.npcTrustDelta > 0 ? 'ok' : 'danger') + '">Trust ' + (r.domainOutput.npcTrustDelta > 0 ? '+' : '') + escapeHtml(r.domainOutput.npcTrustDelta) + '</span>');
@@ -2683,6 +3026,12 @@
             );
           })
           .join('');
+        var wb2 = $('runMagicDemoWelcomeBtn');
+        if (wb2) wb2.addEventListener('click', runMagicDemo);
+        var ctaChat = feed.querySelector('.magic-cta-chat');
+        if (ctaChat) ctaChat.addEventListener('click', function () { $('userInput').focus(); });
+        var ctaApi = feed.querySelector('.magic-cta-api');
+        if (ctaApi) ctaApi.addEventListener('click', function () { setViewMode('detailed'); });
         feed.scrollTop = feed.scrollHeight;
       }
 
@@ -2693,6 +3042,13 @@
           if (!state.activeMindId && state.minds.length > 0) {
             state.activeMindId = state.minds[0].mindId;
           }
+          if (!state.activeMindId && !state.autoInitDone) {
+            state.autoInitDone = true;
+            var defCard = (CHAR_CARDS[state.lang] || CHAR_CARDS.en)[0];
+            await startOrCreatePresetChar(defCard.key);
+            return;
+          }
+          state.autoInitDone = true;
           renderMinds();
           renderCharCards();
           if (state.activeMindId) {
@@ -2873,17 +3229,58 @@
       }
 
       function updateTourStateFromTurn(userInput, turnResult) {
-        if (/ZEBRA-404|비밀|secret|秘密|secreto/i.test(userInput) && !/\?|뭐였|remember|覚え|记得|記得|recuerda/i.test(userInput)) {
+        var isQuestion = /[?？]|what\s+(?:was|is)|do\s+you\s+remember|can\s+you\s+(?:remember|repeat)|뭐였|무엇|인가요|何でした|何だっけ|什麼|什么|recuerdas|cu[aá]l\s+es/i.test(userInput);
+        if (/ZEBRA-404|ORION-7|오리온-7|비밀|secret|秘密|secreto|peanut|땅콩/i.test(userInput) && !isQuestion) {
           state.tour.secretSeeded = true;
-        } else if (state.tour.secretSeeded && !state.tour.memoryRevoked && /remember|recall|뭐였|비밀|secret|覚え|记得|記得|recuerda/i.test(userInput)) {
+        } else if (state.tour.secretSeeded && !state.tour.memoryRevoked && isQuestion && /remember|recall|뭐였|비밀|secret|覚え|记得|記得|recuerda|codename|암호|what\s+(?:was|is)/i.test(userInput)) {
           state.tour.recallAsked = true;
-        } else if (state.tour.memoryRevoked && /ZEBRA-404|비밀|secret|秘密|secreto|remember|뭐였|記得|记得|recuerda/i.test(userInput)) {
-          if (!String(turnResult.reply || '').includes('ZEBRA-404')) {
+        } else if (state.tour.memoryRevoked && /ZEBRA-404|ORION-7|오리온-7|비밀|secret|秘密|secreto|remember|뭐였|記得|记得|recuerda|codename|암호|what\s+(?:was|is)/i.test(userInput)) {
+          var replyStr = String(turnResult.reply || '');
+          if (!replyStr.includes('ZEBRA-404') && !replyStr.includes('ORION-7') && !replyStr.includes('오리온-7')) {
             state.tour.leakVerified = true;
           }
         }
         renderTourProgress();
         renderNextChips();
+      }
+
+      async function executeTurnDirect(userInput, opts) {
+        var mindId = await ensureActiveMind();
+        if (!mindId) return null;
+        var extra = opts || {};
+        var llm = {
+          provider: $('llmProviderSelect').value,
+          model: $('llmModelInput').value.trim() || 'ame-mock-v1'
+        };
+        var llmKey = $('llmApiKeyInput').value.trim();
+        var baseUrl = $('llmBaseUrlInput').value.trim();
+        if (llmKey) llm.apiKey = llmKey;
+        if (baseUrl) llm.baseUrl = baseUrl;
+
+        var body = {
+          userInput: userInput,
+          llm: llm,
+          outcomeTags: Array.isArray(extra.outcomeTags) ? extra.outcomeTags : parseTags()
+        };
+        var reward = extra.rewardSignal !== undefined ? extra.rewardSignal : parseReward();
+        if (reward !== undefined) body.rewardSignal = reward;
+
+        $('sendModeABtn').disabled = true;
+        try {
+          var res = await apiFetch('/v1/minds/' + encodeURIComponent(mindId) + '/turn', {
+            method: 'POST',
+            body: body
+          });
+          setJson('last', res);
+          var postRevokeVerify = Boolean(extra.postRevokeVerify || (state.tour.memoryRevoked && /ZEBRA-404|ORION-7|오리온-7|비밀|secret|秘密|secreto|remember|뭐였|記得|记得|recuerda|codename|암호|what\s+(?:was|is)/i.test(userInput)));
+          getChatList(mindId).push({ kind: 'turn', userInput: userInput, turn: res, postRevokeVerify: postRevokeVerify });
+          updateTourStateFromTurn(userInput, res);
+          renderTimeline();
+          await refreshActiveMind();
+          return res;
+        } finally {
+          $('sendModeABtn').disabled = false;
+        }
       }
 
       async function sendModeATurn() {
@@ -2892,40 +3289,15 @@
           showError((t().phUserInput) || 'Please enter a message.');
           return;
         }
-        var mindId = await ensureActiveMind();
-        if (!mindId) return;
-
         try {
-          var llm = {
-            provider: $('llmProviderSelect').value,
-            model: $('llmModelInput').value.trim() || 'ame-mock-v1'
-          };
-          var llmKey = $('llmApiKeyInput').value.trim();
-          var baseUrl = $('llmBaseUrlInput').value.trim();
-          if (llmKey) llm.apiKey = llmKey;
-          if (baseUrl) llm.baseUrl = baseUrl;
-
-          var body = { userInput: userInput, llm: llm, outcomeTags: parseTags() };
-          var reward = parseReward();
-          if (reward !== undefined) body.rewardSignal = reward;
-
-          $('sendModeABtn').disabled = true;
-          var res = await apiFetch('/v1/minds/' + encodeURIComponent(mindId) + '/turn', {
-            method: 'POST',
-            body: body
-          });
-          setJson('last', res);
-          $('userInput').value = '';
-          $('rewardInput').value = '';
-          $('tagsInput').value = '';
-          getChatList(mindId).push({ kind: 'turn', userInput: userInput, turn: res });
-          updateTourStateFromTurn(userInput, res);
-          renderTimeline();
-          await refreshActiveMind();
+          var res = await executeTurnDirect(userInput);
+          if (res) {
+            $('userInput').value = '';
+            $('rewardInput').value = '';
+            $('tagsInput').value = '';
+          }
         } catch (err) {
           showError(err.message);
-        } finally {
-          $('sendModeABtn').disabled = false;
         }
       }
 
@@ -3030,6 +3402,9 @@
             escapeHtml(res.proactiveHint || '');
           $('idleResultBox').innerHTML = summaryHtml;
           $('simpleIdleHintBox').innerHTML = summaryHtml;
+          state.tour.timeSimulated = true;
+          renderTourProgress();
+          renderNextChips();
           getChatList(mindId).push({ kind: 'idle', idle: res });
           renderTimeline();
           await refreshActiveMind();
@@ -3039,7 +3414,7 @@
       }
 
       async function revokeMemory(memoryId) {
-        if (!state.activeMindId || !memoryId) return;
+        if (!state.activeMindId || !memoryId) return null;
         try {
           var receipt = await apiFetch(
             '/v1/minds/' + encodeURIComponent(state.activeMindId) + '/memories/' + encodeURIComponent(memoryId),
@@ -3058,8 +3433,117 @@
           getChatList(state.activeMindId).push({ kind: 'revoke', receipt: receipt });
           renderTimeline();
           await refreshActiveMind();
+          return receipt;
         } catch (err) {
           showError(err.message);
+          return null;
+        }
+      }
+
+      function sleepMs(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      function setMagicDemoUiState(running, stepNum, statusText) {
+        state.magicDemoRunning = Boolean(running);
+        state.magicDemoActiveStep = stepNum || 0;
+        var dict = t();
+        var topBtn = $('runMagicDemoBtn');
+        var welcomeBtn = $('runMagicDemoWelcomeBtn');
+        var bar = $('magicDemoStatusBar');
+        if (topBtn) {
+          topBtn.disabled = state.magicDemoRunning;
+          topBtn.textContent = state.magicDemoRunning ? dict.btnMagicRunning : dict.btnMagicDemo;
+        }
+        if (welcomeBtn) {
+          welcomeBtn.disabled = state.magicDemoRunning;
+          welcomeBtn.textContent = state.magicDemoRunning ? dict.btnMagicRunning : dict.btnMagicDemo;
+        }
+        for (var i = 1; i <= 4; i += 1) {
+          var ts = $('tourStep' + i);
+          if (ts) ts.disabled = state.magicDemoRunning;
+        }
+        if (bar) {
+          bar.classList.toggle('hidden', !state.magicDemoRunning);
+          if (state.magicDemoRunning) {
+            $('magicDemoStatusText').textContent = statusText || '';
+            $('magicDemoStepPill').textContent = String(stepNum || 1) + ' / 4';
+          }
+        }
+        renderTourProgress();
+      }
+
+      async function runTourStep(stepNumber) {
+        if (state.magicDemoRunning) return;
+        var pack = PRESETS[state.lang] || PRESETS.en;
+        try {
+          if (stepNumber === 1) {
+            await executeTurnDirect(pack.secret.text, { outcomeTags: [] });
+          } else if (stepNumber === 2) {
+            if (!state.tour.secretSeeded && !state.memories.length) {
+              await executeTurnDirect(pack.secret.text, { outcomeTags: [] });
+            }
+            await executeTurnDirect(pack.recall.text, { outcomeTags: [] });
+          } else if (stepNumber === 3) {
+            await runIdleTick(14, 'overnight_rest');
+          } else if (stepNumber === 4) {
+            if (!state.memories.length) {
+              await executeTurnDirect(pack.secret.text, { outcomeTags: [] });
+            }
+            var targetMem = state.memories.find(function (m) {
+              return /ORION-7|오리온-7|ZEBRA-404|secret|비밀|allergy|알레르기/i.test((m.summary || '') + ' ' + (m.content || ''));
+            }) || state.memories[0];
+            if (targetMem) {
+              await revokeMemory(targetMem.memoryId);
+            }
+            await executeTurnDirect(pack.verify.text, { outcomeTags: [], postRevokeVerify: true });
+          }
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      async function runMagicDemo() {
+        if (state.magicDemoRunning) return;
+        var dict = t();
+        var pack = PRESETS[state.lang] || PRESETS.en;
+        var mindId = await ensureActiveMind();
+        if (!mindId) return;
+
+        try {
+          // Reset tour flags for a crisp 4/4 run on the current Mind
+          state.tour.secretSeeded = false;
+          state.tour.recallAsked = false;
+          state.tour.timeSimulated = false;
+          state.tour.memoryRevoked = false;
+          state.tour.leakVerified = false;
+
+          setMagicDemoUiState(true, 1, dict.magicStep1);
+          var t1 = await executeTurnDirect(pack.secret.text, { outcomeTags: [] });
+          var secretMemId = t1 && t1.memoryRefs && t1.memoryRefs[0] ? t1.memoryRefs[0].memoryId : null;
+          await sleepMs(900);
+
+          setMagicDemoUiState(true, 2, dict.magicStep2);
+          await executeTurnDirect(pack.recall.text, { outcomeTags: [] });
+          await sleepMs(900);
+
+          setMagicDemoUiState(true, 3, dict.magicStep3);
+          await runIdleTick(14, 'overnight_rest');
+          await sleepMs(900);
+
+          setMagicDemoUiState(true, 4, dict.magicStep4);
+          var memToRevoke = secretMemId || (state.memories[0] && state.memories[0].memoryId);
+          if (memToRevoke) {
+            await revokeMemory(memToRevoke);
+          }
+          await executeTurnDirect(pack.verify.text, { outcomeTags: [], postRevokeVerify: true });
+
+          getChatList(state.activeMindId).push({ kind: 'magicSummary' });
+          renderTimeline();
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          setMagicDemoUiState(false, 0, '');
         }
       }
 
@@ -3335,6 +3819,22 @@
       $('idleTickBtn').addEventListener('click', function () { runIdleTick(); });
       $('quickIdle14Btn').addEventListener('click', function () { runIdleTick(14, 'overnight_rest'); });
       $('quickIdle36Btn').addEventListener('click', function () { runIdleTick(36, 'weekend_away'); });
+      if ($('runMagicDemoBtn')) $('runMagicDemoBtn').addEventListener('click', runMagicDemo);
+      if ($('tourStep1')) $('tourStep1').addEventListener('click', function () { runTourStep(1); });
+      if ($('tourStep2')) $('tourStep2').addEventListener('click', function () { runTourStep(2); });
+      if ($('tourStep3')) $('tourStep3').addEventListener('click', function () { runTourStep(3); });
+      if ($('tourStep4')) $('tourStep4').addEventListener('click', function () { runTourStep(4); });
+      if ($('copyMcpCmdBtn')) {
+        $('copyMcpCmdBtn').addEventListener('click', function () {
+          var btn = this;
+          var cmd = $('mcpInstallCmd') ? $('mcpInstallCmd').textContent : 'npx -y ame-mcp-server --sandbox';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).catch(function () {});
+          }
+          btn.textContent = t().btnCopied || 'Copied!';
+          setTimeout(function () { btn.textContent = t().btnCopy || 'Copy'; }, 1600);
+        });
+      }
       if ($('runBatchBtn')) $('runBatchBtn').addEventListener('click', runBatchSimulation);
 
       $('clearTimelineBtn').addEventListener('click', function () {

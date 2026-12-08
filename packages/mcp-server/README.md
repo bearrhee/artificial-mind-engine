@@ -1,5 +1,7 @@
 # ame-mcp-server
 
+[![Artificial Mind Engine (AME) MCP on mcprush](https://mcprush.com/badge/artificial-mind-engine-ame-mcp/score.svg)](https://mcprush.com/to/artificial-mind-engine-ame-mcp?ref=badge)
+
 Official Model Context Protocol (MCP) stdio server for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.2.0` GA, Kernel `v4.5.1`).
 
 Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `zep`, `letta`-style transcript/RAG overlays) that mutate prefixes and invalidate provider KV/prompt caches on every turn, AME separates a **static cacheable prefix** from a **volatile memory and cognitive-state tail** (`Mode B Zero-Key`: `/prepare` -> your LLM -> `/settle`) while providing pre-action governance (`ActionRiskGate`), one-call OAuth/MCP connector D3 memory revocation (`/connectors/{id}/revoke`), offline homeostasis (`/idle-tick`), and outbound D4 egress checking (`/egress-check`).

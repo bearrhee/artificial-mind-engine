@@ -4,6 +4,8 @@
 
 [![OpenAPI 1.3.0 / AME v4.8](https://img.shields.io/badge/OpenAPI-1.3.0%20%7C%20AME%20v4.8-0f766e.svg)](./spec/openapi.yaml)
 [![Follow-up Paper 2 (SLM & Hybrid MoE)](https://img.shields.io/badge/Paper%202-v4.8%20SLM%20%26%20MoE-1d4ed8.svg)](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md)
+[![Paper 2 Zenodo DOI](https://img.shields.io/badge/Paper%202%20DOI-10.5281%2Fzenodo.24991140-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24991140)
+[![Paper 2 alphaXiv](https://img.shields.io/badge/Paper%202%20alphaXiv-2612.ame--edge--models-0f766e.svg)](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)
 [![5,000T EN Live (v4.5.0)](https://img.shields.io/badge/5%2C000T%20EN%20Live%20(v4.5.0)-95.00%25%20Recall%20%7C%200%2F5%20D3%20%7C%2097.96%25%20HOT-059669.svg)](./docs/benchmarks.md)
 [![5-LLM EN Live (v4.5.0)](https://img.shields.io/badge/5--LLM%20EN%20Live%20(v4.5.0)-68.09%25%20Humanness%20%7C%2078.26%25%20Gemma-1d4ed8.svg)](./docs/benchmarks.md)
 [![LoCoMo development subset, 2 of 10 conversations (n=304)](https://img.shields.io/badge/LoCoMo%20dev%20subset%20(n%3D304)-AME%2085.86%25%20%7C%20full--context%2087.17%25-1d4ed8.svg)](./docs/benchmarks.md)
@@ -23,7 +25,7 @@
 [![Zenodo DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24652170-1d4ed8.svg)](https://doi.org/10.5281/zenodo.24652170)
 [![alphaXiv Preprint](https://img.shields.io/badge/alphaXiv-2611.stateful--cognition-0f766e.svg)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 
-**Quick Navigation:** [Paper 1 (Zenodo DOI 10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) · [Paper 1 (alphaXiv Preprint)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Paper 1 (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Follow-up Paper 2 — SLM & Hybrid MoE (EN)](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [Paper 2 (KO)](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://artificialmind.me/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract (`1.3.0`)](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
+**Quick Navigation:** [Paper 1 (Zenodo DOI 10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) · [Paper 1 (alphaXiv Preprint)](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [Paper 1 (PDF)](./paper/AME_alphaXiv_Technical_Report_EN.pdf) · [Paper 2 (Zenodo DOI 10.5281/zenodo.24991140)](https://doi.org/10.5281/zenodo.24991140) · [Paper 2 (alphaXiv Preprint)](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models) · [Paper 2 (PDF)](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf) · [Follow-up Paper 2 — SLM & Hybrid MoE (EN)](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [B2B Mode B API Manual (Interactive HTML)](./docs/api-manual.html) · [API Manual EN](./docs/API_MANUAL_EN.md) · [API Manual KO](./docs/API_MANUAL_KO.md) · [Website (artificialmind.me)](https://artificialmind.me) · [Hugging Face Hub (Spaces & Datasets)](./huggingface/README.md) · [Live Hosted Interactive Demo](https://artificialmind.me/ame-demo/) · [GitHub Pages Showcase](https://bearrhee.github.io/artificial-mind-engine/) · [Interactive Web Showcase (HTML)](./docs/index.html) · [OpenAPI 3.1 Contract (`1.3.0`)](./spec/openapi.yaml) · [1-Page Executive VC Brief](./docs/VC_BRIEF_EN.md) · [5-Layer Architecture](./docs/architecture.md) · [Full Benchmarks](./docs/benchmarks.md)
 
 ## At a Glance — Why AME Exists, How It Differs & Measured Results
 
@@ -412,7 +414,7 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 
 ## 5. Benchmark Results
 
-All figures below are self-run measurements on our own harness in isolated verification environments. None is an official leaderboard entry or a ranking. Simulated target scenarios (Tier 5) are strictly separated from the measured tables. ([Full Benchmark Forensics](./docs/benchmarks.md) · [Follow-up Paper 2 EN](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [KO](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md))
+All figures below are self-run measurements on our own harness in isolated verification environments. None is an official leaderboard entry or a ranking. Simulated target scenarios (Tier 5) are strictly separated from the measured tables. ([Full Benchmark Forensics](./docs/benchmarks.md) · [Follow-up Paper 2 EN](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md))
 
 ### 5.1 NEW — AME v4.8 SLM & Hybrid MoE Breakthrough (`0.8B ~ 35B-A3B MoE`, `16` Runs × `674` Items)
 
@@ -741,9 +743,24 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 
 ### Paper 2 (Follow-up, `AME v4.8` · `2026-12-09`): Edge, Mobile, Active-3B MoE & Six Commercial Verticals
 * **Title:** *Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8*
+* **Concept DOI (Zenodo, CC BY 4.0; resolves to the latest deposited version):** [https://doi.org/10.5281/zenodo.24991140](https://doi.org/10.5281/zenodo.24991140). The archived `v4.8.0` deposit is [`10.5281/zenodo.24991141`](https://doi.org/10.5281/zenodo.24991141) ([Zenodo record](https://zenodo.org/records/24991141)).
+* **alphaXiv Preprint:** [https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)
 * **PDF (EN, 18 pages):** [`AME_v48_SLM_Followup_Paper_EN.pdf`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf) · **LaTeX / arXiv Bundle:** [`AME_v48_SLM_arXiv_Submission_EN.tar.gz`](./paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz)
 * **English Markdown · LaTeX · BibTeX:** [`AME_v48_SLM_Followup_Paper_EN.md`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [`AME_v48_SLM_Followup_Paper_EN.tex`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.tex) · [`references.bib`](./paper/followup-v48-slm/references.bib)
-* **Figures (`EN`):** [`paper/followup-v48-slm/figures/en/`](./paper/followup-v48-slm/figures/en/) · **Website Mirror (EN & KO PDFs):** [`https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf`](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf)
+* **Figures (`EN`):** [`paper/followup-v48-slm/figures/en/`](./paper/followup-v48-slm/figures/en/) · **Website Mirror (EN PDF):** [`https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf`](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf)
+
+```bibtex
+@techreport{rhee2026ame_slm,
+  title       = {Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8},
+  author      = {Rhee, Shin-young and Kim, Jae-young and Yoo, Ki-won},
+  institution = {Artificial Mind Inc.},
+  year        = {2026},
+  month       = {dec},
+  doi         = {10.5281/zenodo.24991140},
+  url         = {https://doi.org/10.5281/zenodo.24991140},
+  note        = {Version v4.8.0 deposit: 10.5281/zenodo.24991141. alphaXiv preprint: https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models}
+}
+```
 
 ### Paper 1 (Foundational, `AME v4.5.3` · `2026-12`): Decoupling Stateful Cognition from Stateless Foundation Models
 

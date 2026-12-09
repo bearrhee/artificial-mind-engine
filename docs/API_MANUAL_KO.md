@@ -425,7 +425,7 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
 
 ## 9. `v4.8` 5-티어 적응형 SLM 옵션 · `GET /v1/presets` · 벤치마크 (`API 1.3.0`)
 
-`API 1.3.0` (`Kernel v4.8.0`, `v1.1.0`/`v1.2.0`과 100% 하위 호환)은 소형 모델(SLM)용 KV-캐시 예산 제어, 0-토큰 패스스루, 이중 단계 결정론적 사전계산, 2-Tier 하이브리드 MoE 에스컬레이션을 추가합니다 ([후속 논문 Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md)).
+`API 1.3.0` (`Kernel v4.8.0`, `v1.1.0`/`v1.2.0`과 100% 하위 호환)은 소형 모델(SLM)용 KV-캐시 예산 제어, 0-토큰 패스스루, 이중 단계 결정론적 사전계산, 2-Tier 하이브리드 MoE 에스컬레이션을 추가합니다 ([후속 논문 Paper 2 EN](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [Zenodo DOI 10.5281/zenodo.24991140](https://doi.org/10.5281/zenodo.24991140)).
 
 ### 9.1 `GET /v1/presets` 및 `v4.8` 요청·응답 필드
 

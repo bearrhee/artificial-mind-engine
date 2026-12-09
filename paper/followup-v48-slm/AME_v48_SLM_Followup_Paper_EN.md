@@ -5,6 +5,7 @@
 
 **Paper 1 Continuity & Open Verification Resources**
 
+- **Archival Deposit (Paper 2, AME v4.8.0, CC BY 4.0):** Concept DOI: <https://doi.org/10.5281/zenodo.24991140> (Version `v4.8.0`: <https://doi.org/10.5281/zenodo.24991141>) · alphaXiv Preprint: <https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models>
 - **Predecessor Paper (Paper 1, AME v4.5.3):** *Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics* — Concept DOI: <https://doi.org/10.5281/zenodo.24652170> · alphaXiv Preprint: <https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory>
 - **MIT Open Interface & Black-Box Verification Harness:** <https://github.com/bearrhee/artificial-mind-engine>
 - **Keyless Interactive Sandbox (5-minute external check):** <https://artificialmind.me/ame-demo>

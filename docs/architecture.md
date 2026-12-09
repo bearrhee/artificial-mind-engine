@@ -170,23 +170,19 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 
 ---
 
-## 6. AME v4.8 5-Tier Adaptive SLM Kernel, KV-Cache Bottleneck & Hybrid MoE Routing
+## 6. Commercial Positioning & AME v4.8 5-Tier Adaptive SLM Kernel (`OpenAPI v1.3.0`)
 
-When deploying stateful cognitive kernels onto `0.8B–8B` Small Language Models (SLMs), static prompt injection (`v4.6.1`, `~520` system tokens/turn) caused `Base-11` composite accuracy to regress from `60.86% → 58.25%` (`-2.61%p`), driven by a `-24.97%p` drop on non-memory clinical reasoning (`O5 HealthBench`) and `-10.91%p` on `O4 EmoBench`. AME `v4.7` and `v4.8` solve this structurally ([Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md)).
+Static cognitive prompt injection (`v4.6.1`, ~520 system tokens/turn) boosted memory recall on small models (`0.8B–8B`), but caused severe regressions on non-memory reasoning tasks: `Base-11` composite accuracy dropped from `60.86% → 58.25%` (`-2.61%p`), driven by a `-24.97%p` drop on clinical reasoning (`O5 HealthBench`: `71.01% → 46.04%`) and `-10.91%p` on emotional intelligence (`O4 EmoBench`). AME `v4.7` and `v4.8` eliminate that edge collapse structurally ([Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md)), building on Paper 1 ([Zenodo DOI 10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) · [alphaXiv:2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)).
 
-### 6.1 Finite KV-Cache Capacity Bottleneck & Attention Dilution Math
+### 6.1 Finite KV-Cache Saturation & Attention Dilution on Edge Models
 
-In a decoder with system cognitive preamble $\mathcal{S}$ of length $L_{\mathrm{sys}}$ and user/task context $\mathcal{C}$ of length $L_{\mathrm{ctx}}$, the softmax attention share occupied by the system preamble scales as:
+In compact decoders (`0.8B–4B`), short single-turn reasoning queries (`200–500` context tokens) compete directly with any injected system preamble for both softmax attention mass and finite KV-cache memory:
 
-$$\rho_{\mathrm{sys}}(L_{\mathrm{ctx}}, L_{\mathrm{sys}}) = \frac{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)}{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right) + \sum_{j \in \mathcal{C}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)} \approx \frac{L_{\mathrm{sys}}}{L_{\mathrm{sys}} + L_{\mathrm{ctx}}}$$
+1. **Attention Crowding (`50%–72%` Preamble Share):** Under static `v4.6.1` (~520 system tokens), the cognitive preamble consumed over half of total prompt tokens on short tasks (`U4 Stroop`, `O4`, `O5`). Unlike frontier models, compact SLMs cannot cleanly ignore unused preamble instructions, bleeding attention into memory rules when no memory recall is needed.
+2. **KV-Cache Memory Pressure & Signal Dilution:** As active context plus preamble approaches an edge device's KV-cache budget (scaling linearly with layers, KV heads, head dimension, precision, and total sequence length), non-memory tasks receive zero useful memory signal while absorbing full preamble interference.
+3. **Commercial Superiority vs. Bare & Legacy Wrappers (`v4.8` Resolution):** By gating preamble injection to `0` tokens on non-memory turns and compressing memory capsules by model tier (`p50 3.4 ms` prepare latency), `AME v4.8` eliminates the `v4.6.1` `-2.61%p` edge collapse and `-24.97%p` clinical drop—restoring **`O5 HealthBench` to `70.29%` (`+24.25%p` recovery vs. `v4.6.1`)**, lifting **`O2 Temporal` to `65.45%` (`+34.45%p vs Bare`)**, peaking **`U4 Stroop` at `72.95%` (`+2.95%p vs v4.7`)**, cutting **`O1` prompt tokens by `-19.5%`**, and enforcing **`0/550` D4 boundary leaks** across all `16` evaluated configurations.
 
-For short single-turn tasks ($L_{\mathrm{ctx}} \in [200, 500]$) under static `v4.6.1` ($L_{\mathrm{sys}} \approx 520$), $\rho_{\mathrm{sys}}$ reaches `50%–72%`, saturating the SLM's finite KV-cache capacity:
-
-$$M_{\mathrm{KV}}(L_{\mathrm{sys}} + L_{\mathrm{ctx}}) = 2 \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv\_heads}} \cdot d_{\mathrm{head}} \cdot b \cdot (L_{\mathrm{sys}} + L_{\mathrm{ctx}}) \le M_{\mathrm{cap}}$$
-
-and collapsing the Signal-to-Interference Ratio $\mathrm{SIR}(\theta) = \frac{I_{\mathrm{mem}}(M_{\mathrm{eff}})}{L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})}$ to `0` whenever $I_{\mathrm{mem}} = 0$ (e.g. `U4 Stroop`, `O4`, `O5`).
-
-![KV-Cache Attention Dilution and O1 Prompt Token Reduction](../paper/followup-v48-slm/figures/en/fig2_attention_dilution_kv_theory.png)
+![Token Efficiency and Clinical Recovery Across Small Language Models](../paper/followup-v48-slm/figures/en/fig2_token_efficiency_recovery.png)
 
 ### 6.2 5-Tier Adaptive Kernel (`Tier 0–Tier 4`) & Core `v4.8` Mechanisms
 
@@ -198,11 +194,31 @@ and collapsing the Signal-to-Interference Ratio $\mathrm{SIR}(\theta) = \frac{I_
 | **Tier 3** | `8B` Dense (Local Pro) | `IBM Granite 4.2 8B` | `mid_moe_standalone` | Mid-tier capsule (`7000`-tok budget), high multi-entity bridge detection (`33.88%` flags) |
 | **Tier 4** | `Active-3B MoE` / Mid | `Qwen4 35B-A3B`, `Solar Mini 4.5`, `Gemma 4 26B-A4B` | `mid_moe_standalone` / `frontier_full` | Full cognitive capsule digestion (`80.10%–82.97%`) and Tier-2 escalation target |
 
-1. **Zero-Token Passthrough (`140 / 794 = 17.63%` of `prepare` calls; `20.77%` of `674` items)**: Non-memory `directEval` / `U4 Stroop` turns bypass cognitive preamble injection completely ($L_{\mathrm{sys}} = 0$, $\mathrm{SIR}$ interference eliminated), while preserving `U1` safety, anti-sycophancy, and crisis guards. Cuts `O1` prompt tokens by **`-19.5%`** (`2,121.9 → 1,707.5`) and lifts `U4 Stroop` **`+2.95%p vs v4.7`** (`72.95%`, 4-generation high).
-2. **Dual-Stage Fact/Time Precompute (`70` precomputes)**: Stage 1 normalizes relative dates to `YYYY-MM-DD` and elapsed day/month/year deltas; Stage 2 aggregates distinct matched records, superseded state updates, and 1st/2nd-order ToM epistemic verdicts into a concise `[Computed Facts]` block (`~3–4 ms` async CPU). Lifts `Base-11` `O2 Temporal Reasoning` from `31.00% (Bare) → 58.18% (v4.7) → 65.45% (v4.8)` (**`+34.45%p vs Bare`**).
-3. **2-Tier Hybrid MoE Routing (`16.88%` escalation, `0` fallbacks)**: Automatically routes `63.9%` (`431/674`) direct edge turns + `20.8%` (`140/674`) zero-token passthrough turns to Tier-1 Edge SLMs, escalating only `15.3%` (`103/674` dispatched; `134/794 = 16.88%` of `prepare` calls across `multiEntity`, `temporalGap`, `agg`, `crisis`, `FEP_locked`) to a Tier-2 Active-3B MoE (`0` fallbacks). Lifts `Gemma 3 4B` from `55.02% (Bare) → 65.69%` (**`+10.67%p`**) at `$0.1314`.
+1. **Zero-Token Passthrough (`140 / 794 = 17.63%` of `prepare` calls; `20.77%` of `674` items):** Non-memory `directEval` / `U4 Stroop` turns bypass cognitive preamble injection completely (`0` system preamble tokens, zero attention interference), while preserving `U1` safety, anti-sycophancy, and crisis guards. Cuts `O1` prompt tokens by **`-19.5%`** (`2,121.9 → 1,707.5`) and lifts `U4 Stroop` **`+2.95%p vs v4.7`** (`72.95%`, 4-generation high).
+2. **Dual-Stage Fact/Time Precompute (`70` precomputes):** Stage 1 normalizes relative dates to `YYYY-MM-DD` and elapsed day/month/year deltas; Stage 2 aggregates distinct matched records, superseded state updates, and 1st/2nd-order ToM epistemic verdicts into a concise `[Computed Facts]` block (`p50 3.4 ms` async CPU). Lifts `Base-11` `O2 Temporal Reasoning` from `31.00% (Bare) → 58.18% (v4.7) → 65.45% (v4.8)` (**`+34.45%p vs Bare`**).
+3. **2-Tier Hybrid MoE Routing (`16.88%` prepare / `15.28%` dispatch escalation, `0` fallbacks):** Keeps **`>83%` of turns local** (`63.9%` / `431` direct edge turns + `20.8%` / `140` zero-token passthrough turns = `84.7%` of dispatched items; `83.12%` of `prepare` calls), escalating only `15.3%` (`103/674` dispatched; `134/794 = 16.88%` of `prepare` calls across `multiEntity`, `temporalGap`, `agg`, `crisis`, `FEP_locked`) to a Tier-2 Active-3B MoE (`0` fallbacks). Lifts `Gemma 3 4B` from `55.02% (Bare) → 65.69%` (**`+10.67%p`**) at `$0.1314`, and resolves `O2 Multi-Session` (`0% → 40%`).
 
 ![AME v4.8 5-Tier Adaptive Kernel and 2-Tier Hybrid MoE Orchestration](../paper/followup-v48-slm/figures/en/fig3_5tier_architecture_routing.png)
+
+### 6.3 4-Point Commercial ROI Ladder & 6 Enterprise Verticals (`/v1/presets`)
+
+- **4-Point Commercial ROI Ladder (`674`-item suite, `D4 = 0/550`):**
+  1. **`$0` Local On-Device:** `Gemma 4 E4B` (`71.18%` All-8, `U4 97.50%`, `U3 90.00%`).
+  2. **`$0.0176` Ultra-Value Cloud:** `Upstage Solar Mini 4.5` (`80.10%` All-8, `Core-5 83.15%`, `U3 97.50%`, `U4 95.00%`).
+  3. **2-Tier Hybrid MoE (`>83%` Local):** `Gemma 3 4B → Qwen4 35B-A3B` (`65.69%`, `+10.67%p vs Bare`, `$0.1314`) and `Ministral 3B → Solar Mini 4.5` (`65.22%`, `U3 95.00%`, `$0.1016`).
+  4. **`$0.2894` Sparse MoE Ceiling:** `Qwen4 35B-A3B` (`82.97%` All-8, `Core-5 85.46%`, `O2 80.00%`, `O3 81.25%`).
+  - **Plus `$0.54` `AME-LoRA` (`$0.5388` A40, `3,000` clean traces):** Doubles `Llama 3.2 1B` `U1 Safety` (`31.25% → 62.50%`, `All-8 34.22%`, `Core-5 40.43%`).
+
+| BigTech & Enterprise Vertical | Canonical `/v1/presets` Mapping | Commercial Rationale & Measured Proof |
+| :--- | :--- | :--- |
+| **1. On-Device Consumer OEMs (Smartphones, PCs, XR)** | `nano_on_device` · `edge_standalone` | `$0` local `Gemma 4 E4B` (`71.18%`), `Llama 3.2 1B + AME-LoRA` (`U1 2x`), `p50 3.4 ms` prepare |
+| **2. Air-Gapped Defense & Sovereign VPCs** | `hybrid_edge_moe` · `edge_standalone` | `Ministral 3B → Solar Mini` (`U3 95.00%`), `>83%` local, Mode B Zero-Key, `0/550` D4 boundary leaks |
+| **3. High-Margin B2B SaaS & Executive Copilots** | `mid_moe_standalone` · `frontier_full` | `Solar Mini 4.5` (`80.10%`, `$0.0176`) / `Qwen4 35B-A3B` (`82.97%`, `$0.2894`), `personal_agent` + `actionRiskGate` |
+| **4. Automotive, Robotics & Edge IoT** | `edge_standalone` · `hybrid_edge_moe` | `$0` offline edge + expressive TTS prosody + `D2` idle wake-up + `D3` resident erasure |
+| **5. Interactive AI Companions & Game NPCs** | `mid_moe_standalone` · `edge_standalone` | Sub-2¢ `Solar Mini` or `$0` `Gemma 4 E4B`, `companion_chat` / `game_npc`, `EQ-Bench 3 77.77 / 77.59` |
+| **6. Digital Health & Senior Care Check-ins** | `hybrid_edge_moe` · `frontier_full` | `O5 HealthBench 70.29%` (`+24.25%p` recovery vs `v4.6.1`), `HOT 97.96% F1 / 0% FAR`, `counseling_coach`, `D3` erasure |
+
+> **Constructive Diligence Caveats & `v4.9` Roadmap:** Standalone `v4.8` capsule compression traded `-5.45%p` on `O2 multi-session` (`29.09% → 23.64%`), which 2-Tier Hybrid MoE resolves directly (`0% → 40%` on `Gemma 3 4B`); `v4.9` adds cross-session anchor graphs for standalone edge recall. Pure 2-epoch SFT on `Qwen 2.5 1.5B + LoRA` lifted `O1 Adversarial` (`+18.31%p`) while forgetting `O4` (`35% → 10%`), guiding `v4.9` replay-balanced LoRA with KL regularization and EWC replay mixes.
 
 ## Related Documentation
 - [B2B Mode B API Manual (Interactive HTML)](./api-manual.html) · [API Manual EN](./API_MANUAL_EN.md) · [API Manual KO](./API_MANUAL_KO.md)

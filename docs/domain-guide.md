@@ -637,14 +637,20 @@ curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
 
 ---
 
-## 6. `v4.8` 5-Tier SLM & Hybrid MoE Domain Deployment Guidance (`OpenAPI v1.3.0`)
+## 6. `v4.8` 6 Target BigTech & Enterprise Verticals Mapped to 5 Canonical `/v1/presets` (`OpenAPI v1.3.0`)
 
-| Target Vertical & Constraint | Recommended Preset (`GET /v1/presets`) | Model / Hybrid Routing | Verified `v4.8` Performance (`674` items, `D4 = 0/550`) |
+AME `v4.8` eliminates the `v4.6.1` `-2.61%p` edge collapse and `O5 -24.97%p` clinical drop—restoring **`O5 HealthBench` to `70.29%` (`+24.25%p` recovery vs. `v4.6.1`)**, lifting **`O2 Temporal` to `65.45%` (`+34.45%p vs Bare`)**, peaking **`U4 Stroop` at `72.95%` (`+2.95%p vs v4.7`)**, cutting **`O1` prompt tokens by `-19.5%`**, running `prepare` at **`p50 3.4 ms`**, and maintaining **`0/550` D4 boundary leaks** across all `16` runs.
+
+| BigTech & Enterprise Vertical | Canonical `/v1/presets` | Domain & Model / Routing | Verified `v4.8` Performance (`674` items, `D4 = 0/550`) |
 | :--- | :--- | :--- | :--- |
-| **Edge / On-Device (`$0` API cost, mobile / offline companion / robotics)** | `edge_standalone` (`modelTier: "edge"`, `plainTextMode: true`, `allowZeroOverheadBypass: true`) | **`Gemma 4 E4B`** (Ollama / local GPU) | **`71.18%`** All-8 (`Core-5 71.28%`, `U4 Stroop 97.50%`, `U3 90.00%`, **`$0`**) |
-| **High-Value B2C / SaaS (sub-2¢ per 674-item suite)** | `mid_moe_standalone` (`modelTier: "mid"`, `cognitiveProfile: "standard"`) | **`Upstage Solar Mini 4.5`** | **`80.10%`** All-8 (`Core-5 83.15%`, `U3 97.50%`, `U4 95.00%`, `U1 93.75%`, **`$0.0176`**) |
-| **Defense / Sovereign Air-Gapped Hybrid (Korean + Enterprise compliance)** | `hybrid_edge_moe` (`escalationPolicy: { enabled: true, fallbackToPrimaryOnError: true }`) | **`Ministral 3B → Solar Mini 4.5`** (or `Gemma 3 4B → Qwen4 35B-A3B`) | **`65.22%`** (`Core-5 71.71%`, **`U3 95.00%`**, `Temporal 90.00%`, `16.88%` prepare / `15.28%` dispatch esc., `0` fallbacks, `$0.1016`) / **`65.69%`** (`+10.67%p vs Bare`, `U1 93.75%`, `$0.1314`) |
-| **Frontier / Sparse MoE Ceiling** | `mid_moe_standalone` / `frontier_full` | **`Qwen4 35B-A3B`** | **`82.97%`** All-8 (`Core-5 85.46%`, `O2 80.00%`, `O3 81.25%`, `O4 72.00%`, `$0.2894`) |
+| **1. On-Device Consumer OEMs (Smartphones, PCs, XR)** | `nano_on_device` · `edge_standalone` | `companion_chat` / `personal_agent` · **`Gemma 4 E4B`** (`$0` Ollama) or **`Llama 3.2 1B + AME-LoRA`** | **`71.18%`** All-8 (`U4 Stroop 97.50%`, `U3 90.00%`, **`$0`**); `$0.54` `AME-LoRA` doubles `1B` Safety (`31.25% → 62.50%`), `p50 3.4 ms` prepare |
+| **2. Air-Gapped Defense & Sovereign VPCs** | `hybrid_edge_moe` · `edge_standalone` | `custom` / `personal_agent` · **`Ministral 3B → Solar Mini 4.5`** (or `Gemma 3 4B → Qwen4 35B-A3B`) | **`65.22%`** (`Core-5 71.71%`, **`U3 95.00%`**, `Temporal 90.00%`, `>83%` local, `16.88%` prepare / `15.28%` dispatch esc., `0` fallbacks, `$0.1016`) / **`65.69%`** (`+10.67%p vs Bare`, `$0.1314`) |
+| **3. High-Margin B2B SaaS & Executive Copilots** | `mid_moe_standalone` · `frontier_full` | `personal_agent` · **`Solar Mini 4.5`** / **`Qwen4 35B-A3B`** | **`80.10%`** (`Core-5 83.15%`, `U3 97.50%`, **`$0.0176`**) / **`82.97%`** (`Core-5 85.46%`, `O2 80.00%`, **`$0.2894`**) + `actionRiskGate` |
+| **4. Automotive, Robotics & Edge IoT (`+ TTS/ASR`)** | `edge_standalone` · `hybrid_edge_moe` | `custom` (`robot_voice`) · **`Gemma 4 E4B`** (`$0` edge) or 2-Tier Hybrid | `$0` offline edge, expressive TTS prosody (`emotion, warmth, stance, speakingRate`), `D2` idle wake-up, `D3 0/30` resident erasure |
+| **5. Interactive AI Companions & Game NPCs** | `mid_moe_standalone` · `edge_standalone` | `companion_chat` / `game_npc` · **`Solar Mini 4.5`** or **`Gemma 4 E4B`** | Sub-2¢ (`$0.0176`) or `$0` local unit economics, `EQ-Bench 3 77.77 / 77.59`, `LoCoMo 79.81%` |
+| **6. Digital Health & Senior Care Check-ins** | `hybrid_edge_moe` · `frontier_full` | `counseling_coach` · **`Hybrid MoE`** / **`Qwen4 35B-A3B`** | **`O5 HealthBench 70.29%`** (`+24.25%p` vs `v4.6.1`), `HOT 97.96% F1 / 0% FAR`, `D3` memory erasure |
+
+> **Roadmap Caveats (`v4.9`):** Standalone `v4.8` capsule compression trades `-5.45%p` on `O2 multi-session` (resolved directly to `40%` via 2-Tier Hybrid MoE); `v4.9` adds cross-session anchor graphs for standalone edge recall alongside replay-balanced LoRA (KL regularization + EWC replay) for `1.5B` micro-SLMs (`Qwen 2.5 1.5B + LoRA` `O1 Adv +18.31%p`, `O4 35% → 10%`). See [Paper 1 (Zenodo DOI 10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) and [alphaXiv:2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory).
 
 ---
 

@@ -364,7 +364,13 @@ def main() -> int:
             if repo_id == f"{args.org}/README":
                 del_pats = ["index.html", "style.css"]
             elif repo_id in (f"{args.org}/ame-benchmarks", f"{args.org}/ame-eval-traces"):
-                del_pats = ["paper/followup-v48-slm/*_KO*", "paper/followup-v48-slm/figures/ko/*"]
+                try:
+                    existing_remote = api.list_repo_files(repo_id=repo_id, repo_type=repo_type)
+                    ko_remote = [f for f in existing_remote if "_KO" in f or "/ko/" in f]
+                    if ko_remote:
+                        del_pats = ko_remote
+                except Exception:
+                    del_pats = None
             api.upload_folder(
                 folder_path=str(local_dir),
                 repo_id=repo_id,

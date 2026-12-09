@@ -6,7 +6,7 @@ colorTo: gray
 sdk: static
 app_file: index.html
 license: mit
-short_description: AME v4.8 & v4.5.0 Benchmarks — 16-Run SLM/MoE + LoCoMo + LME-S
+short_description: AME v4.8 & v4.5.0 — 16-Run SLM/MoE & LoCoMo Benchmarks
 tags:
   - benchmarks
   - longmemeval

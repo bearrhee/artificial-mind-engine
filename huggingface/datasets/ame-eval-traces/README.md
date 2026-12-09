@@ -74,7 +74,7 @@ print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_
 
 - **Strict `D4` Redaction**: The public per-turn table omits private state telemetry. Verification checks the exact reviewed release files. The separate D4 definitions are test inputs, not observed leaks.
 - **No Copyright Redistribution**: `longmemeval_s_n70_v43_metrics` stores question IDs, slice types, token counts, latencies, D4 audits, and judge verdicts only (upstream source: `xiaowu0162/longmemeval-cleaned`).
-- **Evidence Discipline (`AACIM v2.5.2`)**: All empirical metrics reflect specific harness runs (`[관측·E3]`) and engineering contract telemetry (`[공학·E4]`), distinct from clinical or human cognitive claims.
+- **Evidence Discipline (`AACIM v2.5.2`)**: All empirical metrics reflect specific harness runs (`[Observed·E3]`) and engineering contract telemetry (`[Engineering·E4]`), distinct from clinical or human cognitive claims.
 
 ## Release integrity
 
@@ -91,6 +91,6 @@ print(v45.to_pandas()[["track", "arm_or_model", "primary_metric_name", "primary_
 ## Technical Reports & Archival Citations
 
 - **Paper 1 (Foundational, `v4.5.3`)**: 35-page EN / 38-page KO ([GitHub Release `v2026.12-paper`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper); `AME_arXiv_Submission_EN.tar.gz` in `paper/`) · **Zenodo Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) (archived `v4.5.2` baseline: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522)) · **alphaXiv**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
-- **Paper 2 (AME v4.8 Edge, SLM & Active-3B MoE Follow-Up)**: 18-page EN / 16-page KO ([`paper/followup-v48-slm/`](https://github.com/bearrhee/artificial-mind-engine/tree/main/paper/followup-v48-slm) · [GitHub Release `v2026.12-paper-v48`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper-v48) · [Live PDF](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf))
+- **Paper 2 (AME v4.8 Edge, SLM & Active-3B MoE Follow-Up)**: 18-page EN ([`paper/followup-v48-slm/`](https://github.com/bearrhee/artificial-mind-engine/tree/main/paper/followup-v48-slm) · [GitHub Release `v2026.12-paper-v48`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper-v48) · [Live PDF](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf))
 - **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine) (`OpenAPI 1.3.0 / Kernel v4.8.0`)
 - **6-Vertical Scope (`[Model Assumption]`, 0 signed B2B contracts today)**: Standalone B2B SaaS / Zero-Key VPC projections (`2027E–2031E`, B2C excluded) span 6 verticals including **Personal AI Agents** (Day-1 `v1.1.0` `custom` + `personal_agent`; proposed `v5.2 / §13.5.P` RFC): `$33.13M` 2031E Base ARR (`251` accts, `91.3%` modeled B2B SaaS GM, strictly separated from B2C GM `89–93%` LLM-only / `77–79%` post-fees), `$58.76M` 5Y rev, and `$229.12M` 5Y est. customer net savings (`3.90x` 5Y ROI).

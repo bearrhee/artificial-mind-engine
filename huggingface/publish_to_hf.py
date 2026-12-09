@@ -111,10 +111,7 @@ def stage_benchmarks_space(dest: pathlib.Path) -> dict[str, str]:
         p2_dst.mkdir(parents=True, exist_ok=True)
         for fname in (
             "AME_v48_SLM_Followup_Paper_EN.md",
-            "AME_v48_SLM_Followup_Paper_KO.md",
             "AME_v48_SLM_Followup_Paper_EN.pdf",
-            "AME_v48_SLM_Followup_Paper_KO.pdf",
-            "AME_v48_SLM_Followup_Paper_KO.html",
         ):
             fp = p2_src / fname
             if fp.exists():
@@ -214,9 +211,6 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
                 "AME_v48_SLM_Followup_Paper_EN.md",
                 "AME_v48_SLM_Followup_Paper_EN.pdf",
                 "AME_v48_SLM_Followup_Paper_EN.tex",
-                "AME_v48_SLM_Followup_Paper_KO.md",
-                "AME_v48_SLM_Followup_Paper_KO.pdf",
-                "AME_v48_SLM_Followup_Paper_KO.tex",
                 "AME_v48_SLM_arXiv_Submission_EN.tar.gz",
                 "references.bib",
             ):
@@ -235,10 +229,7 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
-    description = (
-        "AME stack (Kernel v4.8.0 / OpenAPI 1.3.0; Paper 1 v4.5.3 + Paper 2 v4.8 SLM & Active-3B MoE): "
-        "live sandbox, 16-run Pareto benchmarks, CogEval-v1 & D4-redacted traces."
-    )
+    description = "AME v4.8 & v4.5.3 (OpenAPI 1.3.0): live sandbox, 16-run SLM/MoE Pareto benchmarks, CogEval-v1 & traces."
     existing_slug = None
     try:
         for col in api.list_collections(owner=org):
@@ -369,12 +360,17 @@ def main() -> int:
             if repo_type == "space" and space_sdk:
                 create_kwargs["space_sdk"] = space_sdk
             api.create_repo(**create_kwargs)  # type: ignore[arg-type]
+            del_pats = None
+            if repo_id == f"{args.org}/README":
+                del_pats = ["index.html", "style.css"]
+            elif repo_id in (f"{args.org}/ame-benchmarks", f"{args.org}/ame-eval-traces"):
+                del_pats = ["paper/followup-v48-slm/*_KO*", "paper/followup-v48-slm/figures/ko/*"]
             api.upload_folder(
                 folder_path=str(local_dir),
                 repo_id=repo_id,
                 repo_type=repo_type,
-                delete_patterns=["index.html", "style.css"] if repo_id == f"{args.org}/README" else None,
-                commit_message="Sync Artificial Mind Engine public assets",
+                delete_patterns=del_pats,
+                commit_message="Sync Artificial Mind Engine EN-only public assets",
             )
             print(f"[PUBLISHED] https://huggingface.co/{'datasets/' if repo_type == 'dataset' else 'spaces/'}{repo_id}")
 

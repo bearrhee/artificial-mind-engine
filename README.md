@@ -741,9 +741,9 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 
 ### Paper 2 (Follow-up, `AME v4.8` · `2026-12-09`): Edge, Mobile, Active-3B MoE & Six Commercial Verticals
 * **Title:** *Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8*
-* **PDFs (18-page EN / 16-page KO):** [`AME_v48_SLM_Followup_Paper_EN.pdf`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf) · [`AME_v48_SLM_Followup_Paper_KO.pdf`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.pdf) · **LaTeX / arXiv Bundle:** [`AME_v48_SLM_arXiv_Submission_EN.tar.gz`](./paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz)
-* **English / Korean Markdown:** [`AME_v48_SLM_Followup_Paper_EN.md`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [`AME_v48_SLM_Followup_Paper_KO.md`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md)
-* **Figures (`EN` / `KO`):** [`paper/followup-v48-slm/figures/en/`](./paper/followup-v48-slm/figures/en/) · **Website Mirror:** [`https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf`](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf)
+* **PDF (EN, 18 pages):** [`AME_v48_SLM_Followup_Paper_EN.pdf`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf) · **LaTeX / arXiv Bundle:** [`AME_v48_SLM_arXiv_Submission_EN.tar.gz`](./paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz)
+* **English Markdown · LaTeX · BibTeX:** [`AME_v48_SLM_Followup_Paper_EN.md`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [`AME_v48_SLM_Followup_Paper_EN.tex`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.tex) · [`references.bib`](./paper/followup-v48-slm/references.bib)
+* **Figures (`EN`):** [`paper/followup-v48-slm/figures/en/`](./paper/followup-v48-slm/figures/en/) · **Website Mirror (EN & KO PDFs):** [`https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf`](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf)
 
 ### Paper 1 (Foundational, `AME v4.5.3` · `2026-12`): Decoupling Stateful Cognition from Stateless Foundation Models
 

@@ -38,7 +38,7 @@ Interactive results for **AME v4.8 (16-Run Edge, SLM, Active-3B MoE & Hybrid Esc
   - **Track 3 (`CogEval D1–D5`, `7` arms, `$12.71`)**: **`100%` `Gemma 4 26B` D1** (`$0.08`), **`95.83%` `DeepSeek V4.1 Flash` D1**, **`86.11%` `Opus 5.5` FANToM** (`66.67%` conjunctive), **`D3 0/12`**, **`D4 0`** across all 5 AME arms.
   - Mode B n=70: v4.4.0 scored 46/70 vs full context 44/70, not statistically distinguishable. Across five v4.5.0 models, overall accuracy was 54.29%–62.86%; knowledge-update ranged from 50% to 90%.
 
-*Governance note (`AACIM v2.5.2`):* All LLM benchmark outcomes are small-sample/harness empirical measurements (`[관측·E3]`) and engineering telemetry checks (`[공학·E4]`), kept strictly separate from untested human-consciousness hypotheses (`P9`, `[가정·E4]`).
+*Governance note (`AACIM v2.5.2`):* All LLM benchmark outcomes are small-sample/harness empirical measurements (`[Observed·E3]`) and engineering telemetry checks (`[Engineering·E4]`), kept strictly separate from untested human-consciousness hypotheses (`P9`, `[Assumption·E4]`).
 
 ## Enterprise Cost Savings & 6-Vertical B2B Forecast (`[Model Assumption]`)
 

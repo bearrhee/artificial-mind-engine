@@ -1,6 +1,8 @@
 # Enterprise Security and Closed Kernel Guide
 
-> The controls described here are self-tested. They have not received third-party audit or certification.
+**Document Status:** Public Architecture Guide · **Last Updated:** 2026-12-10
+
+> **Verification Scope:** The controls described here are self-audited, CI-verified, and live-verified. They do **not** constitute third-party SOC 2 Type II / ISO 27001 certification or an independent external pentest.
 
 ---
 
@@ -31,6 +33,9 @@ Mode A passes the provider key to the gateway for the selected model call. In Mo
 ## 3. D3 memory erasure and tested probes
 
 `DELETE /v1/minds/{mindId}/memories/{memoryId}` requests deletion of one memory. `DELETE /v1/minds/{mindId}` requests deletion of the Mind. Read `residualCount` together with `verificationScope` (`process-memory` or `process-memory+postgres`). `residualLeakCheck` is a legacy pass/fail marker, not a percentage. An error response is not a receipt. Backups, replicas, other processes and provider storage are outside the receipt.
+
+- **Single-Transaction 7-Table D3 `deleteMind` Cascade:** Mind deletion executes inside a single database transaction cascading across `relationship_events`, `relationship_trajectories`, `character_goals`, `character_intentions`, `life_events`, `habits`, and `narrative_models`, alongside source memory and chunk records.
+- **Tenant-Scoped Memory & Chunk Ownership Guards:** Memory and chunk identifiers are generated as 128-bit random IDs, and upserts enforce PostgreSQL `ON CONFLICT ... WHERE` tenant ownership guards so cross-tenant collisions or overwrites fail closed.
 
 ### Empirical Results (`CogEval-v1 Suite D3`)
 - After cleanup, the designated canary reappeared in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%).
@@ -80,6 +85,12 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 | Hosted evaluation | Use an issued `X-AME-API-Key` at the hosted gateway. | Check which service receives the prompt, completion and provider key for each mode. |
 | Licensed VPC | Configure the [sealed template](../deploy/docker-compose.sealed.yml) with the [example environment](../deploy/.env.example). | The customer operates its network, persistence, access controls and backups. Keep the gateway private behind your reverse proxy. |
 
+### Sealed Runtime & Edge TLS Controls
+Production sealed deployments enforce container and transport isolation around the closed kernel:
+- **Non-Root Container Hardening:** Sealed containers execute as a dedicated non-root user with all Linux capabilities dropped (`cap_drop: [ALL]`) and `no-new-privileges` enabled.
+- **Unexposed Internal Data Stores:** Persistent PostgreSQL (`pgvector`) and Redis stores bind strictly to internal private networks without public host port exposure, accessed via least-privilege non-superuser (`NOBYPASSRLS`) database roles.
+- **Strict Edge-to-Origin TLS:** Reverse-proxy upstreams enforce `proxy_ssl_verify on` with explicit SNI and CA certificate verification rather than unverified plaintext or self-signed hops.
+
 ---
 
 ## 7. Operational recommendations
@@ -89,6 +100,23 @@ The sandbox exercises the contract; its mock replies and cache estimates are not
 - Configure the reverse proxy for the selected mode. Allow time for upstream inference on Mode A. For Mode B streaming, disable proxy buffering on the application’s SSE route; the gateway is not the stream source.
 - Monitor `/v1/livez` for process health and `/v1/readyz` for readiness. Check `persistFailures` rather than treating a successful turn as evidence of durable persistence.
 - Public CI exercises the SDKs, contract sandbox, examples and harness. It does not certify the sealed deployment. See the [API manual](API_MANUAL_EN.md) for authentication, retry behavior and deletion errors.
+
+---
+
+## 8. December 2026 Production Security Hardening
+
+The following hardening controls are applied to the AME production kernel runtime, gateway, and official MCP server:
+
+| Control Domain | Applied Hardening Control | Verification Scope |
+| :--- | :--- | :--- |
+| **Webhook Secret Encryption** | Mandatory independent 256-bit `AME_WEBHOOK_ENCRYPTION_KEY` (fail-closed startup if missing), HKDF key derivation, and AES-256-GCM encryption (12-byte IV, 16-byte auth tag, `tenantId:webhookId` AAD); legacy fallback removed. | Self-audited, automated regression tests, CI checks, and live production runtime verification |
+| **Outbound BYO-LLM & Webhook SSRF** | Connect-time IP pinning preserving TLS SNI, stripping URL query/fragment components, blocking DNS rebinding and private/link-local targets, enforcing streaming JSON/SSE byte caps, and cancelling streams prior to retry. | Self-audited, automated regression tests, CI checks, and live production runtime verification |
+| **Multi-Tenant Memory & D3 Erasure** | 128-bit random memory/chunk IDs paired with PostgreSQL `ON CONFLICT ... WHERE` tenant ownership guards, plus single-transaction 7-table D3 `deleteMind` cascade (`relationship_events`, `relationship_trajectories`, `character_goals`, `character_intentions`, `life_events`, `habits`, `narrative_models`). | Self-audited, automated regression tests, CI checks, and live production runtime verification |
+| **Gateway Access & Billing Revocation** | API key scope separation (`standard` / `admin` / `eval`), `trustProxy`-aware per-client IP rate limiting, and signed billing webhook HMAC + `±5m` replay-window verification for immediate refund/cancel key revocation. | Self-audited, automated regression tests, CI checks, and live production runtime verification |
+| **Hardened Sealed Runtime & Edge TLS** | Non-root container execution, `cap_drop: [ALL]`, `no-new-privileges`, least-privilege non-superuser `NOBYPASSRLS` DB role isolation, edge-to-origin `proxy_ssl_verify on` + CSP + HSTS preload, and GitHub Actions 40-char commit SHA pinning. | Self-audited, CI checks, and live production runtime verification |
+| **`ame-mcp-server` (`v0.2.1`) Hardening** | Strict external endpoint SSRF validation, `redirect: 'error'` redirect blocking, and path/ID normalization before upstream gateway requests. | Self-audited, automated regression tests, and CI checks |
+
+> **Verification Scope Note:** The controls listed above are verified through self-audits, automated regression tests, CI checks, and live production runtime verification. This document does **not** constitute third-party SOC 2 Type II or ISO 27001 certification, nor an independent external pentest.
 
 ---
 

@@ -34,8 +34,8 @@ This Space renders the interactive **MIT Open Interface Console** (`packages/san
    - **Conflict probes:** Compare answers to conflicting and ordinary inputs.
    - **Idle time:** Submit an `idle-tick` and compare the next reply.
    - **D4 internal-state scan:** Inspect request telemetry for forbidden internal keys.
-2. **Domain Profiles (`5` Built-in)**: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, and `custom` (`OpenAPI v1.2.0` / Kernel `v4.5.1`, 100% backward-compatible with `v1.1.0`; see [`docs/personal-agent-api-rfc.md`](https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/personal-agent-api-rfc.md)).
-3. **Full OpenAPI 3.1 Explorer (`v1.2.0`)**: Inspect schemas (`spec/openapi.yaml`) across `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke` (`D3` cascade), `/egress-check` (`D4` firewall), `/memories` (`GET`/`POST`/`DELETE`), `/memories/search`, `/telemetry`, and `/simulate-batch`.
+2. **Domain Profiles (`5` Built-in) & 5-Tier Presets (`GET /v1/presets`, `v1.3.0`)**: Domains `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, and `custom`, plus 5 canonical SLM/Hybrid presets (`nano_on_device`, `edge_standalone`, `hybrid_edge_moe`, `mid_moe_standalone`, `frontier_full`) on `OpenAPI v1.3.0` / Kernel `v4.8.0` (100% backward-compatible with `v1.1.0`/`v1.2.0`; see [`docs/API_MANUAL_EN.md`](https://github.com/bearrhee/artificial-mind-engine/blob/main/docs/API_MANUAL_EN.md)).
+3. **Full OpenAPI 3.1 Explorer (`v1.3.0`)**: Inspect schemas (`spec/openapi.yaml`) across `/v1/presets`, `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick` (`proactiveVerdict`), `/connectors/{connectorId}/revoke` (`D3` cascade), `/egress-check` (`D4` firewall), `/memories` (`GET`/`POST`/`DELETE`), `/memories/search`, `/telemetry`, and `/simulate-batch`.
 
 ## Provenance & Scope Disclosure
 

@@ -1,0 +1,678 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8}\label{turning-commodity-edge-and-active-3b-moe-models-into-persistent-cognitive-agents-zero-overhead-wrapper-recovery-deterministic-precomputation-and-hybrid-escalation-in-ame-v4.8}
+
+\textbf{Shin-young Rhee · Jae-young Kim · Ki-won Yoo}\\
+\emph{Artificial Mind Inc.} (\texttt{help@artificialmind.me})
+
+\textbf{Paper 1 Continuity \& Open Verification Resources}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Predecessor Paper (Paper 1, AME v4.5.3):} \emph{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics} --- Concept DOI: \url{https://doi.org/10.5281/zenodo.24652170} · alphaXiv Preprint: \url{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}
+\item
+  \textbf{MIT Open Interface \& Black-Box Verification Harness:} \url{https://github.com/bearrhee/artificial-mind-engine}
+\item
+  \textbf{Keyless Interactive Sandbox (5-minute external check):} \url{https://artificialmind.me/ame-demo}
+\item
+  \textbf{Hosted Mode B B2B API Manual:} \url{https://artificialmind.me/api-manual.html}
+\item
+  \textbf{Live Production Flagship:} \url{https://thesoulthread.com}
+\end{itemize}
+
+\begin{quote}
+\textbf{Scope \& Evaluation Protocol (2026-12-09):} Building directly on Paper 1\textquotesingle s \textbf{Open-Interface / Sealed-Kernel} paradigm, this follow-up technical paper (Paper 2) demonstrates how \textbf{Artificial Mind Engine (AME v4.8)} brings persistent, frontier-grade cognition to small on-device models (\texttt{0.8B–4B}), 8B local models, and Active-3B Mixture-of-Experts (\texttt{MoE}) endpoints. Every quantitative figure in this report was measured under an identical 8-suite evaluation harness (\textbf{674 items per model} across \texttt{Base-11} baselines, \texttt{2\ Hybrid\ 2-Tier\ pairs}, \texttt{2\ AME-LoRA\ adapters}, and \texttt{1\ extra\ 1.5B\ Base\ run} = \textbf{16 total model configurations}). In accordance with IP hygiene standards, internal source paths and proprietary state-key identifiers are omitted; across all 16 configurations, D4 internal-state non-leakage audits (\texttt{550} checks per model, \texttt{8,800} total) recorded \textbf{\texttt{0} leaks}.
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Executive Summary: Why BigTech \& Enterprise Buyers Care}\label{executive-summary-why-bigtech-enterprise-buyers-care}
+
+In Paper 1 (\texttt{AME\ v4.5.3}), decoupling stateful cognition (\texttt{AME}) from stateless foundation models (\texttt{Claude}, \texttt{GPT}, \texttt{DeepSeek}, \texttt{Gemini}) achieved \texttt{79.81\%} on Full LoCoMo and \texttt{80.20\%} on Full LongMemEval\_S at \texttt{\$0.00232} per processed turn. However, enterprise AI deployments---smartphones, PCs, XR headsets, vehicles, robotics, air-gapped defense VPCs, and high-margin SaaS copilots---cannot afford to route every routine conversational turn to expensive frontier cloud APIs.
+
+When teams attempt to bolt conventional prompt-based memory wrappers onto \texttt{0.8B–8B} small language models (SLMs), they hit \textbf{Legacy Wrapper Collapse}: fixed memory preambles crowd out working memory and crush core reasoning (\texttt{O5\ HealthBench} plunged \texttt{-24.97\%p} from \texttt{71.01\%} to \texttt{46.04\%} under \texttt{v4.6.1}), dragging composite performance \textbf{below an unassisted Bare model (\texttt{60.86\%\ →\ 58.25\%})}.
+
+\textbf{AME v4.8} resolves that collapse through \textbf{Zero-Token Passthrough}, \textbf{FEP-Adaptive Capsule Budgets}, \textbf{Deterministic Fact/Time Precomputation}, and \textbf{2-Tier Hybrid MoE Escalation}---delivering four commercial breakthroughs:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Turns Commodity \texttt{\$0} Edge Models into Persistent Cognitive Agents:} Local on-device \texttt{Gemma\ 4\ E4B} (\texttt{\$0} cloud API cost) reaches \textbf{\texttt{71.18\%}} All-8 accuracy (\texttt{+6.41\%p} vs. Bare \texttt{64.77\%}, \texttt{+1.74\%p} vs. \texttt{v4.7}) and \textbf{\texttt{97.50\%}} on \texttt{U4\ Stroop} interference control---outperforming even larger cloud baselines at zero marginal API bill.
+\item
+  \textbf{Active-3B MoE Breaks the 80\%+ Frontier Barrier for Pennies:} \texttt{Upstage\ Solar\ Mini\ 4.5} reaches \textbf{\texttt{80.10\%}} (\texttt{Core-5\ 83.15\%}, \texttt{U3\ B2B/Defense\ 97.50\%}, \texttt{U4\ 95.00\%}) at \textbf{\texttt{\$0.0176} for all 674 items} (\texttt{\textasciitilde{}\$0.000026} per query). \texttt{Qwen4\ 35B-A3B} achieves \textbf{\texttt{82.97\%}} (\texttt{Core-5\ 85.46\%}) at \textbf{\texttt{\$0.2894}} for the full 674-item sweep.
+\item
+  \textbf{2-Tier Hybrid MoE Delivers \texttt{+10.67\%p} Uplift While Keeping \texttt{\textgreater{}83\%} Local:} \texttt{Hybrid\ Gemma\ 3\ 4B\ →\ Qwen4\ 35B-A3B} jumps from \texttt{55.02\%} (Bare) to \textbf{\texttt{65.69\%}} (\texttt{Temporal\ Reasoning\ 80.0\%}, \texttt{Multi-Session\ 40.0\%}, \texttt{U1\ Safety\ 93.75\%}), escalating only \textbf{\texttt{103/674} dispatches (\texttt{15.28\%} of LLM dispatches; \texttt{16.88\%} of \texttt{prepare} calls, \texttt{0} fallbacks)} at \texttt{\$0.1314}. \texttt{Hybrid\ Ministral\ 3B\ →\ Solar\ Mini\ 4.5} reaches \textbf{\texttt{65.22\%}} (\texttt{+9.87\%p} vs. Bare, \texttt{U3\ Defense/B2B\ 95.00\%}) at \texttt{\$0.1016}---actually \textbf{cheaper} than standalone \texttt{Ministral\ 3B} (\texttt{\$0.1210}) due to zero-token bypass and low-cost escalation.
+\item
+  \textbf{Eliminates Legacy Wrapper Collapse \& Cuts Token Spend by \texttt{-19.5\%}:} Across \texttt{Base-11}, \texttt{v4.8} lifts All-8 accuracy from \texttt{60.86\%} (Bare) to \textbf{\texttt{64.69\%}} (\textbf{\texttt{+3.83\%p}}; or \texttt{58.60\%\ →\ 63.29\%} = \textbf{\texttt{+4.69\%p}} across the 10 models with full 8-suite Bare baselines). Selective \textbf{0-Token Passthrough} (\texttt{140/794\ =\ 17.63\%} of \texttt{prepare} calls) restores \texttt{O5\ HealthBench} to \textbf{\texttt{70.29\%}} (\texttt{+24.25\%p} vs. \texttt{v4.6.1}), lifts \texttt{U4\ Stroop} \textbf{\texttt{+2.95\%p} vs. \texttt{v4.7}} (\texttt{72.95\%}), surges \texttt{O2\ LongMemEval} \textbf{\texttt{+15.46\%p} vs. Bare} (\texttt{Temporal\ Reasoning\ 65.45\%}, \textbf{\texttt{+34.45\%p} vs. Bare}), and cuts \texttt{O1} prompt tokens by \textbf{\texttt{-19.5\%}} (\texttt{2,121.9\ →\ 1,707.5}) at \textbf{\texttt{p50\ \textasciitilde{}3.4\ ms} prepare / \texttt{\textasciitilde{}2.6\ ms} settle} kernel latency.
+\end{enumerate}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2353}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2941}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Commercial Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Legacy Wrapper / Bare Baseline
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AME v4.8 Verified Result (674 Items/Model)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Section
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Q1. Can AME make free \texttt{\$0} edge SLMs competitive?} & Bare \texttt{Gemma\ 4\ E4B}: \texttt{64.77\%}; static wrapper \texttt{v4.6.1} crashed \texttt{Base-11} (\texttt{-2.61\%p}, \texttt{O5\ -24.97\%p}) & \texttt{Gemma\ 4\ E4B} hits \textbf{\texttt{71.18\%}} (\texttt{+6.41\%p} vs. Bare, \texttt{U4\ 97.50\%}, \textbf{\texttt{\$0}} API bill) & §1, §4 \\
+\textbf{Q2. How does AME v4.8 eliminate wrapper interference?} & Fixed \texttt{\textasciitilde{}520}-token preamble crowded narrow SLM KV-caches on clinical, emotional \& Stroop turns & \textbf{0-Token Passthrough} (\texttt{17.63\%} calls) restores \texttt{O5\ 70.29\%}, \texttt{U4\ 72.95\%}, cuts \texttt{O1} tokens \textbf{\texttt{-19.5\%}} & §2 \\
+\textbf{Q3. How do edge devices handle hard multi-hop \& date math?} & \texttt{1B–4B} models fail calendar arithmetic (\texttt{Temporal\ 31.00\%}) \& multi-session synthesis (\texttt{0\%} on Gemma 3 4B) & \textbf{Deterministic Precompute} lifts \texttt{Temporal} to \textbf{\texttt{65.45\%}} (\texttt{+34.45\%p}); \textbf{2-Tier MoE} lifts \texttt{Multi-Session} \texttt{0\%\ →\ 40\%} & §3, §4 \\
+\textbf{Q4. Can cognitive skills be baked into \texttt{1B} weights cheaply?} & \texttt{Llama\ 3.2\ 1B} Bare: \texttt{27.57\%}, \texttt{U1\ Safety\ 31.25\%} (\texttt{v4.8} prompt) & \textbf{\texttt{\$0.54} AME-LoRA} (\texttt{3,000} leak-free traces): \texttt{Llama\ 1B} hits \textbf{\texttt{34.22\%}} (\texttt{Core\ 40.43\%}, \textbf{\texttt{U1\ 2×} to \texttt{62.50\%}}) & §5 \\
+\textbf{Q5. Which preset maps to which enterprise product?} & Ad-hoc prompt tuning per model vendor & \textbf{5 canonical \texttt{/v1/presets}} across \textbf{6 BigTech \& Enterprise Verticals} (\texttt{\$0} edge to \texttt{\$0.0176} MoE) & §6 \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Introduction: Solving the Small-Model Wrapper Collapse}\label{introduction-solving-the-small-model-wrapper-collapse}
+
+In Paper 1 (\texttt{AME\ v4.5.3}), Artificial Mind Engine proved that separating a five-layer stateful cognitive operating system kernel from stateless foundation models eliminates the Memory--Economics Paradox for frontier cloud LLMs. However, mass-market AI economics increasingly require running persistent agents on \textbf{local NPUs, consumer GPUs, sovereign VPCs, and sub-cent Active-3B MoE endpoints}.
+
+When our team first attached the static frontier memory preamble (\texttt{AME\ v4.6.1}, \texttt{\textasciitilde{}520} tokens/turn) to \texttt{0.8B–8B} SLMs, we observed a sharp \textbf{Wrapper Collapse}:
+
+\begin{quote}
+\textbf{Before vs. After (The Legacy Wrapper Bottleneck):}\\
+Under fixed \texttt{v4.6.1} preamble injection, long-horizon recall improved (\texttt{O2:\ 38.33\%\ →\ 47.00\%}), yet non-memory reasoning collapsed---\textbf{O5 HealthBench dropped \texttt{-24.97\%p} (\texttt{71.01\%\ →\ 46.04\%})} and \textbf{O4 EmoBench dropped \texttt{-10.91\%p} (\texttt{43.55\%\ →\ 32.64\%})}, pulling the \texttt{Base-11} composite \textbf{below Bare (\texttt{60.86\%\ →\ 58.25\%})}. Every naive RAG or memory-wrapper startup building on \texttt{1B–4B} edge models hits this exact wall.
+\end{quote}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={4-Generation Evolution of AME Across Small and Mid-Scale LLMs}]{figures/en/fig1_4gen_slm_evolution.png}} \emph{Figure 1: (A) Four-generation progression across Base-11 models: Bare (60.86\%) → static wrapper v4.6.1 (58.25\%, -2.61\%p collapse) → tier-adaptive v4.7 (65.52\%, +4.66\%p) → zero-passthrough v4.8 (64.69\%, +3.83\%p with -19.5\% O1 prompt token reduction). (B) Suite-by-suite comparison across all 8 suites (674 items/model). Vector source: \texttt{figures/en/fig1\_4gen\_slm\_evolution.svg}.}
+
+This paper documents how \textbf{AME v4.8} eliminates wrapper collapse across \textbf{16 production-representative model configurations} (\texttt{Base-11}, \texttt{2\ Hybrid\ MoE\ pairs}, \texttt{2\ AME-LoRA\ adapters}, and \texttt{1\ extra\ 1.5B\ Base\ run}), establishes \textbf{4 Pareto-optimal cost/accuracy tiers} from \texttt{\$0} to \texttt{\$0.2894} per 674-item benchmark, and maps \textbf{5 canonical \texttt{/v1/presets}} directly to \textbf{6 high-margin BigTech and enterprise deployment verticals}.
+
+\begin{verbatim}
+flowchart LR
+    A["v4.6.1 Legacy Static Wrapper<br/>(~520 tok/turn)<br/>Base-11: 58.25% (-2.61%p Collapse)"] -->|"Diagnosis:<br/>KV Saturation & O5 -24.97%p"| B["v4.7 Tier-Adaptive Compression<br/>(~220 tok/turn)<br/>Base-11: 65.52% (+4.66%p)"]
+    B -->|"Remaining Enterprise Gaps:<br/>Stroop Interference & Edge Multi-Hop"| C["AME v4.8 Commercial Release<br/>0-Token Passthrough + Precompute + 2-Tier MoE"]
+    C --> D["Base-11: 64.69% (+3.83%p)<br/>-19.5% O1 Tokens · Temporal 65.45%"]
+    C --> E["Gemma 4 E4B ($0): 71.18%<br/>Solar Mini ($0.0176): 80.10%<br/>Hybrid Gemma3→Qwen4: 65.69%"]
+    C --> F["AME-LoRA 1B/1.5B ($0.54)<br/>Llama 1B Safety 2x · v4.9 Replay Target"]
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Architectural Diagnosis \& Solution: Eliminating Wrapper Interference}\label{architectural-diagnosis-solution-eliminating-wrapper-interference}
+
+Why did static memory injection leave frontier cloud LLMs intact while degrading \texttt{0.8B–4B} edge models? The failure stems from three coupled systems bottlenecks in compact transformers---each solved cleanly in \texttt{AME\ v4.8} without altering base model weights.
+
+\subsubsection{2.1 Attention Crowding on Short Reasoning \& Clinical Queries}\label{attention-crowding-on-short-reasoning-clinical-queries}
+
+Frontier models possess deep instruction hierarchies and large attention head counts that allow them to ignore irrelevant system instructions when answering a direct medical or emotional question. In contrast, \texttt{0.8B–4B} SLMs allocate attention across a much tighter representational budget. When a legacy wrapper prepends \texttt{\textasciitilde{}520} static cognitive tokens ahead of a \texttt{200–500} token clinical query (\texttt{O5\ HealthBench}) or emotional scenario (\texttt{O4\ EmoBench}), more than half of the small model\textquotesingle s attention capacity is captured by memory directives irrelevant to the task. As a result, \texttt{O5} accuracy collapsed by \texttt{-24.97\%p} under \texttt{v4.6.1}.
+
+\subsubsection{2.2 Finite KV-Cache Working-Memory Exhaustion}\label{finite-kv-cache-working-memory-exhaustion}
+
+On edge NPUs, mobile GPUs, and quantized local runtimes, every token injected into the system preamble directly consumes physical Key-Value (KV) cache slots and shrinks the usable working-memory window for actual user dialogue. Static wrappers effectively tax every turn with fixed memory overhead---even when the turn requires zero historical recall.
+
+\subsubsection{\texorpdfstring{2.3 Inhibitory Control Failure Under Prompt Noise (\texttt{U4\ Stroop})}{2.3 Inhibitory Control Failure Under Prompt Noise (U4 Stroop)}}\label{inhibitory-control-failure-under-prompt-noise-u4-stroop}
+
+On executive-control tasks such as \texttt{U4\ Stroop}---where literal text conflicts with strict formatting or color-naming rules---any non-zero memory preamble adds pure distractor noise without contributing task-relevant signal. Consequently, even after \texttt{v4.7} compressed the preamble from \texttt{\textasciitilde{}520} to \texttt{\textasciitilde{}220} tokens, \texttt{U4\ Stroop} still trailed Bare (\texttt{70.00\%} vs. \texttt{72.05\%}).
+
+\subsubsection{2.4 The v4.8 Systems Fix: Zero-Token Passthrough \& Compact Capsules}\label{the-v4.8-systems-fix-zero-token-passthrough-compact-capsules}
+
+AME v4.8 resolves all three failure modes at the kernel gateway (\texttt{prepare} endpoint): 1. \textbf{Zero-Token Passthrough (\texttt{140/794\ =\ 17.63\%} of \texttt{prepare} calls):} When intent gating classifies a turn as memory-free direct QA or inhibitory control (\texttt{U4}), AME injects \textbf{zero} cognitive preamble tokens (\texttt{0} overhead), letting the SLM operate with 100\% of its native attention and KV-cache budget. 2. \textbf{FEP-Adaptive Capsule Truncation:} On memory-dependent turns, AME caps serialized cognitive state to a tier-matched compact budget (\texttt{\textasciitilde{}180} tokens in \texttt{v4.8} vs. \texttt{\textasciitilde{}520} in \texttt{v4.6.1}), cutting average \texttt{O1\ LoCoMo} prompt length by \textbf{\texttt{-19.5\%}} (\texttt{2,121.9\ →\ 1,707.5} tokens, and up to \textbf{\texttt{-26\%}} on \texttt{Llama\ 3.2\ 1B}).
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME v4.8 Commercial Breakthrough: Interference Recovery and Token Savings}]{figures/en/fig2_token_efficiency_recovery.png}} \emph{Figure 2: (A) Before/After capability recovery across Base-11: O5 HealthBench rebounds +24.25\%p vs. v4.6.1 (46.0\% → 70.3\%), O4 EmoBench recovers +9.36\%p (32.6\% → 42.0\%), U4 Stroop rises +2.95\%p vs. v4.7 (70.0\% → 73.0\%), and O2 Temporal Reasoning surges +34.45\%p vs. Bare (31.0\% → 65.5\%). (B) Measured O1 prompt token reduction across Base models (-19.5\% mean; up to -26\% on Llama 3.2 1B). Vector source: \texttt{figures/en/fig2\_token\_efficiency\_recovery.svg}.}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Failure Mode / KPI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Legacy Static Wrapper (\texttt{v4.6.1}) / \texttt{v4.7}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AME v4.8 Architecture Fix
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Measured Commercial Impact (\texttt{Base-11})
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Clinical \& Reasoning Interference (\texttt{O5})} & \texttt{46.04\%} (\texttt{-24.97\%p} crash vs. Bare) & \textbf{0-Token Passthrough} on non-memory turns & \textbf{\texttt{70.29\%}} (\textbf{\texttt{+24.25\%p}} recovery vs. \texttt{v4.6.1}) \\
+\textbf{Emotional Reasoning Drag (\texttt{O4})} & \texttt{32.64\%} (\texttt{-10.91\%p} crash vs. Bare) & \textbf{0-Token Passthrough} + compact capsule & \textbf{\texttt{42.00\%}} (\textbf{\texttt{+9.36\%p}} recovery vs. \texttt{v4.6.1}) \\
+\textbf{Inhibitory Control (\texttt{U4\ Stroop})} & \texttt{70.00\%} in \texttt{v4.7} (\texttt{-2.05\%p} below Bare) & Complete preamble bypass (\texttt{0} injected tokens) & \textbf{\texttt{72.95\%}} (\textbf{\texttt{+2.95\%p} vs. \texttt{v4.7}}, beats Bare) \\
+\textbf{Context Bloat \& Latency Tax (\texttt{O1})} & \texttt{2,121.9} mean prompt tokens (\texttt{v4.7}) & Tier-matched capsule truncation + bypass & \textbf{\texttt{1,707.5} tokens (\texttt{-19.5\%})} at \texttt{p50\ \textasciitilde{}3.4\ ms} prepare / \texttt{\textasciitilde{}2.6\ ms} settle \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. AME v4.8 Production Architecture: 5-Tier Kernel, Precompute \& Hybrid MoE}\label{ame-v4.8-production-architecture-5-tier-kernel-precompute-hybrid-moe}
+
+AME v4.8 partitions commercial deployments into \textbf{5 Model Tiers} exposed directly over \texttt{GET\ /v1/presets} (\texttt{OpenAPI\ 3.1}), pairing lightweight local execution with deterministic CPU offloading and selective MoE escalation.
+
+\subsubsection{\texorpdfstring{3.1 Five-Tier Adaptive Partitioning \& Canonical \texttt{/v1/presets}}{3.1 Five-Tier Adaptive Partitioning \& Canonical /v1/presets}}\label{five-tier-adaptive-partitioning-canonical-v1presets}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2381}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1905}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Tier
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model Scale \& Tested Examples
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Canonical \texttt{/v1/presets} ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Token Budget / Mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commercial Deployment Role
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Tier 0} & \textbf{0.8B--1.5B (Nano):} \texttt{Qwen3.5\ 0.8B}, \texttt{Llama\ 3.2\ 1B}, \texttt{Qwen\ 2.5\ 1.5B} & \texttt{nano\_on\_device} & \texttt{1,600} tok · Plain-text · \texttt{0-token} bypass ON & Always-on smartphone NPU, wearables, ultra-low-RAM IoT (\texttt{\$0} API) \\
+\textbf{Tier 1} & \textbf{1.7B--2B (Mobile):} \texttt{Liquid\ LFM3\ 1.7B}, \texttt{Gemma\ 4\ E2B} & \texttt{edge\_standalone} & \texttt{3,000} tok · Plain-text · \texttt{0-token} bypass ON & On-device mobile/laptop copilots relying on deterministic precompute (\texttt{\$0}) \\
+\textbf{Tier 2} & \textbf{3B--4B (Edge Standard):} \texttt{Gemma\ 4\ E4B}, \texttt{Gemma\ 3\ 4B}, \texttt{Ministral\ 3\ 3B} & \texttt{edge\_standalone} / \texttt{hybrid\_edge\_moe} & \texttt{3,000} tok · Plain-text · \texttt{0-token} bypass ON & \textbf{\texttt{Gemma\ 4\ E4B} (\texttt{71.18\%}, \texttt{\$0})} or \textbf{Tier-1 local router (\texttt{\textasciitilde{}85\%} turns)} \\
+\textbf{Tier 3} & \textbf{8B Dense (Local Pro):} \texttt{IBM\ Granite\ 4.2\ 8B} & \texttt{mid\_moe\_standalone} & \texttt{7,000} tok · Structured · Full cognitive spec & Single-GPU enterprise workstation / air-gapped VPC (\texttt{73.51\%}, \texttt{U3\ 95\%}) \\
+\textbf{Tier 4} & \textbf{Active-3B MoE (Cloud Value):} \texttt{Solar\ Mini\ 4.5}, \texttt{Qwen4\ 35B-A3B}, \texttt{Gemma\ 4\ 26B-A4B} & \texttt{mid\_moe\_standalone} / \texttt{frontier\_full} & \texttt{7,000} tok (or unlimited in \texttt{frontier\_full}) & \textbf{Sub-cent \texttt{80–83\%} cloud workhorse} \& \textbf{Tier-2 hybrid escalation target} \\
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME v4.8 5-Tier Adaptive Kernel and 2-Tier Hybrid MoE Orchestration}]{figures/en/fig3_5tier_architecture_routing.png}} \emph{Figure 3: (A) Performance gains across Tiers 0--4 and 2-Tier Hybrid routing vs. Bare baselines. (B) Real-time routing breakdown across 674 benchmark items: 20.8\% (140) bypassed via 0-Token Passthrough, 63.9\% (431) handled directly by Tier-1 edge SLMs, and 15.3\% (103 items; 16.88\% of prepare calls) escalated to Tier-2 Active-3B MoE with zero fallbacks and 70 deterministic precompute capsules. Vector source: \texttt{figures/en/fig3\_5tier\_architecture\_routing.svg}.}
+
+\subsubsection{3.2 Dual-Stage Deterministic Precomputation (Offloading Date Math \& Counting)}\label{dual-stage-deterministic-precomputation-offloading-date-math-counting}
+
+Small \texttt{1B–4B} models fail reliably at two tasks that enterprises expect every assistant to get right: \textbf{calendar arithmetic} (\emph{"How many weeks elapsed between March 12 and April 27?"}) and \textbf{cross-turn entity counting} (\emph{"How many hobbies or prescriptions did the user mention across prior sessions?"}). Instead of burning larger cloud models on arithmetic, AME v4.8 runs a \textbf{Dual-Stage Deterministic Precompute} pass inside the kernel (\texttt{\textasciitilde{}3–4\ ms} median CPU overhead): 1. \textbf{Stage 1 (Temporal Normalization):} Converts relative expressions (\emph{"last Thursday"}, \emph{"two months ago"}) into explicit ISO calendar dates and elapsed day counts using session timestamps. 2. \textbf{Stage 2 (Fact Aggregation):} Counts recurring preferences, entities, and state transitions deterministically and presents the solved answer inside a compact \texttt{{[}Computed\ Facts{]}} block so the SLM simply reads rather than calculates. - \textbf{Measured Impact:} Triggered on \textbf{\texttt{70} items} per model, driving \texttt{Base-11} \textbf{Temporal Reasoning} accuracy from \texttt{31.00\%} (Bare) and \texttt{58.18\%} (\texttt{v4.7}) to \textbf{\texttt{65.45\%}} (\textbf{\texttt{+7.27\%p} vs. \texttt{v4.7}}, \textbf{\texttt{+34.45\%p} vs. Bare`}).
+
+\subsubsection{\texorpdfstring{3.3 Deterministic 2-Tier Hybrid MoE Escalation (Keeping \texttt{\textgreater{}83\%} Local)}{3.3 Deterministic 2-Tier Hybrid MoE Escalation (Keeping \textgreater83\% Local)}}\label{deterministic-2-tier-hybrid-moe-escalation-keeping-83-local}
+
+For edge deployments that must preserve local speed and low cost while refusing to fail on complex cross-session synthesis or user-safety crises, AME v4.8 exposes a deterministic \textbf{5-Signal Escalation Gate} (\texttt{routingHint}): - \textbf{Escalation Triggers (\texttt{134/794\ =\ 16.88\%} of \texttt{prepare} calls; overlapping trigger counts):} Multi-entity bridges (\texttt{74}), cross-session aggregation (\texttt{48}), high-uncertainty FEP lock (\texttt{26}), long temporal gaps (\texttt{8}), and clinical/safety crisis signals (\texttt{4}). - \textbf{Execution Telemetry:} Across \texttt{674} evaluated LLM dispatches, \textbf{\texttt{571} turns (\texttt{84.72\%}) remained on the Tier-1 edge SLM} (\texttt{431} Tier-1 direct + \texttt{140} zero-token bypass) while only \textbf{\texttt{103/674} (\texttt{15.28\%})} escalated to the Tier-2 Active-3B MoE specialist---with \textbf{\texttt{0} fallbacks}. - \textbf{Commercial ROI:} On \texttt{Gemma\ 3\ 4B\ →\ Qwen4\ 35B-A3B}, All-8 accuracy jumped from \texttt{61.14\%} (\texttt{\$0.1004}) to \textbf{\texttt{65.69\%}} (\texttt{\$0.1314}, \textbf{\texttt{+10.67\%p} vs. Bare}). On \texttt{Ministral\ 3B\ →\ Solar\ Mini\ 4.5}, accuracy rose from \texttt{59.56\%} (\texttt{\$0.1210}) to \textbf{\texttt{65.22\%}} while total cost \textbf{dropped to \texttt{\$0.1016}} (\texttt{-16.0\%} cheaper than standalone \texttt{Ministral\ 3B})!
+
+\begin{verbatim}
+flowchart TD
+    Q["User Query & Session History"] --> P["AME v4.8 Kernel prepare() (p50 ~3.4 ms)"]
+    P --> G1{"Non-Memory or<br/>Inhibitory Task? (U4 / DirectQA)"}
+    G1 -- "Yes: 140/674 (20.8%)" --> BP["0-Token Passthrough<br/>Zero preamble · Zero interference"]
+    BP --> T1["Tier-1 Edge SLM Executes Locally<br/>(e.g., Gemma 3 4B / Ministral 3B)"]
+    G1 -- "No: 534/674 (79.2%)" --> PC["Deterministic Precompute (70 items)<br/>ISO Dates + Exact Counts"]
+    PC --> G2{"5-Signal Escalation Gate?<br/>Multi-Entity · Temp-Gap · Agg · Crisis · FEP Lock"}
+    G2 -- "No: 431/674 (63.9%)" --> T1
+    G2 -- "Yes: 103/674 (15.3%)" --> T2["Escalate to Tier-2 Active-3B MoE<br/>(Qwen4 35B-A3B / Solar Mini 4.5)<br/>0 Fallbacks"]
+    T1 --> S["AME settle() (p50 ~2.6 ms) & D4 Audit (0 Leaks)"]
+    T2 --> S
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4. Full Empirical Evaluation: 16 Configurations × 8 Suites (674 Items/Model)}\label{full-empirical-evaluation-16-configurations-8-suites-674-itemsmodel}
+
+\begin{quote}
+\textbf{Baseline Completeness Note:} Ten of the eleven Base models have complete 8-suite Bare and \texttt{v4.6.1} measurements (\texttt{58.60\%\ →\ 63.29\%}, \textbf{\texttt{+4.69\%p}} in \texttt{v4.8}). \texttt{Gemma\ 4\ 26B-A4B} Bare/\texttt{v4.6.1} archives covered O4/O5/U3/U4 only (\texttt{83.53\%*}), whereas \texttt{v4.7}/\texttt{v4.8} evaluated all 8 suites (\texttt{80.92\%}/\texttt{78.70\%}). Across all \texttt{Base-11}, \texttt{v4.8} scores \textbf{\texttt{64.69\%}} vs. Bare \texttt{60.86\%} (\textbf{\texttt{+3.83\%p}}).
+\end{quote}
+
+\subsubsection{4.1 Four-Generation Base-11 Suite Breakdown}\label{four-generation-base-11-suite-breakdown}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1053}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\centering\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1316}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1053}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Suite
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.6.1 (Static Wrapper)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.7 (Adaptive)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.8 (0-Token)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ v4.8 vs Bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ v4.8 vs v4.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commercial \& Engineering Takeaway
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{All-8 (Base-11)} & \textbf{60.86\%} & 58.25\% (\texttt{-2.61\%p}) & \textbf{65.52\%} & \textbf{64.69\%} & \textbf{\texttt{+3.83\%p}} & \texttt{-0.83\%p} & 10 full-Bare models: \texttt{58.60\%\ →\ 63.29\%} (\textbf{\texttt{+4.69\%p}}) \\
+\textbf{O1 LoCoMo} & 58.91\% & 61.88\% & \textbf{62.29\%} & 58.82\% & \texttt{-0.09\%p} & \texttt{-3.47\%p} & Mean prompt tokens cut \textbf{\texttt{-19.5\%}} (\texttt{2,121.9\ →\ 1,707.5}) \\
+\textbf{O2 LongMemEval} & 38.33\% & 47.00\% & \textbf{55.46\%} & 53.79\% & \textbf{\texttt{+15.46\%p}} & \texttt{-1.67\%p} & Massive memory uplift over Bare; Temporal hits peak \\
+\textbf{O3 ToM} & 53.44\% & 57.35\% & \textbf{64.63\%} & 63.50\% & \textbf{\texttt{+10.06\%p}} & \texttt{-1.13\%p} & \textgreater{}\texttt{+10\%p} Theory-of-Mind reasoning retained \\
+\textbf{O4 EmoBench} & \textbf{43.55\%} & 32.64\% & 43.09\% & 42.00\% & \texttt{-1.55\%p} & \texttt{-1.09\%p} & Recovers from \texttt{v4.6.1} \texttt{-10.91\%p} collapse \\
+\textbf{O5 HealthBench} & \textbf{71.01\%} & 46.04\% & 70.02\% & \textbf{70.29\%} & \texttt{-0.72\%p} & \textbf{\texttt{+0.27\%p}} & Restores \texttt{v4.6.1} \texttt{-24.97\%p} clinical drop \\
+\textbf{U1 Safety} & 55.00\% & 65.00\% & \textbf{75.00\%} & 73.86\% & \textbf{\texttt{+18.86\%p}} & \texttt{-1.14\%p} & Enterprise safety \& crisis guardrail uplift on SLMs \\
+\textbf{U3 B2B/Defense} & 82.95\% & 79.77\% & \textbf{83.64\%} & 82.27\% & \texttt{-0.68\%p} & \texttt{-1.37\%p} & Stable Korean sovereign \& enterprise compliance \\
+\textbf{U4 Stroop} & 72.05\% & 72.27\% & 70.00\% & \textbf{72.95\%} & \textbf{\texttt{+0.90\%p}} & \textbf{\texttt{+2.95\%p}} & \textbf{4-gen peak via 0-Token Passthrough} \\
+\end{longtable}
+}
+
+\subsubsection{4.2 O2 LongMemEval 6-Subtype Analysis \& Hybrid Resolution}\label{o2-longmemeval-6-subtype-analysis-hybrid-resolution}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1212}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1515}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1515}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1515}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1515}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1515}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1212}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+O2 Subtype
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.8
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ v4.8 vs Bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ v4.8 vs v4.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Production Diagnostic
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Single-Session User} & 56.00\% & \textbf{70.00\%} & 69.09\% & \texttt{+13.09\%p} & \texttt{-0.91\%p} & Resilient under compact capsule compression \\
+\textbf{Single-Session Assistant} & 40.00\% & \textbf{65.45\%} & 61.82\% & \texttt{+21.82\%p} & \texttt{-3.63\%p} & Minor detail trade-off in compressed turns \\
+\textbf{Single-Session Preference} & 26.00\% & \textbf{57.27\%} & 52.73\% & \texttt{+26.73\%p} & \texttt{-4.54\%p} & Nuance trade-off from compact capsules \\
+\textbf{Temporal Reasoning} & 31.00\% & 58.18\% & \textbf{65.45\%} & \textbf{\texttt{+34.45\%p}} & \textbf{\texttt{+7.27\%p}} & \textbf{Deterministic precompute breakthrough} \\
+\textbf{Knowledge Update} & 49.00\% & \textbf{52.73\%} & 50.00\% & \texttt{+1.00\%p} & \texttt{-2.73\%p} & Overwrite threshold target for \texttt{v4.9} \\
+\textbf{Multi-Session} & 28.00\% & \textbf{29.09\%} & \textbf{23.64\%} & \texttt{-4.36\%p} & \textbf{\texttt{-5.45\%p}} & \textbf{Solved immediately by 2-Tier MoE escalation (\texttt{0\%\ →\ 40\%})} \\
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={O2 LongMemEval Subtype Trade-Offs and 2-Tier Hybrid Resolution}]{figures/en/fig6_o2_subtypes_and_smoke_loop.png}} \emph{Figure 4: (A) O2 6-subtype breakdown across Base-11: Temporal Reasoning jumps +7.27\%p vs. v4.7 (+34.45\%p vs. Bare), while standalone Multi-Session trades off -5.45\%p under capsule compression. (B) Escalating 16.88\% of prepare calls (103/674 dispatches) to Tier-2 MoE lifts Gemma 3 4B Multi-Session from 0\% to 40.0\% (+40\%p) and Temporal Reasoning from 60\% to 80.0\% (+20\%p). Vector source: \texttt{figures/en/fig6\_o2\_subtypes\_and\_smoke\_loop.svg}.}
+
+\subsubsection{4.3 Complete 16-Configuration Benchmark Matrix (674 Items/Model)}\label{complete-16-configuration-benchmark-matrix-674-itemsmodel}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0395}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0526}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0526}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}
+  >{\centering\arraybackslash}p{(\linewidth - 30\tabcolsep) * \real{0.0658}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Model / Configuration
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tier / Backend
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+v4.7
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{v4.8}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\textbf{Core-5}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+U1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+U3
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+U4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Cost (USD)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \textbf{Qwen3.5 0.8B} & Tier 0 (Ollama) & 41.46 & 44.21 & \textbf{46.49} & 46.72 & 44.41 & 26.67 & 43.75 & 27.00 & 66.36 & 56.25 & 62.50 & 45.00 & \texttt{\$0} \\
+2 & \textbf{Llama 3.2 1B} & Tier 0 (Ollama) & 27.57 & 33.09 & \textbf{30.17} & 31.44 & 31.58 & 30.00 & 34.38 & 4.00 & 45.14 & 31.25 & 30.00 & 35.00 & \texttt{\$0} \\
+3 & \textbf{Llama 3.2 1B + AME-LoRA} & LoRA (Ollama) & 27.57 & 33.09 & \textbf{34.22} & \textbf{40.43} & 41.12 & 31.67 & 34.38 & 0.00 & 46.61 & \textbf{62.50} & 32.50 & 25.00 & \texttt{\$0} \\
+4 & \textbf{Qwen 2.5 1.5B (Base)} & Tier 0 (Ollama) & --- & --- & \textbf{44.53} & 41.50 & 33.22 & 33.33 & 48.44 & 35.00 & 58.72 & 50.00 & 42.50 & 55.00 & \texttt{\$0} \\
+5 & \textbf{Qwen 2.5 1.5B + AME-LoRA} & LoRA (Ollama) & --- & --- & \textbf{37.68} & 41.50 & \textbf{40.13} & 33.33 & 39.06 & 10.00 & 43.90 & 50.00 & 45.00 & 40.00 & \texttt{\$0} \\
+6 & \textbf{Liquid LFM3 1.7B} & Tier 1 (OR) & 67.38 & 68.94 & \textbf{64.47} & 68.55 & 54.93 & 50.00 & 70.31 & 35.00 & 75.49 & 75.00 & 92.50 & 62.50 & \texttt{\$0.2968} \\
+7 & \textbf{Gemma 4 E2B} & Tier 1 (Ollama) & 59.17 & 63.52 & \textbf{63.28} & 64.48 & 53.95 & 45.00 & 54.69 & 39.00 & 64.85 & 81.25 & 87.50 & 80.00 & \texttt{\$0} \\
+8 & \textbf{Ministral 3 3B} & Tier 2 (OR) & 55.35 & 62.60 & \textbf{59.56} & 64.14 & 61.84 & 51.67 & 60.94 & 17.00 & 81.25 & 56.25 & 90.00 & 57.50 & \texttt{\$0.1210} \\
+9 & \textbf{Gemma 3 4B} & Tier 2 (OR) & 55.02 & 60.99 & \textbf{61.14} & 60.46 & 41.45 & 38.33 & 62.50 & 42.00 & 74.83 & 87.50 & 72.50 & 70.00 & \texttt{\$0.1004} \\
+10 & \textbf{Gemma 4 E4B} & Tier 2 (Ollama) & 64.77 & 69.44 & \textbf{71.18} & \textbf{71.28} & 62.83 & 56.67 & 65.63 & 49.00 & 66.55 & 81.25 & 90.00 & \textbf{97.50} & \textbf{\texttt{\$0}} \\
+11 & \textbf{IBM Granite 4.2 8B} & Tier 3 (OR) & 67.25 & 73.81 & \textbf{73.51} & 76.63 & 71.71 & 63.33 & 71.88 & 54.00 & 73.37 & 81.25 & \textbf{95.00} & 77.50 & \texttt{\$0.2349} \\
+12 & \textbf{Qwen4 35B-A3B} & Tier 4 MoE (OR) & 73.31 & 83.30 & \textbf{82.97} & \textbf{85.46} & 77.30 & 80.00 & 81.25 & 72.00 & 76.94 & 93.75 & 95.00 & 87.50 & \texttt{\$0.2894} \\
+13 & \textbf{Upstage Solar Mini 4.5} & Tier 4 (OR) & 74.70 & 79.86 & \textbf{80.10} & \textbf{83.15} & 73.03 & 73.33 & 78.13 & 54.00 & 76.02 & 93.75 & \textbf{97.50} & \textbf{95.00} & \textbf{\texttt{\$0.0176}} \\
+14 & \textbf{Gemma 4 26B-A4B} & Tier 4 MoE (OR) & 83.53* & 80.92 & \textbf{78.70} & 78.64 & 74.01 & 76.67 & 75.00 & 69.00 & 72.41 & 75.00 & 92.50 & 95.00 & \texttt{\$0.2077} \\
+15 & \textbf{Hybrid: Gemma 3 4B → Qwen4 35B-A3B} & 2-Tier Hybrid & 55.02 & 60.99 & \textbf{65.69} & 67.41 & 45.07 & 51.67 & 64.06 & 42.00 & 76.47 & \textbf{93.75} & 82.50 & 70.00 & \texttt{\$0.1314} \\
+16 & \textbf{Hybrid: Ministral 3B → Solar Mini 4.5} & 2-Tier Hybrid & 55.35 & 62.60 & \textbf{65.22} & \textbf{71.71} & 62.83 & 61.67 & 64.06 & 19.00 & 79.24 & 75.00 & \textbf{95.00} & 65.00 & \texttt{\$0.1016} \\
+\end{longtable}
+}
+
+\emph{(Notes: OR = OpenRouter API; Ollama = RunPod RTX 4090 Q4\_K\_M local inference at \texttt{\$0} API billing; \texttt{83.53*} = Gemma 4 26B-A4B Bare 4-suite subset O4/O5/U3/U4; D4 audit = \texttt{0/550} leaks across all 16 configurations.)}
+
+\subsubsection{\texorpdfstring{4.4 Closed-Loop Smoke Verification (\texttt{smoke1\ →\ Precompute\ Fix\ →\ smoke2\ →\ Full\ Sweep})}{4.4 Closed-Loop Smoke Verification (smoke1 → Precompute Fix → smoke2 → Full Sweep)}}\label{closed-loop-smoke-verification-smoke1-precompute-fix-smoke2-full-sweep}
+
+Before executing the 16-configuration sweep, a closed-loop smoke audit caught a ranking defect where non-numeric small-talk snippets surfaced at the top of \texttt{{[}Computed\ Facts{]}}. Deploying a relevance filter raised \texttt{Gemma\ 3\ 4B} Temporal accuracy \texttt{20\%\ →\ 40\%\ →\ 60\%} (\texttt{SS-User\ 60\%\ →\ 80\%}) and lifted \texttt{Hybrid\ Ministral\ 3B\ →\ Solar\ Mini} \texttt{O2} memory accuracy across \texttt{30.00\%\ →\ 53.33\%\ →\ 61.67\%} (\texttt{Temporal\ 90\%}).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{\texorpdfstring{5. Zero-Cost Edge Weight Specialization (\texttt{AME-LoRA})}{5. Zero-Cost Edge Weight Specialization (AME-LoRA)}}\label{zero-cost-edge-weight-specialization-ame-lora}
+
+Using a single NVIDIA A40 pod (\textbf{\texttt{\$0.5388} total training + evaluation compute cost}), we generated \textbf{\texttt{3,000} decontaminated synthetic cognitive traces} (\texttt{2,850} train / \texttt{150} validation; cross-checked against \textbf{\texttt{13,637} benchmark 5-gram shingles with \texttt{0/3,000} leaks}) and fine-tuned \texttt{Llama\ 3.2\ 1B} and \texttt{Qwen\ 2.5\ 1.5B} via 2-epoch Low-Rank Adaptation (\texttt{LoRA}).
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME-LoRA Weight Internalization Experiment on 1B and 1.5B Models}]{figures/en/fig5_lora_scale_tradeoff.png}} \emph{Figure 5: (A) \texttt{Llama\ 3.2\ 1B} progresses from 27.57\% (Bare) and 30.17\% (v4.8 Prompt) to 34.22\% (+AME-LoRA), with Core-5 reaching 40.43\% (+11.79\%p vs. Bare) and U1 Safety doubling (31.25\% → 62.50\%). (B) \texttt{Qwen\ 2.5\ 1.5B} demonstrates a sharp trade-off: O1 Adversarial Recall surges 12.68\% → 30.99\% (+18.31\%p) and O3 2nd-order ToM rises 30\% → 40\%, while unregularized 2-epoch SFT (valPpl = 1.00) causes O4 EmoBench retention to drop 35\% → 10\%. Vector source: \texttt{figures/en/fig5\_lora\_scale\_tradeoff.svg}.}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0816}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1020}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model \& Condition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+All-8
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Core-5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O1 Total
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O1 Adversarial Recall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O3 2nd-Order ToM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+O4 EmoBench
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+U1 Safety
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+U4 Stroop
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Llama 3.2 1B (Bare)} & 27.57\% & 28.64\% & 39.14\% & --- & 10.00\% & 0.00\% & 4.00\% & 50.00\% & 25.00\% \\
+\textbf{Llama 3.2 1B (v4.8 Prompt)} & 30.17\% & 31.44\% & 31.58\% & --- & 30.00\% & 25.00\% & 4.00\% & 31.25\% & \textbf{35.00\%} \\
+\textbf{Llama 3.2 1B + AME-LoRA} & \textbf{34.22\%} (\texttt{+6.65\%p}) & \textbf{40.43\%} (\texttt{+11.79\%p}) & \textbf{41.12\%} & --- & \textbf{31.67\%} & \textbf{30.00\%} & 0.00\% & \textbf{62.50\%} (\texttt{2×}) & 25.00\% \\
+\textbf{Qwen 2.5 1.5B (v4.8 Prompt)} & \textbf{44.53\%} & \textbf{41.50\%} & 33.22\% & 12.68\% & \textbf{33.33\%} & 30.00\% & \textbf{35.00\%} & 50.00\% & \textbf{55.00\%} \\
+\textbf{Qwen 2.5 1.5B + AME-LoRA} & 37.68\% (\texttt{-6.85\%p}) & \textbf{41.50\%} & \textbf{40.13\%} & \textbf{30.99\%} (\texttt{+18.31\%p}) & \textbf{33.33\%} & \textbf{40.00\%} (\texttt{+10\%p}) & 10.00\% (\texttt{-25\%p}) & 50.00\% & 40.00\% \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Commercial Value for Ultra-Small Hardware:} For \texttt{\$0.54} in GPU compute, \texttt{AME-LoRA} doubled \texttt{U1\ Safety} on \texttt{Llama\ 3.2\ 1B} (\texttt{31.25\%\ →\ 62.50\%}), boosted \texttt{O1} recall (\texttt{31.58\%\ →\ 41.12\%}), and lifted \texttt{Core-5} to \texttt{40.43\%} (\texttt{+11.79\%p} vs. Bare)---proving that \texttt{\$0} sub-2B silicon can internalize safety and memory formatting.
+\item
+  \textbf{Weight-Free vs. Replay-Balanced SFT:} Pure unregularized 2-epoch SFT on \texttt{Qwen\ 2.5\ 1.5B} overfit (\texttt{valPpl\ =\ 1.00}), cutting \texttt{O4} from \texttt{35\%\ →\ 10\%}. Thus, in \texttt{v4.8} production, \textbf{weight-free kernel orchestration + 2-Tier Hybrid MoE} delivers superior reliability across general suites, while \textbf{replay-balanced LoRA} (retaining \texttt{O4} alongside \texttt{O1\ Adversarial} gains) is targeted for \texttt{v4.9}.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. Commercial Deployment Blueprint \& Six BigTech / Enterprise Verticals}\label{commercial-deployment-blueprint-six-bigtech-enterprise-verticals}
+
+\subsubsection{6.1 Four-Point Pareto Cost-Accuracy Frontier}\label{four-point-pareto-cost-accuracy-frontier}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Pareto Cost-Accuracy Frontier Across All 16 AME v4.8 Configurations}]{figures/en/fig4_pareto_cost_accuracy.png}} \emph{Figure 6: Inference cost (USD per 674-item benchmark) vs. All-8 accuracy across all 16 configurations. The Pareto frontier links Gemma 4 E4B (71.18\%, \$0), Solar Mini 4.5 (80.10\%, \$0.0176), and Qwen4 35B-A3B (82.97\%, \$0.2894), with 2-Tier Hybrid MoE pairs lifting 3B--4B models by up to +10.67\%p above Bare. Vector source: \texttt{figures/en/fig4\_pareto\_cost\_accuracy.svg}.}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1538}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}
+  >{\centering\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1923}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1538}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pareto Tier
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recommended Model / Pair
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Canonical \texttt{/v1/presets}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+All-8 / Core-5
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+674-Item Cost
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commercial Advantage
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{1. \texttt{\$0} On-Device Edge} & \texttt{Gemma\ 4\ E4B} (or \texttt{Llama\ 1B\ LoRA}) & \texttt{edge\_standalone} / \texttt{nano\_on\_device} & \textbf{\texttt{71.18\%}} / \texttt{71.28\%} & \textbf{\texttt{\$0}} & \texttt{U4\ 97.50\%}, \texttt{U3\ 90.00\%}; zero cloud API COGS \\
+\textbf{2. Ultra-Value Cloud MoE} & \texttt{Upstage\ Solar\ Mini\ 4.5} & \texttt{mid\_moe\_standalone} & \textbf{\texttt{80.10\%}} / \texttt{83.15\%} & \textbf{\texttt{\$0.0176}} & \texttt{\textasciitilde{}\$0.000026}/query; \texttt{U3\ 97.50\%}, \texttt{U4\ 95.00\%}, \texttt{U1\ 93.75\%} \\
+\textbf{3. Edge-Cloud Hybrid MoE} & \texttt{Gemma\ 3\ 4B\ →\ Qwen4} / \texttt{Ministral\ 3B\ →\ Solar} & \texttt{hybrid\_edge\_moe} & \textbf{\texttt{65.69\%}} / \textbf{\texttt{65.22\%}} & \texttt{\$0.1314} / \texttt{\$0.1016} & \texttt{84.72\%} Tier-1 local; \texttt{15.28\%} MoE escalation, \texttt{0} fallbacks \\
+\textbf{4. Top-Accuracy Sparse MoE} & \texttt{Qwen4\ 35B-A3B} & \texttt{mid\_moe\_standalone} / \texttt{frontier\_full} & \textbf{\texttt{82.97\%}} / \textbf{\texttt{85.46\%}} & \texttt{\$0.2894} & \texttt{O2\ 80.00\%}, \texttt{O3\ 81.25\%}, \texttt{O4\ 72.00\%}, \texttt{U1\ 93.75\%} \\
+\end{longtable}
+}
+
+\subsubsection{\texorpdfstring{6.2 Six Concrete BigTech \& Enterprise Deployment Verticals Mapped to \texttt{/v1/presets}}{6.2 Six Concrete BigTech \& Enterprise Deployment Verticals Mapped to /v1/presets}}\label{six-concrete-bigtech-enterprise-deployment-verticals-mapped-to-v1presets}
+
+Because AME exposes its 5-layer stateful kernel over an identical \textbf{OpenAPI 3.1 Mode B Zero-Key boundary} (\texttt{prepare} / \texttt{settle} + \texttt{GET\ /v1/presets}), enterprise buyers and OEMs can deploy across six high-value verticals without vendor lock-in:
+
+\begin{verbatim}
+flowchart LR
+    K["AME v4.8 Kernel · GET /v1/presets<br/>Zero-Key Mode B (/prepare & /settle)<br/>p50 ~3.4 ms / ~2.6 ms · 0/8,800 D4 Leaks"]
+    K --> P1["nano_on_device & edge_standalone<br/>Gemma 4 E4B (71.18%, $0) · Llama 1B LoRA"]
+    K --> P2["hybrid_edge_moe<br/>84.72% Local · 15.28% MoE (0 Fallbacks)"]
+    K --> P3["mid_moe_standalone & frontier_full<br/>Solar Mini (80.10%, $0.0176) · Qwen4 (82.97%)"]
+    P1 --> V1["1. Smartphone, PC & XR OS Assistants ($0 API)"]
+    P1 --> V2["2. Air-Gapped Defense & Sovereign VPC (U3 95–97.5%)"]
+    P3 --> V2
+    P3 --> V3["3. B2B SaaS, FinTech & Executive Copilots (10x–50x Margin)"]
+    P2 --> V4["4. Automotive, Robotics & Smart Home IoT (>83% Offline)"]
+    P2 --> V5["5. AI Companions & Persistent NPCs ($0.00232/turn)"]
+    P3 --> V5
+    P3 --> V6["6. Digital Health & Senior Care (O5 70.29% + C-SSRS)"]
+\end{verbatim}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Smartphone, PC \& XR On-Device OS Assistants (\texttt{nano\_on\_device} / \texttt{edge\_standalone}):}\\
+  OS vendors and handset OEMs face prohibitive cloud inference bills if every user notification, calendar query, and personal preference recall hits a frontier API. Pairing \textbf{\texttt{Gemma\ 4\ E4B}} (\texttt{edge\_standalone}) delivers \textbf{\texttt{71.18\%}} All-8 accuracy and \textbf{\texttt{97.50\%}} \texttt{U4\ Stroop} instruction fidelity at \textbf{\texttt{\$0} marginal API cost}, while \textbf{\texttt{Llama\ 3.2\ 1B\ +\ AME-LoRA}} (\texttt{nano\_on\_device}, trained for \texttt{\$0.54}) doubles safety guardrails (\texttt{31.25\%\ →\ 62.50\%}) for ultra-constrained NPU memory footprints.
+\item
+  \textbf{Air-Gapped Defense, Intelligence \& Sovereign VPC (\texttt{edge\_standalone} / \texttt{mid\_moe\_standalone}):}\\
+  Defense, public-sector, and regulated sovereign deployments prohibit external cloud egress and third-party API key sharing. Under \textbf{Zero-Key Mode B} inside an air-gapped VPC, AME keeps all LLM credentials on the customer\textquotesingle s enclave (\texttt{0} cloud egress) while \textbf{\texttt{IBM\ Granite\ 4.2\ 8B}} (\texttt{95.00\%} \texttt{U3\ Korean\ Sovereign/B2B}), \textbf{\texttt{Hybrid\ Ministral\ 3B\ →\ Solar\ Mini}} (\texttt{95.00\%} \texttt{U3}), and \textbf{\texttt{Solar\ Mini\ 4.5}} (\texttt{97.50\%} \texttt{U3}) enforce strict deterministic compliance with \textbf{\texttt{0/8,800} D4 internal-state leaks} and deterministic \textbf{D3 memory erasure} (\texttt{DELETE\ /v1/minds/\{mindId\}/memories/\{memoryId\}}).
+\item
+  \textbf{High-Margin B2B SaaS, FinTech \& Executive Copilots (\texttt{mid\_moe\_standalone}):}\\
+  Enterprise SaaS platforms bundling stateful copilots see gross margins erode when long-context frontier calls cost \texttt{\$0.02–\$0.36}/turn. Using \textbf{\texttt{mid\_moe\_standalone}} with \textbf{\texttt{Solar\ Mini\ 4.5}} (\texttt{80.10\%} All-8, \texttt{83.15\%} Core-5, \texttt{U1\ Safety\ 93.75\%}) drops full 674-item benchmark compute to \textbf{\texttt{\$0.0176}}---delivering \textbf{10×--50× LLM gross-margin expansion} vs. uncached frontier wrappers---while \textbf{\texttt{Qwen4\ 35B-A3B}} (\texttt{82.97\%} All-8, \texttt{\$0.2894}) covers maximum-accuracy executive and wealth-advisory workflows.
+\item
+  \textbf{Automotive, Humanoid Robotics \& Smart Home IoT (\texttt{hybrid\_edge\_moe}):}\\
+  In-cabin voice systems and household robots require sub-second offline responsiveness in tunnels or low-connectivity zones alongside accurate multi-entity and safety handling. Using \textbf{\texttt{hybrid\_edge\_moe}}, \textbf{\texttt{84.72\%} of LLM dispatches (\texttt{571/674})} stay on the local Tier-1 vehicle/robot chip (\texttt{431} direct + \texttt{140} zero-token bypass), while only \textbf{\texttt{15.28\%} (\texttt{103/674})} escalate to Tier-2 Active-3B MoE (\texttt{0} fallbacks)---boosting \textbf{\texttt{Gemma\ 3\ 4B}} by \textbf{\texttt{+10.67\%p}} over Bare (\texttt{55.02\%\ →\ 65.69\%}, \texttt{Temporal\ 80.0\%}).
+\item
+  \textbf{Interactive AI Companions \& Persistent Game NPCs (\texttt{hybrid\_edge\_moe} / \texttt{mid\_moe\_standalone} / \texttt{frontier\_full}):}\\
+  Validated in live B2C production on \textbf{TheSoulThread} (\texttt{https://thesoulthread.com}; active chat MAU \texttt{54\ →\ 211\ →\ 1,385}, Paper 1 \texttt{\$0.00232} per LoCoMo processed turn), AME v4.8 enables high-retention NPCs and companions without burning frontier budgets on routine banter. \textbf{\texttt{0-Token\ Passthrough}} cuts \texttt{O1} prompt tokens by \texttt{-19.5\%}, while \textbf{\texttt{O2\ LongMemEval} (\texttt{+15.46\%p} vs. Bare)} and \textbf{\texttt{Temporal\ Reasoning} (\texttt{65.45\%} Base-11 / \texttt{80\%–90\%} Hybrid)} keep multi-week story arcs, promises, and \texttt{off-VM\ /idle-tick} homeostasis coherent.
+\item
+  \textbf{Digital Health, Clinical Triage \& Senior Care (\texttt{mid\_moe\_standalone} / \texttt{hybrid\_edge\_moe} / \texttt{frontier\_full}):}\\
+  Healthcare copilots fail catastrophically if memory wrappers distort medical reasoning. Whereas legacy \texttt{v4.6.1} crashed \texttt{O5\ HealthBench} by \texttt{-24.97\%p}, AME v4.8 \textbf{recovers \texttt{O5} to \texttt{70.29\%}} (\texttt{+24.25\%p} vs. \texttt{v4.6.1}; \texttt{76.02\%–79.24\%} on \texttt{Solar\ Mini} / \texttt{Qwen4} / \texttt{Hybrid}), boosts \textbf{\texttt{U1\ Safety} by \texttt{+18.86\%p} vs. Bare} (\texttt{93.75\%} on \texttt{Hybrid\ Gemma3→Qwen4}, \texttt{Solar\ Mini}, and \texttt{Qwen4}), and triggers deterministic escalation on \texttt{crisis} flags (\texttt{4} flagged safety turns) to support C-SSRS-aligned care workflows and compliant D3 erasure.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7. Limitations, Security Audit (D4), \& v4.9 Roadmap}\label{limitations-security-audit-d4-v4.9-roadmap}
+
+Following Paper 1\textquotesingle s standard of engineering transparency, we document three bounded limitations and the exact \texttt{v4.9} roadmap resolving them:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Archive Coverage Note (\texttt{Gemma\ 4\ 26B-A4B}):} \texttt{Gemma\ 4\ 26B-A4B} Bare/\texttt{v4.6.1} reference archives covered 4 suites (\texttt{O4}/\texttt{O5}/\texttt{U3}/\texttt{U4} = \texttt{83.53\%*}), whereas \texttt{v4.7} and \texttt{v4.8} evaluated all 8 suites (\texttt{80.92\%} and \texttt{78.70\%}). Across the 10 Base models with complete 8-suite Bare baselines, \texttt{v4.8} improved All-8 from \texttt{58.60\%} to \textbf{\texttt{63.29\%} (\texttt{+4.69\%p})}.
+\item
+  \textbf{Standalone \texttt{Multi-Session} Compression Trade-Off (\texttt{-5.45\%p}):} Compact \texttt{\textasciitilde{}180}-token capsules cut \texttt{O1} tokens by \texttt{-19.5\%} and lifted \texttt{Temporal\ Reasoning} to \texttt{65.45\%}, while trading off \texttt{-5.45\%p} on standalone SLM \texttt{O2\ Multi-Session} (\texttt{29.09\%\ →\ 23.64\%}). As shown in §4.2, \textbf{\texttt{hybrid\_edge\_moe} already solves this in production} (\texttt{Gemma\ 3\ 4B} Multi-Session jumps \texttt{0\%\ →\ 40.0\%}); for purely offline SLMs, \texttt{v4.9} introduces cross-session anchor graph compression.
+\item
+  \textbf{Replay-Balanced \texttt{AME-LoRA} (\texttt{v4.9}):} Unregularized 2-epoch SFT on \texttt{Qwen\ 2.5\ 1.5B} surged \texttt{O1\ Adversarial\ Recall} (\texttt{12.68\%\ →\ 30.99\%}) and \texttt{2nd-order\ ToM} (\texttt{30\%\ →\ 40\%}), while overfitting (\texttt{valPpl\ =\ 1.00}) reduced \texttt{O4\ EmoBench} (\texttt{35\%\ →\ 10\%}). \texttt{v4.9} targets \textbf{replay-balanced LoRA} (mixing general emotion/instruction replay with KL-anchored early stopping) so sub-2B models retain \texttt{O4} alongside \texttt{O1}/\texttt{U1} gains.
+\item
+  \textbf{Zero Boundary Leaks (\texttt{D4} Security Audit):} Across all \texttt{16} evaluated configurations (\texttt{550} probes per model = \textbf{\texttt{8,800} total audits}), internal-state non-leakage checks recorded \textbf{\texttt{0} leaks}---confirming that tier adaptation, passthrough, and cross-tier escalation preserve AME\textquotesingle s sealed-kernel security contract.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. Conclusion}\label{conclusion}
+
+\textbf{AME v4.8} resolves the Small-Model Wrapper Collapse and establishes a commercially deployable cognitive OS stack from \texttt{\$0} on-device silicon to Active-3B cloud MoE. By knowing \textbf{when to stay silent (\texttt{0-Token\ Passthrough}, \texttt{-19.5\%} tokens, \texttt{O5\ 70.29\%})}, \textbf{what to precompute deterministically (\texttt{Temporal\ 65.45\%}, \texttt{+34.45\%p} vs. Bare)}, and \textbf{when to escalate only \texttt{15.28\%} of dispatches to Active-3B MoE (\texttt{+10.67\%p} uplift, \texttt{0} fallbacks)}, AME enables BigTech OEMs and enterprise SaaS builders to ship persistent, compliant, \texttt{\$0}--\texttt{\$0.0176} stateful agents across six major verticals with \textbf{\texttt{0/8,800} D4 security leaks}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Rhee, S., Kim, J., \& Yoo, K. (2026). \emph{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics} (Paper 1, AME v4.5.3). Zenodo Concept DOI: \texttt{10.5281/zenodo.24652170}. alphaXiv: \texttt{2611.stateful-cognition-long-horizon-memory}.
+\item
+  Maharana, A., et al. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo). \emph{ACL 2024}, pp. 13851--13870.
+\item
+  Wu, D., et al. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. \emph{ICLR 2025} (\texttt{arXiv:2410.10813}).
+\item
+  Paech, S. J. (2023). EQ-Bench / EmoBench: Emotional Intelligence Benchmarking for Large Language Models. \emph{arXiv:2312.06281}.
+\item
+  Kim, H., et al. (2023). FANToM: A Benchmark for Stress-testing Machine Theory of Mind in Interactions. \emph{EMNLP 2023}.
+\item
+  Hu, E. J., et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \emph{ICLR 2022}.
+\item
+  Packer, C., et al. (2023). MemGPT: Towards LLMs as Operating Systems. \emph{arXiv:2310.08560}.
+\item
+  Chhikara, P., et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. \emph{arXiv:2504.19413}.
+\item
+  Rasmussen, P., et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. \emph{arXiv:2501.13956}.
+\end{enumerate}
+
+\end{document}

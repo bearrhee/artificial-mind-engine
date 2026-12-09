@@ -6,7 +6,7 @@ colorTo: gray
 sdk: static
 app_file: index.html
 license: mit
-short_description: AME v4.5.0 Benchmarks — 5-LLM LoCoMo, 5000T EN & LME-S
+short_description: AME v4.8 & v4.5.0 Benchmarks — 16-Run SLM/MoE + LoCoMo + LME-S
 tags:
   - benchmarks
   - longmemeval
@@ -19,9 +19,16 @@ tags:
 
 # Artificial Mind Engine (AME) — Benchmark Explorer
 
-Interactive results for the production dual-router and sealed Mode B. Live kernel v4.5.1 (benchmarks measured on v4.5.0).
+Interactive results for **AME v4.8 (16-Run Edge, SLM, Active-3B MoE & Hybrid Escalation)** alongside **Paper 1 (v4.5.3)** production dual-router and Mode B runs.
 
 ## Self-run benchmark results
+
+- **AME v4.8 Follow-Up (Paper 2, 16 Configurations × 674 Items Across 8 Suites):**
+  - `$0` On-Device Winner: **`Gemma 4 E4B` `71.18%`** (`+6.41%p vs Bare`, `U4 97.5%`);
+  - Cost-Efficiency Winner: **`Solar Mini 4.5` `80.10%`** (`Core-5 83.15%`, `$0.0176` total for 674 items); **`Qwen4 35B-A3B` `82.97%`** (`$0.2894`);
+  - `2-Tier Hybrid MoE`: **`Hybrid Gemma 3 4B -> Qwen4 35B-A3B` `65.69%`** (`+10.67%p vs Bare`, `16.88%` prepare / `15.28%` dispatch escalation, `0` fallbacks, `$0.1314`); **`Hybrid Ministral 3B -> Solar Mini` `65.22%`** (`U3 95%`, `$0.1016`);
+  - Legacy Wrapper Recovery: **0-Token Passthrough (`140/794 = 17.63%`)** recovered `O5` to `70.29%` (`+24.25%p` vs `v4.6.1`), `Temporal` to `65.45%` (`+34.45%p vs Bare`), `U4` `+2.95%p vs v4.7`, `-19.5%` O1 prompt tokens, and `0/550` D4 boundary leaks (`0/8,800` total);
+  - `AME-LoRA` (`$0.54` A40, 3,000 clean traces): `Llama 3.2 1B` `34.22%` (`Core 40.43%`, `U1 Safety 2x` to `62.50%`).
 
 - Self-run production LoCoMo: 79.81% (1,585/1,986); Cat 1–4: 77.21%. Self-run LongMemEval_S: 401/500. Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
 - **AME Sealed Kernel `v4.5.0` 5-Model OpenRouter Live Suite (`$77.53` total = `$75.33` Option C + `$2.19` Track 1)**:

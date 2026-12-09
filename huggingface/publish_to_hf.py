@@ -23,7 +23,7 @@ import sys
 import tempfile
 
 import pyarrow.parquet as pq
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, get_token
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 HF_ROOT = pathlib.Path(__file__).resolve().parent
@@ -102,9 +102,27 @@ def stage_benchmarks_space(dest: pathlib.Path) -> dict[str, str]:
     src_space = HF_ROOT / "spaces" / "ame-benchmarks"
     shutil.copy2(src_space / "README.md", dest / "README.md")
     shutil.copy2(REPO_ROOT / "docs" / "index.html", dest / "index.html")
-    # index.html links to the API manuals with relative paths, so they ship with the Space.
-    for manual in ("api-manual.html", "API_MANUAL_EN.md", "API_MANUAL_KO.md"):
+    # index.html links to the API manuals and Paper 2 assets with relative paths, so bundle them with the Space.
+    for manual in ("api-manual.html", "API_MANUAL_EN.md", "API_MANUAL_KO.md", "benchmarks.md", "architecture.md"):
         shutil.copy2(REPO_ROOT / "docs" / manual, dest / manual)
+    p2_src = REPO_ROOT / "paper" / "followup-v48-slm"
+    if p2_src.exists():
+        p2_dst = dest / "paper" / "followup-v48-slm"
+        p2_dst.mkdir(parents=True, exist_ok=True)
+        for fname in (
+            "AME_v48_SLM_Followup_Paper_EN.md",
+            "AME_v48_SLM_Followup_Paper_KO.md",
+            "AME_v48_SLM_Followup_Paper_EN.pdf",
+            "AME_v48_SLM_Followup_Paper_KO.pdf",
+            "AME_v48_SLM_Followup_Paper_KO.html",
+        ):
+            fp = p2_src / fname
+            if fp.exists():
+                shutil.copy2(fp, p2_dst / fname)
+        fig_dst = p2_dst / "figures" / "en"
+        fig_dst.mkdir(parents=True, exist_ok=True)
+        for fig in (p2_src / "figures" / "en").glob("*.png"):
+            shutil.copy2(fig, fig_dst / fig.name)
     charts_dst = dest / "charts"
     copy_charts(charts_dst)
 
@@ -188,6 +206,27 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
         fig_dst.mkdir(parents=True, exist_ok=True)
         for fig in fig_src.glob("*.png"):
             shutil.copy2(fig, fig_dst / fig.name)
+        p2_src = paper_src / "followup-v48-slm"
+        if p2_src.exists():
+            p2_dst = paper_dst / "followup-v48-slm"
+            p2_dst.mkdir(parents=True, exist_ok=True)
+            for fname in (
+                "AME_v48_SLM_Followup_Paper_EN.md",
+                "AME_v48_SLM_Followup_Paper_EN.pdf",
+                "AME_v48_SLM_Followup_Paper_EN.tex",
+                "AME_v48_SLM_Followup_Paper_KO.md",
+                "AME_v48_SLM_Followup_Paper_KO.pdf",
+                "AME_v48_SLM_Followup_Paper_KO.tex",
+                "AME_v48_SLM_arXiv_Submission_EN.tar.gz",
+                "references.bib",
+            ):
+                fp = p2_src / fname
+                if fp.exists():
+                    shutil.copy2(fp, p2_dst / fname)
+            p2_fig_dst = p2_dst / "figures" / "en"
+            p2_fig_dst.mkdir(parents=True, exist_ok=True)
+            for fig in (p2_src / "figures" / "en").glob("*.png"):
+                shutil.copy2(fig, p2_fig_dst / fig.name)
     meta = parse_frontmatter(dest / "README.md")
     if not meta.get("license"):
         raise ValueError(f"Dataset YAML missing license in {dest / 'README.md'}")
@@ -197,8 +236,8 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
     description = (
-        "AME stack (kernel v4.5.1; self-run benchmarks measured on v4.5.0): live sandbox, benchmark charts, "
-        "CogEval-v1 & D4-redacted traces."
+        "AME stack (Kernel v4.8.0 / OpenAPI 1.3.0; Paper 1 v4.5.3 + Paper 2 v4.8 SLM & Active-3B MoE): "
+        "live sandbox, 16-run Pareto benchmarks, CogEval-v1 & D4-redacted traces."
     )
     existing_slug = None
     try:
@@ -228,12 +267,12 @@ def ensure_collection(api: HfApi, org: str) -> None:
         pass
 
     desired_items = [
-        (f"{org}/ame-sandbox-live", "space", "Interactive OpenAPI 3.1 contract sandbox (D2/D3/D4, HOT, FEP Lock — zero API key)"),
-        (f"{org}/ame-benchmarks", "space", "Interactive charts (self-run, not a ranking): v4.5.0 Mode B LoCoMo n=1,986 (68.58% Sonnet / 68.23% DeepSeek), Track 1 Gemma 5,000T (95.00% recall), LongMemEval-S & EQ-Bench 3"),
+        (f"{org}/ame-sandbox-live", "space", "Interactive OpenAPI 3.1 contract sandbox (v1.3.0 · D2/D3/D4, HOT, FEP Lock — zero API key)"),
+        (f"{org}/ame-benchmarks", "space", "Interactive Paper 1 + Paper 2 (AME v4.8) explorer: Gemma 4 E4B 71.18% ($0), Solar Mini 80.10% ($0.0176), Hybrid +10.67%p, LoCoMo 68.58%"),
         (f"{org}/cogeval-v1", "dataset", "Self-authored EN probes: D1 counterfactual, HOT abstention, FEP Lock, IGT-Conv, D2/D3/D4"),
-        (f"{org}/ame-eval-traces", "dataset", "D4-redacted self-run traces (Parquet, MIT) + technical report (paper/, CC BY 4.0): v4.5.0 Mode B LoCoMo 68.58% Sonnet / 68.23% DeepSeek, Gemma 5,000T 95.00% recall, CogEval & LongMemEval-S"),
-        ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone used in AME self-run tests: 100% Track 3 D1 (n=24), 95.00% 5,000T recall, 75.66% on the 304-question LoCoMo development subset (2 of 10 conversations)"),
-        ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70 Stratified EN)"),
+        (f"{org}/ame-eval-traces", "dataset", "D4-redacted traces + v4.8 16-run SLM/MoE Parquet + Paper 1 & Paper 2 PDFs (CC BY 4.0)"),
+        ("google/gemma-4-26B-A4B-it", "model", "26B open-weight backbone tested across Paper 1 (95.00% 5,000T recall) & Paper 2 (v4.8 78.70% All-8)"),
+        ("xiaowu0162/longmemeval-cleaned", "dataset", "Upstream LongMemEval benchmark corpus evaluated in Track 4 (n=70) & v4.8 O2 (n=60, Temporal 65.45%)"),
     ]
     for item_id, item_type, note in desired_items:
         try:
@@ -270,9 +309,9 @@ def main() -> int:
     parser.add_argument("--keep-stage", type=pathlib.Path, default=None, help="Optional directory to keep staged artifacts")
     args = parser.parse_args()
 
-    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN")
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or get_token()
     if not args.dry_run and not token:
-        print("HF_TOKEN (or HUGGINGFACE_HUB_TOKEN) is required unless --dry-run is set.", file=sys.stderr)
+        print("HF_TOKEN (or HUGGINGFACE_HUB_TOKEN or local hf cache login) is required unless --dry-run is set.", file=sys.stderr)
         return 1
 
     stage_root = args.keep_stage.resolve() if args.keep_stage else pathlib.Path(tempfile.mkdtemp(prefix="ame_hf_stage_"))

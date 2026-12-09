@@ -2,16 +2,17 @@
 
 [![Artificial Mind Engine (AME) MCP on mcprush](https://mcprush.com/badge/artificial-mind-engine-ame-mcp/score.svg)](https://mcprush.com/to/artificial-mind-engine-ame-mcp?ref=badge)
 
-Official Model Context Protocol (MCP) stdio server for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.2.0` GA, Kernel `v4.5.1`).
+Official Model Context Protocol (MCP) stdio server (`v0.2.0`) for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.3.0` GA, Kernel `v4.8.0`).
 
 Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `zep`, `letta`-style transcript/RAG overlays) that mutate prefixes and invalidate provider KV/prompt caches on every turn, AME separates a **static cacheable prefix** from a **volatile memory and cognitive-state tail** (`Mode B Zero-Key`: `/prepare` -> your LLM -> `/settle`) while providing pre-action governance (`ActionRiskGate`), one-call OAuth/MCP connector D3 memory revocation (`/connectors/{id}/revoke`), offline homeostasis (`/idle-tick`), and outbound D4 egress checking (`/egress-check`).
 
 > **Prerequisite, Pricing & Scope Notice**: `ame-mcp-server` is a zero-dependency MIT-licensed MCP client wrapper around the hosted AME Mode B API (`https://artificialmind.me/ame-api/v1`). You can try the keyless **rule-based contract simulator** (not the sealed cognitive kernel) via `--sandbox` (`https://artificialmind.me/ame-demo`) or locally with `npm run sandbox`. Hosted plans (**0 signed B2B contracts today**): **Open (`$0`)** (`10K` eval turns/mo), **Pro (`$49/mo`)** (PayPal USD checkout + automatic `X-AME-API-Key` issuance at [artificialmind.me/#pricing](https://artificialmind.me/#pricing) via `/v1/billing/paypal/{config,prepare,confirm}`), and **Enterprise (`$2,000+/mo`)** (VPC / custom SLAs via `help@artificialmind.me`).
 
-## Tools (10)
+## Tools (11)
 
 | Tool | Endpoint | Purpose |
 | :--- | :--- | :--- |
+| `ame_list_presets` | `GET /v1/presets` | Retrieve the 5 canonical AME v4.8.0 deployment presets (`nano_on_device`, `edge_standalone`, `hybrid_edge_moe`, `mid_moe_standalone`, `frontier_full`) for 5-Tier Adaptive SLM and 2-Tier Hybrid MoE routing. |
 | `ame_create_mind` | `POST /v1/minds` | Create a persistent Mind with a domain profile (`personal_agent`, `companion_chat`, `game_npc`, `counseling_coach`, `custom`) and persona. |
 | `ame_list_minds` | `GET /v1/minds` | List Minds belonging to the configured API key or sandbox visitor token. |
 | `ame_delete_mind` | `DELETE /v1/minds/{mindId}` | Delete a Mind and purge its stored state (`D3` erasure). |
@@ -30,6 +31,12 @@ Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `
 
 ## Quickstart
 
+### Install via npm (Optional)
+
+```bash
+npm install -g ame-mcp-server@0.2.0
+```
+
 ### 1. Keyless Sandbox (Zero Config, Uses Contract Simulator)
 
 Run directly via `npx` without requesting an API key:
@@ -39,7 +46,7 @@ Run directly via `npx` without requesting an API key:
   "mcpServers": {
     "artificial-mind-engine-sandbox": {
       "command": "npx",
-      "args": ["-y", "ame-mcp-server@0.1.0", "--sandbox"]
+      "args": ["-y", "ame-mcp-server@0.2.0", "--sandbox"]
     }
   }
 }
@@ -56,7 +63,7 @@ Paste into `claude_desktop_config.json` or `.cursor/mcp.json` (provision `AME_AP
   "mcpServers": {
     "artificial-mind-engine": {
       "command": "npx",
-      "args": ["-y", "ame-mcp-server@0.1.0"],
+      "args": ["-y", "ame-mcp-server@0.2.0"],
       "env": {
         "AME_API_KEY": "YOUR_AME_API_KEY",
         "AME_BASE_URL": "https://artificialmind.me/ame-api/v1",
@@ -86,14 +93,22 @@ Or from GitHub (`"args": ["-y", "github:bearrhee/artificial-mind-engine"]`).
 - **Sealed Kernel Mode B (`v4.5.0`, separate configuration)**: `68.58%` (Claude Sonnet 5.5) and `68.23%` (DeepSeek V4.1 Flash, `$0.60` run spend, `689 ms` p50, `-49.9%` mean tokens) on LoCoMo `n=1,986`.
 - **Self-Tests (Not Compliance Certifications)**: `D3` designated canary purge `0/30` (Mode A) and `0/12` (Mode B connector revocation); `D4` request string scan `0/12,109` (AME arm).
 
-## Links
+## Research Papers & Links
 
+### Paper 2 (Follow-up, `AME v4.8.0` · SLM & Hybrid MoE)
+- **Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.24991140 (`v4.8.0` archived deposit: https://doi.org/10.5281/zenodo.24991141)
+- **alphaXiv Preprint:** https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models
+- **Press Teaser & Overview:** https://artificialmind.me/press-teaser.html
+
+### Paper 1 (Foundational, `AME v4.5.x`)
+- **Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.24652170
+- **alphaXiv Preprint:** https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory
+
+### API & Sandbox Links
 - Interactive API Manual: https://artificialmind.me/api-manual.html
 - Keyless Contract Simulator: https://artificialmind.me/ame-demo
 - MIT Open Interface Repository: https://github.com/bearrhee/artificial-mind-engine
-- Paper (alphaXiv): https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory
-- Concept DOI: https://doi.org/10.5281/zenodo.24652170
 
 ## License
 
-MIT (`ame-mcp-server` & Open Interface SDK). The hosted AME kernel (`v4.5.1`) is proprietary SaaS / VPC.
+MIT (`ame-mcp-server` & Open Interface SDK). The hosted AME kernel (`v4.8.0`) is proprietary SaaS / VPC.

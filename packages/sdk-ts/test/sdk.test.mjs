@@ -1046,3 +1046,34 @@ test('Personal Agent v1.2.0 TS SDK: defineDomainProfile({ id: "personal_agent" }
   });
   assert.equal(tick.proactiveVerdict.channel, 'push');
 });
+
+test('OpenAPI 1.3.0 TS SDK: listPresets() and getPresets() call GET /v1/presets', async () => {
+  const samplePresets = {
+    ok: true,
+    presets: [
+      { id: 'nano_on_device', label: 'Tier 0 Nano', targetLlmSize: '0.8B-1.5B', modelTier: 'nano', cognitiveProfile: 'nano_edge', plainTextMode: true, allowZeroOverheadBypass: true, recommendedModels: ['llama-3.2-1b-instruct'], notes: 'Nano' },
+      { id: 'edge_standalone', label: 'Tier 1-2 Edge', targetLlmSize: '1.7B-4B', modelTier: 'edge', cognitiveProfile: 'edge_compact', plainTextMode: true, allowZeroOverheadBypass: true, recommendedModels: ['gemma-4-e4b'], notes: 'Edge' },
+      { id: 'hybrid_edge_moe', label: '2-Tier Hybrid MoE', targetLlmSize: '3B-4B -> Active-3B MoE', modelTier: 'edge', cognitiveProfile: 'standard', plainTextMode: false, allowZeroOverheadBypass: true, recommendedModels: ['gemma-3-4b'], notes: 'Hybrid' },
+      { id: 'mid_moe_standalone', label: 'Tier 3-4 Mid MoE', targetLlmSize: '8B-35B-A3B', modelTier: 'mid', cognitiveProfile: 'deep_companion', plainTextMode: false, allowZeroOverheadBypass: false, recommendedModels: ['solar-mini-4.5'], notes: 'Mid' },
+      { id: 'frontier_full', label: 'Frontier Full', targetLlmSize: 'Frontier', modelTier: 'frontier', cognitiveProfile: 'enterprise_agent', plainTextMode: false, allowZeroOverheadBypass: false, recommendedModels: ['claude-sonnet-5.5'], notes: 'Frontier' },
+    ],
+    d4Redacted: true,
+  };
+  const { fetchImpl, calls } = makeMockJsonFetch((url, init) => {
+    if (url.endsWith('/v1/presets') && (init.method || 'GET') === 'GET') {
+      return { json: samplePresets };
+    }
+    return { status: 404, json: { error: 'NOT_FOUND' } };
+  });
+
+  const client = new AmeClient({ baseUrl: 'http://127.0.0.1:8090', fetchImpl });
+  const listed = await client.listPresets();
+  const fetched = await client.getPresets();
+  assert.equal(listed.ok, true);
+  assert.equal(listed.d4Redacted, true);
+  assert.equal(listed.presets.length, 5);
+  assert.deepEqual(fetched, listed);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].method, 'GET');
+  assert.ok(calls[0].url.endsWith('/v1/presets'));
+});

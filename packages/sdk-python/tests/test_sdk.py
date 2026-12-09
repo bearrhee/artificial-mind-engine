@@ -212,7 +212,26 @@ def _make_handler(state: _EmbeddedContractState) -> type[BaseHTTPRequestHandler]
                 return
 
             if path == "/v1/readyz":
-                self._send_json(200, {"ok": True, "status": "ready", "service": "ame-gateway-stub", "version": "4.5.1"})
+                self._send_json(200, {"ok": True, "status": "ready", "service": "ame-gateway-stub", "version": "4.8.0"})
+                return
+
+            if path == "/v1/presets":
+                with state.lock:
+                    state.requests_log.append({"method": "GET", "path": path, "headers": headers})
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "presets": [
+                            {"id": "nano_on_device", "label": "Tier 0 Nano On-Device", "targetLlmSize": "0.8B-1.5B", "modelTier": "nano", "cognitiveProfile": "nano_edge", "plainTextMode": True, "allowZeroOverheadBypass": True, "recommendedModels": ["llama-3.2-1b-instruct"], "notes": "Nano"},
+                            {"id": "edge_standalone", "label": "Tier 1-2 Edge Standalone", "targetLlmSize": "1.7B-4B", "modelTier": "edge", "cognitiveProfile": "edge_compact", "plainTextMode": True, "allowZeroOverheadBypass": True, "recommendedModels": ["gemma-4-e4b"], "notes": "Edge"},
+                            {"id": "hybrid_edge_moe", "label": "2-Tier Hybrid Edge + MoE", "targetLlmSize": "3B-4B -> Active-3B MoE", "modelTier": "edge", "cognitiveProfile": "standard", "plainTextMode": False, "allowZeroOverheadBypass": True, "recommendedModels": ["gemma-3-4b"], "notes": "Hybrid"},
+                            {"id": "mid_moe_standalone", "label": "Tier 3-4 Mid / Active-3B MoE", "targetLlmSize": "8B-35B-A3B", "modelTier": "mid", "cognitiveProfile": "deep_companion", "plainTextMode": False, "allowZeroOverheadBypass": False, "recommendedModels": ["solar-mini-4.5"], "notes": "Mid"},
+                            {"id": "frontier_full", "label": "Frontier Full", "targetLlmSize": "Frontier", "modelTier": "frontier", "cognitiveProfile": "enterprise_agent", "plainTextMode": False, "allowZeroOverheadBypass": False, "recommendedModels": ["claude-sonnet-5.5"], "notes": "Frontier"},
+                        ],
+                        "d4Redacted": True,
+                    },
+                )
                 return
 
             if not self._require_ame_auth():
@@ -2049,6 +2068,24 @@ class AmePythonSdkTestCase(unittest.TestCase):
         )
         self.assertTrue(tick["proactiveVerdict"]["shouldWakeUp"])
         self.assertEqual(tick["proactiveVerdict"]["channel"], "push")
+
+    def test_openapi_v130_list_and_get_presets(self) -> None:
+        unauth_client = AmeClient(base_url=self.base_url)
+        listed = unauth_client.list_presets()
+        fetched = unauth_client.get_presets()
+        self.assertTrue(listed["ok"])
+        self.assertTrue(listed["d4Redacted"])
+        self.assertEqual(
+            [preset["id"] for preset in listed["presets"]],
+            [
+                "nano_on_device",
+                "edge_standalone",
+                "hybrid_edge_moe",
+                "mid_moe_standalone",
+                "frontier_full",
+            ],
+        )
+        self.assertEqual(fetched, listed)
 
 
 if __name__ == "__main__":

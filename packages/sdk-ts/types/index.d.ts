@@ -5,6 +5,43 @@ export type DomainId =
   | 'personal_agent'
   | 'custom';
 
+export type ModelTier = 'nano' | 'edge' | 'mid' | 'frontier';
+export type CognitiveProfilePreset =
+  | 'minimal'
+  | 'nano_edge'
+  | 'edge_compact'
+  | 'standard'
+  | 'deep_companion'
+  | 'enterprise_agent'
+  | 'custom';
+
+export interface HybridRoutingSpec {
+  tier1Example: string;
+  tier2EscalationTier: ModelTier;
+  tier2Example: string;
+  expectedEscalationPct: number;
+}
+
+export interface AmeTierPresetSpec {
+  id: 'nano_on_device' | 'edge_standalone' | 'hybrid_edge_moe' | 'mid_moe_standalone' | 'frontier_full';
+  label: string;
+  targetLlmSize: string;
+  modelTier: ModelTier;
+  cognitiveProfile: CognitiveProfilePreset;
+  promptTokenBudget?: number;
+  plainTextMode: boolean;
+  allowZeroOverheadBypass: boolean;
+  recommendedModels: string[];
+  hybridRouting?: HybridRoutingSpec;
+  notes: string;
+}
+
+export interface PresetsResponse {
+  ok: true;
+  presets: AmeTierPresetSpec[];
+  d4Redacted: true;
+}
+
 export type ActionRiskLevel = 'low' | 'medium' | 'high' | 'irreversible';
 export type ActionReversibility = 'reversible' | 'compensatable' | 'irreversible';
 export type ConnectorScopeLevel = 'read' | 'write' | 'admin';
@@ -648,6 +685,8 @@ export declare class AmeClient {
   health(): Promise<HealthResponse>;
   livez(): Promise<HealthProbeResponse>;
   readyz(): Promise<HealthProbeResponse>;
+  listPresets(): Promise<PresetsResponse>;
+  getPresets(): Promise<PresetsResponse>;
   getUsage(): Promise<UsageSummary>;
   listMinds(options?: { limit?: number; offset?: number }): Promise<MindListResponse>;
   createMind(body: CreateMindRequest, options?: RequestOptions): Promise<MindSummary>;

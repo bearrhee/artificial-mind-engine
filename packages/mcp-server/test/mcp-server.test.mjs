@@ -48,6 +48,76 @@ function startMockAmeServer() {
       res.end(JSON.stringify(payload));
     };
 
+    if (url.pathname === '/v1/presets' && req.method === 'GET') {
+      return send(200, {
+        ok: true,
+        presets: [
+          {
+            id: 'nano_on_device',
+            label: 'Tier 0 Nano On-Device',
+            targetLlmSize: '0.8B-1.5B',
+            modelTier: 'nano',
+            cognitiveProfile: 'nano_edge',
+            plainTextMode: true,
+            allowZeroOverheadBypass: true,
+            recommendedModels: ['llama-3.2-1b-instruct', 'qwen2.5-1.5b-instruct'],
+            notes: 'On-device micro-SLM preset.',
+          },
+          {
+            id: 'edge_standalone',
+            label: 'Tier 1-2 Edge Standalone',
+            targetLlmSize: '1.7B-4B',
+            modelTier: 'edge',
+            cognitiveProfile: 'edge_compact',
+            plainTextMode: true,
+            allowZeroOverheadBypass: true,
+            recommendedModels: ['gemma-4-e4b', 'qwen3-4b'],
+            notes: 'Standalone edge SLM preset.',
+          },
+          {
+            id: 'hybrid_edge_moe',
+            label: '2-Tier Hybrid Edge + MoE',
+            targetLlmSize: '3B-4B -> Active-3B MoE',
+            modelTier: 'edge',
+            cognitiveProfile: 'standard',
+            plainTextMode: false,
+            allowZeroOverheadBypass: true,
+            recommendedModels: ['gemma-3-4b', 'ministral-3b', 'qwen4-35b-a3b'],
+            hybridRouting: {
+              tier1Example: 'gemma-3-4b',
+              tier2EscalationTier: 'mid',
+              tier2Example: 'qwen4-35b-a3b',
+              expectedEscalationPct: 16.88,
+            },
+            notes: '2-Tier hybrid escalation preset.',
+          },
+          {
+            id: 'mid_moe_standalone',
+            label: 'Tier 3-4 Mid / Active-3B MoE',
+            targetLlmSize: '8B-35B-A3B',
+            modelTier: 'mid',
+            cognitiveProfile: 'deep_companion',
+            plainTextMode: false,
+            allowZeroOverheadBypass: false,
+            recommendedModels: ['solar-mini-4.5', 'qwen4-35b-a3b'],
+            notes: 'Sub-cent mid-tier MoE preset.',
+          },
+          {
+            id: 'frontier_full',
+            label: 'Frontier Full',
+            targetLlmSize: 'Frontier',
+            modelTier: 'frontier',
+            cognitiveProfile: 'enterprise_agent',
+            plainTextMode: false,
+            allowZeroOverheadBypass: false,
+            recommendedModels: ['claude-sonnet-5.5', 'deepseek-v4.1-flash'],
+            notes: 'Full frontier cognitive profile.',
+          },
+        ],
+        d4Redacted: true,
+      });
+    }
+
     if (url.pathname === '/v1/minds' && req.method === 'POST') {
       return send(201, {
         mindId: 'mind_mock_1',
@@ -225,7 +295,7 @@ test('JSON-RPC lifecycle: initialize version negotiation, notifications/initiali
   assert.equal(unknownMethod.error.code, -32601);
 });
 
-test('tools/list exposes all 10 tools and all 10 tools execute cleanly via mock HTTP server with /v1 normalization', async () => {
+test('tools/list exposes all 11 tools and all 11 tools execute cleanly via mock HTTP server with /v1 normalization', async () => {
   const mock = await startMockAmeServer();
   try {
     const mcp = createAmeMcpServer({
@@ -236,7 +306,7 @@ test('tools/list exposes all 10 tools and all 10 tools execute cleanly via mock 
     });
 
     const listRes = await mcp.handleMessage({ jsonrpc: '2.0', id: 10, method: 'tools/list' });
-    assert.equal(listRes.result.tools.length, 10);
+    assert.equal(listRes.result.tools.length, 11);
     assert.deepEqual(
       listRes.result.tools.map((t) => t.name),
       TOOLS.map((t) => t.name)
@@ -426,7 +496,31 @@ test('tools/list exposes all 10 tools and all 10 tools execute cleanly via mock 
     });
     assert.equal(parseToolPayload(egressRes).verdict, 'pass');
 
-    // 11. ame_delete_mind (DELETE must omit Content-Type)
+    // 11. ame_list_presets (GET must omit Content-Type)
+    const presetsRes = await mcp.handleMessage({
+      jsonrpc: '2.0',
+      id: 22,
+      method: 'tools/call',
+      params: {
+        name: 'ame_list_presets',
+        arguments: {},
+      },
+    });
+    const presetsPayload = parseToolPayload(presetsRes);
+    assert.equal(presetsPayload.ok, true);
+    assert.equal(presetsPayload.d4Redacted, true);
+    assert.deepEqual(
+      presetsPayload.presets.map((p) => p.id),
+      [
+        'nano_on_device',
+        'edge_standalone',
+        'hybrid_edge_moe',
+        'mid_moe_standalone',
+        'frontier_full',
+      ]
+    );
+
+    // 12. ame_delete_mind (DELETE must omit Content-Type)
     const delRes = await mcp.handleMessage({
       jsonrpc: '2.0',
       id: 21,
@@ -439,7 +533,7 @@ test('tools/list exposes all 10 tools and all 10 tools execute cleanly via mock 
     assert.equal(parseToolPayload(delRes).deleted, true);
 
     // Verify request paths never had /v1/v1, auth header was sent, and GET/DELETE omitted Content-Type
-    assert.equal(mock.requests.length, 11);
+    assert.equal(mock.requests.length, 12);
     for (const r of mock.requests) {
       assert.ok(r.path.startsWith('/v1/'), `Unexpected path ${r.path}`);
       assert.ok(!r.path.startsWith('/v1/v1/'), `Double /v1 detected in ${r.path}`);
@@ -564,6 +658,9 @@ test('resources/list and resources/read work cleanly without exposing secrets', 
   });
   assert.equal(quickstart.result.contents[0].mimeType, 'text/markdown');
   assert.match(quickstart.result.contents[0].text, /Mode B Zero-Key/);
+  assert.match(quickstart.result.contents[0].text, /OpenAPI 1\.3\.0/);
+  assert.match(quickstart.result.contents[0].text, /Kernel v4\.8\.0/);
+  assert.match(quickstart.result.contents[0].text, /ame_list_presets/);
 
   const status = await mcp.handleMessage({
     jsonrpc: '2.0',

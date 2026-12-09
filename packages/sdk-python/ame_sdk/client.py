@@ -507,6 +507,14 @@ class AmeClient:
         """GET /v1/readyz — Readiness probe (no API key required)."""
         return self._request("GET", "/v1/readyz", auth=False)
 
+    def list_presets(self) -> dict[str, Any]:
+        """GET /v1/presets — Retrieve 5-Tier SLM and Hybrid MoE deployment presets (OpenAPI 1.3.0 / Kernel v4.8.0)."""
+        return self._request("GET", "/v1/presets", auth=False)
+
+    def get_presets(self) -> dict[str, Any]:
+        """Alias for list_presets()."""
+        return self.list_presets()
+
     def get_usage(self) -> dict[str, Any]:
         """GET /v1/usage — Retrieve tenant token, turn, and cache usage summary."""
         return self._request("GET", "/v1/usage")

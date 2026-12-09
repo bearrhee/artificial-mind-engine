@@ -1,6 +1,6 @@
 # `ame-sdk` — Artificial Mind Engine Python SDK
 
-Zero-dependency Python 3.10+ SDK (standard library only) implementing the full Artificial Mind Engine (AME) Gateway `v1.2.0` contract ([`openapi.yaml`](../../spec/openapi.yaml), 100% backward-compatible with `v1.1.0`).
+Zero-dependency Python 3.10+ SDK (standard library only) implementing the full Artificial Mind Engine (AME) Gateway `v1.3.0` (`Kernel v4.8.0`) contract ([`openapi.yaml`](../../spec/openapi.yaml), 100% backward-compatible with `v1.1.0` and `v1.2.0`).
 
 ## Installation
 
@@ -101,7 +101,14 @@ result = run_turn_with_local_llm(
 | `openai-compat` | `openai_compat`, `openai-compat` | `http://127.0.0.1:11434/v1/chat/completions` | Optional (`api_key`) |
 | `mock` | `mock` | Zero-network deterministic local adapter | None |
 
-## Core Guarantees (D2, D3, D4) & Personal Agent API (`v1.2.0`)
+## Core Guarantees (D2, D3, D4), 5-Tier Presets & Personal Agent API (`v1.3.0`)
+
+- **5-Tier SLM & Hybrid MoE Deployment Presets (`list_presets`, `get_presets`)**: Retrieve the 5 canonical `Kernel v4.8.0` presets (`nano_on_device`, `edge_standalone`, `hybrid_edge_moe`, `mid_moe_standalone`, `frontier_full`) via `GET /v1/presets`:
+  ```python
+  presets = client.list_presets()
+  assert presets["ok"] is True and presets["d4Redacted"] is True
+  print([p["id"] for p in presets["presets"]])
+  ```
 
 - **D2 Offline Homeostasis & Proactive Wakeup (`idle_tick`)**: Advance circadian/homeostasis state across absence gaps (`elapsed_hours` in `0..720`) and optionally evaluate `proactive_trigger_input` → `proactiveVerdict`:
   ```python
@@ -146,3 +153,13 @@ From the repository root (`D:\_Code\artificial-mind-engine`):
 ```bash
 python -m unittest discover -s packages/sdk-python/tests -v
 ```
+
+## Research Papers & Links
+
+- **Paper 2 (Follow-up, `AME v4.8.0` · SLM & Hybrid MoE)**:
+  - Zenodo Concept DOI: https://doi.org/10.5281/zenodo.24991140 (`v4.8.0` deposit: https://doi.org/10.5281/zenodo.24991141)
+  - alphaXiv Preprint: https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models
+  - Press Teaser & Overview: https://artificialmind.me/press-teaser.html
+- **Paper 1 (Foundational, `AME v4.5.x`)**:
+  - Zenodo Concept DOI: https://doi.org/10.5281/zenodo.24652170
+  - alphaXiv Preprint: https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory

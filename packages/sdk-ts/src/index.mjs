@@ -269,6 +269,24 @@ export class AmeClient {
     return this._request('GET', '/v1/readyz');
   }
 
+  /**
+   * Retrieve the 5 canonical AME v4.8.0 deployment presets (OpenAPI 1.3.0).
+   *
+   * @returns {Promise<import('../types/index.d.ts').PresetsResponse>}
+   */
+  listPresets() {
+    return this._request('GET', '/v1/presets');
+  }
+
+  /**
+   * Alias for listPresets().
+   *
+   * @returns {Promise<import('../types/index.d.ts').PresetsResponse>}
+   */
+  getPresets() {
+    return this.listPresets();
+  }
+
   getUsage() {
     return this._request('GET', '/v1/usage');
   }

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import readline from 'node:readline';
 
 export const PACKAGE_NAME = 'ame-mcp-server';
-export const PACKAGE_VERSION = '0.1.0';
+export const PACKAGE_VERSION = '0.2.0';
 export const DEFAULT_LIVE_BASE_URL = 'https://artificialmind.me/ame-api';
 export const DEFAULT_SANDBOX_BASE_URL = 'https://artificialmind.me/ame-demo';
 export const DEFAULT_DOMAIN = 'personal_agent';
@@ -344,6 +344,16 @@ export const TOOLS = [
       },
     },
   },
+  {
+    name: 'ame_list_presets',
+    description:
+      'List validated 5-Tier SLM and 2-Tier Hybrid MoE deployment presets from OpenAPI 1.3.0 / Kernel v4.8.0 (nano_on_device, edge_standalone, hybrid_edge_moe, mid_moe_standalone, frontier_full).',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {},
+    },
+  },
 ];
 
 export const RESOURCES = [
@@ -363,7 +373,7 @@ export const RESOURCES = [
   },
 ];
 
-const QUICKSTART_MARKDOWN = `# Artificial Mind Engine (AME) MCP Quickstart
+const QUICKSTART_MARKDOWN = `# Artificial Mind Engine (AME) MCP Quickstart (OpenAPI 1.3.0 / Kernel v4.8.0)
 
 ## Modes
 
@@ -376,12 +386,13 @@ const QUICKSTART_MARKDOWN = `# Artificial Mind Engine (AME) MCP Quickstart
 
 ## Typical Mode B Zero-Key Flow
 
-1. \`ame_create_mind\` -> creates a persistent \`mindId\`.
-2. \`ame_prepare_turn\` -> returns \`turnTicketId\`, prefix-aligned \`systemPrompt\`, \`messages\`, and \`actionRiskGate\`.
-3. Generate the reply using your own LLM (LLM keys never cross the AME boundary).
-4. \`ame_settle_turn\` -> persists memory, homeostasis, and affect state.
-5. \`ame_search_memories\` / \`ame_manage_memories\` / \`ame_idle_tick\` / \`ame_revoke_connector\` / \`ame_check_egress\` -> inspect, advance offline state, cascade D3 revocation, and verify D4 egress safety.
-6. \`ame_delete_mind\` -> erase Mind state when finished.
+1. \`ame_list_presets\` -> inspects the 5 canonical OpenAPI 1.3.0 / Kernel v4.8.0 deployment presets (\`nano_on_device\`, \`edge_standalone\`, \`hybrid_edge_moe\`, \`mid_moe_standalone\`, \`frontier_full\`).
+2. \`ame_create_mind\` -> creates a persistent \`mindId\`.
+3. \`ame_prepare_turn\` -> returns \`turnTicketId\`, prefix-aligned \`systemPrompt\`, \`messages\`, and \`actionRiskGate\`.
+4. Generate the reply using your own LLM (LLM keys never cross the AME boundary).
+5. \`ame_settle_turn\` -> persists memory, homeostasis, and affect state.
+6. \`ame_search_memories\` / \`ame_manage_memories\` / \`ame_idle_tick\` / \`ame_revoke_connector\` / \`ame_check_egress\` -> inspect, advance offline state, cascade D3 revocation, and verify D4 egress safety.
+7. \`ame_delete_mind\` -> erase Mind state when finished.
 `;
 
 function pickDefined(obj, keys) {
@@ -814,6 +825,11 @@ export function createAmeMcpServer(options = {}) {
             `/v1/minds/${encodeURIComponent(mindId)}/egress-check`,
             body
           );
+          return res.ok ? makeToolSuccess(res.data) : res.toolResult;
+        }
+
+        case 'ame_list_presets': {
+          const res = await requestAme('GET', '/v1/presets');
           return res.ok ? makeToolSuccess(res.data) : res.toolResult;
         }
 

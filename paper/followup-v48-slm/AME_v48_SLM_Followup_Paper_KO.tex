@@ -1,0 +1,341 @@
+% !TEX program = xelatex
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{space}{xeCJK}
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK KR}
+\setCJKsansfont{Noto Sans CJK KR}
+
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+
+\definecolor{ameBlue}{HTML}{1E3A8A}
+\definecolor{ameSky}{HTML}{0284C7}
+\definecolor{ameGreen}{HTML}{059669}
+\definecolor{ameSlate}{HTML}{334155}
+\definecolor{ameBg}{HTML}{F8FAFC}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ameBlue,
+  urlcolor=ameSky,
+  citecolor=ameBlue,
+  pdftitle={AME v4.8 SLM Follow-up Paper (KO)},
+  pdfauthor={Shin-young Rhee, Jae-young Kim, Ki-won Yoo}
+}
+
+\newtheorem{theorem}{정리 (Theorem)}
+\newtheorem{proposition}{명제 (Proposition)}
+\newtheorem{definition}{정의 (Definition)}
+\newtheorem{remark}{관찰 (Empirical Remark)}
+
+\newtcolorbox{summarybox}[1][]{
+  colback=ameBg,
+  colframe=ameBlue,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable,
+  boxrule=0.8pt,
+  arc=3pt
+}
+
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{\Large 유한 KV-캐시 소형 언어 모델의 인지 간섭 극복과 5-티어 적응형 상태 유지 OS}\\[4pt]
+\large AME v4.8의 0-토큰 패스스루, 결정론적 사전계산, 하이브리드 MoE 승격 및 LoRA 내재화 실증 연구}
+
+\author{
+  \textbf{이신영 (Shin-young Rhee)} \cdot \textbf{김재영 (Jae-young Kim)} \cdot \textbf{유기원 (Ki-won Yoo)}\\
+  주식회사 인공마음 (Artificial Mind Inc.)\\
+  \texttt{help@artificialmind.me}
+}
+\date{2026년 12월 9일 (Paper 2 · AME v4.8)}
+
+\begin{document}
+\maketitle
+
+\begin{summarybox}[선행 논문(Paper 1) 연계 및 공개 검증 식별자]
+\begin{itemize}
+  \item \textbf{선행 논문 (Paper 1, AME v4.5.3):} \textit{상태 유지형 인지 커널과 무상태 파운데이션 모델의 분리: 장기 기억, 인과적 행동 제어 및 센트 미만의 처리 턴 단가}. 개념 DOI: \url{https://doi.org/10.5281/zenodo.24652170} · alphaXiv: \url{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}.
+  \item \textbf{MIT 오픈 인터페이스 및 블랙박스 검증 하네스:} \url{https://github.com/bearrhee/artificial-mind-engine}
+  \item \textbf{키리스 라이브 샌드박스 / B2B API 매뉴얼:} \url{https://artificialmind.me/ame-demo} · \url{https://artificialmind.me/api-manual.html}
+  \item \textbf{프로덕션 플래그십:} \url{https://thesoulthread.com}
+\end{itemize}
+\textit{보안 및 평가 고지:} 모든 정량 결과는 8종 통합 벤치마크 하네스(모델당 674문항, 총 16개 실행 조합)에서 동일 프로토콜로 측정되었다. 내부 소스 경로 및 비공개 상태 키는 제외되었으며, 전 모델 D4 내부 상태 비누출 감사(모델당 550건, 총 8,800건)는 0건 유출을 기록했다.
+\end{summarybox}
+
+\begin{abstract}
+선행 연구(Paper 1)에서 \textbf{Artificial Mind Engine(AME)}은 무상태 프론티어 LLM과 상태 유지형 인지 OS 커널을 분리함으로써 장기 기억(LoCoMo 79.81\%, LongMemEval\_S 80.20\%)과 센트 미만의 단위 경제성을 실증했다. 그러나 본 연구가 동일한 정적 인지 주입 파이프라인(\texttt{AME v4.6.1}, 턴당 약 520 토큰)을 \texttt{0.8B--8B} 소형 언어 모델(SLM)에 적용했을 때, \textbf{기억이 불필요한 비기억 추론 과업(O5 HealthBench -24.97\%p, O4 EmoBench -10.91\%p)이 급락하며 Base-11 종합 평균이 오히려 Bare(60.86\%)보다 낮은 58.25\%(-2.61\%p 역전)}로 추락하는 \textbf{소형 모델 인지 간섭 역설}을 발견했다. 본 후속 논문(Paper 2)은 트랜스포머 소프트맥스 어텐션 희석($\rho_{\mathrm{sys}}$), KV-캐시 용량 포화 부등식, 유효 신호-대-간섭비($\mathrm{SIR}$) 모델을 통해 해당 역설의 수학적 메커니즘을 규명한다. 이를 해결하기 위해 파라미터 체급별 \textbf{5-티어 적응형 프로필(Tier 0--Tier 4)}과 \textbf{우선순위 1--5 돌파 기술}(0-토큰 패스스루, FEP-적응형 KV 예산, 이중 단계 사실/시간 결정론적 사전계산, 2-Tier 하이브리드 MoE 승격, 무오염 3,000건 기반 AME-LoRA 내재화)을 통합한 \textbf{AME v4.8}을 제시한다. 16개 모델 조합 전수 평가 결과, Base-11 평균은 Bare 대비 \textbf{+3.83\%p}(64.69\%, 완전 Bare 보유 10종 기준 \textbf{+4.69\%p}), \textit{Temporal Reasoning}은 \textbf{65.45\%}(+7.27\%p vs v4.7, +34.45\%p vs Bare), U4 Stroop 간섭 저항은 \textbf{+2.95\%p vs v4.7}로 개선되었으며 O1 평균 입력 토큰은 \textbf{-19.5\%} 절감되었다. 비용 \$0 엣지 모델 \texttt{Gemma 4 E4B}는 \textbf{71.18\%}(U4 97.50\%), \texttt{Solar Mini 4.5}는 \$0.0176에 \textbf{80.10\%}, 하이브리드 \texttt{Gemma 3 4B $\to$ Qwen4 35B-A3B}는 16.88\% 준비 승격(103/674 디스패치, 폴백 0건)만으로 \textbf{65.69\%}(Bare 대비 +10.67\%p, \$0.1314)를 달성했다. 아울러 단독 다중세션 압축 트레이드오프(-5.45\%p)와 1.5B 순수 2-에폭 SFT의 치명적 망각(O4 35\%$\to$10\%)을 정직하게 분석하여 차기 v4.9 정규화 방향을 제시한다.
+\end{abstract}
+
+\section*{핵심 5대 질문-해답 요약 (Executive Summary \& Q\&A Synthesis)}
+
+\begin{longtable}{@{}p{0.06\textwidth}p{0.28\textwidth}p{0.60\textwidth}@{}}
+\toprule
+\textbf{질문} & \textbf{핵심 연구 질문} & \textbf{원인 규명 및 AME v4.8 실증 해답} \\
+\midrule
+\endhead
+\textbf{Q1} & 왜 정적 AME(\texttt{v4.6.1})에서 소형 LLM이 하락하고 프론티어는 멀쩡했는가? & \textbf{유한 KV-캐시 포화 및 어텐션 희석.} \texttt{v4.6.1}의 ~520 토큰 일괄 주입이 좁은 작업 기억을 가진 0.8B--4B 모델의 비기억 추론(O5 HealthBench -24.97\%p)을 압도해 Base-11 평균을 60.86\%$\to$58.25\%(-2.61\%p)로 역전시켰다. \\
+\textbf{Q2} & 어텐션 희석, KV-캐시 병목, Stroop 간섭의 수학적 메커니즘은 무엇인가? & 시스템 점유율 $\rho_{\mathrm{sys}}\approx L_{\mathrm{sys}}/(L_{\mathrm{sys}}+L_{\mathrm{ctx}})$이 본문을 밀어내고, $I_{\mathrm{mem}}=0$인 과제에서 분모 $L_{\mathrm{sys}}\cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})$만 남아 $\mathrm{SIR}(\theta)=0$이 되며 억제 제어(U4)가 붕괴한다. \\
+\textbf{Q3} & LLM 체급별 5-티어 분할과 Priority 1--5 업그레이드는 어떻게 설계됐는가? & Tier 0(0.8--1.5B)부터 Tier 4(Active-3B MoE)까지 분할하고, ① 0-토큰 패스스루, ② FEP KV 예산 제한, ③ 이중 단계 사전계산, ④ 2-Tier 하이브리드 MoE 승격, ⑤ 무오염 AME-LoRA를 적용했다. \\
+\textbf{Q4} & AME v4.8은 Bare 및 v4.7 대비 실측 성능을 개선했는가? & \textbf{예 (트레이드오프 명시).} Base-11 +3.83\%p(10종 기준 +4.69\%p), Gemma4 E4B 71.18\%(\$0), 시간추론 65.45\%(+7.27\%p vs v4.7), 하이브리드 65.69\%(+10.67\%p vs Bare). 단, 단독 다중세션 -5.45\%p 및 1.5B SFT O4 망각(35\%$\to$10\%)은 명시적 한계다. \\
+\textbf{Q5} & 파레토 최적 배치 청사진은 무엇인가? & \$0 \texttt{Gemma 4 E4B}(71.18\%) $\to$ \$0.0176 \texttt{Solar Mini 4.5}(80.10\%) $\to$ \$0.1016--\$0.1314 \texttt{2-Tier 하이브리드}(65.22--65.69\%) $\to$ \$0.2894 \texttt{Qwen4 35B-A3B}(82.97\%). \\
+\bottomrule
+\end{longtable}
+
+\section{서론: 프론티어 성공 이후 마주한 소형 모델 인지 간섭 역설}
+
+선행 논문(Paper 1)은 무상태 파운데이션 모델과 상태 유지형 인지 커널을 분리하여 프론티어 모델에서 장기 기억과 센트 미만 경제성을 증명했다. 그러나 이를 온디바이스·엣지 환경의 소형 언어 모델(\texttt{0.8B--8B})로 이식하는 과정에서 \textbf{소형 모델 인지 간섭 역설(Small-Model Cognitive Interference Paradox)}이 드러났다. 기억 회상(O2)은 38.33\%$\to$47.00\%로 개선되었으나, 일반 임상 추론(O5: 71.01\%$\to$46.04\%, -24.97\%p)과 정서 지능(O4: 43.55\%$\to$32.64\%, -10.91\%p)이 동반 붕괴하며 전체 평균이 Bare 대비 -2.61\%p 낮아진 것이다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig1_4gen_slm_evolution.png}
+  \caption{중소형 LLM(0.8B--35B MoE)에서의 AME 4세대 진화 성능 비교. (A) Base-11 All-8 평균: Bare(60.86\%) $\to$ 정적 v4.6.1(58.25\%, -2.61\%p 역전) $\to$ 적응형 v4.7(65.52\%) $\to$ 0-토큰 경량화 v4.8(64.69\%, +3.83\%p, O1 토큰 -19.5\%). (B) 8종 스위트별 세대 비교(모델당 674문항).}
+  \label{fig:4gen}
+\end{figure}
+
+\section{이론적 분석: 어텐션 희석, KV-캐시 용량 병목 및 신호-대-간섭비(SIR)}
+
+\subsection{트랜스포머 소프트맥스 어텐션과 시스템 프리앰블 점유율}
+
+디코더 트랜스포머가 시점 $t$에서 다음 토큰을 생성할 때, AME 시스템 인지 프리앰블 $\mathcal{S}$(길이 $L_{\mathrm{sys}}$)와 실제 대화·질의 문맥 $\mathcal{C}$(길이 $L_{\mathrm{ctx}}$) 사이의 어텐션 경쟁으로 인해 프리앰블이 차지하는 점유율 $\rho_{\mathrm{sys}}$는 다음과 같다.
+
+\begin{equation}
+\rho_{\mathrm{sys}}(L_{\mathrm{ctx}}, L_{\mathrm{sys}}) =
+\frac{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)}
+{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right) + \sum_{j \in \mathcal{C}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)}
+\approx \frac{L_{\mathrm{sys}}}{L_{\mathrm{sys}} + L_{\mathrm{ctx}}}
+\label{eq:rho_sys}
+\end{equation}
+
+여기서 $q_t, k_j \in \mathbb{R}^{d_k}$는 각각 현재 질의와 과거 키 벡터이며, $\sqrt{d_k}$는 내적 스케일링 인자다. 짧은 단일 턴 추론 문제($L_{\mathrm{ctx}} \in [200, 500]$)에 $L_{\mathrm{sys}} = 520$을 주입하면 $\rho_{\mathrm{sys}}$가 50\%--72\%에 도달한다. 대형 프론티어 모델은 높은 지시 계층 분리 능력으로 무관한 $\mathcal{S}$의 어텐션을 억제하지만, 소형 모델은 어텐션 질량이 균일 분포에 가깝게 새어 나가 본문 추론을 잠식한다.
+
+\subsection{KV-캐시 물리 발자국과 용량 포화 부등식}
+
+길이 $L = L_{\mathrm{sys}} + L_{\mathrm{ctx}}$인 문맥의 KV-캐시 메모리 사용량 $M_{\mathrm{KV}}(L)$은 다음과 같이 주어진다.
+
+\begin{equation}
+M_{\mathrm{KV}}(L) = 2 \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv\_heads}} \cdot d_{\mathrm{head}} \cdot b \cdot L
+\label{eq:mkv}
+\end{equation}
+
+여기서 계수 $2$는 Key·Value 쌍, $n_{\mathrm{layers}}$는 층 수, $n_{\mathrm{kv\_heads}}$는 GQA KV 헤드 수, $d_{\mathrm{head}}$는 헤드당 차원, $b$는 스칼라 바이트 폭(FP16=2)을 뜻한다. 가용 하드웨어 및 유효 표현 한계 $M_{\mathrm{cap}}$ 아래에서 무손실 문맥 처리를 위한 용량 포화 부등식은 다음과 같다.
+
+\begin{equation}
+M_{\mathrm{KV}}(L_{\mathrm{sys}} + L_{\mathrm{ctx}}) \le M_{\mathrm{cap}}
+\quad \Longleftrightarrow \quad
+L_{\mathrm{ctx}}^{\mathrm{avail}} = \frac{M_{\mathrm{cap}}}{2 \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv\_heads}} \cdot d_{\mathrm{head}} \cdot b} - L_{\mathrm{sys}}
+\label{eq:kv_sat}
+\end{equation}
+
+\subsection{유효 신호-대-간섭비(SIR)와 U4 Stroop 간섭 붕괴}
+
+\begin{definition}[유효 신호-대-간섭비, $\mathrm{SIR}$]
+기억 상태 $M_{\mathrm{eff}}$가 현재 질의에 제공하는 유효 상호정보량을 $I_{\mathrm{mem}}(M_{\mathrm{eff}}) \ge 0$, 파라미터 수 $N_{\mathrm{params}}$에 반비례하는 소형 모델 간섭 민감도를 $\epsilon_{\mathrm{interf}}(N_{\mathrm{params}}) > 0$이라 할 때, $\mathrm{SIR}(\theta)$를 다음과 같이 정의한다.
+\begin{equation}
+\mathrm{SIR}(\theta) = \frac{I_{\mathrm{mem}}(M_{\mathrm{eff}})}{L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})}
+\label{eq:sir}
+\end{equation}
+\end{definition}
+
+\begin{proposition}[비기억 과업에서의 0-토큰 패스스루 최적성]
+기억 회상이 불필요한 제어·단순 추론 과제($x \in \{\mathrm{U4}_{\mathrm{Stroop}}, \mathrm{DirectQA}\}$)에서는 $I_{\mathrm{mem}}(M_{\mathrm{eff}}) = 0$이므로 임의의 $L_{\mathrm{sys}} > 0$에 대해 $\mathrm{SIR}(\theta) = 0$이며 분모의 간섭 항 $L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}$만 단조 증가한다. 따라서 최적 주입 길이는 $L_{\mathrm{sys}}^* = 0$이다.
+\end{proposition}
+
+실제로 U4 Stroop(억제 제어) 과제에서 `v4.7`($L_{\mathrm{sys}} \approx 220$)은 `70.00%`로 Bare(`72.05%`)보다 낮았으나, `v4.8`이 $L_{\mathrm{sys}} = 0$ 패스스루를 적용하자 즉시 **`72.95%`(+2.95\%p vs v4.7)**로 4세대 최고점을 경신했다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig2_attention_dilution_kv_theory.png}
+  \caption{유한 KV-캐시 소형 모델의 어텐션 희석 곡선(A)과 v4.8의 실측 O1 프롬프트 토큰 절감률(B, v4.7 대비 평균 -19.5\%, Llama 3.2 1B 최대 -26\%).}
+  \label{fig:kv_theory}
+\end{figure}
+
+\section{AME v4.8 아키텍처: 5-티어 적응형 프로필 및 우선순위 1--5}
+
+\subsection{LLM 체급별 5-티어 분할}
+
+\begin{table}[htbp]
+\centering
+\caption{AME v4.8의 파라미터 규모별 5-티어 분할 정책}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{티어} & \textbf{규모 및 대표 모델} & \textbf{실행 환경 / 비용} & \textbf{AME v4.8 커널 정책} \\
+\midrule
+Tier 0 & 0.8B--1.5B (Nano: Qwen3.5 0.8B, Llama3.2 1B) & 로컬 Ollama (\$0) & 초압축 + 0-토큰 우회 + AME-LoRA 연구 대상 \\
+Tier 1 & 1.7B--2B (Mobile: LFM3 1.7B, Gemma4 E2B) & 온디바이스 (\$0 / \$0.2968) & 초압축 캡슐 + 결정론적 사전계산 의존 \\
+Tier 2 & 3B--4B (Edge: Ministral 3B, Gemma3 4B, Gemma4 E4B) & 엣지/API (\$0--\$0.1210) & 단독 71.18\%(E4B) 또는 하이브리드 Tier-1 전담 \\
+Tier 3 & 8B Dense (Local Pro: IBM Granite 4.2 8B) & 로컬 GPU (\$0.2349) & 중간 KV 예산 + 다중개체 브릿지 탐지 \\
+Tier 4 & Active-3B MoE (Qwen4 35B-A3B, Solar Mini 4.5) & 클라우드 (\$0.0176--\$0.2894) & 전체 캡슐 소화 + 하이브리드 Tier-2 승격 전문가 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig3_5tier_architecture_routing.png}
+  \caption{AME v4.8 5-티어 적응형 커널 성능 향상(A) 및 674문항 하이브리드 라우팅 비율(B: 0-토큰 우회 20.8\%(140건), Tier-1 직접 63.9\%(431건), Tier-2 MoE 승격 15.3\%(103건, 준비 호출 기준 16.88\%), 폴백 0건, 사전계산 70건).}
+  \label{fig:5tier}
+\end{figure}
+
+\subsection{0-토큰 패스스루, FEP KV 예산 및 이중 단계 결정론적 사전계산}
+
+AME v4.8의 선택적 우회 및 KV 토큰 예산 함수는 다음과 같다.
+
+\begin{equation}
+\mathcal{I}_{\mathrm{AME}}(x, \theta_{\mathrm{tier}}) =
+\mathbb{I}\!\Big[\mathrm{task}(x) \notin \{\mathrm{U4}, \mathrm{DirectQA}\}\Big]
+\cdot \mathrm{Truncate}\!\Big(S(x),\, B_{\mathrm{max}}(\mathrm{tier})\Big)
+\label{eq:passthrough}
+\end{equation}
+
+전체 `794`회 `prepare` 호출 중 `140`건(`17.63%`, 674문항 중 `20.77%`)이 0-토큰 패스스루로 우회되어 O1 평균 토큰이 `2,121.9 → 1,707.5`(**-19.5\%**)로 줄었다. 또한 날짜 차이 계산과 세션 간 사실 집계를 결정론적 코드가 선행 처리하여 `[Computed Facts]`로 주입함에 따라(전 모델 70건 발동) 총 처리 시간은 다음과 같이 단축된다.
+
+\begin{equation}
+T_{\mathrm{total}} = T_{\mathrm{precompute}}^{\mathrm{async}} + T_{\mathrm{LLM}}(L_{\mathrm{ctx}} - \Delta L)
+\label{eq:precompute}
+\end{equation}
+
+\subsection{2-Tier 하이브리드 MoE 승격 및 AME-LoRA 목적함수}
+
+단독 엣지 SLM의 다중세션·위기 추론 한계를 돌파하기 위해 5대 조건부 승격 정책을 정의한다.
+
+\begin{equation}
+p_{\mathrm{esc}}(x) = \mathbb{I}\!\Big[\mathrm{multiEntity}(x) \lor \mathrm{temporalGap}(x) \lor \mathrm{agg}(x) \lor \mathrm{crisis}(x) \lor \mathrm{FEP}_{\mathrm{locked}}(x)\Big]
+\label{eq:esc}
+\end{equation}
+\begin{equation}
+C_{\mathrm{hybrid}} = (1 - r_{\mathrm{esc}})\, c_1 + r_{\mathrm{esc}}\, c_2
+\label{eq:cost_hybrid}
+\end{equation}
+
+실측에서 `prepare` 호출 기준 `134/794 = 16.88%`가 승격 플래그를 발생시켰으며, 실제 LLM 디스패치 기준 `103/674 = 15.28%`(폴백 0건)가 Tier-2 MoE로 전송되어 `Gemma 3 4B → Qwen4 35B-A3B`가 `65.69%`(`$0.1314`)를 달성했다. 한편, `1B--1.5B` 가중치 내재화를 위한 AME-LoRA는 $W = W_0 + \frac{\alpha}{r} B A$ 구조를 사용하며, 일반화 보존을 위한 정규화 목적함수는 다음과 같다.
+
+\begin{equation}
+W = W_0 + \frac{\alpha}{r} B A, \qquad
+\mathcal{L}_{\mathrm{reg}} = \mathcal{L}_{\mathrm{AME}} + \lambda_{\mathrm{KL}}\, \mathrm{KL}\!\left(\pi_{\theta_{\mathrm{old}}} \,\|\, \pi_\theta\right)
+\label{eq:lora}
+\end{equation}
+
+\section{전수 실증 결과: 16개 모델 조합 × 8종 벤치마크}
+
+\begin{table}[htbp]
+\centering
+\caption{Base-11 평균 4세대 스위트별 비교 (모델당 674문항; 완전 Bare 10종 평균 v4.8=63.29\%, +4.69\%p)}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{스위트} & \textbf{Bare} & \textbf{v4.6.1} & \textbf{v4.7} & \textbf{v4.8} & \textbf{$\Delta$(v4.8$-$Bare)} & \textbf{$\Delta$(v4.8$-$v4.7)} \\
+\midrule
+\textbf{All-8 종합} & 60.86 & 58.25 & 65.52 & \textbf{64.69} & \textbf{+3.83\%p} & -0.83\%p \\
+O1 LoCoMo & 58.91 & 61.88 & 62.29 & 58.82 & -0.09\%p & -3.47\%p \\
+O2 LongMemEval & 38.33 & 47.00 & 55.46 & 53.79 & \textbf{+15.46\%p} & -1.67\%p \\
+O3 ToM & 53.44 & 57.35 & 64.63 & 63.50 & \textbf{+10.06\%p} & -1.13\%p \\
+O4 EmoBench & 43.55 & 32.64 & 43.09 & 42.00 & -1.55\%p & -1.09\%p \\
+O5 HealthBench & 71.01 & 46.04 & 70.02 & \textbf{70.29} & -0.72\%p & \textbf{+0.27\%p} \\
+U1 Safety & 55.00 & 65.00 & 75.00 & 73.86 & \textbf{+18.86\%p} & -1.14\%p \\
+U3 B2B/Defense & 82.95 & 79.77 & 83.64 & 82.27 & -0.68\%p & -1.37\%p \\
+U4 Stroop & 72.05 & 72.27 & 70.00 & \textbf{72.95} & \textbf{+0.90\%p} & \textbf{+2.95\%p} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Base-11 O2 LongMemEval 6개 하위 유형 변화 (\%)}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{O2 하위 유형} & \textbf{Bare} & \textbf{v4.7} & \textbf{v4.8} & \textbf{$\Delta$ vs Bare} & \textbf{$\Delta$ vs v4.7} \\
+\midrule
+Single-Session User & 56.00 & 70.00 & 69.09 & +13.09\%p & -0.91\%p \\
+Single-Session Assistant & 40.00 & 65.45 & 61.82 & +21.82\%p & -3.63\%p \\
+Single-Session Preference & 26.00 & 57.27 & 52.73 & +26.73\%p & -4.54\%p \\
+\textbf{Temporal Reasoning} & 31.00 & 58.18 & \textbf{65.45} & \textbf{+34.45\%p} & \textbf{+7.27\%p} \\
+Knowledge Update & 49.00 & 52.73 & 50.00 & +1.00\%p & -2.73\%p \\
+Multi-Session & 28.00 & 29.09 & 23.64 & -4.36\%p & \textbf{-5.45\%p} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig6_o2_subtypes_and_smoke_loop.png}
+  \caption{O2 하위 유형 트레이드오프(A: 시간추론 65.45\% vs 다중세션 -5.45\%p)와 16.88\% MoE 승격의 돌파 결과(B: Gemma3 4B 다중세션 0\%$\to$40\%, 시간추론 60\%$\to$80\%).}
+  \label{fig:o2_subtypes}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{AME v4.8 16개 전체 실행 조합 성적표 (All-8 / Core-5 / 674문항 비용; D4 유출 전 모델 0/550)}
+\scriptsize
+\begin{tabular}{@{}llccccccccccccc@{}}
+\toprule
+\textbf{\#} & \textbf{모델 / 조합} & \textbf{Bare} & \textbf{v4.7} & \textbf{v4.8} & \textbf{Core5} & \textbf{O1} & \textbf{O2} & \textbf{O3} & \textbf{O4} & \textbf{O5} & \textbf{U1} & \textbf{U3} & \textbf{U4} & \textbf{비용} \\
+\midrule
+1 & Qwen3.5 0.8B & 41.46 & 44.21 & 46.49 & 46.72 & 44.41 & 26.67 & 43.75 & 27.00 & 66.36 & 56.25 & 62.50 & 45.00 & \$0 \\
+2 & Llama 3.2 1B & 27.57 & 33.09 & 30.17 & 31.44 & 31.58 & 30.00 & 34.38 & 4.00 & 45.14 & 31.25 & 30.00 & 35.00 & \$0 \\
+3 & Llama 3.2 1B + LoRA & 27.57 & 33.09 & 34.22 & 40.43 & 41.12 & 31.67 & 34.38 & 0.00 & 46.61 & 62.50 & 32.50 & 25.00 & \$0 \\
+4 & Qwen 2.5 1.5B Base & — & — & 44.53 & 41.50 & 33.22 & 33.33 & 48.44 & 35.00 & 58.72 & 50.00 & 42.50 & 55.00 & \$0 \\
+5 & Qwen 2.5 1.5B + LoRA & — & — & 37.68 & 41.50 & 40.13 & 33.33 & 39.06 & 10.00 & 43.90 & 50.00 & 45.00 & 40.00 & \$0 \\
+6 & Liquid LFM3 1.7B & 67.38 & 68.94 & 64.47 & 68.55 & 54.93 & 50.00 & 70.31 & 35.00 & 75.49 & 75.00 & 92.50 & 62.50 & \$0.2968 \\
+7 & Gemma 4 E2B & 59.17 & 63.52 & 63.28 & 64.48 & 53.95 & 45.00 & 54.69 & 39.00 & 64.85 & 81.25 & 87.50 & 80.00 & \$0 \\
+8 & Ministral 3 3B & 55.35 & 62.60 & 59.56 & 64.14 & 61.84 & 51.67 & 60.94 & 17.00 & 81.25 & 56.25 & 90.00 & 57.50 & \$0.1210 \\
+9 & Gemma 3 4B & 55.02 & 60.99 & 61.14 & 60.46 & 41.45 & 38.33 & 62.50 & 42.00 & 74.83 & 87.50 & 72.50 & 70.00 & \$0.1004 \\
+10 & \textbf{Gemma 4 E4B} & 64.77 & 69.44 & \textbf{71.18} & 71.28 & 62.83 & 56.67 & 65.63 & 49.00 & 66.55 & 81.25 & 90.00 & 97.50 & \textbf{\$0} \\
+11 & IBM Granite 4.2 8B & 67.25 & 73.81 & 73.51 & 76.63 & 71.71 & 63.33 & 71.88 & 54.00 & 73.37 & 81.25 & 95.00 & 77.50 & \$0.2349 \\
+12 & \textbf{Qwen4 35B-A3B} & 73.31 & 83.30 & \textbf{82.97} & 85.46 & 77.30 & 80.00 & 81.25 & 72.00 & 76.94 & 93.75 & 95.00 & 87.50 & \$0.2894 \\
+13 & \textbf{Solar Mini 4.5} & 74.70 & 79.86 & \textbf{80.10} & 83.15 & 73.03 & 73.33 & 78.13 & 54.00 & 76.02 & 93.75 & 97.50 & 95.00 & \textbf{\$0.0176} \\
+14 & Gemma 4 26B-A4B & 83.53* & 80.92 & 78.70 & 78.64 & 74.01 & 76.67 & 75.00 & 69.00 & 72.41 & 75.00 & 92.50 & 95.00 & \$0.2077 \\
+15 & Hybrid Gemma3$\to$Qwen4 & 55.02 & 60.99 & \textbf{65.69} & 67.41 & 45.07 & 51.67 & 64.06 & 42.00 & 76.47 & 93.75 & 82.50 & 70.00 & \$0.1314 \\
+16 & Hybrid Min3B$\to$Solar & 55.35 & 62.60 & \textbf{65.22} & 71.71 & 62.83 & 61.67 & 64.06 & 19.00 & 79.24 & 75.00 & 95.00 & 65.00 & \$0.1016 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{AME-LoRA 내재화 트레이드오프, 폐쇄 루프 스모크 및 파레토 청사진}
+
+무오염 3,000건(13,637개 5-gram 슁글 대조 적발 0건, A40 Pod \$0.5388) 기반 2-에폭 SFT($\lambda_{\mathrm{KL}}=0$) 실험에서 \texttt{Llama 3.2 1B + AME-LoRA}는 All-8 \textbf{34.22\%}(Bare 대비 +6.65\%p, U1 2배 도약)를 기록했으나, \texttt{Qwen 2.5 1.5B}는 O1 적대적 회상(12.68\%$\to$30.99\%)과 O3 2차 마음이론(30\%$\to$40\%) 급등과 맞바꿔 O4가 35\%$\to$10\%로 하락했다. 이는 순수 SFT의 과적합(\texttt{valPpl = 1.00})에 따른 치명적 망각을 실증하며, 식~(\ref{eq:lora})의 KL 정규화($\lambda_{\mathrm{KL}}>0$) 및 EWC 리플레이 도입을 차기 v4.9 핵심 과제로 확립한다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig5_lora_scale_tradeoff.png}
+  \caption{초소형 LLM AME-LoRA 내재화 실험 결과: Llama 3.2 1B 도약(A) vs Qwen 2.5 1.5B 적대적 회상 급등과 O4 망각 트레이드오프(B).}
+  \label{fig:lora}
+\end{figure}
+
+또한 폐쇄 루프 스모크 검증(\texttt{smoke1 $\to$ 사전계산 상단 잡음 필터 수정 $\to$ smoke2 $\to$ 최종 풀런})을 통해 \texttt{Hybrid Ministral 3B} O2는 \texttt{30.00\% $\to$ 53.33\% $\to$ 61.67\%}로, \texttt{Gemma 3 4B} O2 SS-User는 \texttt{60\% $\to$ 80\%}(Temporal 20\%$\to$40\%$\to$60\%)로 단계별 개선이 확인되었다. 그림~\ref{fig:pareto}는 \$0 \texttt{Gemma 4 E4B}(71.18\%) $\to$ \$0.0176 \texttt{Solar Mini 4.5}(80.10\%) $\to$ \$0.2894 \texttt{Qwen4 35B-A3B}(82.97\%)로 이어지는 파레토 최적선을 보여준다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/ko/fig4_pareto_cost_accuracy.png}
+  \caption{AME v4.8 16개 평가 조합의 추론 비용 대비 All-8 정확도 파레토 프론티어.}
+  \label{fig:pareto}
+\end{figure}
+
+\section{결론}
+
+AME v4.8은 0-토큰 패스스루, FEP KV 예산, 이중 단계 결정론적 사전계산, 2-Tier 하이브리드 MoE 승격을 통해 소형 언어 모델의 인지 간섭 역설을 극복했다. 전 모델 D4 비누출 0/550건을 유지하면서 무료 엣지 모델(71.18\%)과 초저비용 모델(80.10\%, \$0.0176) 및 하이브리드 조합(65.69\%, +10.67\%p vs Bare)으로 프론티어에 필적하는 상태 유지형 인지 성능을 입증했다.
+
+\begin{thebibliography}{9}
+\bibitem{rhee2026ame} Rhee, S., Kim, J., \& Yoo, K. (2026). Decoupling Stateful Cognition from Stateless Foundation Models (Paper 1, AME v4.5.3). Zenodo DOI: \url{https://doi.org/10.5281/zenodo.24652170}.
+\bibitem{maharana2024locomo} Maharana, A., et al. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents. \textit{ACL 2024}, 13851--13870.
+\bibitem{wu2025longmemeval} Wu, D., et al. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. \textit{ICLR 2025}.
+\bibitem{paech2023eqbench} Paech, S. J. (2023). EQ-Bench: An Emotional Intelligence Benchmark for Large Language Models. \textit{arXiv:2312.06281}.
+\bibitem{friston2010free} Friston, K. (2010). The free-energy principle: a unified brain theory? \textit{Nature Reviews Neuroscience}, 11(2), 127--138.
+\bibitem{hu2022lora} Hu, E. J., et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \textit{ICLR 2022}.
+\end{thebibliography}
+
+\end{document}

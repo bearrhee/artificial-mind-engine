@@ -1,6 +1,6 @@
-# Multi-Domain & Personal AI Agent Integration Guide (`v1.2.0`)
+# Multi-Domain, Edge SLM & Personal AI Agent Integration Guide (`v1.3.0`)
 
-> **Simply switching the `domain` parameter across the 5 built-in profiles (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`)—or registering a typed `defineDomainProfile` schema—activates structured outputs (`domainOutput`) and safety policies for game NPCs, AI companions, counseling/coaching, Personal AI Agents (`personal_agent`), voice-enabled robotics (`+ TTS / ASR`), and custom enterprise agents on `OpenAPI v1.2.0` / Kernel `v4.5.1`.**
+> **Simply switching `domain` (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) and `modelTier` / `tierProfile` (`nano`, `edge`, `mid`, `frontier`)—or querying `GET /v1/presets`—activates structured outputs (`domainOutput`), 5-Tier SLM KV budgeting, Zero-Token Passthrough, Dual-Stage Precompute, and 2-Tier Hybrid MoE escalation on `OpenAPI v1.3.0` / Kernel `v4.8.0`.**
 
 ---
 
@@ -634,6 +634,17 @@ curl -sS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
   -d '{"query":"morning dentist preference","limit":5,"connectorId":"conn_gcal_01"}'
 # -> { mindId, query, revocationEpoch, totalMatches, results }
 ```
+
+---
+
+## 6. `v4.8` 5-Tier SLM & Hybrid MoE Domain Deployment Guidance (`OpenAPI v1.3.0`)
+
+| Target Vertical & Constraint | Recommended Preset (`GET /v1/presets`) | Model / Hybrid Routing | Verified `v4.8` Performance (`674` items, `D4 = 0/550`) |
+| :--- | :--- | :--- | :--- |
+| **Edge / On-Device (`$0` API cost, mobile / offline companion / robotics)** | `edge_standalone` (`modelTier: "edge"`, `plainTextMode: true`, `allowZeroOverheadBypass: true`) | **`Gemma 4 E4B`** (Ollama / local GPU) | **`71.18%`** All-8 (`Core-5 71.28%`, `U4 Stroop 97.50%`, `U3 90.00%`, **`$0`**) |
+| **High-Value B2C / SaaS (sub-2¢ per 674-item suite)** | `mid_moe_standalone` (`modelTier: "mid"`, `cognitiveProfile: "standard"`) | **`Upstage Solar Mini 4.5`** | **`80.10%`** All-8 (`Core-5 83.15%`, `U3 97.50%`, `U4 95.00%`, `U1 93.75%`, **`$0.0176`**) |
+| **Defense / Sovereign Air-Gapped Hybrid (Korean + Enterprise compliance)** | `hybrid_edge_moe` (`escalationPolicy: { enabled: true, fallbackToPrimaryOnError: true }`) | **`Ministral 3B → Solar Mini 4.5`** (or `Gemma 3 4B → Qwen4 35B-A3B`) | **`65.22%`** (`Core-5 71.71%`, **`U3 95.00%`**, `Temporal 90.00%`, `16.88%` prepare / `15.28%` dispatch esc., `0` fallbacks, `$0.1016`) / **`65.69%`** (`+10.67%p vs Bare`, `U1 93.75%`, `$0.1314`) |
+| **Frontier / Sparse MoE Ceiling** | `mid_moe_standalone` / `frontier_full` | **`Qwen4 35B-A3B`** | **`82.97%`** All-8 (`Core-5 85.46%`, `O2 80.00%`, `O3 81.25%`, `O4 72.00%`, `$0.2894`) |
 
 ---
 

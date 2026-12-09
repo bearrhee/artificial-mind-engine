@@ -12,7 +12,7 @@
 
 A language model can answer from the context supplied with a request, but the application still has to decide what carries over from yesterday. A game merchant may need the earlier terms of a deal; a coach may need to distinguish a current goal from a superseded one. AME gives the application a mind ID that outlives an individual model call.
 
-AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **`personal_agent`**, **Voice-Enabled Robotics (`+ TTS`)**, and **`custom`** enterprise applications (`OpenAPI v1.2.0`, 100% backward-compatible with `v1.1.0`).
+AME does not compete to replace LLMs. Instead, it strictly separates the **Open Interface (MIT)** from the **Closed Kernel (Proprietary)**, allowing any stateless LLM to plug in like a swappable CPU while supporting state continuity and governance across **`game_npc`**, **`companion_chat`**, **`counseling_coach`**, **`personal_agent`**, **Voice-Enabled Robotics (`+ TTS`)**, **Edge/On-Device SLMs (`0.8B ~ 35B-A3B`)**, and **`custom`** enterprise applications (`OpenAPI v1.3.0`, 100% backward-compatible with `v1.1.0` and `v1.2.0`).
 
 ```mermaid
 flowchart LR
@@ -26,11 +26,11 @@ flowchart LR
     SDK --> SBX
   end
 
-  subgraph GATE["OpenAPI 3.1 Contract Boundary v1.2.0 (X-AME-API-Key)"]
-    API["/v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry"]
+  subgraph GATE["OpenAPI 3.1 Contract Boundary v1.3.0 (X-AME-API-Key)"]
+    API["/v1/presets · /v1/minds · /turn · /prepare · /settle · /idle-tick · /egress-check · /connectors/{id}/revoke · /memories · /telemetry"]
   end
 
-  CLOSED["Sealed kernel / managed service (v4.5.1)"]
+  CLOSED["Sealed kernel / managed service (v4.8.0)"]
 
   SDK <-->|"Mode A Proxy or Mode B Zero-Key"| API
   API <--> CLOSED
@@ -83,7 +83,7 @@ The kernel reported 85.98% prefix reuse in a sealed API smoke run (99 responses 
 
 ---
 
-## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` `v1.2.0` · Kernel `v4.5.1`)
+## 4. Open / Closed Wrapping Boundary & B2B Gateway Endpoints (`spec/openapi.yaml` `v1.3.0` · Kernel `v4.8.0`)
 
 External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, personal AI agent VMs, game servers, web/mobile backends, and voice-enabled robotics `+ TTS` runtimes) call only the HTTP/JSON endpoints defined in [`spec/openapi.yaml`](../spec/openapi.yaml) against **`https://artificialmind.me/ame-api`** (Production Mode B SaaS) or **`https://artificialmind.me/ame-demo`** (Keyless Sandbox).
 
@@ -91,7 +91,8 @@ External applications (`sdk-ts`, `sdk-python`, B2B character-chat servers, perso
 
 | Endpoint | Method | Purpose | Invocation Mode |
 | :--- | :--- | :--- | :--- |
-| `/v1/health` | `GET` | Check gateway status, version (`4.5.1`), and runtime mode (`sealed-kernel` / `sandbox-contract`) | Public Probe |
+| `/v1/health` | `GET` | Check gateway status, version (`4.8.0`), and runtime mode (`sealed-kernel` / `sandbox-contract`) | Public Probe |
+| `/v1/presets` | `GET` | Retrieve 5 validated SLM & Hybrid Active-3B MoE deployment presets (`nano_on_device`..`frontier_full`) | Public / Config |
 | `/v1/livez` | `GET` | Lightweight container/gateway liveness probe | Public Probe |
 | `/v1/readyz` | `GET` | Storage and kernel readiness probe | Public Probe |
 | `/v1/usage` | `GET` | Read tenant mind, turn and token totals and the estimated cached-token ratio (not a cost saving) | Usage |
@@ -116,7 +117,7 @@ Mode A passes the provider key to the gateway for the selected model call. In Mo
 
 ---
 
-## 5. Personal AI Agent Harness + Secure VM Coupling (`OpenAPI v1.2.0`)
+## 5. Personal AI Agent Harness + Secure VM Coupling (`OpenAPI v1.2.0 / v1.3.0`)
 
 Modern personal AI agents—exemplified by **Meta Muse** (Sep 2026, Muse Spark 1.3: `systemd-nspawn` isolated VM + Sentinel eBPF taint tracking + `authd` OAuth surrogate), Claude Cowork, Apple Siri Personal Context, and OpenClaw—solve **How to act** safely across local files, browsers, calendars, and messaging channels. However, running an agent inside a secure VM leaves the **Who is acting** layer unsolved: uncoupled cron polling burns LLM tokens, flat `MEMORY.md` files experience write races and lack causal/epistemic gating, and external proxy gateways risk exposing OAuth credentials or raw PII.
 
@@ -166,6 +167,42 @@ sequenceDiagram
 ### Limits
 
 The sandbox exercises the contract; its mock replies and cache estimates are not measurements of the sealed service. The demo console uses a separate visitor token per browser. Do not submit sensitive information or production credentials. After cleanup, the designated canary resurfaced in 0/30 probes in both AME and Mind-OFF (three sessions × ten; Wilson 95% upper bound 11.35%). This does not test erasure from every store. CogEval v2.1 found internal-state strings in 0/12,109 AME requests and 0/35,723 requests across three arms. Raw-value comparisons were possible on 14,125 rows. Neither model output nor access between tenants was tested. Consult the [API manual](API_MANUAL_EN.md) for receipt fields and failure responses.
+
+---
+
+## 6. AME v4.8 5-Tier Adaptive SLM Kernel, KV-Cache Bottleneck & Hybrid MoE Routing
+
+When deploying stateful cognitive kernels onto `0.8B–8B` Small Language Models (SLMs), static prompt injection (`v4.6.1`, `~520` system tokens/turn) caused `Base-11` composite accuracy to regress from `60.86% → 58.25%` (`-2.61%p`), driven by a `-24.97%p` drop on non-memory clinical reasoning (`O5 HealthBench`) and `-10.91%p` on `O4 EmoBench`. AME `v4.7` and `v4.8` solve this structurally ([Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md)).
+
+### 6.1 Finite KV-Cache Capacity Bottleneck & Attention Dilution Math
+
+In a decoder with system cognitive preamble $\mathcal{S}$ of length $L_{\mathrm{sys}}$ and user/task context $\mathcal{C}$ of length $L_{\mathrm{ctx}}$, the softmax attention share occupied by the system preamble scales as:
+
+$$\rho_{\mathrm{sys}}(L_{\mathrm{ctx}}, L_{\mathrm{sys}}) = \frac{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)}{\sum_{j \in \mathcal{S}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right) + \sum_{j \in \mathcal{C}} \exp\!\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)} \approx \frac{L_{\mathrm{sys}}}{L_{\mathrm{sys}} + L_{\mathrm{ctx}}}$$
+
+For short single-turn tasks ($L_{\mathrm{ctx}} \in [200, 500]$) under static `v4.6.1` ($L_{\mathrm{sys}} \approx 520$), $\rho_{\mathrm{sys}}$ reaches `50%–72%`, saturating the SLM's finite KV-cache capacity:
+
+$$M_{\mathrm{KV}}(L_{\mathrm{sys}} + L_{\mathrm{ctx}}) = 2 \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv\_heads}} \cdot d_{\mathrm{head}} \cdot b \cdot (L_{\mathrm{sys}} + L_{\mathrm{ctx}}) \le M_{\mathrm{cap}}$$
+
+and collapsing the Signal-to-Interference Ratio $\mathrm{SIR}(\theta) = \frac{I_{\mathrm{mem}}(M_{\mathrm{eff}})}{L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})}$ to `0` whenever $I_{\mathrm{mem}} = 0$ (e.g. `U4 Stroop`, `O4`, `O5`).
+
+![KV-Cache Attention Dilution and O1 Prompt Token Reduction](../paper/followup-v48-slm/figures/en/fig2_attention_dilution_kv_theory.png)
+
+### 6.2 5-Tier Adaptive Kernel (`Tier 0–Tier 4`) & Core `v4.8` Mechanisms
+
+| Tier | Parameter Band | Representative Models | `GET /v1/presets` Preset | `v4.8` Kernel Strategy |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 0** | `0.8B – 1.5B` (Nano) | `Qwen3.5 0.8B`, `Llama 3.2 1B`, `Qwen 2.5 1.5B` | `nano_on_device` | Ultra-compact capsule (`1600`-tok budget), plain text, Zero-Token Passthrough, `AME-LoRA` study target |
+| **Tier 1** | `1.7B – 2B` (Mobile) | `Liquid LFM3 1.7B`, `Gemma 4 E2B` | `edge_standalone` | Compact capsule (`3000`-tok budget), Dual-Stage Precompute reliance, Zero-Token Passthrough |
+| **Tier 2** | `3B – 4B` (Edge Std) | `Ministral 3B`, `Gemma 3 4B`, `Gemma 4 E4B` | `edge_standalone` / `hybrid_edge_moe` | `Gemma 4 E4B` hits `71.18%` (`$0`); pairs as Tier-1 router in 2-Tier Hybrid MoE |
+| **Tier 3** | `8B` Dense (Local Pro) | `IBM Granite 4.2 8B` | `mid_moe_standalone` | Mid-tier capsule (`7000`-tok budget), high multi-entity bridge detection (`33.88%` flags) |
+| **Tier 4** | `Active-3B MoE` / Mid | `Qwen4 35B-A3B`, `Solar Mini 4.5`, `Gemma 4 26B-A4B` | `mid_moe_standalone` / `frontier_full` | Full cognitive capsule digestion (`80.10%–82.97%`) and Tier-2 escalation target |
+
+1. **Zero-Token Passthrough (`140 / 794 = 17.63%` of `prepare` calls; `20.77%` of `674` items)**: Non-memory `directEval` / `U4 Stroop` turns bypass cognitive preamble injection completely ($L_{\mathrm{sys}} = 0$, $\mathrm{SIR}$ interference eliminated), while preserving `U1` safety, anti-sycophancy, and crisis guards. Cuts `O1` prompt tokens by **`-19.5%`** (`2,121.9 → 1,707.5`) and lifts `U4 Stroop` **`+2.95%p vs v4.7`** (`72.95%`, 4-generation high).
+2. **Dual-Stage Fact/Time Precompute (`70` precomputes)**: Stage 1 normalizes relative dates to `YYYY-MM-DD` and elapsed day/month/year deltas; Stage 2 aggregates distinct matched records, superseded state updates, and 1st/2nd-order ToM epistemic verdicts into a concise `[Computed Facts]` block (`~3–4 ms` async CPU). Lifts `Base-11` `O2 Temporal Reasoning` from `31.00% (Bare) → 58.18% (v4.7) → 65.45% (v4.8)` (**`+34.45%p vs Bare`**).
+3. **2-Tier Hybrid MoE Routing (`16.88%` escalation, `0` fallbacks)**: Automatically routes `63.9%` (`431/674`) direct edge turns + `20.8%` (`140/674`) zero-token passthrough turns to Tier-1 Edge SLMs, escalating only `15.3%` (`103/674` dispatched; `134/794 = 16.88%` of `prepare` calls across `multiEntity`, `temporalGap`, `agg`, `crisis`, `FEP_locked`) to a Tier-2 Active-3B MoE (`0` fallbacks). Lifts `Gemma 3 4B` from `55.02% (Bare) → 65.69%` (**`+10.67%p`**) at `$0.1314`.
+
+![AME v4.8 5-Tier Adaptive Kernel and 2-Tier Hybrid MoE Orchestration](../paper/followup-v48-slm/figures/en/fig3_5tier_architecture_routing.png)
 
 ## Related Documentation
 - [B2B Mode B API Manual (Interactive HTML)](./api-manual.html) · [API Manual EN](./API_MANUAL_EN.md) · [API Manual KO](./API_MANUAL_KO.md)

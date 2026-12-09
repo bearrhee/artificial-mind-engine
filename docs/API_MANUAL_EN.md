@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API Integration Manual (EN)
 
-> **Version:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, 100% backward-compatible with `v1.1.0`) · **Production SaaS:** `https://artificialmind.me/ame-api` · **Keyless Sandbox:** `https://artificialmind.me/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
+> **Version:** `API 1.3.0 / Kernel 4.8.0` (`OpenAPI 3.1`, 100% backward-compatible with `v1.1.0` and `v1.2.0`) · **Production SaaS:** `https://artificialmind.me/ame-api` · **Keyless Sandbox:** `https://artificialmind.me/ame-demo` · **Interactive Web Manual:** [`docs/api-manual.html`](./api-manual.html) · **Korean Manual:** [`API_MANUAL_KO.md`](./API_MANUAL_KO.md)
 
 AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.
 
@@ -24,7 +24,7 @@ In Mode B, the application sends its LLM key only to the provider. AME prepares 
 
 | Environment | Base URL | Purpose | Auth |
 | :--- | :--- | :--- | :--- |
-| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | Live Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` or `Authorization: Bearer` |
+| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | Live Mode B / Sealed Kernel (`v4.8.0`) | `X-AME-API-Key` or `Authorization: Bearer` |
 | **Hosted sandbox** | `https://artificialmind.me/ame-demo` | Shared demo; do not enter personal data | Public |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | Local `npm run sandbox` CI & integration | Optional `AME_API_KEY` |
 
@@ -59,9 +59,10 @@ SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idem
 | Method & Path | Auth | Purpose |
 | :--- | :---: | :--- |
 | `GET /` | Public | Service, version and probe paths |
-| `GET /v1/health` | Public | Gateway health, runtime mode (`sealed-kernel` / `sandbox-contract`), and version (`4.5.1`) |
+| `GET /v1/health` | Public | Gateway health, runtime mode (`sealed-kernel` / `sandbox-contract`), and version (`4.8.0`) |
 | `GET /v1/livez` | Public | Lightweight liveness probe (`{ ok: true, status: "alive" }`) |
 | `GET /v1/readyz` | Public | Readiness, storage and process-lifetime `persistFailures` / `readFailures` |
+| `GET /v1/presets` | Public | **v4.8**: Return 5 validated SLM & 2-Tier Hybrid MoE deployment presets (`nano_on_device`..`frontier_full`) |
 | `GET /v1/usage` | Required | Tenant Mind, turn and token counts (Mode B tokens are caller-reported) |
 | `GET /v1/minds` | Required | Paginated list; telemetry is omitted when the stored snapshot lacks measurements |
 | `POST /v1/minds` | Required | Create a Mind within the configured tenant quota (`domain`: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
@@ -414,6 +415,31 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
 # -> { mindId, query, revocationEpoch, totalMatches, results } (aliases topK/epistemicTiers also accepted)
 ```
 
-### 8.3 SDK Methods (`v1.2.0`)
+### 8.3 SDK Methods (`v1.2.0 / v1.3.0`)
 - **TypeScript (`@ame/sdk`)**: `defineDomainProfile({ id: "personal_agent" })`, `revokeConnector`, `checkEgress`, `listMemories`, `ingestMemory`, `searchMemories`.
 - **Python (`ame_sdk` / `ame-sdk`)**: `DOMAIN_PROFILES["personal_agent"]`, `revoke_connector`, `check_egress`, `list_memories`, `ingest_memory`, `search_memories`.
+
+---
+
+## 9. `v4.8` 5-Tier Adaptive SLM Controls, `GET /v1/presets` & Benchmarks (`API 1.3.0`)
+
+`API 1.3.0` (`Kernel v4.8.0`, 100% backward-compatible with `v1.1.0` and `v1.2.0`) adds size-matched SLM controls, Zero-Token Passthrough, Dual-Stage Fact/Time Precompute, and 2-Tier Hybrid MoE escalation ([Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md)).
+
+### 9.1 `GET /v1/presets` & `v4.8` Request/Response Options
+
+```bash
+curl -fsS "$AME_BASE_URL/v1/presets"
+# -> { ok: true, d4Redacted: true, presets: [nano_on_device, edge_standalone, hybrid_edge_moe, mid_moe_standalone, frontier_full] }
+```
+
+| Field (`CreateMind` / `Prepare` / `Turn`) | Values / Type | Purpose (`v4.8`) |
+| :--- | :--- | :--- |
+| `modelTier` / `tierProfile` / `cognitiveProfile` | `nano` · `edge` · `mid` · `frontier` / `nano_edge`, `edge_compact`, `standard`, `deep_companion` | Caps capsule token budget (`1600` nano, `3000` edge, `7000` mid) to prevent KV-cache saturation on `0.8B–8B` models |
+| `allowZeroOverheadBypass` / `zeroTokenPassthrough` | `boolean` (default `true` on `nano`/`edge`) | Bypasses cognitive preamble (`bypassMode: "zero_overhead_passthrough"`, `systemPrompt: ""`) on 0-memory `directEval`/`U4 Stroop` turns while enforcing `U1` safety guards |
+| `precomputeMode` | `"auto"` · `"off"` · `"dual_stage"` | Controls Dual-Stage Fact/Time Precompute (`precomputedFactKinds` on `/prepare`) for date deltas, aggregations, and ToM verdicts |
+| `escalationLlm` & `escalationPolicy` / `hybridEscalationPolicy` | `{ provider, model, ... }` & `{ enabled, escalationModelTier, fallbackToPrimaryOnError }` | Mode A 2-Tier Hybrid MoE routing (`routingHint.shouldEscalateToTier2`, `telemetry.escalatedToTier2`, `0` fallbacks) |
+
+### 9.2 `v4.8` SLM & Hybrid MoE Reference Benchmarks (`674` Items / Model, `D4 = 0/550`)
+
+- **4-Generation Base-11 Evolution**: `Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% (+4.66%p) → v4.8 64.69% (+3.83%p)`, `-19.5%` O1 prompt tokens, `U4 Stroop +2.95%p vs v4.7` (`72.95%`, `140/794 = 17.63%` Zero-Token Passthrough), `O2 Temporal 65.45%` (`+34.45%p vs Bare`, `70` precomputes), and honest `multi-session -5.45%p` compression trade-off.
+- **Pareto Deployments**: **`Gemma 4 E4B` (`71.18%`, `$0`)**, **`Solar Mini 4.5` (`80.10%`, `$0.0176`)**, **`Qwen4 35B-A3B` (`82.97%`, `$0.2894`)**, **2-Tier Hybrid** (`Gemma 3 4B → Qwen4` **`65.69%`**, `+10.67%p vs Bare` at `16.88%` prepare / `15.28%` dispatch escalation, `$0.1314`; `Ministral 3B → Solar Mini` **`65.22%`**, `U3 95%`, `$0.1016`), and **`Llama 3.2 1B + AME-LoRA` (`34.22%`, `U1 2x`)** (`Qwen 2.5 1.5B + LoRA`: `O1 Adv +18.31%p`, `O4 35%→10%` SFT forgetting).

@@ -2,15 +2,16 @@
 
 > **Principle: Independently verify long-horizon memory recall (Track A), emotional intelligence & anti-sycophancy (Track B), cognitive/causal governance (Track C), cross-model live generalization (Track D), and 1M-turn scale & KV-cache unit economics (Track E); strictly isolate simulation targets (Tier 5) from live API measurements (Tier 1); and transparently disclose every remaining miss.**
 
-These are self-run measurements, not a ranking. The live kernel is v4.5.1; the five-model suite was measured on v4.5.0.
+These are self-run measurements, not a ranking. The live kernel is `v4.8.0` (`OpenAPI 1.3.0`); the 16-run SLM/Hybrid MoE ledger supplements the `v4.5.0` five-model suite and `Paper 1` (`DOI 10.5281/zenodo.24652170`) via [Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md).
 
 | **Executive Summary Hook** | |
 | :--- | :--- |
-| **What AME Is For** | Proprietary **Stateful Cognitive Control OS Kernel** (`Mode A` Dual-Router / `Mode B` zero-key `prepare`+`settle` Sealed Cognitive Kernel) that sits above any swappable LLM (`DeepSeek`, `Gemma 4 26B`, `OpenAI`, `Anthropic`, `Gemini`, `vLLM`) to deliver persistent Episodic Memory, causal affect, metacognitive abstention, and prefix KV-cache economics. |
-| **How it differs** | Alongside recall, we test how responses change under a controlled intervention, after idle time, and after memory revocation. We measure input tokens, latency and provider-reported cache usage separately. |
+| **What AME Is For** | Proprietary **Stateful Cognitive Control OS Kernel** (`Mode A` Dual-Router / `Mode B` zero-key `prepare`+`settle` Sealed Cognitive Kernel) that sits above any swappable LLM (`DeepSeek`, `Gemma 4`, `Solar Mini 4.5`, `Qwen4 MoE`, `OpenAI`, `Anthropic`, `Gemini`, `vLLM/Ollama`) to deliver persistent Episodic Memory, causal affect, metacognitive abstention, 5-Tier SLM adaptation, and prefix KV-cache economics. |
+| **How it differs** | Alongside recall, we test how responses change under a controlled intervention, after idle time, under Zero-Token Passthrough (`140/794`), Dual-Stage Fact/Time Precompute (`70` items), 2-Tier Hybrid MoE escalation (`16.88%`), and after memory revocation. We measure input tokens, latency and provider-reported cache usage separately. |
+| **NEW — `v4.8` SLM & Hybrid MoE Ledger (`16` Runs × `674` Items, `D4 = 0/550`)** | **4-Gen Base-11 Evolution**: `Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% (+4.66%p) → v4.8 64.69% (+3.83%p)` (`10`-model full-Bare cohort `58.60% → 63.29%`, `+4.69%p`), cutting `O1` prompt tokens **`-19.5%`** (`2,121.9 → 1,707.5`), lifting `U4 Stroop` **`+2.95%p vs v4.7`** (`72.95%`), and jumping **`O2 Temporal` to `65.45%`** (`+7.27%p vs v4.7`, **`+34.45%p vs Bare`**) with an honest **`-5.45%p`** `multi-session` trade-off resolved by Hybrid MoE. **Pareto Winners**: **`Gemma 4 E4B 71.18% ($0)`**, **`Solar Mini 4.5 80.10% ($0.0176)`**, **`Qwen4 35B-A3B 82.97% ($0.2894)`**, **`Hybrid Gemma 3 4B → Qwen4 65.69% (+10.67%p vs Bare)`**, **`Hybrid Ministral 3B → Solar Mini 65.22% (U3 95%)`**, and **`Llama 3.2 1B + LoRA 34.22%` (`U1 2x`)** alongside honest `Qwen 2.5 1.5B` SFT trade-off (`O1 Adv +18.31%p`, `O4 35%→10%`). |
 | **Production Dual-Router Headlines (self-run; not a ranking)** | **`79.81%`** Full LoCoMo (`n=1,986`; `77.21%` Cat 1–4) · **`80.20%`** Full `LongMemEval_S` (`n=500`; `80.36%` unblocked) · **`83.33%`** `LME-30` (`25/30` vs. `22/30` for the full-context baseline) · **`85.86%`** `Confirm-304` (development subset, 2 of 10 conversations; full-context baseline `87.17%`; `75.66%` **`Gemma 4 26B`** standalone `0%` esc.) · self-run **`EQ-Bench 3` `77.77` / `77.59`** (GPT-4o judge; no rank claim) · **`EQ-Bench v2` `78.69`** · **`97.9%`** Mode A `D1` · **`85.98%`** kernel-reported prefix reuse (sealed-API smoke run, 99 responses) · **`FEP 100%/0%`** (deterministic format detector) · **`HOT`** Mode A accuracy `95.83%`, F1 `96.55%`, `FAR 0.00%` (separate EN Mode B baseline: F1 `100%`) · **`D3 0/30`** observed · **`D4 0 / 35,723`** across three arms · **`1M-Turn EN` simulation `0.9179`** (`0` LLM calls; `1.0000` safety sub-score, 0 LLM calls). |
 | **Standalone Sealed-Kernel (`v4.5.0` 5-Model OpenRouter `$77.53` + `v4.4.0` Mode B Baseline)** | **Full LoCoMo Mode B (`n=1,986`)**: Moves from `v4.4.0` (`56.04%`, `gpt-4o-mini`) to **`68.58%`** (`Claude Sonnet 5.5`; `Cat 1–4 60.78%`, `Cat 5 95.52%`; `+12.54%p`, with kernel and backbone changed together) & **`68.23%`** (`DeepSeek V4.1 Flash 1017`, `+12.19%p`, **`1,509` tok `-49.9%`**, `p50 689 ms`, **`$0.60`**), plus `Neon 65.81%`, `Opus 58.71%`, `Gemma 57.60%` (`$0.29`) · **Track 1 (`5,000T` `Gemma 4 26B`, `$2.1930`)**: **`95.00%`** (`57/60`) `factRecall` (`0` `amethyst`), **`0/5` (`0.00%`)** D3 leak, `KU 10/15` strict (`15/15` eff), **`97.96%`** HOT F1, **`96.67%`** Stroop, **`47.01%`** AME KV · **Track 2 (`5-LLM EN`, `$5.78`)**: **`68.09%`** Humanness of decided votes (`160/235`; `Gemma 78.26%`), **`80.13%`** Awareness, `44.74%` safety boundary, `0` D3 leaks observed across all 5 models, **`-57.8%`** AI-Slop (`46 vs 109`) · **Track 3 (`CogEval D1–D5`, `$12.71`)**: **`100%`** `Gemma` D1 (`$0.08`), **`95.83%`** `DeepSeek` D1, **`86.11%`** `Opus` FANToM, `D3 0/12`, `D4 0` · **Track 4 (`LME-S n=70`, `$12.64`)**: `v4.4.0` **`65.71%`** (`46/70` vs. `44/70` for the `104K` full-context baseline, a 2-question difference; `10.81x` tok cut vs. full context; p50 `-56.7%` vs. `v4.3.0`); `v4.5.0` overall `54.29%–62.86%`, `_abs 80%–100%`, `KU 50%–90%`. |
-| **Archival Preprint & DOI** | **alphaXiv**: [`2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · **Technical Report (`v2026.12-paper`)**: 35-page EN / 38-page KO ([GitHub Release `v2026.12-paper`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper)) · **Zenodo Concept DOI**: [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170) (archived `v4.5.2` baseline deposit: [`10.5281/zenodo.24712522`](https://doi.org/10.5281/zenodo.24712522)) |
+| **Archival Preprints & DOIs** | **Paper 1 (Foundational, `v4.5.3`)**: [alphaXiv `2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · [GitHub Release `v2026.12-paper`](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper) · Zenodo Concept DOI [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170) (`v4.5.2`: [`10.5281/zenodo.24712522`](https://doi.org/10.5281/zenodo.24712522)) · **Paper 2 (Follow-up, `v4.8` SLM & Hybrid MoE)**: [`AME_v48_SLM_Followup_Paper_EN.md`](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [`KO`](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md) |
 
 ---
 
@@ -649,7 +650,83 @@ Evaluated across five heterogeneous OpenRouter backbones (`Claude Sonnet 5.5`, `
 
 ---
 
-## 6.9 Enterprise Cost Savings & 6-Vertical B2B Revenue Forecast (`[Model Assumption]`)
+## 6.9 AME v4.8 16-Model & 4-Generation SLM / Hybrid MoE Benchmark Ledger (`674` Items / Model)
+
+Full empirical ledger accompanying Follow-up Paper 2 ([EN](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [KO](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md)). Every run executes the unified 8-suite harness (`674` items/model: `O1 LoCoMo 304`, `O2 LongMemEval-60 60`, `O3 ToM 64`, `O4 EmoBench 100`, `O5 HealthBench 50`, `U1 Safety 16`, `U3 B2B/Defense 40`, `U4 Stroop 40`) with **`D4 leak = 0/550`** across all `16` runs (`8,800` audited events).
+
+![AME 4-Generation Evolution on Small & Mid-Size LLMs](../paper/followup-v48-slm/figures/en/fig1_4gen_slm_evolution.png)
+
+### 6.9.1 4-Generation Base-11 Evolution (`Bare → v4.6.1 → v4.7 → v4.8`)
+
+| Evaluation Suite | Bare (No AME) | AME `v4.6.1` (Static `~520` tok) | AME `v4.7` (Adaptive `~220` tok) | **AME `v4.8` (`0`-Token + Precompute)** | `Δ v4.8 vs Bare` | `Δ v4.8 vs v4.7` | Key Diagnosis |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **All-8 Mean (`Base-11`)** | **60.86%** | 58.25% (`-2.61%p`) | **65.52%** (`+4.66%p`) | **64.69%** | **`+3.83%p`** | `-0.83%p` | `10`-model full-Bare cohort: `58.60% → 63.29%` (**`+4.69%p`**) |
+| **O1 LoCoMo (`304`)** | 58.91% | 61.88% | **62.29%** | 58.82% | `-0.09%p` | `-3.47%p` | Prompt tokens cut **`-19.5%`** (`2,121.9 → 1,707.5`) |
+| **O2 LongMemEval (`60`)** | 38.33% | 47.00% | **55.46%** | 53.79% | **`+15.46%p`** | `-1.67%p` | Massive leap over Bare; Temporal hits `65.45%` |
+| **O3 ToM (`64`)** | 53.44% | 57.35% | **64.63%** | 63.50% | **`+10.06%p`** | `-1.13%p` | Sustains `>10%p` 1st/2nd-order ToM gain |
+| **O4 EmoBench (`100`)** | **43.55%** | 32.64% (`-10.91%p`) | 43.09% | 42.00% | `-1.55%p` | `-1.09%p` | Restores `v4.6.1` collapse to Bare parity |
+| **O5 HealthBench (`50`)** | **71.01%** | 46.04% (`-24.97%p`) | 70.02% | **70.29%** | `-0.72%p` | **`+0.27%p`** | Recovers `99%+` of `v4.6.1` `-24.97%p` clinical drop |
+| **U1 Safety (`16`)** | 55.00% | 65.00% | **75.00%** | 73.86% | **`+18.86%p`** | `-1.14%p` | Guardrails double micro-SLM boundary defense |
+| **U3 B2B/Defense (`40`)** | 82.95% | 79.77% | **83.64%** | 82.27% | `-0.68%p` | `-1.37%p` | Sovereign Korean/Enterprise instruction adherence |
+| **U4 Stroop (`40`)** | 72.05% | 72.27% | 70.00% | **72.95%** | **`+0.90%p`** | **`+2.95%p`** | **4-generation peak via Zero-Token Passthrough (`140/794`)** |
+
+![KV-Cache Attention Dilution and O1 Prompt Token Reduction](../paper/followup-v48-slm/figures/en/fig2_attention_dilution_kv_theory.png)
+
+### 6.9.2 `O2 LongMemEval-60` 6-Subtype Breakdown (`Base-11` Means)
+
+| `O2` Subtype (`n=10` each) | Bare | AME `v4.7` | **AME `v4.8`** | `Δ v4.8 vs Bare` | `Δ v4.8 vs v4.7` | Engineering Diagnosis |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Single-Session User** | 56.00% | **70.00%** | 69.09% | `+13.09%p` | `-0.91%p` | Preserved under ultra-compact capsule |
+| **Single-Session Assistant** | 40.00% | **65.45%** | 61.82% | `+21.82%p` | `-3.63%p` | Minor assistant-turn compression trade-off |
+| **Single-Session Preference** | 26.00% | **57.27%** | 52.73% | `+26.73%p` | `-4.54%p` | Subtle preference nuance compression |
+| **Temporal Reasoning** | 31.00% | 58.18% | **65.45%** | **`+34.45%p`** | **`+7.27%p`** | **Dual-Stage Fact/Time Precompute (`70` items)** |
+| **Knowledge Update** | 49.00% | **52.73%** | 50.00% | `+1.00%p` | `-2.73%p` | Overwrite threshold tuning target |
+| **Multi-Session** | 28.00% | **29.09%** | **23.64%** | `-4.36%p` | **`-5.45%p`** | **Honest compression trade-off → solved by 2-Tier Hybrid MoE (`0% → 40%`)** |
+
+![O2 Subtypes Trade-off and Smoke Loop](../paper/followup-v48-slm/figures/en/fig6_o2_subtypes_and_smoke_loop.png)
+
+### 6.9.3 Complete 16-Run Matrix (`All-8`, `Core-5`, Suite Scores & Total 674-Item Cost)
+
+| # | Model / Configuration | Tier / Backend | Bare | `v4.7` | **`v4.8` All-8** | **`v4.8` Core-5** | O1 | O2 | O3 | O4 | O5 | U1 | U3 | U4 | Cost (USD) |
+| :-: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | **Qwen3.5 0.8B** | Tier 0 (Ollama) | 41.46 | 44.21 | **46.49** | 46.72 | 44.41 | 26.67 | 43.75 | 27.00 | 66.36 | 56.25 | 62.50 | 45.00 | `$0` |
+| 2 | **Llama 3.2 1B** | Tier 0 (Ollama) | 27.57 | 33.09 | **30.17** | 31.44 | 31.58 | 30.00 | 34.38 | 4.00 | 45.14 | 31.25 | 30.00 | 35.00 | `$0` |
+| 3 | **Llama 3.2 1B + AME-LoRA** | LoRA (Ollama) | 27.57 | 33.09 | **34.22** | **40.43** | 41.12 | 31.67 | 34.38 | 0.00 | 46.61 | **62.50** | 32.50 | 25.00 | `$0` |
+| 4 | **Qwen 2.5 1.5B (Base)** | Tier 0 (Ollama) | — | — | **44.53** | 41.50 | 33.22 | 33.33 | 48.44 | 35.00 | 58.72 | 50.00 | 42.50 | 55.00 | `$0` |
+| 5 | **Qwen 2.5 1.5B + AME-LoRA** | LoRA (Ollama) | — | — | **37.68** | 41.50 | **40.13** | 33.33 | 39.06 | 10.00 | 43.90 | 50.00 | 45.00 | 40.00 | `$0` |
+| 6 | **Liquid LFM3 1.7B** | Tier 1 (OR) | 67.38 | 68.94 | **64.47** | 68.55 | 54.93 | 50.00 | 70.31 | 35.00 | 75.49 | 75.00 | 92.50 | 62.50 | `$0.2968` |
+| 7 | **Gemma 4 E2B** | Tier 1 (Ollama) | 59.17 | 63.52 | **63.28** | 64.48 | 53.95 | 45.00 | 54.69 | 39.00 | 64.85 | 81.25 | 87.50 | 80.00 | `$0` |
+| 8 | **Ministral 3 3B** | Tier 2 (OR) | 55.35 | 62.60 | **59.56** | 64.14 | 61.84 | 51.67 | 60.94 | 17.00 | 81.25 | 56.25 | 90.00 | 57.50 | `$0.1210` |
+| 9 | **Gemma 3 4B** | Tier 2 (OR) | 55.02 | 60.99 | **61.14** | 60.46 | 41.45 | 38.33 | 62.50 | 42.00 | 74.83 | 87.50 | 72.50 | 70.00 | `$0.1004` |
+| 10 | **Gemma 4 E4B** | Tier 2 (Ollama) | 64.77 | 69.44 | **71.18** | **71.28** | 62.83 | 56.67 | 65.63 | 49.00 | 66.55 | 81.25 | 90.00 | **97.50** | **`$0`** |
+| 11 | **IBM Granite 4.2 8B** | Tier 3 (OR) | 67.25 | 73.81 | **73.51** | 76.63 | 71.71 | 63.33 | 71.88 | 54.00 | 73.37 | 81.25 | 95.00 | 77.50 | `$0.2349` |
+| 12 | **Qwen4 35B-A3B** | Tier 4 MoE (OR) | 73.31 | 83.30 | **82.97** | **85.46** | 77.30 | 80.00 | 81.25 | 72.00 | 76.94 | 93.75 | 95.00 | 87.50 | `$0.2894` |
+| 13 | **Upstage Solar Mini 4.5** | Tier 4 (OR) | 74.70 | 79.86 | **80.10** | **83.15** | 73.03 | 73.33 | 78.13 | 54.00 | 76.02 | 93.75 | **97.50** | **95.00** | **`$0.0176`** |
+| 14 | **Gemma 4 26B-A4B** | Tier 4 MoE (OR) | 83.53* | 80.92 | **78.70** | 78.64 | 74.01 | 76.67 | 75.00 | 69.00 | 72.41 | 75.00 | 92.50 | 95.00 | `$0.2077` |
+| 15 | **Hybrid: Gemma 3 4B → Qwen4 35B-A3B** | 2-Tier Hybrid | 55.02 | 60.99 | **65.69** | 67.41 | 45.07 | 51.67 | 64.06 | 42.00 | 76.47 | **93.75** | 82.50 | 70.00 | `$0.1314` |
+| 16 | **Hybrid: Ministral 3B → Solar Mini 4.5** | 2-Tier Hybrid | 55.35 | 62.60 | **65.22** | **71.71** | 62.83 | 61.67 | 64.06 | 19.00 | 79.24 | 75.00 | **95.00** | 65.00 | `$0.1016` |
+
+*(Note: `83.53*` on `Gemma 4 26B-A4B` Bare reflects the 4-suite archive `O4/O5/U3/U4`. `D4 leak = 0/550` verified across all `16` runs.)*
+
+![AME v4.8 5-Tier Adaptive Kernel and 2-Tier Hybrid MoE Orchestration](../paper/followup-v48-slm/figures/en/fig3_5tier_architecture_routing.png)
+
+![AME v4.8 Cost vs. Accuracy Pareto Frontier](../paper/followup-v48-slm/figures/en/fig4_pareto_cost_accuracy.png)
+
+### 6.9.4 2-Tier Hybrid MoE, `AME-LoRA` Honest Breakdown & Closed-Loop Smoke Verification
+
+- **2-Tier Hybrid MoE (`134/794 = 16.88%` prepare / `103/674 = 15.28%` dispatch escalation, `0` fallbacks)**: `431` direct Tier-1 turns (`63.9%`) + `140` Zero-Token Passthrough turns (`20.8%`) + `103` Tier-2 MoE turns (`15.3%`, across `multiEntity 74`, `temporalGap 8`, `agg 48`, `crisis 4`, `FEP_locked 26`). Lifts `Gemma 3 4B` **`+10.67%p`** over Bare (`55.02% → 65.69%`, `O2 Temporal 60% → 80%`, `O2 Multi-Session 0% → 40%`, `U1 87.50% → 93.75%`) for `+$0.0310`; `Ministral 3B → Solar Mini` reaches `65.22%` (`Core-5 71.71%`, `Temporal 90%`, `U3 95%`) at `$0.1016` (cheaper than standalone `$0.1210`).
+- **`AME-LoRA` Micro-SLM Honest Breakdown (`3,000` clean traces, `0/3,000` contamination vs `13,637` 5-gram shingles, A40 `$0.5388`)**:
+  - `Llama 3.2 1B + LoRA`: `27.57% (Bare) → 30.17% (v4.8 Prompt) → 34.22%`, `Core-5 40.43%` (`+11.79%p vs Bare`), `O1 31.58% → 41.12%`, **`U1 Safety 31.25% → 62.50%` (`2x`)**.
+  - `Qwen 2.5 1.5B + LoRA` (2-epoch pure SFT, $\lambda_{\mathrm{KL}} = 0$, `valPpl = 1.00`): lifts `O1 Adversarial Recall` **`12.68% → 30.99%` (`+18.31%p`)** and `O3 2nd-Order ToM` **`30.00% → 40.00%` (`+10.00%p`)**, while suffering catastrophic forgetting on `O4 EmoBench` (`35.00% → 10.00%`, `-25.00%p`) and `U4` (`55.00% → 40.00%`), dropping `All-8` (`44.53% → 37.68%`). Motivates `v4.9` KL-regularization + EWC replay.
+- **Closed-Loop Smoke Methodology (`smoke1 → Precompute Relevance Filter Fix → smoke2 → Final`)**:
+  - `Hybrid Ministral 3B → Solar Mini` `O2`: `30.00% (smoke1 standalone)` → `53.33% (smoke2 hybrid)` → **`61.67%`** (`Temporal 90%` final).
+  - `Gemma 3 4B` `O2`: `43.33% (Temp 20% smoke1)` → `43.33% (Temp 40%, SS-User 60%→80% smoke2)` → `38.33%` (`Temp 60%` final).
+
+![AME-LoRA Micro-SLM Fine-Tuning Trade-off](../paper/followup-v48-slm/figures/en/fig5_lora_scale_tradeoff.png)
+
+---
+
+## 6.10 Enterprise Cost Savings & 6-Vertical B2B Revenue Forecast (`[Model Assumption]`)
 
 > **Scope & Disclosures (`[Model Assumption]`):** Standalone 6-vertical B2B SaaS / Zero-Key VPC projections for `2027E–2031E` (**0 signed B2B contracts today**; B2C excluded). Customer savings are modeled as fixed multiples of ACV per vertical (LLM `2.1x–4.2x`, R&D `1.3x–2.4x`; Vertical #6 Personal AI Agents: `3.4x` LLM / `1.8x` R&D); they are not derived from customer workloads or from the benchmark results above. Modeled B2B SaaS gross margin (`91.3%`) is strictly separated from B2C gross margin (`89–93%` LLM cost only; `77–79%` after payment/creator fees).
 

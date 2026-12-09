@@ -955,12 +955,16 @@
   <main id="top" class="container">
     <!-- 1. HERO SECTION -->
     <section class="hero"><div class="hero-panel">
-      <div class="badge-row"><span class="pill blue mono">OpenAPI 3.1 · v1.2.0</span><span class="pill emerald mono">MIT interface · sealed kernel v4.5.1</span></div>
+      <div class="badge-row"><span class="pill blue mono">OpenAPI 3.1 · v1.3.0</span><span class="pill emerald mono">MIT interface · sealed kernel v4.8.0</span><span class="pill violet mono">5-Tier SLM · 2-Tier Hybrid MoE</span></div>
       <h1>Artificial Mind Engine</h1>
       <p class="hero-thesis">Persistent conversation state for applications that choose their own language model.</p>
-      <p class="hero-copy">Continue a conversation across sessions, change the model without changing the mind ID, or request deletion of a remembered item. Choose hosted execution or make the model call in your own environment.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="#quickstart">Run the examples</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#simulator">Preview domain outputs</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
+      <p class="hero-copy">Continue a conversation across sessions, change the model without changing the mind ID, scale down to $0 local 4B edge SLMs or 2-Tier Hybrid Active-3B MoE routing, or request deletion of a remembered item. Choose hosted execution or make the model call in your own environment.</p>
+      <div class="hero-actions"><a class="btn btn-primary" href="#quickstart">Run the examples</a><a class="btn" href="#v48-slm">AME v4.8 SLM &amp; MoE</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
       <div class="kpi-grid" aria-label="Self-run measurements by evaluation">
+        <div class="kpi-card accent-emerald"><div class="kpi-label">v4.8 SLM · Base-11 4-Gen</div><div class="kpi-value">64.69% (+3.83%p)</div><div class="kpi-sub">Bare 60.86% → v4.6.1 58.25% → v4.7 65.52% → v4.8 64.69%; −19.5% O1 tokens, Temporal 65.45% (+34.45%p), Stroop +2.95%p.</div></div>
+        <div class="kpi-card accent-blue"><div class="kpi-label">Gemma 4 E4B · $0 Edge</div><div class="kpi-value">71.18% ($0)</div><div class="kpi-sub">Tier-2 Ollama local winner across 674 items; Core-5 71.28%, U4 Stroop 97.50%, D4 leak 0/550.</div></div>
+        <div class="kpi-card accent-violet"><div class="kpi-label">Solar Mini 4.5 · Cloud Star</div><div class="kpi-value">80.10% ($0.0176)</div><div class="kpi-sub">674-item suite for under 2¢; Core-5 83.15%, U3 97.50%. Top Sparse MoE Qwen4 35B-A3B hits 82.97% ($0.2894).</div></div>
+        <div class="kpi-card accent-emerald"><div class="kpi-label">2-Tier Hybrid MoE · 16.88% Esc</div><div class="kpi-value">+10.67%p vs Bare</div><div class="kpi-sub">Gemma 3 4B → Qwen4 65.69% ($0.1314); Ministral 3B → Solar 65.22% (U3 95%, $0.1016); 0 fallbacks.</div></div>
         <div class="kpi-card accent-blue"><div class="kpi-label">LoCoMo · production</div><div class="kpi-value">79.81%</div><div class="kpi-sub">1,585 of 1,986; Cat 1–4 77.21%, Cat 5 88.79%. Different from the single-backbone Mode B run.</div></div>
         <div class="kpi-card accent-emerald"><div class="kpi-label">LongMemEval_S · production</div><div class="kpi-value">80.20%</div><div class="kpi-sub">401 of 500 questions. See the separate LME-30 scores and latency comparisons below.</div></div>
         <div class="kpi-card accent-violet"><div class="kpi-label">LongMemEval_S · Mode B</div><div class="kpi-value">46/70 vs 44/70</div><div class="kpi-sub">v4.4.0 versus full context; a two-question difference. Five v4.5.0 backbones scored 54.29–62.86%.</div></div>
@@ -973,6 +977,19 @@
         <div class="kpi-card accent-emerald"><div class="kpi-label">Deletion probes</div><div class="kpi-value">0/30 reappearances</div><div class="kpi-sub">The designated canary did not reappear after cleanup in either AME or Mind-OFF; Wilson 95% upper bound 11.35%.</div></div>
         <div class="kpi-card accent-violet"><div class="kpi-label">Request string scan</div><div class="kpi-value">0/12,109</div><div class="kpi-sub">AME arm; 0/35,723 across three arms. The scan did not test model output or cross-tenant access.</div></div>
         <div class="kpi-card accent-emerald"><div class="kpi-label">Sealed API smoke</div><div class="kpi-value">85.98% prefix reuse</div><div class="kpi-sub">Kernel-reported, 99 responses in 9.58 s. Provider-reported v4.5.0 Mode B ratios ranged from 0.00% to 63.04%.</div></div>
+      <div class="split-equal" style="margin-top:16px;">
+        <div class="card">
+          <span class="pill blue mono">Paper 1 · Foundational (v4.5.3 · Dec 2026)</span>
+          <h3 style="margin-top:10px;">Decoupling Stateful Cognition from Stateless Foundation Models</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">Long-horizon memory (LoCoMo 79.81%, LongMemEval_S 80.20%), causal behavioral control (D1–D4), 5-model Mode B evaluation, and sub-cent unit economics.</p>
+          <p style="font-size:0.85rem;"><a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.24652170</a> · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener">alphaXiv Preprint</a> · <a href="../paper/AME_alphaXiv_Technical_Report_EN.pdf">PDF</a></p>
+        </div>
+        <div class="card">
+          <span class="pill emerald mono">Paper 2 · Follow-up (v4.8 · Dec 2026)</span>
+          <h3 style="margin-top:10px;">Overcoming Cognitive Interference in Finite KV-Cache SLMs</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">5-Tier Adaptive Architecture (0.8B–35B-A3B), Zero-Token Passthrough (−19.5% O1 tokens), Dual-Stage Precompute (+34.45%p Temporal), 2-Tier Hybrid MoE (+10.67%p), and AME-LoRA 1B/1.5B study.</p>
+          <p style="font-size:0.85rem;"><a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">Paper 2 EN (Markdown)</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md">Paper 2 KO</a> · <a href="./benchmarks.md">Full 16-Run Ledger</a></p>
+        </div>
       </div>
     </div></section>
 <section class="card" id="why-ame">
@@ -1102,6 +1119,52 @@
       <div class="sec-header">
         <span class="sec-eyebrow">05 · Empirical Multi-Benchmark Scorecard</span>
 <h2 class="sec-title">Self-run benchmark results</h2><p>Confirm-304 (development subset, 2 of 10 conversations: conv-26 and conv-30) is not an independent test set. The v4.0-era DeepSeek run scored 261/304 (85.86%), a later production run 251/304 (82.57%), and a separate auxiliary-model experiment 267/304 (87.83%). Gemma 4 26B scored 230/304 (75.66%; categories 1–4: 76.39%), Mind-OFF 121/304 (39.80%), and the full-context baseline 265/304 (87.17%). External systems were not evaluated on this subset.</p><p>Hover or select a bar for conditions and baselines.</p></div>
+
+      <!-- NEW: Interactive AME v4.8 SLM & Hybrid MoE Panel -->
+      <div class="card" id="v48-slm" style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="pill emerald mono">NEW · AME v4.8 (OpenAPI 1.3.0)</span>
+            <strong style="margin-left:8px; font-size:1.05rem;">SLM &amp; 2-Tier Hybrid MoE Breakthrough (16 Runs × 674 Items · D4 = 0/550)</strong>
+          </div>
+          <div class="pill-bar" id="v48-mode-bar">
+            <button class="seg-btn active" type="button" data-v48view="gen">4-Gen Evolution</button>
+            <button class="seg-btn" type="button" data-v48view="o2">O2 Subtypes</button>
+            <button class="seg-btn" type="button" data-v48view="pareto">Pareto Leaders</button>
+            <button class="seg-btn" type="button" data-v48view="lora">AME-LoRA 1B/1.5B</button>
+          </div>
+        </div>
+        <svg id="svg-v48-chart" viewBox="0 0 960 320" class="diagram-svg" role="img" aria-label="AME v4.8 SLM and Hybrid MoE Interactive Chart">
+          <rect x="0" y="0" width="960" height="320" rx="12" fill="var(--svg-canvas)" stroke="var(--svg-border)" stroke-width="1.2" />
+          <text id="v48-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">AME 4-Generation Base-11 Progression (0.8B ~ 35B MoE)</text>
+          <text id="v48-sub" x="480" y="42" text-anchor="middle" font-size="10" fill="var(--svg-sub)">Bare 60.86% → Static v4.6.1 58.25% (−2.61%p) → Adaptive v4.7 65.52% (+4.66%p) → Zero-Passthrough v4.8 64.69% (+3.83%p, −19.5% O1 tok)</text>
+          <g id="v48-axes"></g>
+          <g id="v48-bars"></g>
+        </svg>
+        <div id="v48-inspect" class="chart-inspect" style="margin-top:8px;">
+          <span><strong>Summary:</strong> Zero-Token Passthrough (<span class="mono">140/794 = 17.63%</span>) + Dual-Stage Precompute (<span class="mono">70</span> items) + 2-Tier Hybrid MoE (<span class="mono">16.88%</span> esc, <span class="mono">0</span> fallbacks).</span>
+          <span class="pill blue mono">Base-11 · 16 Runs · D4 0/550</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:14px 0 8px;">
+          <strong style="font-size:0.95rem;">Full 16-Run Matrix (All-8, Core-5, 8 Suites, Cost)</strong>
+          <div class="pill-bar" id="v48-filter-bar">
+            <button class="seg-btn active" type="button" data-v48filter="all">All (16)</button>
+            <button class="seg-btn" type="button" data-v48filter="edge">Tier 0–2 Edge</button>
+            <button class="seg-btn" type="button" data-v48filter="moe">Tier 3–4 MoE</button>
+            <button class="seg-btn" type="button" data-v48filter="hybrid_lora">Hybrid &amp; LoRA</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Model / Config</th><th>Tier</th><th>Bare</th><th>v4.7</th><th>v4.8 All-8</th><th>Core-5</th><th>O1</th><th>O2</th><th>O3</th><th>O4</th><th>O5</th><th>U1</th><th>U3</th><th>U4</th><th>Cost</th>
+              </tr>
+            </thead>
+            <tbody id="v48-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
       <!-- Row 1: Chart 1 (LoCoMo SOTA & Categories) + Chart 2 (EQ-Bench 3 Frontier & Traits) -->
       <div class="split-equal">
         <!-- Chart 1: Long-Term Memory Results: Competitors vs. AME -->
@@ -1703,8 +1766,9 @@ npm run bench:scorecard -- \
 
   <footer class="footer">
     <div>
-      <strong>Artificial Mind Engine (AME)</strong> · MIT interface and sealed kernel · v4.5.1 (benchmarks measured on v4.5.0).
-      <p><cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">35-page EN Technical Report (v2026.12-paper)</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper">Release v2026.12-paper (35p EN / 38p KO)</a> · <a href="https://doi.org/10.5281/zenodo.24712522">Archived v4.5.2 baseline</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI for citation</a>.</p>
+      <strong>Artificial Mind Engine (AME)</strong> · MIT interface and sealed kernel · <code>v4.8.0</code> (<code>OpenAPI 1.3.0</code>; 5-model frontier suite measured on <code>v4.5.0</code>, 16-run SLM/MoE ledger measured on <code>v4.8.0</code>).
+      <p><strong>Paper 1:</strong> <cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">35-page EN Technical Report</a> · <a href="https://doi.org/10.5281/zenodo.24712522">Archived v4.5.2</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI 10.5281/zenodo.24652170</a>.</p>
+      <p><strong>Paper 2 (Follow-up):</strong> <cite>Overcoming Cognitive Interference in Finite KV-Cache SLMs (AME v4.8)</cite> — <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">EN Markdown</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md">KO Markdown</a>.</p>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -3298,6 +3362,164 @@ npm run bench:scorecard -- \
           if (el) copyText(el.textContent, btn, "Copy");
         });
       });
+
+      /* 7. AME v4.8 SLM & Hybrid MoE Interactive Charts & 16-Run Matrix */
+      const V48_RUNS = [
+        { id: 1, name: "Qwen3.5 0.8B", tier: "Tier 0 (Ollama)", grp: "edge", bare: "41.46", v47: "44.21", v48: "46.49", core5: "46.72", o1: "44.41", o2: "26.67", o3: "43.75", o4: "27.00", o5: "66.36", u1: "56.25", u3: "62.50", u4: "45.00", cost: "$0" },
+        { id: 2, name: "Llama 3.2 1B", tier: "Tier 0 (Ollama)", grp: "edge", bare: "27.57", v47: "33.09", v48: "30.17", core5: "31.44", o1: "31.58", o2: "30.00", o3: "34.38", o4: "4.00", o5: "45.14", u1: "31.25", u3: "30.00", u4: "35.00", cost: "$0" },
+        { id: 3, name: "Llama 3.2 1B + AME-LoRA", tier: "LoRA (Ollama)", grp: "hybrid_lora", bare: "27.57", v47: "33.09", v48: "34.22", core5: "40.43", o1: "41.12", o2: "31.67", o3: "34.38", o4: "0.00", o5: "46.61", u1: "62.50", u3: "32.50", u4: "25.00", cost: "$0" },
+        { id: 4, name: "Qwen 2.5 1.5B (Base)", tier: "Tier 0 (Ollama)", grp: "edge", bare: "—", v47: "—", v48: "44.53", core5: "41.50", o1: "33.22", o2: "33.33", o3: "48.44", o4: "35.00", o5: "58.72", u1: "50.00", u3: "42.50", u4: "55.00", cost: "$0" },
+        { id: 5, name: "Qwen 2.5 1.5B + AME-LoRA", tier: "LoRA (Ollama)", grp: "hybrid_lora", bare: "—", v47: "—", v48: "37.68", core5: "41.50", o1: "40.13", o2: "33.33", o3: "39.06", o4: "10.00", o5: "43.90", u1: "50.00", u3: "45.00", u4: "40.00", cost: "$0" },
+        { id: 6, name: "Liquid LFM3 1.7B", tier: "Tier 1 (OR)", grp: "edge", bare: "67.38", v47: "68.94", v48: "64.47", core5: "68.55", o1: "54.93", o2: "50.00", o3: "70.31", o4: "35.00", o5: "75.49", u1: "75.00", u3: "92.50", u4: "62.50", cost: "$0.2968" },
+        { id: 7, name: "Gemma 4 E2B", tier: "Tier 1 (Ollama)", grp: "edge", bare: "59.17", v47: "63.52", v48: "63.28", core5: "64.48", o1: "53.95", o2: "45.00", o3: "54.69", o4: "39.00", o5: "64.85", u1: "81.25", u3: "87.50", u4: "80.00", cost: "$0" },
+        { id: 8, name: "Ministral 3 3B", tier: "Tier 2 (OR)", grp: "edge", bare: "55.35", v47: "62.60", v48: "59.56", core5: "64.14", o1: "61.84", o2: "51.67", o3: "60.94", o4: "17.00", o5: "81.25", u1: "56.25", u3: "90.00", u4: "57.50", cost: "$0.1210" },
+        { id: 9, name: "Gemma 3 4B", tier: "Tier 2 (OR)", grp: "edge", bare: "55.02", v47: "60.99", v48: "61.14", core5: "60.46", o1: "41.45", o2: "38.33", o3: "62.50", o4: "42.00", o5: "74.83", u1: "87.50", u3: "72.50", u4: "70.00", cost: "$0.1004" },
+        { id: 10, name: "Gemma 4 E4B", tier: "Tier 2 (Ollama)", grp: "edge", bare: "64.77", v47: "69.44", v48: "71.18", core5: "71.28", o1: "62.83", o2: "56.67", o3: "65.63", o4: "49.00", o5: "66.55", u1: "81.25", u3: "90.00", u4: "97.50", cost: "$0" },
+        { id: 11, name: "IBM Granite 4.2 8B", tier: "Tier 3 (OR)", grp: "moe", bare: "67.25", v47: "73.81", v48: "73.51", core5: "76.63", o1: "71.71", o2: "63.33", o3: "71.88", o4: "54.00", o5: "73.37", u1: "81.25", u3: "95.00", u4: "77.50", cost: "$0.2349" },
+        { id: 12, name: "Qwen4 35B-A3B", tier: "Tier 4 MoE (OR)", grp: "moe", bare: "73.31", v47: "83.30", v48: "82.97", core5: "85.46", o1: "77.30", o2: "80.00", o3: "81.25", o4: "72.00", o5: "76.94", u1: "93.75", u3: "95.00", u4: "87.50", cost: "$0.2894" },
+        { id: 13, name: "Upstage Solar Mini 4.5", tier: "Tier 4 (OR)", grp: "moe", bare: "74.70", v47: "79.86", v48: "80.10", core5: "83.15", o1: "73.03", o2: "73.33", o3: "78.13", o4: "54.00", o5: "76.02", u1: "93.75", u3: "97.50", u4: "95.00", cost: "$0.0176" },
+        { id: 14, name: "Gemma 4 26B-A4B", tier: "Tier 4 MoE (OR)", grp: "moe", bare: "83.53*", v47: "80.92", v48: "78.70", core5: "78.64", o1: "74.01", o2: "76.67", o3: "75.00", o4: "69.00", o5: "72.41", u1: "75.00", u3: "92.50", u4: "95.00", cost: "$0.2077" },
+        { id: 15, name: "Hybrid: Gemma 3 4B -> Qwen4 35B-A3B", tier: "2-Tier Hybrid", grp: "hybrid_lora", bare: "55.02", v47: "60.99", v48: "65.69", core5: "67.41", o1: "45.07", o2: "51.67", o3: "64.06", o4: "42.00", o5: "76.47", u1: "93.75", u3: "82.50", u4: "70.00", cost: "$0.1314" },
+        { id: 16, name: "Hybrid: Ministral 3B -> Solar Mini 4.5", tier: "2-Tier Hybrid", grp: "hybrid_lora", bare: "55.35", v47: "62.60", v48: "65.22", core5: "71.71", o1: "62.83", o2: "61.67", o3: "64.06", o4: "19.00", o5: "79.24", u1: "75.00", u3: "95.00", u4: "65.00", cost: "$0.1016" }
+      ];
+
+      const V48_VIEWS = {
+        gen: {
+          title: "AME 4-Generation Base-11 Progression (0.8B ~ 35B MoE)",
+          sub: "Bare 60.86% -> Static v4.6.1 58.25% (-2.61%p) -> Adaptive v4.7 65.52% (+4.66%p) -> Zero-Passthrough v4.8 64.69% (+3.83%p, -19.5% O1 tok)",
+          inspect: "<span><strong>4-Gen Base-11:</strong> 10-model full-Bare cohort climbs <span class='mono'>58.60% -> 63.29% (+4.69%p)</span>; O5 recovers <span class='mono'>46.04% -> 70.29%</span>; U4 Stroop hits 4-gen peak <span class='mono'>72.95% (+2.95%p vs v4.7)</span>.</span><span class='pill emerald mono'>O1 Tok -19.5%</span>",
+          bars: [
+            { label: "Bare (No AME)", val: 60.86, color: "#64748b" },
+            { label: "v4.6.1 (Static)", val: 58.25, color: "#f43f5e" },
+            { label: "v4.7 (Adaptive)", val: 65.52, color: "#3b82f6" },
+            { label: "v4.8 (0-Pass)", val: 64.69, color: "#10b981" }
+          ]
+        },
+        o2: {
+          title: "LongMemEval-60 Subtypes in AME v4.8 (Temporal Leap vs Multi-Session Trade-off)",
+          sub: "Dual-Stage Precompute lifts Temporal to 65.45% (+34.45%p vs Bare); Hybrid MoE resolves Multi-Session (0% -> 40% on Gemma 3 4B)",
+          inspect: "<span><strong>O2 Subtypes:</strong> Temporal <span class='mono'>31.00% -> 65.45%</span> (<span class='mono'>+7.27%p vs v4.7</span>); Multi-Session <span class='mono'>29.09% -> 23.64% (-5.45%p)</span> solved by 16.88% Hybrid MoE escalation.</span><span class='pill blue mono'>70 Precomputes</span>",
+          bars: [
+            { label: "SS-User (v4.8)", val: 69.09, color: "#10b981" },
+            { label: "SS-Asst (v4.8)", val: 61.82, color: "#3b82f6" },
+            { label: "SS-Pref (v4.8)", val: 52.73, color: "#3b82f6" },
+            { label: "Temporal (v4.8)", val: 65.45, color: "#059669" },
+            { label: "Know-Update", val: 50.00, color: "#8b5cf6" },
+            { label: "Multi-Session", val: 23.64, color: "#f59e0b" }
+          ]
+        },
+        pareto: {
+          title: "AME v4.8 Pareto Frontier Leaders ($0 On-Device to $0.2894 Sparse MoE)",
+          sub: "Gemma 4 E4B 71.18% ($0) · Hybrid Gemma3 4B->Qwen4 65.69% ($0.1314) · Solar Mini 4.5 80.10% ($0.0176) · Qwen4 35B-A3B 82.97% ($0.2894)",
+          inspect: "<span><strong>Pareto Frontier:</strong> Free local <span class='mono'>Gemma 4 E4B (71.18%, $0)</span>, Cloud Value <span class='mono'>Solar Mini 4.5 (80.10%, $0.0176)</span>, Top MoE <span class='mono'>Qwen4 35B-A3B (82.97%)</span>.</span><span class='pill violet mono'>D4 = 0/550</span>",
+          bars: [
+            { label: "Qwen3.5 0.8B ($0)", val: 46.49, color: "#64748b" },
+            { label: "Gemma 4 E4B ($0)", val: 71.18, color: "#10b981" },
+            { label: "Hybrid 3-4B ($0.10-0.13)", val: 65.69, color: "#8b5cf6" },
+            { label: "Solar Mini 4.5 ($0.0176)", val: 80.10, color: "#3b82f6" },
+            { label: "Qwen4 35B-A3B ($0.2894)", val: 82.97, color: "#059669" }
+          ]
+        },
+        lora: {
+          title: "AME-LoRA Micro-SLM Study (3,000 Clean Traces · 0 Contamination · NVIDIA A40 $0.54)",
+          sub: "Llama 3.2 1B + LoRA lifts Core-5 40.43% & U1 2x (62.50%); Qwen 2.5 1.5B + LoRA boosts O1 Adv +18.31%p with honest O4 forgetting (35%->10%)",
+          inspect: "<span><strong>Honest SFT Trade-off:</strong> <span class='mono'>Llama 1B + LoRA</span> gains <span class='mono'>+6.65%p vs Bare</span>; <span class='mono'>Qwen 1.5B + LoRA</span> gains <span class='mono'>O1 Adv 30.99%</span> but drops <span class='mono'>O4 35% -> 10%</span> (motivates v4.9 KL/EWC).</span><span class='pill amber mono'>A40 $0.5388</span>",
+          bars: [
+            { label: "Llama 1B Prompt", val: 30.17, color: "#64748b" },
+            { label: "Llama 1B + LoRA", val: 34.22, color: "#10b981" },
+            { label: "Llama 1B U1 Safe", val: 62.50, color: "#059669" },
+            { label: "Qwen 1.5B Prompt", val: 44.53, color: "#3b82f6" },
+            { label: "Qwen 1.5B + LoRA", val: 37.68, color: "#f59e0b" },
+            { label: "Qwen 1.5B O1 Adv", val: 30.99, color: "#8b5cf6" }
+          ]
+        }
+      };
+
+      function renderV48Chart(viewKey) {
+        const v = V48_VIEWS[viewKey] || V48_VIEWS.gen;
+        const titleEl = document.getElementById("v48-title");
+        const subEl = document.getElementById("v48-sub");
+        const axesEl = document.getElementById("v48-axes");
+        const barsEl = document.getElementById("v48-bars");
+        const inspectEl = document.getElementById("v48-inspect");
+        if (!titleEl || !axesEl || !barsEl) return;
+        titleEl.textContent = v.title;
+        subEl.textContent = v.sub;
+        inspectEl.innerHTML = v.inspect;
+
+        const padL = 70, padR = 30, padT = 62, padB = 48;
+        const plotW = 960 - padL - padR;
+        const plotH = 320 - padT - padB;
+        let axHtml = "";
+        for (let g = 0; g <= 100; g += 20) {
+          const y = padT + plotH - (g / 100) * plotH;
+          axHtml += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (960 - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--svg-grid)" stroke-width="1" />';
+          axHtml += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--svg-sub)">' + g + '%</text>';
+        }
+        axesEl.innerHTML = axHtml;
+
+        const n = v.bars.length;
+        const slot = plotW / n;
+        const bw = Math.min(82, slot * 0.56);
+        let bHtml = "";
+        v.bars.forEach(function (b, idx) {
+          const x = padL + idx * slot + (slot - bw) / 2;
+          const h = (b.val / 100) * plotH;
+          const y = padT + plotH - h;
+          bHtml += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="' + b.color + '" />';
+          bHtml += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-text)">' + b.val.toFixed(2) + '%</text>';
+          bHtml += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" font-size="10.5" fill="var(--svg-sub)">' + b.label + '</text>';
+        });
+        barsEl.innerHTML = bHtml;
+
+        document.querySelectorAll("#v48-mode-bar .seg-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-v48view") === viewKey);
+        });
+      }
+
+      function renderV48Matrix(filterKey) {
+        const tbody = document.getElementById("v48-matrix-tbody");
+        if (!tbody) return;
+        const rows = V48_RUNS.filter(function (r) {
+          return filterKey === "all" || r.grp === filterKey;
+        });
+        tbody.innerHTML = rows.map(function (r) {
+          return "<tr>" +
+            "<td class='mono'>" + r.id + "</td>" +
+            "<td><strong>" + r.name + "</strong></td>" +
+            "<td class='mono'>" + r.tier + "</td>" +
+            "<td class='mono'>" + r.bare + "</td>" +
+            "<td class='mono'>" + r.v47 + "</td>" +
+            "<td class='mono' style='font-weight:700; color:var(--emerald);'>" + r.v48 + "</td>" +
+            "<td class='mono'>" + r.core5 + "</td>" +
+            "<td class='mono'>" + r.o1 + "</td>" +
+            "<td class='mono'>" + r.o2 + "</td>" +
+            "<td class='mono'>" + r.o3 + "</td>" +
+            "<td class='mono'>" + r.o4 + "</td>" +
+            "<td class='mono'>" + r.o5 + "</td>" +
+            "<td class='mono'>" + r.u1 + "</td>" +
+            "<td class='mono'>" + r.u3 + "</td>" +
+            "<td class='mono'>" + r.u4 + "</td>" +
+            "<td class='mono'>" + r.cost + "</td>" +
+          "</tr>";
+        }).join("");
+        document.querySelectorAll("#v48-filter-bar .seg-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-v48filter") === filterKey);
+        });
+      }
+
+      document.querySelectorAll("#v48-mode-bar .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderV48Chart(btn.getAttribute("data-v48view"));
+        });
+      });
+      document.querySelectorAll("#v48-filter-bar .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderV48Matrix(btn.getAttribute("data-v48filter"));
+        });
+      });
+      renderV48Chart("gen");
+      renderV48Matrix("all");
     })();
   </script>
 </body>

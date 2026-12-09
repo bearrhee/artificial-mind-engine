@@ -1,6 +1,6 @@
 # Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)
 
-> **버전:** `API 1.2.0 / Kernel 4.5.1` (`OpenAPI 3.1`, `v1.1.0`과 100% 하위 호환) · **운영 게이트웨이:** `https://artificialmind.me/ame-api` · **무키 샌드박스:** `https://artificialmind.me/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
+> **버전:** `API 1.3.0 / Kernel 4.8.0` (`OpenAPI 3.1`, `v1.1.0` 및 `v1.2.0`과 100% 하위 호환) · **운영 게이트웨이:** `https://artificialmind.me/ame-api` · **무키 샌드박스:** `https://artificialmind.me/ame-demo` · **인터랙티브 웹 매뉴얼:** [`docs/api-manual.html`](./api-manual.html) · **영문 매뉴얼:** [`API_MANUAL_EN.md`](./API_MANUAL_EN.md)
 
 AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.
 
@@ -24,7 +24,7 @@ Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME
 
 | 환경 | Base URL | 용도 | 인증 |
 | :--- | :--- | :--- | :--- |
-| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.5.1`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
+| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.8.0`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
 | **호스팅 샌드박스** | `https://artificialmind.me/ame-demo` | 공유 데모입니다. 개인정보를 입력하지 마세요. | 공개 |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | `npm run sandbox` 로컬 통합 테스트 | 선택(`AME_API_KEY`) |
 
@@ -59,9 +59,10 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | 메서드 & 경로 | 인증 | 설명 |
 | :--- | :---: | :--- |
 | `GET /` | 공개 | 서비스·버전·프로브 경로 |
-| `GET /v1/health` | 공개 | 게이트웨이 상태, 엔진 모드(`sealed-kernel` / `sandbox-contract`), 버전(`4.5.1`) 조회 |
+| `GET /v1/health` | 공개 | 게이트웨이 상태, 엔진 모드(`sealed-kernel` / `sandbox-contract`), 버전(`4.8.0`) 조회 |
 | `GET /v1/livez` | 공개 | 경량 Liveness 프로브 (`{ ok: true, status: "alive" }`) |
 | `GET /v1/readyz` | 공개 | 준비 상태·저장소·프로세스 누적 `persistFailures` / `readFailures` |
+| `GET /v1/presets` | 공개 | **v4.8**: 5-티어 SLM 및 2-Tier 하이브리드 MoE 권장 프리셋 5종 조회 (`nano_on_device`..`frontier_full`) |
 | `GET /v1/usage` | 필수 | 테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값 |
 | `GET /v1/minds` | 필수 | 페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략 |
 | `POST /v1/minds` | 필수 | 테넌트 할당량 내 Mind 생성 (5개 내장 도메인: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
@@ -416,6 +417,31 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \
 # -> { mindId, query, revocationEpoch, totalMatches, results } (topK/epistemicTiers 별칭도 허용)
 ```
 
-### 8.3 SDK 메서드 (`v1.2.0`)
+### 8.3 SDK 메서드 (`v1.2.0 / v1.3.0`)
 - **TypeScript (`@ame/sdk`)**: `defineDomainProfile({ id: "personal_agent" })`, `revokeConnector`, `checkEgress`, `listMemories`, `ingestMemory`, `searchMemories`.
 - **Python (`ame_sdk` / `ame-sdk`)**: `DOMAIN_PROFILES["personal_agent"]`, `revoke_connector`, `check_egress`, `list_memories`, `ingest_memory`, `search_memories`.
+
+---
+
+## 9. `v4.8` 5-티어 적응형 SLM 옵션 · `GET /v1/presets` · 벤치마크 (`API 1.3.0`)
+
+`API 1.3.0` (`Kernel v4.8.0`, `v1.1.0`/`v1.2.0`과 100% 하위 호환)은 소형 모델(SLM)용 KV-캐시 예산 제어, 0-토큰 패스스루, 이중 단계 결정론적 사전계산, 2-Tier 하이브리드 MoE 에스컬레이션을 추가합니다 ([후속 논문 Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md)).
+
+### 9.1 `GET /v1/presets` 및 `v4.8` 요청·응답 필드
+
+```bash
+curl -fsS "$AME_BASE_URL/v1/presets"
+# -> { ok: true, d4Redacted: true, presets: [nano_on_device, edge_standalone, hybrid_edge_moe, mid_moe_standalone, frontier_full] }
+```
+
+| 필드 (`CreateMind` / `Prepare` / `Turn`) | 값 / 타입 | 용도 (`v4.8`) |
+| :--- | :--- | :--- |
+| `modelTier` / `tierProfile` / `cognitiveProfile` | `nano` · `edge` · `mid` · `frontier` / `nano_edge`, `edge_compact`, `standard`, `deep_companion` | `0.8B–8B` 모델의 KV-캐시 포화 방지를 위해 캡슐 토큰 상한(`1600`/`3000`/`7000`)을 티어별로 자동 제한 |
+| `allowZeroOverheadBypass` / `zeroTokenPassthrough` | `boolean` (`nano`/`edge` 기본 `true`) | 기억이 불필요한 `directEval`/`U4 Stroop` 턴을 `bypassMode: "zero_overhead_passthrough"`(`systemPrompt: ""`)로 우회하면서 `U1` 안전 경계 유지 |
+| `precomputeMode` | `"auto"` · `"off"` · `"dual_stage"` | 날짜 차이·집계·ToM 1/2차 판정을 결정론적으로 계산하는 사전계산기 제어 (`/prepare`의 `precomputedFactKinds`) |
+| `escalationLlm` · `escalationPolicy` / `hybridEscalationPolicy` | `{ provider, model, ... }` · `{ enabled, escalationModelTier, fallbackToPrimaryOnError }` | Mode A 2-Tier 하이브리드 MoE 자동 승격 (`routingHint.shouldEscalateToTier2`, `telemetry.escalatedToTier2`, 폴백 `0`건) |
+
+### 9.2 `v4.8` SLM 및 하이브리드 MoE 실증 벤치마크 (`674`문항/모델, `D4 = 0/550`)
+
+- **4세대 Base-11 진화**: `Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% (+4.66%p) → v4.8 64.69% (+3.83%p)`, O1 입력 토큰 **`-19.5%`** 절감, `U4 Stroop` **`+2.95%p vs v4.7`** (`72.95%`, `140/794 = 17.63%` 0-토큰 우회), `O2 Temporal` **`65.45%`** (`+34.45%p vs Bare`, 사전계산 `70`건), `multi-session -5.45%p` 압축 트레이드오프.
+- **파레토 최적 배치**: **`Gemma 4 E4B` (`71.18%`, `$0`)**, **`Solar Mini 4.5` (`80.10%`, `$0.0176`)**, **`Qwen4 35B-A3B` (`82.97%`, `$0.2894`)**, **2-Tier 하이브리드** (`Gemma 3 4B → Qwen4` **`65.69%`**, Bare 대비 `+10.67%p`, 준비 승격 `16.88%`/디스패치 `15.28%`, `$0.1314`; `Ministral 3B → Solar Mini` **`65.22%`**, `U3 95%`, `$0.1016`), **`Llama 3.2 1B + AME-LoRA` (`34.22%`, `U1 2배`)** (`Qwen 2.5 1.5B + LoRA`: `O1 적대적 회상 +18.31%p`, `O4 35%→10%` SFT 망각 공개).

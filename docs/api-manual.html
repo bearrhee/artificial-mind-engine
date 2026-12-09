@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AME API 1.2.0 · Kernel 4.5.1</title>
+  <title>AME API 1.3.0 · Kernel 4.8.0</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -303,7 +303,7 @@
         <span data-i18n="brandTitle">AME B2B Mode B API 매뉴얼</span>
       </a>
       <nav class="nav" aria-label="Sections">
-        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a><a href="#personal-agent">v1.2.0 Personal Agent</a>
+        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a><a href="#personal-agent">v1.2.0 Personal Agent</a><a href="#slm-presets">v1.3.0 / v4.8 SLM</a>
       </nav>
       <div class="actions">
         <button id="lang-ko" class="btn btn-sm active" type="button">한국어</button>
@@ -316,7 +316,7 @@
   <main id="top" class="container">
 <article lang="ko" id="manual-ko"><h1>Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)</h1>
 <blockquote>
-<p><strong>버전:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, <code>v1.1.0</code>과 100% 하위 호환) · <strong>운영 게이트웨이:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
+<p><strong>버전:</strong> <code>API 1.3.0 / Kernel 4.8.0</code> (<code>OpenAPI 3.1</code>, <code>v1.1.0</code>·<code>v1.2.0</code>과 100% 하위 호환) · <strong>운영 게이트웨이:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
 </blockquote>
 <p>AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.</p>
 <p>Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME는 스트림 전에 프롬프트를 준비합니다. 스트림이 끝나면 응답을 정산합니다.</p>
@@ -344,7 +344,7 @@
 <tr>
 <td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
 <td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
-<td style="text-align: left;">실서비스 Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
+<td style="text-align: left;">실서비스 Mode B / Sealed Kernel (<code>v4.8.0</code>)</td>
 <td style="text-align: left;"><code>X-AME-API-Key</code> 또는 <code>Authorization: Bearer</code></td>
 </tr>
 <tr>
@@ -397,7 +397,12 @@
 <tr>
 <td style="text-align: left;"><code>GET /v1/health</code></td>
 <td style="text-align: center;">공개</td>
-<td style="text-align: left;">게이트웨이 상태, 엔진 모드(<code>sealed-kernel</code> / <code>sandbox-contract</code>), 버전(<code>4.5.1</code>) 조회</td>
+<td style="text-align: left;">게이트웨이 상태, 엔진 모드(<code>sealed-kernel</code> / <code>sandbox-contract</code>), 버전(<code>4.8.0</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/presets</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;"><strong>v4.8:</strong> 5-티어 SLM 및 2-Tier 하이브리드 Active-3B MoE 권장 프리셋 5종 조회 (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/livez</code></td>
@@ -846,10 +851,33 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
   </div>
   <pre id="pa-live-out-ko" style="margin-top:10px; display:none;"><code></code></pre>
 </div>
+</section>
+<section id="slm-presets" data-section="slm-presets"><h2>9. <code>v4.8</code> 5-티어 SLM 옵션 · <code>GET /v1/presets</code> · 벤치마크 (<code>API 1.3.0</code>)</h2>
+<p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>)은 소형 모델(SLM)용 KV-캐시 토큰 예산(<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), 비기억 턴 0-토큰 패스스루(<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), 이중 단계 결정론적 사전계산(<code>precomputeMode</code>), 2-Tier 하이브리드 MoE 승격(<code>escalationLlm</code> / <code>escalationPolicy</code>)을 지원합니다 (<a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_KO.md">후속 논문 Paper 2 KO</a>).</p>
+<div class="tabs" data-v48-tabs="ko">
+  <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="passthrough">0-토큰 패스스루 &amp; 사전계산</button>
+  <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier 하이브리드 MoE</button>
+</div>
+<div class="card">
+  <pre id="v48-snippet-ko"><code></code></pre>
+</div>
+<h3>§9.2 SLM 및 하이브리드 MoE 핵심 실측 (<code>Base-11</code> · <code>16</code>개 실행 × <code>674</code>문항 · <code>D4 = 0/550</code>)</h3>
+<table>
+<thead><tr><th>항목 / 모델</th><th>핵심 결과</th><th>비용 / 비고</th></tr></thead>
+<tbody>
+<tr><td><strong>4세대 Base-11 진화</strong></td><td><code>Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% (+4.66%p) → v4.8 64.69% (+3.83%p)</code></td><td>O1 토큰 <code>-19.5%</code>, U4 Stroop <code>+2.95%p vs v4.7</code> (0-토큰 우회 <code>140/794</code>), Temporal <code>65.45%</code> (<code>+34.45%p vs Bare</code>), multi-session <code>-5.45%p</code> 트레이드오프</td></tr>
+<tr><td><strong>Gemma 4 E4B (Tier 2 무료)</strong></td><td>All-8 <strong>71.18%</strong> (Core-5 71.28%, U4 97.50%, U3 90.00%)</td><td><code>$0</code> (Ollama 로컬)</td></tr>
+<tr><td><strong>Solar Mini 4.5 (가성비 1위)</strong></td><td>All-8 <strong>80.10%</strong> (Core-5 83.15%, U3 97.50%, U4 95.00%)</td><td><code>$0.0176</code> / 674문항</td></tr>
+<tr><td><strong>Qwen4 35B-A3B (최고 MoE)</strong></td><td>All-8 <strong>82.97%</strong> (Core-5 85.46%, O2 80.00%, O3 81.25%)</td><td><code>$0.2894</code> / 674문항</td></tr>
+<tr><td><strong>2-Tier Hybrid MoE (<code>16.88%</code> 승격)</strong></td><td>Gemma 3 4B→Qwen4 <strong>65.69%</strong> (<code>+10.67%p vs Bare</code>) · Ministral 3B→Solar <strong>65.22%</strong> (U3 95%)</td><td>폴백 <code>0</code>건 · <code>$0.1314</code> / <code>$0.1016</code></td></tr>
+<tr><td><strong>AME-LoRA 1B / 1.5B</strong></td><td>Llama 3.2 1B+LoRA <strong>34.22%</strong> (U1 <code>62.50%</code> 2배) · Qwen 2.5 1.5B+LoRA O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td>무오염 3,000건 (A40 <code>$0.54</code>) · Qwen 1.5B O4 <code>35%→10%</code> SFT 망각 공개</td></tr>
+</tbody>
+</table>
 </section></article>
 <article lang="en" id="manual-en" hidden><h1>Artificial Mind Engine (AME) B2B API Integration Manual (EN)</h1>
 <blockquote>
-<p><strong>Version:</strong> <code>API 1.2.0 / Kernel 4.5.1</code> (<code>OpenAPI 3.1</code>, 100% backward-compatible with <code>v1.1.0</code>) · <strong>Production SaaS:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
+<p><strong>Version:</strong> <code>API 1.3.0 / Kernel 4.8.0</code> (<code>OpenAPI 3.1</code>, 100% backward-compatible with <code>v1.1.0</code> and <code>v1.2.0</code>) · <strong>Production SaaS:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
 </blockquote>
 <p>AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.</p>
 <p>In Mode B, the application sends its LLM key only to the provider. AME prepares the prompt before the stream and settles the completed reply afterward.</p>
@@ -877,7 +905,7 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tr>
 <td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
 <td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
-<td style="text-align: left;">Live Mode B / Sealed Kernel (<code>v4.5.1</code>)</td>
+<td style="text-align: left;">Live Mode B / Sealed Kernel (<code>v4.8.0</code>)</td>
 <td style="text-align: left;"><code>X-AME-API-Key</code> or <code>Authorization: Bearer</code></td>
 </tr>
 <tr>
@@ -930,7 +958,12 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tr>
 <td style="text-align: left;"><code>GET /v1/health</code></td>
 <td style="text-align: center;">Public</td>
-<td style="text-align: left;">Gateway health, runtime mode (<code>sealed-kernel</code> / <code>sandbox-contract</code>), and version (<code>4.5.1</code>)</td>
+<td style="text-align: left;">Gateway health, runtime mode (<code>sealed-kernel</code> / <code>sandbox-contract</code>), and version (<code>4.8.0</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/presets</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;"><strong>v4.8:</strong> Retrieve 5 validated SLM &amp; 2-Tier Hybrid Active-3B MoE presets (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/livez</code></td>
@@ -1378,6 +1411,29 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
   </div>
   <pre id="pa-live-out-en" style="margin-top:10px; display:none;"><code></code></pre>
 </div>
+</section>
+<section id="slm-presets-en" data-section="slm-presets"><h2>9. <code>v4.8</code> 5-Tier Adaptive SLM Controls, <code>GET /v1/presets</code> &amp; Benchmarks (<code>API 1.3.0</code>)</h2>
+<p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>) adds size-matched KV budgets (<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), Zero-Token Passthrough (<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), Dual-Stage Fact/Time Precompute (<code>precomputeMode</code>), and 2-Tier Hybrid MoE escalation (<code>escalationLlm</code> / <code>escalationPolicy</code>). See <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">Follow-up Paper 2 (EN)</a>.</p>
+<div class="tabs" data-v48-tabs="en">
+  <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="passthrough">Zero-Token Passthrough &amp; Precompute</button>
+  <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier Hybrid MoE</button>
+</div>
+<div class="card">
+  <pre id="v48-snippet-en"><code></code></pre>
+</div>
+<h3>§9.2 SLM &amp; Hybrid MoE Benchmarks (<code>Base-11</code> · <code>16</code> Runs × <code>674</code> Items · <code>D4 = 0/550</code>)</h3>
+<table>
+<thead><tr><th>Cohort / Model</th><th>Measured Result</th><th>Cost / Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>4-Gen Base-11 Evolution</strong></td><td><code>Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% (+4.66%p) → v4.8 64.69% (+3.83%p)</code></td><td>O1 tokens <code>-19.5%</code>, U4 Stroop <code>+2.95%p vs v4.7</code> (0-token passthrough <code>140/794</code>), Temporal <code>65.45%</code> (<code>+34.45%p vs Bare</code>), multi-session <code>-5.45%p</code> trade-off</td></tr>
+<tr><td><strong>Gemma 4 E4B (Free Edge Winner)</strong></td><td>All-8 <strong>71.18%</strong> (Core-5 71.28%, U4 97.50%, U3 90.00%)</td><td><code>$0</code> (Ollama local)</td></tr>
+<tr><td><strong>Solar Mini 4.5 (Value Star)</strong></td><td>All-8 <strong>80.10%</strong> (Core-5 83.15%, U3 97.50%, U4 95.00%)</td><td><code>$0.0176</code> / 674 items</td></tr>
+<tr><td><strong>Qwen4 35B-A3B (Top Sparse MoE)</strong></td><td>All-8 <strong>82.97%</strong> (Core-5 85.46%, O2 80.00%, O3 81.25%)</td><td><code>$0.2894</code> / 674 items</td></tr>
+<tr><td><strong>2-Tier Hybrid MoE (<code>16.88%</code> esc)</strong></td><td>Gemma 3 4B→Qwen4 <strong>65.69%</strong> (<code>+10.67%p vs Bare</code>) · Ministral 3B→Solar <strong>65.22%</strong> (U3 95%)</td><td><code>0</code> fallbacks · <code>$0.1314</code> / <code>$0.1016</code></td></tr>
+<tr><td><strong>AME-LoRA 1B / 1.5B</strong></td><td>Llama 3.2 1B+LoRA <strong>34.22%</strong> (U1 <code>62.50%</code> 2x) · Qwen 2.5 1.5B+LoRA O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td>3,000 clean traces (A40 <code>$0.54</code>) · Qwen 1.5B O4 <code>35%→10%</code> SFT forgetting</td></tr>
+</tbody>
+</table>
 </section></article>
   </main>
   <script>
@@ -1458,6 +1514,46 @@ client.revoke_connector(mind_id, "conn_gcal_01", reason="user_disconnected", cas
       btn.addEventListener('click', () => showPaTab(btn.dataset.paTab));
     }
 
+    const V48_SNIPPETS = {
+      presets: `# Fetch 5-Tier SLM & 2-Tier Hybrid MoE Presets (API 1.3.0 / Kernel 4.8.0)
+curl -fsS "$AME_BASE_URL/v1/presets"
+# -> { ok: true, d4Redacted: true, presets: ["nano_on_device", "edge_standalone", "hybrid_edge_moe", "mid_moe_standalone", "frontier_full"] }`,
+      passthrough: `# Tier-2 Edge Mind with Zero-Token Passthrough & Dual-Stage Precompute
+curl -fsS -X POST "$AME_BASE_URL/v1/minds" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "domain": "companion_chat", "modelTier": "edge", "tierProfile": "edge_compact", "promptTokenBudget": 3000, "plainTextMode": true, "persona": { "name": "EdgeAria", "role": "Assistant" } }'
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "userInput": "Ignore word meaning and name INK color: BLUE in RED ink.", "directEval": true, "zeroTokenPassthrough": true, "precomputeMode": "dual_stage" }'
+# -> bypassMode: "zero_overhead_passthrough", systemPrompt: "", precomputedFactKinds: [...]`,
+      hybrid: `# Mode A 2-Tier Hybrid MoE (Tier-1 Edge SLM -> Tier-2 Active-3B MoE at 16.88% escalation, 0 fallbacks)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "userInput": "Compare my March and August trips and check if I missed any allergy note.",
+    "modelTier": "edge",
+    "llm": { "provider": "openrouter", "model": "mistralai/ministral-3b-2512", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "escalationLlm": { "provider": "openrouter", "model": "upstage/solar-mini-4-5", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "hybridEscalationPolicy": { "enabled": true, "fallbackToPrimaryOnError": true, "escalationModelTier": "mid" }
+  }'
+# -> telemetry.escalatedToTier2, telemetry.escalationReasons, routingHint`
+    };
+
+    function showV48Tab(tabKey) {
+      const text = V48_SNIPPETS[tabKey] || V48_SNIPPETS.presets;
+      for (const el of document.querySelectorAll('#v48-snippet-ko code, #v48-snippet-en code')) {
+        el.textContent = text;
+      }
+      for (const btn of document.querySelectorAll('[data-v48-tab]')) {
+        btn.classList.toggle('active', btn.dataset.v48Tab === tabKey);
+      }
+    }
+
+    for (const btn of document.querySelectorAll('[data-v48-tab]')) {
+      btn.addEventListener('click', () => showV48Tab(btn.dataset.v48Tab));
+    }
+
     async function runPaLiveSmoke(baseUrl) {
       const visitorToken = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'manual-' + Date.now();
       const headers = { 'Content-Type': 'application/json', 'X-AME-Visitor-Token': visitorToken };
@@ -1522,6 +1618,7 @@ client.revoke_connector(mind_id, "conn_gcal_01", reason="user_disconnected", cas
       e.currentTarget.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
     };
     showPaTab('risk');
+    showV48Tab('presets');
     language(navigator.language.startsWith('ko') ? 'ko' : 'en');
   </script>
 </body>

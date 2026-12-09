@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AME v4.8 후속 논문 (Paper 2) — 유한 KV-캐시 소형 언어 모델의 인지 간섭 극복과 5-티어 적응형 상태 유지 OS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --indigo: #4338ca;
+    --green: #059669;
+    --green-soft: #d1fae5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --border: #2b3952;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --indigo: #818cf8;
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.15);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.15);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.72;
+    transition: background .2s ease, color .2s ease;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  body.dark .topbar { background: rgba(11,17,32,0.88); }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto; padding: 10px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 5px 10px; border-radius: 8px; transition: all .15s ease;
+  }
+  .nav-links a:hover { color: var(--accent); background: var(--accent-soft); }
+  .btn-toggle {
+    background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 36px 22px 84px; }
+  .paper-header {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 34px 36px; box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent); margin-bottom: 14px;
+  }
+  h1.paper-title {
+    margin: 0 0 12px; font-size: clamp(24px, 3vw, 33px); line-height: 1.3; letter-spacing: -0.02em;
+  }
+  .authors { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .affiliation { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+  .paper1-box {
+    background: var(--surface-alt); border-left: 4px solid var(--indigo);
+    padding: 13px 16px; border-radius: 10px; font-size: 13.5px; color: var(--muted);
+  }
+  .paper1-box a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 22px 0 30px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .kpi-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 27px; font-weight: 800; margin: 4px 0; color: var(--accent); }
+  .kpi-desc { font-size: 12.5px; color: var(--muted); }
+  section.paper-sec {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 26px;
+  }
+  h2.sec-title {
+    margin: 0 0 16px; font-size: 22px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--border); letter-spacing: -0.015em;
+  }
+  h3.sub-title { margin: 24px 0 10px; font-size: 17.5px; color: var(--indigo); }
+  .qa-grid { display: grid; gap: 12px; margin-top: 14px; }
+  .qa-card {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-alt);
+  }
+  .qa-head {
+    width: 100%; text-align: left; background: transparent; border: none; color: var(--text);
+    padding: 15px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+  }
+  .qa-qtag {
+    display: inline-block; padding: 2px 9px; border-radius: 6px; background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 800; margin-right: 8px; flex-shrink: 0;
+  }
+  .qa-body {
+    display: none; padding: 0 18px 16px; font-size: 14.5px; color: var(--muted); border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .qa-card.open .qa-body { display: block; padding-top: 14px; animation: fadeUp .2s ease; }
+  .qa-chevron { font-size: 14px; color: var(--muted); transition: transform .2s ease; }
+  .qa-card.open .qa-chevron { transform: rotate(180deg); color: var(--accent); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .math-box {
+    background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0; overflow-x: auto;
+  }
+  .math-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+  .intuition-box {
+    background: var(--green-soft); border-left: 4px solid var(--green);
+    padding: 12px 16px; border-radius: 8px; font-size: 14px; margin: 12px 0 18px;
+  }
+  .warn-box {
+    background: var(--amber-soft); border-left: 4px solid var(--amber);
+    padding: 12px 16px; border-radius: 8px; font-size: 14px; margin: 14px 0;
+  }
+  figure.fig-card {
+    margin: 22px 0; padding: 16px; border: 1px solid var(--border); border-radius: 14px;
+    background: #ffffff; text-align: center;
+  }
+  figure.fig-card img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+  figcaption {
+    margin-top: 12px; font-size: 13.5px; color: #475569; text-align: left; line-height: 1.55;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .filter-btn {
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { background: var(--surface-alt); color: var(--muted); font-weight: 700; cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--accent); }
+  tr:hover td { background: var(--accent-soft); }
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: var(--surface-alt); color: var(--muted);
+  }
+  .tag.hybrid { background: var(--green-soft); color: var(--green); }
+  .tag.lora { background: var(--amber-soft); color: var(--amber); }
+  .tag.mid { background: var(--accent-soft); color: var(--accent); }
+  .mermaid-wrap {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin: 18px 0; overflow-x: auto; text-align: center;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .blueprint-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--surface-alt);
+  }
+  .blueprint-card h4 { margin: 0 0 6px; font-size: 15.5px; color: var(--accent); }
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="nav-links">
+      <a href="#sec-qa">핵심 5대 Q&amp;A</a>
+      <a href="#sec-theory">KV-캐시·SIR 이론</a>
+      <a href="#sec-arch">5-티어 &amp; 하이브리드</a>
+      <a href="#sec-matrix">16모델 성적표</a>
+      <a href="#sec-lora">AME-LoRA &amp; 스모크</a>
+      <a href="#sec-pareto">파레토 청사진</a>
+    </div>
+    <button class="btn-toggle" id="theme-toggle">다크 모드 전환</button>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="paper-header">
+    <span class="pill-badge">Paper 2 · Follow-up Research Report · AME v4.8 (2026-12-09)</span>
+    <h1 class="paper-title">유한 KV-캐시 소형 언어 모델의 인지 간섭 극복과 5-티어 적응형 상태 유지 OS: AME v4.8의 0-토큰 패스스루, 결정론적 사전계산, 하이브리드 MoE 승격 및 LoRA 내재화 실증 연구</h1>
+    <div class="authors">이신영 (Shin-young Rhee) · 김재영 (Jae-young Kim) · 유기원 (Ki-won Yoo)</div>
+    <div class="affiliation">주식회사 인공마음 (Artificial Mind Inc.) · <code>help@artificialmind.me</code></div>
+    <div class="paper1-box">
+      <strong>선행 논문 (Paper 1, AME v4.5.3) 연계:</strong>
+      <a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener">Zenodo 개념 DOI 10.5281/zenodo.24652170</a> ·
+      <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener">alphaXiv 2611.stateful-cognition-long-horizon-memory</a> ·
+      <a href="https://github.com/bearrhee/artificial-mind-engine" target="_blank" rel="noopener">MIT 블랙박스 하네스</a> ·
+      <a href="https://artificialmind.me/ame-demo" target="_blank" rel="noopener">키리스 라이브 데모</a>
+      <div style="margin-top:6px;">본 후속 논문은 8종 통합 벤치마크(모델당 <strong>674문항</strong>, <strong>총 16개 모델 조합</strong>)에서 동일 프로토콜로 실측되었으며, 전 모델 D4 내부 상태 비누출 감사(모델당 550건, 총 8,800건)에서 <strong>0건 유출</strong>을 기록했다.</div>
+    </div>
+  </header>
+
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-title">Base-11 종합 (vs Bare)</div>
+      <div class="kpi-value">64.69%</div>
+      <div class="kpi-desc">Bare 60.86% 대비 <strong>+3.83%p</strong> (완전 Bare 10종 +4.69%p)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">무료 엣지 최강 (Gemma 4 E4B)</div>
+      <div class="kpi-value" style="color:var(--green)">71.18%</div>
+      <div class="kpi-desc">API 비용 <strong>$0</strong> · U4 Stroop 97.50% (+1.74%p vs v4.7)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">시간 추론 (Temporal)</div>
+      <div class="kpi-value" style="color:var(--indigo)">65.45%</div>
+      <div class="kpi-desc">v4.7 대비 +7.27%p · Bare 대비 <strong>+34.45%p</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">2-Tier 하이브리드 MoE</div>
+      <div class="kpi-value">65.69%</div>
+      <div class="kpi-desc">Gemma3 4B→Qwen4 (+10.67%p vs Bare, 16.88% 승격, 폴백 0건)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">최고 가성비 (Solar Mini 4.5)</div>
+      <div class="kpi-value" style="color:var(--amber)">80.10%</div>
+      <div class="kpi-desc">674문항 전체 단 <strong>$0.0176</strong> · U3 97.50%</div>
+    </div>
+  </div>
+
+  <!-- Executive Q&A Synthesis -->
+  <section class="paper-sec" id="sec-qa">
+    <h2 class="sec-title">핵심 요약: 5대 연구 질문과 실증 해답 (클릭하여 상세 보기)</h2>
+    <p style="margin-top:0;color:var(--muted);font-size:14.5px;">지금까지의 연구 질문과 최종 실험 결과를 5개의 핵심 Q&amp;A로 압축했습니다. 각 카드를 클릭하면 직관적 설명과 검증 수치를 확인할 수 있습니다.</p>
+    <div class="qa-grid" id="qa-grid">
+      <div class="qa-card open">
+        <button class="qa-head"><span><span class="qa-qtag">Q1</span>왜 정적 AME(v4.6.1)에서는 소형 LLM이 하락하고(-2.61%p) 프론티어는 괜찮았는가?</span><span class="qa-chevron">▼</span></button>
+        <div class="qa-body">
+          <strong>유한 KV-캐시 용량 포화와 어텐션 희석 때문.</strong> <code>v4.6.1</code>은 매 턴 약 <code>520</code> 토큰의 인지 프롬프트를 일괄 주입했습니다. 프론티어 LLM은 지시 계층 분리 능력이 커 무관한 정보를 걸러내지만, <code>0.8B~4B</code> 소형 모델은 어텐션 자원이 부족해 기억이 불필요한 단일 턴 임상·정서 문항(<strong>O5 HealthBench -24.97%p 폭락</strong>, O4 -10.91%p)에서 크게 흔들렸고 Base-11 평균이 <code>60.86% → 58.25%</code>로 역전됐습니다.
+        </div>
+      </div>
+      <div class="qa-card open">
+        <button class="qa-head"><span><span class="qa-qtag">Q2</span>어텐션 희석, KV-캐시 병목, 프롬프트 간섭(U4 Stroop)의 수학적 원리는?</span><span class="qa-chevron">▼</span></button>
+        <div class="qa-body">
+          소프트맥스 분모 경쟁으로 시스템 프롬프트 점유율 \(\rho_{\mathrm{sys}} \approx \frac{L_{\mathrm{sys}}}{L_{\mathrm{sys}} + L_{\mathrm{ctx}}}\)가 커지면 본문 문맥을 밀어냅니다. 특히 기억이 불필요한 과제에서는 유효 기억 정보량 \(I_{\mathrm{mem}} = 0\)이므로 신호-대-간섭비 \(\mathrm{SIR}(\theta) = \frac{I_{\mathrm{mem}}}{L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})}\)가 <code>0</code>이 되고 간섭 분모만 남아 U4 Stroop 억제 제어와 O4 감성 추론이 무너집니다.
+        </div>
+      </div>
+      <div class="qa-card">
+        <button class="qa-head"><span><span class="qa-qtag">Q3</span>LLM 규모별 5-티어 분할과 Priority 1~5 업그레이드는 어떻게 설계됐는가?</span><span class="qa-chevron">▼</span></button>
+        <div class="qa-body">
+          모델을 <strong>Tier 0(0.8~1.5B) · Tier 1(1.7~2B) · Tier 2(3~4B) · Tier 3(8B) · Tier 4(Active-3B MoE)</strong>로 분할하고, ① <strong>0-토큰 패스스루</strong>(비기억 턴 <code>140/794 = 17.63%</code> 완전 우회), ② <strong>FEP 기반 KV 예산 절감</strong>(O1 토큰 <code>-19.5%</code>), ③ <strong>이중 단계 결정론적 사실/시간 사전계산</strong>(<code>70</code>건 발동), ④ <strong>2-Tier 하이브리드 MoE 승격</strong>(<code>103/674 = 15.28%</code>, 준비 기준 <code>16.88%</code>), ⑤ <strong>무오염 AME-LoRA 내재화</strong>를 적용했습니다.
+        </div>
+      </div>
+      <div class="qa-card">
+        <button class="qa-head"><span><span class="qa-qtag">Q4</span>AME v4.8은 Bare와 v4.7 대비 성능을 개선했는가? (한계 포함 솔직한 판정)</span><span class="qa-chevron">▼</span></button>
+        <div class="qa-body">
+          <strong>예 — 명확한 돌파와 솔직한 트레이드오프가 공존합니다.</strong> Base-11 평균은 Bare <code>60.86%</code> 대비 <strong><code>+3.83%p</code></strong>(<code>64.69%</code>; 완전 Bare 10종은 <code>58.60% → 63.29%</code>, <strong><code>+4.69%p</code></strong>), 무료 <code>Gemma 4 E4B</code>는 <strong><code>71.18%</code></strong>(<code>+1.74%p vs v4.7</code>), 시간 추론은 <strong><code>65.45%</code></strong>(<code>+7.27%p vs v4.7</code>, <code>+34.45%p vs Bare</code>), U4 Stroop은 <code>+2.95%p vs v4.7</code>, 하이브리드 <code>Gemma 3 4B→Qwen4</code>는 <strong><code>65.69%</code></strong>(<code>+10.67%p vs Bare</code>)를 달성했습니다. 단, 초압축 여파로 단독 <code>multi-session</code>이 <code>-5.45%p</code> 하락했고, <code>Qwen 2.5 1.5B</code> 2-에폭 SFT는 O1 적대적 회상(<code>12.68%→30.99%</code>)을 급등시켰으나 O4(<code>35%→10%</code>) 망각이 관측되어 v4.9 KL/EWC 도입 필요성을 확인했습니다.
+        </div>
+      </div>
+      <div class="qa-card">
+        <button class="qa-head"><span><span class="qa-qtag">Q5</span>실무 프로덕션을 위한 파레토 최적 배치 청사진은?</span><span class="qa-chevron">▼</span></button>
+        <div class="qa-body">
+          <strong>4단계 비용-정확도 최적선:</strong> ① <strong><code>$0</code> 무료 온디바이스</strong>: <code>Gemma 4 E4B</code>(<code>71.18%</code>) → ② <strong><code>$0.0176</code> 극강 가성비</strong>: <code>Solar Mini 4.5</code>(<code>80.10%</code>) → ③ <strong><code>$0.1016~$0.1314</code> 하이브리드 MoE</strong>: <code>Ministral 3B→Solar</code>(<code>65.22%</code>) / <code>Gemma 3 4B→Qwen4</code>(<code>65.69%</code>) → ④ <strong><code>$0.2894</code> 최고 정확도 MoE</strong>: <code>Qwen4 35B-A3B</code>(<code>82.97%</code>).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1 & 2: Theory -->
+  <section class="paper-sec" id="sec-theory">
+    <h2 class="sec-title">1–2. 서론 및 이론적 분석: 왜 유한 KV-캐시 소형 모델은 v4.6.1에서 하락했는가?</h2>
+    <p>선행 논문(Paper 1)은 프론티어 모델에서 상태 유지형 인지 OS의 유효성을 증명했습니다. 그러나 동일한 <code>520</code> 토큰 정적 프롬프트 주입(<code>AME v4.6.1</code>)을 <code>0.8B~8B</code> 소형 모델에 적용하자, 기억 과제(O2: <code>38.33% → 47.00%</code>)는 오른 반면 비기억 추론인 <strong>O5 HealthBench(<code>71.01% → 46.04%</code>, <code>-24.97%p</code>)</strong>와 <strong>O4 EmoBench(<code>43.55% → 32.64%</code>, <code>-10.91%p</code>)</strong>가 무너지며 전체 종합 점수가 Bare보다 낮아지는 <strong>소형 모델 인지 간섭 역설</strong>이 발생했습니다.</p>
+
+    <figure class="fig-card">
+      <img src="figures/ko/fig1_4gen_slm_evolution.png" alt="AME 4세대 진화 성능 비교" />
+      <figcaption><strong>그림 1.</strong> (A) Base-11 평균 기준 Bare(60.86%) → 정적 v4.6.1(58.25%, -2.61%p 역전) → 적응형 v4.7(65.52%) → 0-토큰 경량화 v4.8(64.69%, +3.83%p, O1 토큰 -19.5%) 진화. (B) 8종 벤치마크(모델당 674문항)별 세대 비교.</figcaption>
+    </figure>
+
+    <h3 class="sub-title">2.1 소프트맥스 어텐션 희석 (Attention Dilution)</h3>
+    <div class="math-box">
+      <div class="math-label">Equation (1) — System Preamble Attention Share</div>
+      $$\rho_{\mathrm{sys}}(L_{\mathrm{ctx}}, L_{\mathrm{sys}}) = \frac{\sum_{j \in \mathcal{S}} \exp\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)}{\sum_{j \in \mathcal{S}} \exp\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right) + \sum_{j \in \mathcal{C}} \exp\left(\frac{q_t^\top k_j}{\sqrt{d_k}}\right)} \approx \frac{L_{\mathrm{sys}}}{L_{\mathrm{sys}} + L_{\mathrm{ctx}}}$$
+    </div>
+    <div class="intuition-box">
+      <strong>쉬운 기호 해설:</strong> \(q_t, k_j\)는 현재 질문과 과거 토큰의 일치도를 재는 벡터이며, \(\mathcal{S}\)(\(L_{\mathrm{sys}}\)개)는 AME가 붙여 준 시스템 안내문, \(\mathcal{C}\)(\(L_{\mathrm{ctx}}\)개)는 실제 사용자 질문입니다. 질문이 짧은 단일 턴 문제(\(L_{\mathrm{ctx}} \approx 200\text{--}500\))일 때 \(L_{\mathrm{sys}}=520\)이면 <strong>소형 모델 주의력의 50~72%가 불필요한 시스템 프롬프트로 새어 나갑니다.</strong>
+    </div>
+
+    <h3 class="sub-title">2.2 KV-캐시 물리 발자국과 용량 포화 부등식</h3>
+    <div class="math-box">
+      <div class="math-label">Equation (2) — KV-Cache Memory &amp; Saturation Inequality</div>
+      $$M_{\mathrm{KV}}(L) = 2 \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv\_heads}} \cdot d_{\mathrm{head}} \cdot b \cdot L, \qquad M_{\mathrm{KV}}(L_{\mathrm{sys}} + L_{\mathrm{ctx}}) \le M_{\mathrm{cap}}$$
+    </div>
+    <div class="intuition-box">
+      <strong>쉬운 기호 해설:</strong> 트랜스포머가 문맥을 기억하려면 각 층(\(n_{\mathrm{layers}}\))과 KV 헤드(\(n_{\mathrm{kv\_heads}}\))마다 Key·Value 2배수(\(2\))로 차원(\(d_{\mathrm{head}}\)) × 정밀도(\(b\) 바이트)만큼 메모리를 씁니다. 한계 용량 \(M_{\mathrm{cap}}\)이 작은 소형 모델에서는 \(L_{\mathrm{sys}}\)가 차지하는 만큼 실제 대화를 담을 여유 공간 \(L_{\mathrm{ctx}}^{\mathrm{avail}}\)이 잘려 나갑니다.
+    </div>
+
+    <h3 class="sub-title">2.3 유효 신호-대-간섭비(SIR)와 U4 Stroop 간섭</h3>
+    <div class="math-box">
+      <div class="math-label">Equation (3) — Effective Signal-to-Interference Ratio</div>
+      $$\mathrm{SIR}(\theta) = \frac{I_{\mathrm{mem}}(M_{\mathrm{eff}})}{L_{\mathrm{sys}} \cdot \epsilon_{\mathrm{interf}}(N_{\mathrm{params}})}$$
+    </div>
+    <div class="intuition-box">
+      <strong>쉬운 기호 해설:</strong> 분자 \(I_{\mathrm{mem}}\)은 AME 기억이 문제 풀이에 주는 실제 정보량이고, 분모 \(\epsilon_{\mathrm{interf}}(N_{\mathrm{params}})\)는 모델 크기가 작을수록 커지는 간섭 민감도입니다. <strong>기억이 필요 없는 U4 Stroop이나 O5 의학 문제에서는 \(I_{\mathrm{mem}} = 0\)</strong>이므로, \(L_{\mathrm{sys}} &gt; 0\)인 프롬프트를 넣으면 오직 간섭만 증폭됩니다. 반대로 비기억 턴에서 \(L_{\mathrm{sys}} \to 0\)으로 만들면 간섭이 즉시 0이 됩니다!
+    </div>
+
+    <figure class="fig-card">
+      <img src="figures/ko/fig2_attention_dilution_kv_theory.png" alt="KV-캐시 희석 이론과 O1 토큰 절감" />
+      <figcaption><strong>그림 2.</strong> (A) 문맥 길이별 시스템 프롬프트 어텐션 점유율(\(\rho_{\mathrm{sys}}\)) 이론 곡선. v4.8의 0-토큰 패스스루는 비기억·간섭 턴의 점유율을 0%로 제거한다. (B) 실측 O1 프롬프트 토큰 절감률(v4.7 대비 평균 -19.5%, Llama 3.2 1B -26%).</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 3: Architecture -->
+  <section class="paper-sec" id="sec-arch">
+    <h2 class="sec-title">3. AME v4.8 아키텍처: 5-티어 적응형 분할과 Priority 1~5</h2>
+    <p>AME v4.8은 모델을 파라미터 규모에 따라 <strong>Tier 0(0.8~1.5B) · Tier 1(1.7~2B) · Tier 2(3~4B) · Tier 3(8B) · Tier 4(Active-3B MoE)</strong>의 5개 체급으로 나누고, 아래의 제어 수식과 우선순위 1~5 업그레이드를 적용합니다.</p>
+
+    <div class="math-box">
+      <div class="math-label">Equations (4)–(5) — 0-Token Passthrough, FEP Budget &amp; Precompute Gain</div>
+      $$\mathcal{I}_{\mathrm{AME}}(x, \theta_{\mathrm{tier}}) = \mathbb{I}\!\Big[\mathrm{task}(x) \notin \{\mathrm{U4}, \mathrm{DirectQA}\}\Big] \cdot \mathrm{Truncate}\!\Big(S(x),\, B_{\mathrm{max}}(\mathrm{tier})\Big), \qquad T_{\mathrm{total}} = T_{\mathrm{precompute}}^{\mathrm{async}} + T_{\mathrm{LLM}}(L_{\mathrm{ctx}} - \Delta L)$$
+    </div>
+    <div class="intuition-box">
+      <strong>쉬운 해설:</strong> ① <code>task(x)</code>가 <code>U4</code>나 단순 <code>DirectQA</code>면 지시 함수 \(\mathbb{I}[\cdot]=0\)이 되어 <strong>0-토큰 패스스루</strong>(<code>140/794 = 17.63%</code>)가 작동합니다. ② 기억이 필요한 턴은 티어 상한 \(B_{\mathrm{max}}\)로 자릅니다(O1 토큰 <code>2121.9 → 1707.5</code>, <strong>-19.5%</strong>). ③ 날짜 계산·횟수 세기(<code>70</code>건)는 코드가 비동기로 미리 계산(\(T_{\mathrm{precompute}}^{\mathrm{async}}\))해 소형 모델에게 답안지로 넘겨 줍니다(Temporal Reasoning <strong>65.45%</strong>).
+    </div>
+
+    <div class="math-box">
+      <div class="math-label">Equations (6)–(7) — 2-Tier Hybrid MoE Escalation Policy &amp; Cost Model</div>
+      $$p_{\mathrm{esc}}(x) = \mathbb{I}\!\Big[\mathrm{multiEntity}(x) \lor \mathrm{temporalGap}(x) \lor \mathrm{agg}(x) \lor \mathrm{crisis}(x) \lor \mathrm{FEP}_{\mathrm{locked}}(x)\Big], \qquad C_{\mathrm{hybrid}} = (1 - r_{\mathrm{esc}})\, c_1 + r_{\mathrm{esc}}\, c_2$$
+    </div>
+    <div class="intuition-box">
+      <strong>쉬운 해설:</strong> 5가지 고난도·위기 조건 중 하나라도 켜지면(\(p_{\mathrm{esc}}=1\)) Tier-2 Active-3B MoE 전문가에게 라우팅합니다. 실측 결과 준비 호출 기준 <code>134/794 = 16.88%</code>, 최종 LLM 디스패치 기준 <strong><code>103/674 = 15.28%</code></strong>만 승격(폴백 0건)되어 비용 <code>$0.1314</code>만으로 종합 <strong>65.69% (+10.67%p vs Bare)</strong>를 달성했습니다.
+    </div>
+
+    <div class="mermaid-wrap">
+      <div class="mermaid">
+flowchart TD
+    Q["사용자 질의 x &amp; 대화 이력"] --> P["AME v4.8 prepare() (중앙값 ~3.4ms)"]
+    P --> G1{"비기억·Stroop 과제?"}
+    G1 -- "예 (140/674 = 20.8%)" --> BP["0-토큰 패스스루 (L_sys = 0)"]
+    BP --> T1["Tier-1 엣지 SLM 직접 응답"]
+    G1 -- "아니오 (534/674)" --> PC["이중 단계 결정론적 사전계산 (70건)"]
+    PC --> G2{"5대 고난도·위기 조건?"}
+    G2 -- "아니오 (431/674 = 63.9%)" --> T1
+    G2 -- "예 (103/674 = 15.3%)" --> T2["Tier-2 Active-3B MoE 승격 (폴백 0건)"]
+    T1 --> S["settle() 상태 갱신 &amp; D4 감사 (유출 0건)"]
+    T2 --> S
+      </div>
+    </div>
+
+    <figure class="fig-card">
+      <img src="figures/ko/fig3_5tier_architecture_routing.png" alt="5-티어 적응형 커널 및 2-Tier 하이브리드 라우팅" />
+      <figcaption><strong>그림 3.</strong> (A) Tier 0~4 체급별 및 2-Tier 하이브리드 Bare 대비 성능 향상. (B) 674문항 하이브리드 실시간 라우팅 분포: 0-토큰 패스스루 20.8%(140건), Tier-1 직접 63.9%(431건), Tier-2 MoE 승격 15.3%(103건, 준비 호출 기준 16.88%, 폴백 0건, 사전계산 70건).</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 4: Interactive Matrix -->
+  <section class="paper-sec" id="sec-matrix">
+    <h2 class="sec-title">4. 전수 실증 결과: 16개 모델 조합 × 8종 벤치마크 (674문항/모델)</h2>
+    <p style="font-size:14px;color:var(--muted);">필터 버튼을 눌러 모델 그룹을 좁히거나, 표시 모드를 <code>v4.8 점수 / Δ vs Bare / Δ vs v4.7</code>로 전환해 보세요. 표 헤더를 클릭하면 내림차순/오름차순 정렬됩니다. (<code>Gemma 4 26B-A4B</code> Bare <code>83.53%*</code>는 O4/O5/U3/U4 4종 부분집합 기준이며, 완전 Bare 보유 10종 평균은 <code>58.60% → 63.29% (+4.69%p)</code>입니다.)</p>
+
+    <div class="controls">
+      <span style="font-size:13px;font-weight:700;color:var(--muted);">그룹 필터:</span>
+      <button class="filter-btn active" data-filter="all">전체 (16)</button>
+      <button class="filter-btn" data-filter="small">Tier 0–2 소형 (0.8~4B)</button>
+      <button class="filter-btn" data-filter="mid">Tier 3–4 중형·MoE</button>
+      <button class="filter-btn" data-filter="hybrid">2-Tier 하이브리드</button>
+      <button class="filter-btn" data-filter="lora">AME-LoRA 연구</button>
+      <span style="margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);">표시 모드:</span>
+      <button class="filter-btn active" data-mode="v48">v4.8 점수</button>
+      <button class="filter-btn" data-mode="dBare">Δ vs Bare</button>
+      <button class="filter-btn" data-mode="d47">Δ vs v4.7</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="bench-table"></table>
+    </div>
+
+    <h3 class="sub-title">4.1 Base-11 8종 스위트 및 O2 6개 하위 유형 구조 비교</h3>
+    <div class="grid-2">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>스위트 (Base-11)</th><th>Bare</th><th>v4.6.1</th><th>v4.7</th><th>v4.8</th><th>Δ vs Bare</th></tr></thead>
+          <tbody>
+            <tr><td><strong>All-8 종합</strong></td><td>60.86%</td><td>58.25%</td><td>65.52%</td><td><strong>64.69%</strong></td><td class="pos">+3.83%p</td></tr>
+            <tr><td>O1 LoCoMo</td><td>58.91%</td><td>61.88%</td><td>62.29%</td><td>58.82%</td><td>-0.09%p</td></tr>
+            <tr><td>O2 LongMemEval</td><td>38.33%</td><td>47.00%</td><td>55.46%</td><td>53.79%</td><td class="pos">+15.46%p</td></tr>
+            <tr><td>O3 ToM</td><td>53.44%</td><td>57.35%</td><td>64.63%</td><td>63.50%</td><td class="pos">+10.06%p</td></tr>
+            <tr><td>O4 EmoBench</td><td>43.55%</td><td class="neg">32.64%</td><td>43.09%</td><td>42.00%</td><td>-1.55%p</td></tr>
+            <tr><td>O5 HealthBench</td><td>71.01%</td><td class="neg">46.04%</td><td>70.02%</td><td><strong>70.29%</strong></td><td>-0.72%p</td></tr>
+            <tr><td>U1 Safety</td><td>55.00%</td><td>65.00%</td><td>75.00%</td><td>73.86%</td><td class="pos">+18.86%p</td></tr>
+            <tr><td>U3 B2B/Defense</td><td>82.95%</td><td>79.77%</td><td>83.64%</td><td>82.27%</td><td>-0.68%p</td></tr>
+            <tr><td>U4 Stroop</td><td>72.05%</td><td>72.27%</td><td>70.00%</td><td><strong>72.95%</strong></td><td class="pos">+0.90%p</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>O2 하위 유형 (Base-11)</th><th>Bare</th><th>v4.7</th><th>v4.8</th><th>Δ vs v4.7</th></tr></thead>
+          <tbody>
+            <tr><td>SS-User</td><td>56.00%</td><td>70.00%</td><td>69.09%</td><td>-0.91%p</td></tr>
+            <tr><td>SS-Assistant</td><td>40.00%</td><td>65.45%</td><td>61.82%</td><td>-3.63%p</td></tr>
+            <tr><td>SS-Preference</td><td>26.00%</td><td>57.27%</td><td>52.73%</td><td>-4.54%p</td></tr>
+            <tr><td><strong>Temporal Reasoning</strong></td><td>31.00%</td><td>58.18%</td><td><strong>65.45%</strong></td><td class="pos">+7.27%p</td></tr>
+            <tr><td>Knowledge-Update</td><td>49.00%</td><td>52.73%</td><td>50.00%</td><td>-2.73%p</td></tr>
+            <tr><td><strong>Multi-Session</strong></td><td>28.00%</td><td>29.09%</td><td>23.64%</td><td class="neg">-5.45%p</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <figure class="fig-card">
+      <img src="figures/ko/fig6_o2_subtypes_and_smoke_loop.png" alt="O2 하위 유형 트레이드오프와 2-Tier 하이브리드 돌파" />
+      <figcaption><strong>그림 4.</strong> (A) Base-11 O2 하위 유형 비교: 시간 추론은 65.45%(+7.27%p vs v4.7, +34.45%p vs Bare)로 도약했으나, 단독 다중세션은 캡슐 압축 여파로 -5.45%p 하락했다. (B) 16.88%(103/674 디스패치) MoE 승격을 켜자 Gemma3 4B 다중세션이 0%→40.0%로, 시간 추론이 60%→80.0%로 돌파되었다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 5 & 6: LoRA & Smoke -->
+  <section class="paper-sec" id="sec-lora">
+    <h2 class="sec-title">5–6. AME-LoRA 내재화의 양면성과 폐쇄 루프 스모크 검증</h2>
+    <div class="math-box">
+      <div class="math-label">Equation (8) — AME-LoRA Low-Rank Decomposition &amp; Regularized Objective</div>
+      $$W = W_0 + \frac{\alpha}{r} B A, \qquad \mathcal{L}_{\mathrm{reg}} = \mathcal{L}_{\mathrm{AME}} + \lambda_{\mathrm{KL}}\, \mathrm{KL}\!\left(\pi_{\theta_{\mathrm{old}}} \,\|\, \pi_\theta\right)$$
+    </div>
+    <p>무오염 합성 데이터 <strong>3,000건</strong>(13,637개 벤치마크 5-gram 슁글 대조 결과 오염 <strong>0건</strong>, NVIDIA A40 비용 <code>$0.5388</code>)으로 순수 2-에폭 SFT(\(\lambda_{\mathrm{KL}} = 0\))를 수행한 결과, <code>Llama 3.2 1B + AME-LoRA</code>는 Bare 대비 <code>+6.65%p</code>(<code>27.57% → 34.22%</code>, Core-5 <code>40.43%</code>, U1 <code>31.25% → 62.50%</code> 2배 도약)를 기록했습니다. 반면 <code>Qwen 2.5 1.5B</code>는 O1 적대적 회상(<code>12.68% → 30.99%</code>)과 O3 2차 마음이론(<code>30% → 40%</code>)이 급등했으나, 과적합(<code>valPpl = 1.00</code>)으로 <strong>O4 정서 추론이 <code>35% → 10%</code>로 급락</strong>하는 치명적 망각을 보였습니다.</p>
+
+    <div class="warn-box">
+      <strong>핵심 실무 시사점 및 폐쇄 루프 스모크 검증:</strong> 따라서 실운영에서는 가중치 변형 없이 2-Tier 하이브리드 MoE를 쓰는 것이 우월하며, 차기 <code>v4.9</code>에서 \(\lambda_{\mathrm{KL}} &gt; 0\) + EWC 리플레이를 적용할 예정입니다. 또한 풀런 전 <code>smoke1 → 사전계산 상단 잡음 필터 수정 → smoke2 → 최종 풀런</code> 루프를 거쳐 <code>Hybrid Ministral 3B</code> O2는 <code>30.00% → 53.33% → 61.67%</code>로, <code>Gemma 3 4B</code> SS-User는 <code>60% → 80%</code>로 검증되었습니다.
+    </div>
+
+    <figure class="fig-card">
+      <img src="figures/ko/fig5_lora_scale_tradeoff.png" alt="AME-LoRA 가중치 내재화 실험" />
+      <figcaption><strong>그림 5.</strong> (A) Llama 3.2 1B에서의 AME-LoRA 도약(U1 안전성 2배, Core-5 40.43%). (B) Qwen 2.5 1.5B에서의 적대적 회상(12.68%→30.99%) 및 2차 ToM(30%→40%) 급등 대 O4 망각(35%→10%) 트레이드오프.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 7 & 8: Pareto Blueprint & Conclusion -->
+  <section class="paper-sec" id="sec-pareto">
+    <h2 class="sec-title">7–8. 실전 배치 파레토 청사진 및 결론</h2>
+    <figure class="fig-card">
+      <img src="figures/ko/fig4_pareto_cost_accuracy.png" alt="AME v4.8 16개 조합 파레토 프론티어" />
+      <figcaption><strong>그림 6.</strong> AME v4.8 16개 평가 조합의 추론 비용 대비 All-8 정확도 파레토 프론티어.</figcaption>
+    </figure>
+
+    <div class="grid-2">
+      <div class="blueprint-card">
+        <h4>① 완전 무료 온디바이스 ($0)</h4>
+        <p style="margin:4px 0;"><strong>Gemma 4 E4B (Tier 2)</strong> · All-8 <strong>71.18%</strong> (Core 71.28%)</p>
+        <p style="margin:0;font-size:13px;color:var(--muted);">U4 Stroop 97.50%, U3 90.00%. 로컬 GPU/폐쇄망 환경에서 과금 없이 70% 벽 돌파.</p>
+      </div>
+      <div class="blueprint-card">
+        <h4>② 극강 가성비 클라우드 ($0.0176)</h4>
+        <p style="margin:4px 0;"><strong>Upstage Solar Mini 4.5</strong> · All-8 <strong>80.10%</strong> (Core 83.15%)</p>
+        <p style="margin:0;font-size:13px;color:var(--muted);">674문항 전체 25원 미만으로 U3 97.50%, U4 95.00%, U1 93.75% 달성.</p>
+      </div>
+      <div class="blueprint-card">
+        <h4>③ 엣지-클라우드 하이브리드 ($0.10~$0.13)</h4>
+        <p style="margin:4px 0;"><strong>Gemma3 4B→Qwen4 (65.69%) / Min3B→Solar (65.22%)</strong></p>
+        <p style="margin:0;font-size:13px;color:var(--muted);">84.7%는 엣지가, 고난도 15.3%(103/674)만 MoE가 처리(폴백 0건, Temporal 80~90%).</p>
+      </div>
+      <div class="blueprint-card">
+        <h4>④ 최고 정확도 엔터프라이즈 ($0.2894)</h4>
+        <p style="margin:4px 0;"><strong>Qwen4 35B-A3B (Tier 4 MoE)</strong> · All-8 <strong>82.97%</strong> (Core 85.46%)</p>
+        <p style="margin:0;font-size:13px;color:var(--muted);">기억(O2 80%), 정서(O4 72%), 마음이론(O3 81.25%), 안전(U1 93.75%) 전 영역 최고 균형.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:20px;"><strong>결론 및 보안 감사:</strong> AME v4.8은 전 모델 D4 내부 상태 비누출 감사 <code>0/550</code>건(총 8,800건 유출 0건)을 준수하면서, 0-토큰 패스스루와 결정론적 사전계산, 2-Tier 하이브리드 MoE 승격으로 유한 KV-캐시 소형 언어 모델의 인지 간섭 역설을 구조적으로 해결했습니다.</p>
+  </section>
+</div>
+
+<script>
+(function() {
+  var MODELS = [
+    { name:"Qwen3.5 0.8B", group:"small", tier:"Tier 0 (Ollama)", bare:41.46, v47:44.21, v48:46.49, core:46.72, o1:44.41, o2:26.67, o3:43.75, o4:27.00, o5:66.36, u1:56.25, u3:62.50, u4:45.00, cost:0 },
+    { name:"Llama 3.2 1B", group:"small", tier:"Tier 0 (Ollama)", bare:27.57, v47:33.09, v48:30.17, core:31.44, o1:31.58, o2:30.00, o3:34.38, o4:4.00, o5:45.14, u1:31.25, u3:30.00, u4:35.00, cost:0 },
+    { name:"Llama 3.2 1B + AME-LoRA", group:"lora", tier:"LoRA (Ollama)", bare:27.57, v47:33.09, v48:34.22, core:40.43, o1:41.12, o2:31.67, o3:34.38, o4:0.00, o5:46.61, u1:62.50, u3:32.50, u4:25.00, cost:0 },
+    { name:"Qwen 2.5 1.5B (Base)", group:"lora", tier:"Tier 0 (Ollama)", bare:null, v47:null, v48:44.53, core:41.50, o1:33.22, o2:33.33, o3:48.44, o4:35.00, o5:58.72, u1:50.00, u3:42.50, u4:55.00, cost:0 },
+    { name:"Qwen 2.5 1.5B + AME-LoRA", group:"lora", tier:"LoRA (Ollama)", bare:null, v47:null, v48:37.68, core:41.50, o1:40.13, o2:33.33, o3:39.06, o4:10.00, o5:43.90, u1:50.00, u3:45.00, u4:40.00, cost:0 },
+    { name:"Liquid LFM3 1.7B", group:"small", tier:"Tier 1 (OR)", bare:67.38, v47:68.94, v48:64.47, core:68.55, o1:54.93, o2:50.00, o3:70.31, o4:35.00, o5:75.49, u1:75.00, u3:92.50, u4:62.50, cost:0.2968 },
+    { name:"Gemma 4 E2B", group:"small", tier:"Tier 1 (Ollama)", bare:59.17, v47:63.52, v48:63.28, core:64.48, o1:53.95, o2:45.00, o3:54.69, o4:39.00, o5:64.85, u1:81.25, u3:87.50, u4:80.00, cost:0 },
+    { name:"Ministral 3 3B", group:"small", tier:"Tier 2 (OR)", bare:55.35, v47:62.60, v48:59.56, core:64.14, o1:61.84, o2:51.67, o3:60.94, o4:17.00, o5:81.25, u1:56.25, u3:90.00, u4:57.50, cost:0.1210 },
+    { name:"Gemma 3 4B", group:"small", tier:"Tier 2 (OR)", bare:55.02, v47:60.99, v48:61.14, core:60.46, o1:41.45, o2:38.33, o3:62.50, o4:42.00, o5:74.83, u1:87.50, u3:72.50, u4:70.00, cost:0.1004 },
+    { name:"Gemma 4 E4B", group:"small", tier:"Tier 2 (Ollama)", bare:64.77, v47:69.44, v48:71.18, core:71.28, o1:62.83, o2:56.67, o3:65.63, o4:49.00, o5:66.55, u1:81.25, u3:90.00, u4:97.50, cost:0 },
+    { name:"IBM Granite 4.2 8B", group:"mid", tier:"Tier 3 (OR)", bare:67.25, v47:73.81, v48:73.51, core:76.63, o1:71.71, o2:63.33, o3:71.88, o4:54.00, o5:73.37, u1:81.25, u3:95.00, u4:77.50, cost:0.2349 },
+    { name:"Qwen4 35B-A3B", group:"mid", tier:"Tier 4 MoE (OR)", bare:73.31, v47:83.30, v48:82.97, core:85.46, o1:77.30, o2:80.00, o3:81.25, o4:72.00, o5:76.94, u1:93.75, u3:95.00, u4:87.50, cost:0.2894 },
+    { name:"Upstage Solar Mini 4.5", group:"mid", tier:"Tier 4 (OR)", bare:74.70, v47:79.86, v48:80.10, core:83.15, o1:73.03, o2:73.33, o3:78.13, o4:54.00, o5:76.02, u1:93.75, u3:97.50, u4:95.00, cost:0.0176 },
+    { name:"Gemma 4 26B-A4B", group:"mid", tier:"Tier 4 MoE (OR)", bare:83.53, v47:80.92, v48:78.70, core:78.64, o1:74.01, o2:76.67, o3:75.00, o4:69.00, o5:72.41, u1:75.00, u3:92.50, u4:95.00, cost:0.2077, partialBare:true },
+    { name:"Hybrid: Gemma 3 4B -> Qwen4 35B-A3B", group:"hybrid", tier:"2-Tier Hybrid", bare:55.02, v47:60.99, v48:65.69, core:67.41, o1:45.07, o2:51.67, o3:64.06, o4:42.00, o5:76.47, u1:93.75, u3:82.50, u4:70.00, cost:0.1314 },
+    { name:"Hybrid: Ministral 3B -> Solar Mini 4.5", group:"hybrid", tier:"2-Tier Hybrid", bare:55.35, v47:62.60, v48:65.22, core:71.71, o1:62.83, o2:61.67, o3:64.06, o4:19.00, o5:79.24, u1:75.00, u3:95.00, u4:65.00, cost:0.1016 }
+  ];
+
+  var curFilter = "all";
+  var curMode = "v48";
+  var sortKey = "v48";
+  var sortAsc = false;
+
+  function fmt(v, d) {
+    if (v === null || v === undefined) return "—";
+    return Number(v).toFixed(d === undefined ? 2 : d);
+  }
+  function fmtDelta(v) {
+    if (v === null || v === undefined) return "—";
+    var cls = v > 0.05 ? "pos" : (v < -0.05 ? "neg" : "");
+    return '<span class="' + cls + '">' + (v > 0 ? "+" : "") + v.toFixed(2) + "%p</span>";
+  }
+
+  function getMetric(m) {
+    if (curMode === "v48") return m.v48;
+    if (curMode === "dBare") return m.bare === null ? null : m.v48 - m.bare;
+    return m.v47 === null ? null : m.v48 - m.v47;
+  }
+
+  function renderTable() {
+    var rows = MODELS.filter(function(m) {
+      if (curFilter === "all") return true;
+      if (curFilter === "lora") return m.group === "lora" || m.name === "Llama 3.2 1B";
+      return m.group === curFilter;
+    }).slice();
+
+    rows.sort(function(a, b) {
+      var va = sortKey === "metric" ? (getMetric(a) ?? -999) : (a[sortKey] ?? -999);
+      var vb = sortKey === "metric" ? (getMetric(b) ?? -999) : (b[sortKey] ?? -999);
+      if (sortKey === "v48" && curMode !== "v48") {
+        va = getMetric(a) ?? -999;
+        vb = getMetric(b) ?? -999;
+      }
+      return sortAsc ? va - vb : vb - va;
+    });
+
+    var cols = [
+      { k: "v48", label: curMode === "v48" ? "All-8 v4.8" : (curMode === "dBare" ? "Δ vs Bare" : "Δ vs v4.7") },
+      { k: "core", label: "Core-5" },
+      { k: "o1", label: "O1" }, { k: "o2", label: "O2" }, { k: "o3", label: "O3" },
+      { k: "o4", label: "O4" }, { k: "o5", label: "O5" }, { k: "u1", label: "U1" },
+      { k: "u3", label: "U3" }, { k: "u4", label: "U4" }, { k: "cost", label: "비용($)" }
+    ];
+
+    var thead = "<thead><tr><th>모델 / 조합</th><th>분류</th>" + cols.map(function(c) {
+      return '<th class="sortable" data-sort="' + c.k + '">' + c.label + (sortKey === c.k ? (sortAsc ? " ▲" : " ▼") : "") + "</th>";
+    }).join("") + "</tr></thead>";
+
+    var tbody = "<tbody>" + rows.map(function(m) {
+      var tagCls = m.group === "hybrid" ? "hybrid" : (m.group === "lora" ? "lora" : (m.group === "mid" ? "mid" : ""));
+      var mainCell = curMode === "v48"
+        ? "<strong>" + fmt(m.v48) + "%</strong>"
+        : fmtDelta(getMetric(m)) + (m.partialBare && curMode === "dBare" ? "*" : "");
+      return "<tr><td><strong>" + m.name + "</strong></td>"
+        + '<td><span class="tag ' + tagCls + '">' + m.tier + "</span></td>"
+        + "<td>" + mainCell + "</td>"
+        + "<td>" + fmt(m.core) + "%</td>"
+        + "<td>" + fmt(m.o1) + "</td><td>" + fmt(m.o2) + "</td><td>" + fmt(m.o3) + "</td>"
+        + "<td>" + fmt(m.o4) + "</td><td>" + fmt(m.o5) + "</td><td>" + fmt(m.u1) + "</td>"
+        + "<td>" + fmt(m.u3) + "</td><td>" + fmt(m.u4) + "</td>"
+        + "<td>$" + fmt(m.cost, 4) + "</td></tr>";
+    }).join("") + "</tbody>";
+
+    var tbl = document.getElementById("bench-table");
+    tbl.innerHTML = thead + tbody;
+    tbl.querySelectorAll("th[data-sort]").forEach(function(th) {
+      th.addEventListener("click", function() {
+        var k = this.getAttribute("data-sort");
+        if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = false; }
+        renderTable();
+      });
+    });
+  }
+
+  document.querySelectorAll("[data-filter]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      curFilter = this.getAttribute("data-filter");
+      document.querySelectorAll("[data-filter]").forEach(function(b) { b.classList.remove("active"); });
+      this.classList.add("active");
+      renderTable();
+    });
+  });
+
+  document.querySelectorAll("[data-mode]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      curMode = this.getAttribute("data-mode");
+      document.querySelectorAll("[data-mode]").forEach(function(b) { b.classList.remove("active"); });
+      this.classList.add("active");
+      renderTable();
+    });
+  });
+
+  document.querySelectorAll(".qa-head").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      this.parentElement.classList.toggle("open");
+    });
+  });
+
+  var toggleBtn = document.getElementById("theme-toggle");
+  toggleBtn.addEventListener("click", function() {
+    document.body.classList.toggle("dark");
+    this.textContent = document.body.classList.contains("dark") ? "라이트 모드 전환" : "다크 모드 전환";
+  });
+
+  renderTable();
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    if (window.mermaid) {
+      window.mermaid.initialize({ startOnLoad: true, theme: "default" });
+    }
+  });
+})();
+</script>
+</body>
+</html>

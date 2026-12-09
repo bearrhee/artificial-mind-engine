@@ -1,6 +1,6 @@
-# LLM Hot-Swap Adapters & Model Routing ROI Guide
+# LLM Hot-Swap Adapters, 5-Tier SLM Presets & Model Routing ROI Guide
 
-> Use the same mind ID when switching providers. Choose Mode A to have the gateway call the model, or Mode B to keep the model credential with your application.
+> Use the same mind ID when switching providers—or pair a Tier-1 Edge SLM (`Ollama $0` / `3–4B`) with a Tier-2 Active-3B MoE (`Solar Mini 4.5` / `Qwen4 35B-A3B`) via 2-Tier Hybrid escalation (`OpenAPI 1.3.0` / `GET /v1/presets`). Choose Mode A to have the gateway call the model, or Mode B to keep the model credential with your application.
 
 ---
 
@@ -175,7 +175,32 @@ const cacheOptions = hints?.prompt_cache_key ? { prompt_cache_key: hints.prompt_
 // Include cacheOptions in your OpenAI request, alongside the prepared messages.
 ```
 If local inference fails, check that the process making the model call can reach `baseUrl`: in Mode A that is the gateway, in Mode B your application. A loopback address refers to the caller’s machine. On hosted AME, distinguish the AME access key from the model API key.
+### Earlier model comparison and `AME v4.8` 5-Tier SLM & Hybrid MoE Presets
+
 - **Earlier model comparison**: In earlier legacy-prompt `5-LLM × 300-turn` experiments, `Gemini 4 Carbon` scored `60.1%` humanness and `85.7%` safety while `Gemma 4 26B` scored `100.0%` safety (`pHolm = 0.0176`), whereas `Sonnet 5.5` exhibited over-intervention regression (`memory 20.2%`) under legacy unaligned prompts.
+
+#### `AME v4.8` 5-Tier SLM Adapter Configurations (`GET /v1/presets` · `OpenAPI 1.3.0`)
+
+| Deployment Profile | Preset ID (`GET /v1/presets`) | Adapter / Provider Setup | Measured `v4.8` Accuracy (`674` items) & Cost | Ideal Workload |
+| :--- | :--- | :--- | :--- | :--- |
+| **Free On-Device / Local (`Ollama $0`)** | `edge_standalone` (`tierProfile: "edge_compact"`) | `provider: "openai-compat"`, `baseUrl: "http://127.0.0.1:11434/v1"`, `model: "gemma4:e4b"` (`plainTextMode: true`, `allowZeroOverheadBypass: true`) | **`71.18%`** (`Core-5 71.28%`, `U4 Stroop 97.50%`, **`$0`**) | Air-gapped laptops, mobile/edge apps, zero-API-cost companions |
+| **Nano + `AME-LoRA` (`Ollama $0`)** | `nano_on_device` (`tierProfile: "nano_edge"`) | `provider: "openai-compat"`, `model: "llama3.2:1b"` + `AME-LoRA` (`1600`-tok budget) | **`34.22%`** (`Core-5 40.43%`, `U1 Safety 62.50%` `2x`, **`$0`**; `Qwen 2.5 1.5B + LoRA` `O1 Adv 30.99%` with disclosed `O4 35%→10%` SFT trade-off) | Sub-2B NPU research & ultra-constrained safety/recall internalization |
+| **Cloud Value Star (`OpenRouter`)** | `mid_moe_standalone` (`tierProfile: "standard"`) | `provider: "openrouter"`, `model: "upstage/solar-mini-4-5"` | **`80.10%`** (`Core-5 83.15%`, `U3 97.50%`, `U4 95.00%`, **`$0.0176`**) | High-volume B2C / SaaS needing near-frontier accuracy at sub-2¢ per 674-turn suite |
+| **2-Tier Hybrid MoE (`Edge -> MoE`)** | `hybrid_edge_moe` (`tierProfile: "edge_compact"`) | `llm`: `mistralai/ministral-3b-2512` (or `gemma-3-4b`) + `escalationLlm`: `upstage/solar-mini-4-5` (or `qwen4-35b-a3b`), `escalationPolicy: { enabled: true, fallbackToPrimaryOnError: true }` | **`65.22%` / `65.69%`** (`+10.67%p vs Bare`, `16.88%` prepare / `15.28%` dispatch escalation, `0` fallbacks, `$0.1016–$0.1314`) | Edge-first & Sovereign/Defense (`U3 95%`), escalating only `multiEntity`/`temporalGap`/`agg`/`crisis`/`FEP_locked` turns |
+| **Top Sparse MoE (`OpenRouter`)** | `mid_moe_standalone` (`tierProfile: "standard"`) | `provider: "openrouter"`, `model: "qwen/qwen4-35b-a3b"` | **`82.97%`** (`Core-5 85.46%`, `O2 80.00%`, `O3 81.25%`, `$0.2894`) | Enterprise accuracy ceiling for open-weight sparse MoE |
+
+```ts
+// 2-Tier Hybrid MoE Mode A example (Edge Tier-1 + Active-3B MoE Tier-2 escalation)
+const turn = await client.turn(mind.mindId, {
+  userInput: 'Compare my March and August trips and check if I missed any allergy note.',
+  modelTier: 'edge',
+  plainTextMode: true,
+  allowZeroOverheadBypass: true,
+  llm: { provider: 'openai-compat', model: 'gemma3:4b', baseUrl: 'http://127.0.0.1:11434/v1' },
+  escalationLlm: { provider: 'openrouter', model: 'upstage/solar-mini-4-5', apiKey: process.env.OPENROUTER_API_KEY },
+  escalationPolicy: { enabled: true, fallbackToPrimaryOnError: true, escalationModelTier: 'mid' },
+});
+```
 
 ---
 

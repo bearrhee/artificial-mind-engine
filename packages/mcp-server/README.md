@@ -2,7 +2,7 @@
 
 [![Artificial Mind Engine (AME) MCP on mcprush](https://mcprush.com/badge/artificial-mind-engine-ame-mcp/score.svg)](https://mcprush.com/to/artificial-mind-engine-ame-mcp?ref=badge)
 
-Official Model Context Protocol (MCP) stdio server (`v0.2.0`) for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.3.0` GA, Kernel `v4.8.0`).
+Official Model Context Protocol (MCP) stdio server (`v0.2.1`) for **Artificial Mind Engine (AME)**—a model-agnostic, 5-layer stateful cognitive OS kernel over OpenAPI 3.1 (`OpenAPI v1.3.0` GA, Kernel `v4.8.0`).
 
 Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `zep`, `letta`-style transcript/RAG overlays) that mutate prefixes and invalidate provider KV/prompt caches on every turn, AME separates a **static cacheable prefix** from a **volatile memory and cognitive-state tail** (`Mode B Zero-Key`: `/prepare` -> your LLM -> `/settle`) while providing pre-action governance (`ActionRiskGate`), one-call OAuth/MCP connector D3 memory revocation (`/connectors/{id}/revoke`), offline homeostasis (`/idle-tick`), and outbound D4 egress checking (`/egress-check`).
 
@@ -34,7 +34,7 @@ Unlike stateless vector stores or prompt-head memory injections (e.g., `mem0`, `
 ### Install via npm (Optional)
 
 ```bash
-npm install -g ame-mcp-server@0.2.0
+npm install -g ame-mcp-server@0.2.1
 ```
 
 ### 1. Keyless Sandbox (Zero Config, Uses Contract Simulator)
@@ -46,7 +46,7 @@ Run directly via `npx` without requesting an API key:
   "mcpServers": {
     "artificial-mind-engine-sandbox": {
       "command": "npx",
-      "args": ["-y", "ame-mcp-server@0.2.0", "--sandbox"]
+      "args": ["-y", "ame-mcp-server@0.2.1", "--sandbox"]
     }
   }
 }
@@ -63,7 +63,7 @@ Paste into `claude_desktop_config.json` or `.cursor/mcp.json` (provision `AME_AP
   "mcpServers": {
     "artificial-mind-engine": {
       "command": "npx",
-      "args": ["-y", "ame-mcp-server@0.2.0"],
+      "args": ["-y", "ame-mcp-server@0.2.1"],
       "env": {
         "AME_API_KEY": "YOUR_AME_API_KEY",
         "AME_BASE_URL": "https://artificialmind.me/ame-api/v1",

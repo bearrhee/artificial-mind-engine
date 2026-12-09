@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 445" width="1120" height="445" role="img" aria-label="Confirm-304 Category Accuracy [EN · n=304]: ov_off vs. AME vs. full-context baseline (%)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 445" width="1120" height="445" role="img" aria-label="Confirm-304 Category Accuracy [EN · n=304]: no-AME baseline vs. AME vs. full-context baseline (%)">
   <defs>
     <linearGradient id="grad-emerald" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#10b981" />
@@ -18,7 +18,7 @@
     .tabular { font-variant-numeric: tabular-nums; }
   </style>
   <rect x="1" y="1" width="1118" height="443" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
-  <text x="32" y="34" font-size="18.2" font-weight="750" fill="#0f172a" letter-spacing="-0.2">Confirm-304 Category Accuracy [EN · n=304]: ov_off vs. AME vs. full-context baseline (%)</text>
+  <text x="32" y="34" font-size="18.2" font-weight="750" fill="#0f172a" letter-spacing="-0.2">Confirm-304 Category Accuracy [EN · n=304]: no-AME baseline vs. AME vs. full-context baseline (%)</text>
   <text x="32" y="55" font-size="11.8" font-weight="450" fill="#475569">Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.</text>
   <line x1="62" y1="338.00" x2="1092" y2="338.00" stroke="#94a3b8" stroke-width="1.3" />
       <text x="52" y="342.00" text-anchor="end" font-size="11" font-weight="500" fill="#64748b" class="tabular">0%</text>
@@ -208,7 +208,7 @@
       </g>
   <g>
     <rect x="32" y="392" width="1056" height="34" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
-    <rect x="210.2" y="403.5" width="14" height="11" rx="3" fill="#cbd5e1" /><text x="230.2" y="413.0" font-size="11" font-weight="500" fill="#334155">ov_off (Memory Off)</text>
+    <rect x="210.2" y="403.5" width="14" height="11" rx="3" fill="#cbd5e1" /><text x="230.2" y="413.0" font-size="11" font-weight="500" fill="#334155">no-AME baseline (Memory Off)</text>
     <rect x="362.5" y="403.5" width="14" height="11" rx="3" fill="url(#grad-coral)" stroke="#be123c" stroke-width="1.4" /><text x="382.5" y="413.0" font-size="11" font-weight="700" fill="#be123c">AME (Gemma 4 26B)</text>
     <rect x="526.6" y="403.5" width="14" height="11" rx="3" fill="url(#grad-emerald)" stroke="#047857" stroke-width="1.4" /><text x="546.6" y="413.0" font-size="11" font-weight="700" fill="#065f46">AME (DeepSeek v4.1 Flash)</text>
     <rect x="727.3" y="403.5" width="14" height="11" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2" /><text x="747.3" y="413.0" font-size="11" font-weight="500" fill="#334155">full-context baseline (Full Transcript)</text>

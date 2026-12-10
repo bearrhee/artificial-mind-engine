@@ -964,11 +964,13 @@
       <span id="healthBadge" class="pill warn"><span class="dot"></span><span id="healthText">Checking...</span></span>
       <span id="storageBadge" class="pill accent detailed-only">storage: -</span>
 
+      <!-- key-inputs:start -->
       <div class="control-pair detailed-only">
         <input id="apiKeyInput" type="password" placeholder="X-AME-API-Key (optional)" style="width:165px;" />
         <button id="toggleKeyBtn" class="btn sm" type="button">👁</button>
         <button type="button" class="help-btn" data-help="apiKey" aria-label="API Key Help">?</button>
       </div>
+      <!-- key-inputs:end -->
       <button id="refreshHealthBtn" class="btn sm detailed-only" type="button" data-i18n="btnHealth">Health</button>
       <a class="btn primary sm topbar-cta" href="https://artificialmind.me/#pricing" target="_blank" rel="noopener noreferrer" data-i18n="btnGetApiKey">Get API Key ($0 / $49)</a>
     </div>
@@ -1135,6 +1137,7 @@
             <input id="llmModelInput" type="text" value="ame-mock-v1" />
           </div>
         </div>
+        <!-- key-inputs:start -->
         <div class="field">
           <label for="llmApiKeyInput"><span data-i18n="lblLlmKey">Ephemeral LLM API Key (never stored)</span></label>
           <input id="llmApiKeyInput" type="password" placeholder="Optional for mock / local Ollama" />
@@ -1143,6 +1146,7 @@
           <label for="llmBaseUrlInput"><span data-i18n="lblBaseUrl">Optional Base URL (openai-compat / proxy)</span></label>
           <input id="llmBaseUrlInput" type="text" placeholder="http://127.0.0.1:11434/v1" />
         </div>
+        <!-- key-inputs:end -->
       </div>
     </section>
 
@@ -3252,8 +3256,9 @@
           provider: $('llmProviderSelect').value,
           model: $('llmModelInput').value.trim() || 'ame-mock-v1'
         };
-        var llmKey = $('llmApiKeyInput').value.trim();
-        var baseUrl = $('llmBaseUrlInput').value.trim();
+        // Key inputs are removed from the public build (AME_DEMO_KEY_INPUTS unset).
+        var llmKey = $('llmApiKeyInput') ? $('llmApiKeyInput').value.trim() : '';
+        var baseUrl = $('llmBaseUrlInput') ? $('llmBaseUrlInput').value.trim() : '';
         if (llmKey) llm.apiKey = llmKey;
         if (baseUrl) llm.baseUrl = baseUrl;
 
@@ -3804,10 +3809,12 @@
         this.textContent = state.guideVisible ? t().btnHide : t().btnShow;
       });
 
-      $('toggleKeyBtn').addEventListener('click', function () {
-        var inp = $('apiKeyInput');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-      });
+      if ($('toggleKeyBtn')) {
+        $('toggleKeyBtn').addEventListener('click', function () {
+          var inp = $('apiKeyInput');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+      }
 
       $('refreshHealthBtn').addEventListener('click', checkHealth);
       $('refreshMindsBtn').addEventListener('click', loadMinds);

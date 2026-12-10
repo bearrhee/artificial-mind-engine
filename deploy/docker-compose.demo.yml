@@ -4,10 +4,13 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile.sandbox
     ports:
-      - "${AME_PORT:-8090}:8090"
+      # Loopback only: put a reverse proxy (nginx) in front for public access.
+      - "127.0.0.1:${AME_PORT:-8090}:8090"
     environment:
       AME_HOST: "0.0.0.0"
       AME_PORT: "8090"
+      # Host-side proxy traffic reaches the container from the Docker bridge; trust its X-Real-IP.
+      AME_TRUSTED_PROXIES: ${AME_TRUSTED_PROXIES:-127.0.0.1/32,::1/128,172.16.0.0/12}
       AME_API_KEY: ${AME_API_KEY:-}
       AME_STORAGE_MODE: ${AME_STORAGE_MODE:-file}
       AME_STORAGE_PATH: ${AME_STORAGE_PATH:-/data/ame-sandbox-state.json}

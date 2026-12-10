@@ -875,7 +875,8 @@ test('Sandbox server parity: /v1/livez, /v1/readyz, Bearer auth, providerCacheHi
   try {
     const client = new AmeClient({ baseUrl, visitorToken: crypto.randomUUID(), apiKey: 'sandbox-key-v451', authMode: 'bearer' });
     const h = await client.health();
-    assert.equal(h.version, '4.5.1');
+    assert.equal(h.version, '4.8.0');
+    assert.equal(h.apiVersion, '1.3.0');
     assert.equal((await client.livez()).status, 'alive');
     assert.equal((await client.readyz()).status, 'ready');
 

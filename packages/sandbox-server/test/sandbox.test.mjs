@@ -31,10 +31,16 @@ test('Sandbox Server /v1/health exposes sandbox-contract mode and sealed kernel 
     const client = new AmeClient({ visitorToken, baseUrl });
     const health = await client.health();
     assert.equal(health.ok, true);
-    assert.equal(health.apiVersion, '1.2.0');
+    assert.equal(health.version, '4.8.0');
+    assert.equal(health.apiVersion, '1.3.0');
     assert.equal(health.mode, 'sandbox-contract');
     assert.deepEqual(health.domains, ['game_npc', 'companion_chat', 'counseling_coach', 'personal_agent', 'custom']);
     assert.match(health.notice, /Sealed Kernel/i);
+
+    const livez = await client.livez();
+    assert.equal(livez.version, '4.8.0');
+    const readyz = await client.readyz();
+    assert.equal(readyz.version, '4.8.0');
   } finally {
     await stopServer(server);
   }
@@ -1279,5 +1285,174 @@ test('Personal Agent v1.2.0: ingest/list/search memories, raw credential rejecti
     assert.equal(tickSleep.proactiveVerdict.channel, 'silent');
   } finally {
     await stopServer(server);
+  }
+});
+
+test('OpenAPI 1.3.0 / Kernel 4.8.0: GET /v1/presets is public (no visitor token or API key required) with CORS headers and canonical 5 presets', async () => {
+  const server = createSandboxApp({ apiKey: 'presets-public-guard' });
+  const baseUrl = await startServer(server);
+  try {
+    const res = await fetch(`${baseUrl}/v1/presets`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    const data = await res.json();
+    assert.equal(data.ok, true);
+    assert.equal(data.d4Redacted, true);
+    assert.equal(data.presets.length, 5);
+    assert.deepEqual(
+      data.presets.map((p) => p.id),
+      ['nano_on_device', 'edge_standalone', 'hybrid_edge_moe', 'mid_moe_standalone', 'frontier_full']
+    );
+
+    const nano = data.presets.find((p) => p.id === 'nano_on_device');
+    assert.equal(nano.modelTier, 'nano');
+    assert.equal(nano.cognitiveProfile, 'nano_edge');
+    assert.equal(nano.promptTokenBudget, 1600);
+    assert.equal(nano.plainTextMode, true);
+    assert.equal(nano.allowZeroOverheadBypass, true);
+    assert.deepEqual(nano.recommendedModels, ['Qwen3.5-0.8B', 'Llama-3.2-1B-Instruct']);
+
+    const hybrid = data.presets.find((p) => p.id === 'hybrid_edge_moe');
+    assert.equal(hybrid.modelTier, 'edge');
+    assert.equal(hybrid.cognitiveProfile, 'edge_compact');
+    assert.equal(hybrid.promptTokenBudget, 3000);
+    assert.equal(hybrid.hybridRouting.tier2EscalationTier, 'mid');
+    assert.equal(hybrid.hybridRouting.expectedEscalationPct, 26);
+
+    const frontier = data.presets.find((p) => p.id === 'frontier_full');
+    assert.equal(frontier.modelTier, 'frontier');
+    assert.equal(frontier.cognitiveProfile, 'deep_companion');
+    assert.equal(frontier.plainTextMode, false);
+    assert.equal(frontier.allowZeroOverheadBypass, false);
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('OpenAPI 1.3.0 / Kernel 4.8.0: tierProfile, zero-overhead passthrough, hybridEscalation on Mind + /prepare + file persistence', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ame-sandbox-v48-'));
+  const storagePath = path.join(tmpDir, 'state.json');
+
+  try {
+    const server1 = createSandboxApp({ storageMode: 'file', storagePath });
+    const baseUrl1 = await startServer(server1);
+    let mindId;
+    try {
+      const client1 = new AmeClient({ visitorToken, baseUrl: baseUrl1 });
+      const created = await client1.createMind({
+        domain: 'companion_chat',
+        persona: { name: 'Ari', role: 'Edge Companion', language: 'en' },
+        modelTier: 'edge',
+        cognitiveProfile: 'edge_compact',
+        promptTokenBudget: 3000,
+        plainTextMode: true,
+        passthrough: { enabled: true },
+        hybridEscalation: { enabled: true, tier2ModelTier: 'mid' },
+      });
+      mindId = created.mindId;
+      assert.equal(created.modelTier, 'edge');
+      assert.equal(created.cognitiveProfile, 'edge_compact');
+      assert.equal(created.promptTokenBudget, 3000);
+      assert.equal(created.plainTextMode, true);
+      assert.equal(created.tierProfile.modelTier, 'edge');
+      assert.equal(created.tierProfile.cognitiveProfile, 'edge_compact');
+
+      // 1. directEval with 0 active memories triggers zero_overhead_passthrough
+      const prepBypass = await client1.prepare(mindId, {
+        userInput: 'Reply with ONLY the word BLUE.',
+        directEval: true,
+      });
+      assert.equal(prepBypass.bypassMode, 'zero_overhead_passthrough');
+      assert.equal(prepBypass.zeroTokenPassthrough, true);
+      assert.equal(prepBypass.appliedModelTier, 'edge');
+      assert.equal(prepBypass.formatMode, 'plain');
+      assert.equal(prepBypass.tierProfile.modelTier, 'edge');
+      assert.equal(prepBypass.tierProfile.cognitiveProfile, 'edge_compact');
+      assert.deepEqual(prepBypass.passthrough, {
+        active: true,
+        bypassMode: 'zero_overhead_passthrough',
+        savedSystemTokensEstimate: 520,
+        precomputedFactKinds: [],
+      });
+      assert.equal(prepBypass.hybridEscalation.recommended, false);
+      assert.equal(prepBypass.hybridEscalation.escalated, false);
+      assert.equal(prepBypass.hybridEscalation.targetTier, 'mid');
+      assert.deepEqual(prepBypass.hybridEscalation.reasons, []);
+      assert.equal(prepBypass.hybridEscalation.fallbackUsed, false);
+
+      // 2. allowZeroOverheadBypass: false and passthrough.enabled: false disable bypass
+      const prepNoBypassFlag = await client1.prepare(mindId, {
+        userInput: 'Hello',
+        directEval: true,
+        allowZeroOverheadBypass: false,
+      });
+      assert.equal(prepNoBypassFlag.bypassMode, 'none');
+      assert.equal(prepNoBypassFlag.passthrough.active, false);
+      assert.equal(prepNoBypassFlag.passthrough.savedSystemTokensEstimate, 0);
+
+      const prepNoBypassObj = await client1.prepare(mindId, {
+        userInput: 'Hello',
+        directEval: true,
+        passthrough: { enabled: false },
+      });
+      assert.equal(prepNoBypassObj.bypassMode, 'none');
+      assert.equal(prepNoBypassObj.passthrough.active, false);
+
+      // 3. Complex reasoning / high FE triggers hybridEscalation.recommended = true
+      const prepEscalate = await client1.prepare(mindId, {
+        userInput: 'Compare the timeline and analyze why did they contradict earlier promises?',
+        rewardSignal: -3,
+        outcomeTags: ['conflict'],
+        modelTier: 'nano',
+      });
+      assert.equal(prepEscalate.tierProfile.modelTier, 'nano');
+      assert.equal(prepEscalate.appliedModelTier, 'nano');
+      assert.equal(prepEscalate.bypassMode, 'none');
+      assert.equal(prepEscalate.hybridEscalation.recommended, true);
+      assert.equal(prepEscalate.hybridEscalation.escalated, false);
+      assert.equal(prepEscalate.hybridEscalation.targetTier, 'mid');
+      assert.equal(prepEscalate.hybridEscalation.fallbackUsed, false);
+      assert.ok(prepEscalate.hybridEscalation.reasons.includes('high_free_energy_lock'));
+      assert.ok(prepEscalate.hybridEscalation.reasons.includes('complex_reasoning_cue'));
+
+      // 4. Ingesting an active memory disables zero-overhead passthrough
+      await client1.ingestMemory(mindId, { content: 'User prefers dark roast coffee.' });
+      const prepWithMem = await client1.prepare(mindId, {
+        userInput: 'Quick check',
+        directEval: true,
+      });
+      assert.equal(prepWithMem.bypassMode, 'none');
+      assert.equal(prepWithMem.passthrough.active, false);
+
+      // 5. Invalid modelTier returns 400 INVALID_REQUEST
+      await assert.rejects(
+        () => client1.createMind({
+          domain: 'companion_chat',
+          persona: { name: 'Bad', role: 'Test' },
+          modelTier: 'galaxy',
+        }),
+        (err) => err instanceof AmeApiError && err.status === 400 && err.code === 'INVALID_REQUEST'
+      );
+    } finally {
+      await stopServer(server1);
+    }
+
+    // Restart from file storage and verify persisted v4.8 profile on GET /v1/minds/:id
+    const server2 = createSandboxApp({ storageMode: 'file', storagePath });
+    const baseUrl2 = await startServer(server2);
+    try {
+      const client2 = new AmeClient({ visitorToken, baseUrl: baseUrl2 });
+      const loaded = await client2.getMind(mindId);
+      assert.equal(loaded.modelTier, 'edge');
+      assert.equal(loaded.cognitiveProfile, 'edge_compact');
+      assert.equal(loaded.promptTokenBudget, 3000);
+      assert.equal(loaded.plainTextMode, true);
+      assert.equal(loaded.tierProfile.modelTier, 'edge');
+      assert.equal(loaded.hybridEscalation.enabled, true);
+    } finally {
+      await stopServer(server2);
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

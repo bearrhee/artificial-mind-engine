@@ -1,8 +1,8 @@
 {
   "name": "@ame/sandbox-server",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
-  "description": "Zero-key Contract Sandbox Server implementing the Artificial Mind Engine (AME) OpenAPI 3.1 Gateway",
+  "description": "Zero-key Contract Sandbox Server implementing the Artificial Mind Engine (AME) OpenAPI 3.1 Gateway (v1.3.0 / Kernel 4.8.0)",
   "main": "./src/app.mjs",
   "types": "./types/index.d.ts",
   "bin": {

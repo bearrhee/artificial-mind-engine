@@ -32,6 +32,224 @@ const VALID_TRIGGER_KINDS = new Set([
   'heartbeat',
 ]);
 const VALID_FOCUS_STATES = new Set(['deep_work', 'idle', 'sleeping', 'meeting']);
+const VALID_MODEL_TIERS = new Set(['nano', 'edge', 'mid', 'frontier']);
+const VALID_COGNITIVE_PROFILES = new Set([
+  'minimal',
+  'nano_edge',
+  'edge_compact',
+  'standard',
+  'deep_companion',
+  'enterprise_agent',
+  'custom',
+]);
+
+const RECOMMENDED_AME_TIER_PRESETS = Object.freeze([
+  {
+    id: 'nano_on_device',
+    label: 'Nano On-Device (0.8B~1B)',
+    targetLlmSize: '0.8B–1B',
+    modelTier: 'nano',
+    cognitiveProfile: 'nano_edge',
+    promptTokenBudget: 1600,
+    plainTextMode: true,
+    allowZeroOverheadBypass: true,
+    recommendedModels: ['Qwen3.5-0.8B', 'Llama-3.2-1B-Instruct'],
+    notes:
+      'Pairs compact recall (<=6 memories) with 0-token bypass on zero-memory direct eval and precomputed fact cards.',
+  },
+  {
+    id: 'edge_standalone',
+    label: 'Edge Standalone (1.7B~4B)',
+    targetLlmSize: '1.7B–4B',
+    modelTier: 'edge',
+    cognitiveProfile: 'edge_compact',
+    promptTokenBudget: 3000,
+    plainTextMode: true,
+    allowZeroOverheadBypass: true,
+    recommendedModels: [
+      'Liquid-LFM3-1.7B',
+      'Gemma-4-E2B-it',
+      'Ministral-3-3B',
+      'Gemma-3-4B-it',
+      'Gemma-4-E4B-it',
+    ],
+    notes:
+      'Balanced on-device/edge preset enabling memory + epistemic table + deterministic precomputed reasoning cards.',
+  },
+  {
+    id: 'hybrid_edge_moe',
+    label: 'Hybrid Edge + Active-3B MoE (Recommended)',
+    targetLlmSize: 'Tier-1 (2~4B, ~74%) + Tier-2 Active-3B MoE (~26%)',
+    modelTier: 'edge',
+    cognitiveProfile: 'edge_compact',
+    promptTokenBudget: 3000,
+    plainTextMode: true,
+    allowZeroOverheadBypass: true,
+    recommendedModels: [
+      'Ministral-3-3B -> Upstage Solar Mini 4.5',
+      'Gemma-3-4B-it -> Qwen4-35B-A3B',
+    ],
+    hybridRouting: {
+      tier1Example: 'mistralai/ministral-3b-2512',
+      tier2EscalationTier: 'mid',
+      tier2Example: 'upstage/solar-mini-4-5',
+      expectedEscalationPct: 26,
+    },
+    notes:
+      'Routes routine turns to fast Tier-1 Edge SLM and escalates multihop, temporal-gap, and crisis turns automatically via P2-7.',
+  },
+  {
+    id: 'mid_moe_standalone',
+    label: 'Active-3B MoE / 8B Dense (Server / VPC)',
+    targetLlmSize: '8B Dense or Active-3B MoE',
+    modelTier: 'mid',
+    cognitiveProfile: 'standard',
+    promptTokenBudget: 7000,
+    plainTextMode: false,
+    allowZeroOverheadBypass: false,
+    recommendedModels: [
+      'Qwen4-35B-A3B',
+      'Upstage-Solar-Mini-4.5',
+      'Gemma-4-26B-A4B',
+      'Granite-4.2-8B',
+    ],
+    notes:
+      'Promotes Active-3B MoE as the efficiency sweet spot: Active-3B compute cost with ~80-83% All-8 reliability.',
+  },
+  {
+    id: 'frontier_full',
+    label: 'Frontier 15-Module Cognitive Engine',
+    targetLlmSize: 'Large / Frontier',
+    modelTier: 'frontier',
+    cognitiveProfile: 'deep_companion',
+    plainTextMode: false,
+    allowZeroOverheadBypass: false,
+    recommendedModels: ['Claude / GPT / Gemini Frontier'],
+    notes:
+      'Full 15-module psychodynamic, continuity, narrative, and enterprise security governance suite.',
+  },
+]);
+
+const TIER_DEFAULTS = Object.freeze({
+  nano: { cognitiveProfile: 'nano_edge', promptTokenBudget: 1600, plainTextMode: true, allowZeroOverheadBypass: true },
+  edge: { cognitiveProfile: 'edge_compact', promptTokenBudget: 3000, plainTextMode: true, allowZeroOverheadBypass: true },
+  mid: { cognitiveProfile: 'standard', promptTokenBudget: 7000, plainTextMode: false, allowZeroOverheadBypass: false },
+  frontier: { cognitiveProfile: 'deep_companion', plainTextMode: false, allowZeroOverheadBypass: false },
+});
+
+const PROFILE_TO_TIER = Object.freeze({
+  minimal: 'nano',
+  nano_edge: 'nano',
+  edge_compact: 'edge',
+  standard: 'mid',
+  deep_companion: 'frontier',
+  enterprise_agent: 'frontier',
+  custom: 'mid',
+});
+
+const COMPLEX_REASONING_PATTERNS = [
+  /\b(?:multi-?hop|compare|contrast|timeline|chronolog|between\s+\d{4}|before\s+and\s+after|why\s+did|how\s+many\s+days|synthesize)\b/i,
+  /비교|추론|시간순|며칠|원인/,
+];
+
+function parseTierProfileSeed(rawTierProfile) {
+  if (rawTierProfile === undefined || rawTierProfile === null) return undefined;
+  if (typeof rawTierProfile === 'string') {
+    const preset = RECOMMENDED_AME_TIER_PRESETS.find((p) => p.id === rawTierProfile);
+    if (preset) {
+      return {
+        id: preset.id,
+        modelTier: preset.modelTier,
+        cognitiveProfile: preset.cognitiveProfile,
+        ...(preset.promptTokenBudget !== undefined ? { promptTokenBudget: preset.promptTokenBudget } : {}),
+        plainTextMode: preset.plainTextMode,
+        allowZeroOverheadBypass: preset.allowZeroOverheadBypass,
+      };
+    }
+    if (VALID_COGNITIVE_PROFILES.has(rawTierProfile)) {
+      return {
+        cognitiveProfile: rawTierProfile,
+        modelTier: PROFILE_TO_TIER[rawTierProfile] || 'mid',
+      };
+    }
+    throw Object.assign(new Error(`Invalid tierProfile "${rawTierProfile}"`), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  if (typeof rawTierProfile !== 'object' || Array.isArray(rawTierProfile)) {
+    throw Object.assign(new Error('tierProfile must be a preset string or object'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  return rawTierProfile;
+}
+
+/** Normalize v4.8 tier configuration across Mind defaults and per-turn overrides. */
+function resolveTierProfile(input = {}, fallback = {}) {
+  const inputSeed = parseTierProfileSeed(input.tierProfile);
+  const fallbackSeed = parseTierProfileSeed(fallback.tierProfile);
+
+  const rawModelTier = input.modelTier ?? inputSeed?.modelTier;
+  const fallbackModelTier = fallback.modelTier ?? fallbackSeed?.modelTier;
+  if (rawModelTier !== undefined && !VALID_MODEL_TIERS.has(rawModelTier)) {
+    throw Object.assign(new Error('modelTier must be one of nano, edge, mid, frontier'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+
+  const rawProfile = input.cognitiveProfile ?? inputSeed?.cognitiveProfile;
+  const fallbackProfile = fallback.cognitiveProfile ?? fallbackSeed?.cognitiveProfile;
+  if (rawProfile !== undefined && !VALID_COGNITIVE_PROFILES.has(rawProfile)) {
+    throw Object.assign(new Error('Invalid cognitiveProfile'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+
+  const rawBudget = input.promptTokenBudget ?? inputSeed?.promptTokenBudget;
+  const fallbackBudget = fallback.promptTokenBudget ?? fallbackSeed?.promptTokenBudget;
+  if (rawBudget !== undefined && (typeof rawBudget !== 'number' || !Number.isFinite(rawBudget) || rawBudget < 256 || rawBudget > 65536)) {
+    throw Object.assign(new Error('promptTokenBudget must be a finite number between 256 and 65536'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+
+  const rawPlain = input.plainTextMode ?? inputSeed?.plainTextMode;
+  const fallbackPlain = fallback.plainTextMode ?? fallbackSeed?.plainTextMode;
+  if (rawPlain !== undefined && typeof rawPlain !== 'boolean') {
+    throw Object.assign(new Error('plainTextMode must be a boolean'), { status: 400, code: 'INVALID_REQUEST' });
+  }
+
+  const presetId = inputSeed?.id ?? (!rawModelTier && !rawProfile ? fallbackSeed?.id : undefined);
+  let modelTier = rawModelTier ?? (rawProfile ? PROFILE_TO_TIER[rawProfile] : undefined) ?? fallbackModelTier;
+  let cognitiveProfile = rawProfile ?? (rawModelTier ? TIER_DEFAULTS[rawModelTier]?.cognitiveProfile : undefined) ?? fallbackProfile;
+
+  if (!modelTier && !cognitiveProfile && !presetId) {
+    return undefined;
+  }
+  if (!modelTier && cognitiveProfile) {
+    modelTier = PROFILE_TO_TIER[cognitiveProfile] || 'mid';
+  }
+  if (!cognitiveProfile && modelTier) {
+    cognitiveProfile = TIER_DEFAULTS[modelTier]?.cognitiveProfile || 'standard';
+  }
+
+  const tierChanged = Boolean(rawModelTier && fallbackModelTier && rawModelTier !== fallbackModelTier);
+  const defaults = TIER_DEFAULTS[modelTier] || {};
+  const promptTokenBudget = rawBudget ?? (tierChanged ? defaults.promptTokenBudget : fallbackBudget ?? defaults.promptTokenBudget);
+  const plainTextMode = rawPlain ?? (tierChanged ? defaults.plainTextMode : fallbackPlain ?? defaults.plainTextMode) ?? false;
+  const allowZeroOverheadBypass =
+    input.allowZeroOverheadBypass ??
+    inputSeed?.allowZeroOverheadBypass ??
+    (tierChanged ? defaults.allowZeroOverheadBypass : fallbackSeed?.allowZeroOverheadBypass ?? defaults.allowZeroOverheadBypass) ??
+    false;
+
+  return {
+    ...(presetId ? { id: presetId } : {}),
+    modelTier,
+    cognitiveProfile,
+    ...(promptTokenBudget !== undefined ? { promptTokenBudget: Math.floor(promptTokenBudget) } : {}),
+    plainTextMode: Boolean(plainTextMode),
+    allowZeroOverheadBypass: Boolean(allowZeroOverheadBypass),
+  };
+}
+
+function normalizeOptionalObjectField(raw, name) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw Object.assign(new Error(`${name} must be an object`), { status: 400, code: 'INVALID_REQUEST' });
+  }
+  return { ...raw };
+}
 
 const RAW_CREDENTIAL_PATTERNS = [
   { rule: 'RAW_CREDENTIAL_OPENAI_KEY', regex: /\bsk-[A-Za-z0-9_-]{4,}/ },
@@ -458,7 +676,7 @@ function timingSafeMatch(expected, actual) {
   return crypto.timingSafeEqual(a, b);
 }
 
-const SANDBOX_VERSION = '4.5.1';
+const SANDBOX_VERSION = '4.8.0';
 
 function sendJson(res, status, payload, extraHeaders = {}) {
   if (status >= 400 && payload.code) payload = { ...payload, error: payload.code.toLowerCase() };
@@ -641,14 +859,22 @@ function buildSafeTelemetry(mind) {
 }
 
 function buildMindSummary(mind) {
-  return {
+  const summary = {
     mindId: mind.mindId,
     domain: mind.domain,
     personaName: mind.persona.name,
     turnCount: mind.turnCount,
     revocationEpoch: mind.revocationEpoch,
+    ...(mind.modelTier !== undefined ? { modelTier: mind.modelTier } : {}),
+    ...(mind.cognitiveProfile !== undefined ? { cognitiveProfile: mind.cognitiveProfile } : {}),
+    ...(mind.promptTokenBudget !== undefined ? { promptTokenBudget: mind.promptTokenBudget } : {}),
+    ...(mind.plainTextMode !== undefined ? { plainTextMode: mind.plainTextMode } : {}),
+    ...(mind.tierProfile !== undefined ? { tierProfile: mind.tierProfile } : {}),
+    ...(mind.passthrough !== undefined ? { passthrough: mind.passthrough } : {}),
+    ...(mind.hybridEscalation !== undefined ? { hybridEscalation: mind.hybridEscalation } : {}),
     telemetry: buildSafeTelemetry(mind),
   };
+  return summary;
 }
 
 function retrieveActiveMemories(mind, userInput, limit = 5) {
@@ -677,7 +903,26 @@ function retrieveActiveMemories(mind, userInput, limit = 5) {
 
 function prepareMindTurn(
   mind,
-  { userInput, rewardSignal, outcomeTags = [], metadata = {}, promptCacheKey, actionCandidate, connectorContext }
+  {
+    userInput,
+    rewardSignal,
+    outcomeTags = [],
+    metadata = {},
+    promptCacheKey,
+    actionCandidate,
+    connectorContext,
+    directEval,
+    allowZeroOverheadBypass,
+    modelTier,
+    cognitiveProfile,
+    promptTokenBudget,
+    plainTextMode,
+    tierProfile,
+    passthrough,
+    hybridEscalation,
+    hybridEscalationPolicy,
+    escalationPolicy,
+  }
 ) {
   const validatedActionCandidate = validateActionCandidate(actionCandidate);
   const validatedConnectorContext = validateConnectorContext(connectorContext);
@@ -783,6 +1028,65 @@ function prepareMindTurn(
   const personaText = `Demo character: ${mind.persona.name} (${mind.persona.role}). Language: ${mind.persona.language || 'ko'}`;
   const systemPrefixHash = sha256Hex(personaText).slice(0, 16);
   const recalledMemories = retrieveActiveMemories(mind, userInput, 5);
+  const activeMemoryCount = filterActiveMemories(mind).length;
+  const resolvedTierProfile = resolveTierProfile(
+    { tierProfile, modelTier, cognitiveProfile, promptTokenBudget, plainTextMode, allowZeroOverheadBypass },
+    mind
+  );
+  const effectivePassthrough = {
+    ...(mind.passthrough || {}),
+    ...(normalizeOptionalObjectField(passthrough, 'passthrough') || {}),
+  };
+  const bypassMode =
+    directEval === true &&
+    allowZeroOverheadBypass !== false &&
+    effectivePassthrough?.enabled !== false &&
+    activeMemoryCount === 0
+      ? 'zero_overhead_passthrough'
+      : 'none';
+  const passthroughVerdict = {
+    active: bypassMode === 'zero_overhead_passthrough',
+    bypassMode,
+    savedSystemTokensEstimate: bypassMode === 'zero_overhead_passthrough' ? 520 : 0,
+    precomputedFactKinds: [],
+  };
+
+  const rawHybridInput =
+    hybridEscalation !== undefined
+      ? normalizeOptionalObjectField(hybridEscalation, 'hybridEscalation')
+      : normalizeOptionalObjectField(hybridEscalationPolicy ?? escalationPolicy, 'hybridEscalationPolicy');
+  const effectiveHybrid = {
+    ...(mind.hybridEscalation || {}),
+    ...(rawHybridInput || {}),
+  };
+  const escalationReasons = [];
+  if (fepThoughtLock.locked) escalationReasons.push('high_free_energy_lock');
+  if (hotAbstention.shouldAbstain) escalationReasons.push('hot_abstention_required');
+  if (crisisTriggered) escalationReasons.push('crisis_escalation');
+  if (actionRiskGate?.decision === 'require_hitl' || actionRiskGate?.decision === 'abstain_block') {
+    escalationReasons.push('action_risk_gate');
+  }
+  if (COMPLEX_REASONING_PATTERNS.some((p) => p.test(userInput))) {
+    escalationReasons.push('complex_reasoning_cue');
+  }
+  if (recalledMemories.length >= 3) {
+    escalationReasons.push('multi_memory_synthesis');
+  }
+  const requiresComplexReasoningOrHighFe = escalationReasons.length > 0;
+  const hybridEnabled = Boolean(effectiveHybrid.enabled);
+  const hybridEscalationVerdict = {
+    recommended: Boolean(hybridEnabled && requiresComplexReasoningOrHighFe),
+    escalated: false,
+    targetTier: effectiveHybrid.tier2ModelTier ?? effectiveHybrid.escalationModelTier ?? 'mid',
+    reasons: hybridEnabled ? escalationReasons : [],
+    fallbackUsed: false,
+  };
+
+  const resolvedPlainTextMode =
+    typeof plainTextMode === 'boolean'
+      ? plainTextMode
+      : resolvedTierProfile?.plainTextMode ?? mind.plainTextMode;
+
   const systemPrompt = [personaText, mind.persona.backstory, 'Demo notes:',
     ...recalledMemories.map(m => `- [${m.memoryId}] ${m.summary}`), ...safetyDirectives].filter(Boolean).join('\n');
 
@@ -861,6 +1165,18 @@ function prepareMindTurn(
     samplingHints,
     safetyDirectives,
     ...(actionRiskGate ? { actionRiskGate } : {}),
+    ...(resolvedTierProfile
+      ? {
+          tierProfile: resolvedTierProfile,
+          appliedModelTier: resolvedTierProfile.modelTier,
+        }
+      : {}),
+    ...(resolvedPlainTextMode !== undefined ? { formatMode: resolvedPlainTextMode ? 'plain' : 'json' } : {}),
+    bypassMode,
+    zeroTokenPassthrough: passthroughVerdict.active,
+    precomputedFactKinds: passthroughVerdict.precomputedFactKinds,
+    passthrough: passthroughVerdict,
+    hybridEscalation: hybridEscalationVerdict,
     domainOutputContract,
   };
 }
@@ -2308,7 +2624,7 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           ok: true,
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
-          apiVersion: '1.2.0',
+          apiVersion: '1.3.0',
           mode: 'sandbox-contract',
           storageMode: storage.mode,
           domains: ['game_npc', 'companion_chat', 'counseling_coach', 'personal_agent', 'custom'],
@@ -2337,6 +2653,16 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           service: 'ame-sandbox-server',
           version: SANDBOX_VERSION,
           storageMode: storage.mode,
+        });
+        return;
+      }
+
+      // Public unauthenticated 5-Tier SLM & Hybrid MoE presets endpoint (OpenAPI 1.3.0, security: [])
+      if (method === 'GET' && pathname === '/v1/presets') {
+        sendJson(res, 200, {
+          ok: true,
+          presets: RECOMMENDED_AME_TIER_PRESETS,
+          d4Redacted: true,
         });
         return;
       }
@@ -2490,6 +2816,24 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
 
         const mindId = shortId('mind');
         const nowIso = new Date().toISOString();
+        const tierProfile = resolveTierProfile({
+          tierProfile: body.tierProfile,
+          modelTier: body.modelTier,
+          cognitiveProfile: body.cognitiveProfile,
+          promptTokenBudget: body.promptTokenBudget,
+          plainTextMode: body.plainTextMode,
+        });
+        const passthroughConfig = normalizeOptionalObjectField(body.passthrough, 'passthrough');
+        const hybridConfig = normalizeOptionalObjectField(
+          body.hybridEscalation ?? body.hybridEscalationPolicy ?? body.escalationPolicy,
+          'hybridEscalation'
+        );
+        const explicitBudget =
+          body.promptTokenBudget !== undefined
+            ? Math.floor(body.promptTokenBudget)
+            : tierProfile?.promptTokenBudget;
+        const explicitPlainText =
+          body.plainTextMode !== undefined ? body.plainTextMode : tierProfile?.plainTextMode;
         const mind = {
           owner,
           mindId,
@@ -2507,6 +2851,11 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
             antiSycophancy: body.safetyPolicy?.antiSycophancy ?? true,
             crisisEscalation: body.safetyPolicy?.crisisEscalation ?? false,
           },
+          ...(tierProfile ? { tierProfile, modelTier: tierProfile.modelTier, cognitiveProfile: tierProfile.cognitiveProfile } : {}),
+          ...(explicitBudget !== undefined ? { promptTokenBudget: explicitBudget } : {}),
+          ...(explicitPlainText !== undefined ? { plainTextMode: explicitPlainText } : {}),
+          ...(passthroughConfig ? { passthrough: passthroughConfig } : {}),
+          ...(hybridConfig ? { hybridEscalation: hybridConfig } : {}),
           turnCount: 0,
           revocationEpoch: 1,
           kvCacheEpoch: 1,
@@ -2829,6 +3178,17 @@ export function createSandboxApp({ apiKey, storageMode, storagePath } = {}) {
           promptCacheKey: body.promptCacheKey,
           actionCandidate: body.actionCandidate,
           connectorContext: body.connectorContext,
+          directEval: body.directEval,
+          allowZeroOverheadBypass: body.allowZeroOverheadBypass,
+          modelTier: body.modelTier,
+          cognitiveProfile: body.cognitiveProfile,
+          promptTokenBudget: body.promptTokenBudget,
+          plainTextMode: body.plainTextMode,
+          tierProfile: body.tierProfile,
+          passthrough: body.passthrough,
+          hybridEscalation: body.hybridEscalation,
+          hybridEscalationPolicy: body.hybridEscalationPolicy,
+          escalationPolicy: body.escalationPolicy,
         });
 
         const llm = body.llm;

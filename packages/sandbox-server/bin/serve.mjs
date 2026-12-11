@@ -8,6 +8,11 @@ const storageMode = process.env.AME_STORAGE_MODE || 'memory';
 const storagePath = process.env.AME_STORAGE_PATH || './.ame-sandbox-state.json';
 
 const server = createSandboxApp({ apiKey, storageMode, storagePath });
+// Slow or idle clients must not hold sockets open indefinitely.
+server.requestTimeout = 30_000;
+server.headersTimeout = 15_000;
+server.keepAliveTimeout = 5_000;
+server.maxConnections = Number.parseInt(process.env.AME_MAX_CONNECTIONS || '512', 10);
 
 server.listen(port, host, () => {
   const addr = server.address();

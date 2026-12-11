@@ -1234,13 +1234,18 @@ test('Personal Agent v1.2.0: ingest/list/search memories, raw credential rejecti
     // Search excludes revoked slack memories by default, includes when includeRevoked=true
     const searchAfterRevoke = await client.searchMemories(mind.mindId, { query: 'merger budget' });
     assert.equal(searchAfterRevoke.results.length, 0);
+    // Revoked records keep labels and hashes only, so their former text is no longer searchable.
     const searchInclRevoked = await client.searchMemories(mind.mindId, { query: 'merger budget', includeRevoked: true });
-    assert.equal(searchInclRevoked.results.length, 1);
-    assert.equal(searchInclRevoked.results[0].revoked, true);
+    assert.equal(searchInclRevoked.results.length, 0);
+    const searchRevokedByTag = await client.searchMemories(mind.mindId, { query: 'q4', includeRevoked: true });
+    assert.equal(searchRevokedByTag.results.length, 1);
+    assert.equal(searchRevokedByTag.results[0].revoked, true);
+    assert.equal(searchRevokedByTag.results[0].content, undefined);
 
     const listInclRevoked = await client.listMemories(mind.mindId, { connectorId: 'slack', includeRevoked: true });
     assert.ok(listInclRevoked.memories.length >= 1);
     assert.equal(listInclRevoked.memories[0].revoked, true);
+    assert.equal(listInclRevoked.memories[0].content, undefined);
 
     // Revoked connector action is blocked by actionRiskGate
     const prepRevokedConn = await client.prepare(mind.mindId, {
@@ -1452,6 +1457,144 @@ test('OpenAPI 1.3.0 / Kernel 4.8.0: tierProfile, zero-overhead passthrough, hybr
     } finally {
       await stopServer(server2);
     }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('public sandbox hardening: input caps, linear thought scans, hashed revocations, quotas and headers', async () => {
+  const server = createSandboxApp();
+  const baseUrl = await startServer(server);
+  const token = crypto.randomUUID();
+  const call = (pathname, { method = 'GET', body, headers = {} } = {}) =>
+    fetch(`${baseUrl}${pathname}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-AME-Visitor-Token': token, ...headers },
+      ...(body === undefined ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+    });
+  const createMind = () =>
+    call('/v1/minds', { method: 'POST', body: { domain: 'companion_chat', persona: { name: 'Hardened', role: 'Tester' } } });
+  try {
+    const html = await fetch(`${baseUrl}/`);
+    const csp = html.headers.get('content-security-policy') || '';
+    assert.match(csp, /script-src 'sha256-[A-Za-z0-9+/=]+'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.equal(html.headers.get('x-content-type-options'), 'nosniff');
+    const page = await html.text();
+    assert.equal(page.includes('id="apiKeyInput"'), false);
+    assert.equal(page.includes('id="llmApiKeyInput"'), false);
+
+    const weak = await fetch(`${baseUrl}/v1/minds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AME-Visitor-Token': 'a'.repeat(32) },
+      body: JSON.stringify({ domain: 'companion_chat', persona: { name: 'Weak', role: 'Token' } }),
+    });
+    assert.equal(weak.status, 400);
+
+    const created = await createMind();
+    assert.equal(created.status, 201);
+    const { mindId } = await created.json();
+
+    assert.equal((await call('/v1/minds/%E0%A4%A')).status, 400);
+
+    const oversized = await call(`/v1/minds/${mindId}/memories`, { method: 'POST', body: { content: 'x'.repeat(40_000) } });
+    assert.equal(oversized.status, 413);
+    let deep = '"leaf"';
+    for (let i = 0; i < 64; i += 1) deep = `{"a":${deep}}`;
+    const deepRes = await call(`/v1/minds/${mindId}/memories`, { method: 'POST', body: `{"content":"deep","metadata":${deep}}` });
+    assert.equal(deepRes.status, 400);
+
+    // Many unterminated <thought> openers used to backtrack quadratically.
+    const openers = '<thought>'.repeat(3000);
+    const startedAt = performance.now();
+    const egress = await (await call(`/v1/minds/${mindId}/egress-check`, {
+      method: 'POST',
+      body: { targetChannel: 'email', payloadText: `${openers}<thought>hidden</thought> ok` },
+    })).json();
+    assert.ok(egress.matchedRules.includes('D4_THOUGHT_TAG_LEAK'));
+    assert.equal(egress.sanitizedPreview.includes('hidden'), false);
+    const prep = await (await call(`/v1/minds/${mindId}/prepare`, { method: 'POST', body: { userInput: 'hello' } })).json();
+    const settled = await call(`/v1/minds/${mindId}/settle`, {
+      method: 'POST',
+      body: { turnTicketId: prep.turnTicketId, rawReply: `${openers}<thought>inner</thought>visible reply` },
+    });
+    assert.equal(settled.status, 200);
+    assert.ok(performance.now() - startedAt < 2000);
+
+    // Deleted memories keep only hashes, yet a re-leak of their text is still blocked.
+    const secret = 'Project ORCHID-77 launches on the third of May.';
+    const mem = await (await call(`/v1/minds/${mindId}/memories`, { method: 'POST', body: { content: secret } })).json();
+    assert.equal((await call(`/v1/minds/${mindId}/memories/${mem.memoryId}`, { method: 'DELETE' })).status, 200);
+    const listed = await (await call(`/v1/minds/${mindId}/memories?includeRevoked=true`)).json();
+    assert.equal(JSON.stringify(listed).includes('ORCHID'), false);
+    const leak = await (await call(`/v1/minds/${mindId}/egress-check`, {
+      method: 'POST',
+      body: { targetChannel: 'email', payloadText: `fyi: ${secret} and ORCHID-77 again` },
+    })).json();
+    assert.equal(leak.verdict, 'block');
+    assert.ok(leak.matchedRules.includes('REVOKED_MEMORY_CONTENT_LEAK'));
+    assert.equal(leak.sanitizedPreview.includes(secret), false);
+    const tokenLeak = await (await call(`/v1/minds/${mindId}/egress-check`, {
+      method: 'POST',
+      body: { targetChannel: 'email', payloadText: 'status of ORCHID-77?' },
+    })).json();
+    assert.ok(tokenLeak.matchedRules.includes('REVOKED_MEMORY_CONTENT_LEAK'));
+    assert.equal(tokenLeak.sanitizedPreview, 'status of [REDACTED_REVOKED_CONTENT]?');
+
+    // Per-visitor Mind quota (default 5).
+    for (let i = 0; i < 4; i += 1) assert.equal((await createMind()).status, 201);
+    const overQuota = await createMind();
+    assert.equal(overQuota.status, 429);
+    assert.equal((await overQuota.json()).code, 'MIND_QUOTA_EXCEEDED');
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('rate limiting is per client (X-Real-IP from a trusted proxy) instead of one global counter', async () => {
+  const server = createSandboxApp();
+  const baseUrl = await startServer(server);
+  try {
+    const usage = (ip) => fetch(`${baseUrl}/v1/usage`, { headers: { 'X-Real-IP': ip } });
+    let last;
+    for (let i = 0; i < 121; i += 1) last = await usage('203.0.113.7');
+    assert.equal(last.status, 429);
+    assert.ok(Number(last.headers.get('retry-after')) >= 1);
+    const other = await usage('203.0.113.8');
+    assert.equal(other.status, 200);
+    assert.equal(other.headers.get('x-ratelimit-remaining'), '119');
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('file storage quarantines an unreadable state file, removes orphan temp files and flushes on close', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ame-sandbox-boot-'));
+  const storagePath = path.join(tmpDir, 'state.json');
+  try {
+    fs.writeFileSync(storagePath, '{"minds": {', 'utf8');
+    fs.writeFileSync(path.join(tmpDir, '.state.json.1234.deadbeef.tmp'), 'partial', 'utf8');
+    const server = createSandboxApp({ storageMode: 'file', storagePath });
+    const baseUrl = await startServer(server);
+    let mindId;
+    try {
+      const client = new AmeClient({ visitorToken, baseUrl });
+      ({ mindId } = await client.createMind({ domain: 'companion_chat', persona: { name: 'Boot', role: 'Test' } }));
+    } finally {
+      await stopServer(server);
+    }
+    const names = fs.readdirSync(tmpDir);
+    assert.equal(names.some((n) => n.endsWith('.tmp')), false);
+    assert.equal(names.some((n) => n.startsWith('state.json.corrupt-')), true);
+    const saved = JSON.parse(fs.readFileSync(storagePath, 'utf8'));
+    assert.ok(saved.minds[mindId]);
+
+    const storage = createStorage({ mode: 'file', filePath: storagePath, maxMindBytes: 4096 });
+    storage.load();
+    const mind = storage.getMind(mindId);
+    mind.memories.push({ memoryId: 'mem_big', content: 'x'.repeat(8192) });
+    assert.throws(() => storage.saveMind(mind), (err) => err.status === 413);
+    assert.equal(storage.getMind(mindId).memories.length, 0);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

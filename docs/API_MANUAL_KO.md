@@ -44,7 +44,7 @@ Authorization: Bearer <YOUR_AME_API_KEY>
 
 ### 멱등성 (`Idempotency-Key`) 및 레이트 리밋 헤더
 
-- `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, `/simulate-batch`의 각 논리 POST에 `Idempotency-Key`를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 `409 idempotency_key_reuse`입니다.
+- `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, `/relationship/event`, `/goals`, `/life/events`, `/simulate-batch`의 각 논리 POST에 `Idempotency-Key`를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 `409 idempotency_key_reuse`입니다. (`/relationship/event`와 `/life/events`는 본문의 `operationId` 기반 멱등 재생도 함께 지원합니다.)
 - 재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 `X-Idempotent-Replay: true`를 포함합니다.
 - 분당 제한을 켜면 `X-RateLimit-Limit`과 `X-RateLimit-Remaining`이 붙습니다. `Retry-After`가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.
 - JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. `userInput`, `rawReply`, `backstory`는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.
@@ -79,7 +79,135 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | `POST /v1/minds/{mindId}/memories/search` | 필수 | 기억 하이브리드 검색 (`limit`, `epistemicTier`, `connectorId`, `category`, `includeRevoked`; `topK`/`epistemicTiers` 별칭 허용) → `{ mindId, query, revocationEpoch, totalMatches, results }` |
 | `DELETE /v1/minds/{mindId}/memories/{memoryId}` | 필수 | 지정한 기억을 삭제하고 검사 범위가 있는 영수증을 반환 |
 | `GET /v1/minds/{mindId}/telemetry` | 필수 | **D4**: 무의식 내부 벡터가 엄격히 차단(`d4Redacted: true`)된 안전 텔레메트리 스냅샷 |
+| `GET /v1/minds/{mindId}/config` | 필수 | Mind별 제어 평면 설정 조회(`cognitiveProfile`, 15개 `modules` 스위치, `modelTier`, `safetyPolicy`, `persona.bigFive`/`attachmentStyle`, `estimatedKernelLatencyMs`) |
+| `PATCH /v1/minds/{mindId}/config` | 필수 | Mind별 인지 프로파일·모듈 스위치(`off`/`shadow`/`enforce`)·모델 티어·토큰 예산·안전 정책·Big Five/애착 유형 갱신 |
+| `GET /v1/minds/{mindId}/relationship` | 필수 | **D4**: 10축 관계 궤적(EMA-7/30), 관계 단계(`stage`), 사용자 모델 요약, 활성 기표 수, 최근 대화 계획 조회 |
+| `POST /v1/minds/{mindId}/relationship/event` | 필수 | 관계 축 델타(`delta` `-25..25`) 명시 기록 (`operationId`·`Idempotency-Key` 멱등 지원 → `RecordRelationshipEventResponse`) |
+| `GET /v1/minds/{mindId}/narrative` | 필수 | **D4**: 3단계 내러티브 정체성 가설(`hypothesis` / `established` / `fading`) 및 단계별 개수 조회 |
+| `GET /v1/minds/{mindId}/goals` | 필수 | **D4**: 테넌트 격리된 Mind 목표, 우선순위 티어 5종, 활성/유예 의도(`activeIntention` / `suspendedIntentions`) 조회 |
+| `POST /v1/minds/{mindId}/goals` | 필수 | 테넌트 격리된 목표 생성 및 의도 활성화 (`201`, `{ goal, goals }`, `Idempotency-Key` 지원) |
+| `PATCH /v1/minds/{mindId}/goals/{goalId}` | 필수 | 목표 상태(`status`), 동기 신호(`signal`: `progress`/`block`/`resume`/`dormant`/`abandon`/`complete`), 진행률(`progressPct`) 갱신 |
+| `GET /v1/minds/{mindId}/threads` | 필수 | **D4**: 미결·이행·만료 대화 스레드(`promise` / `deferral` / `joint`) 및 `openCount` 조회 |
+| `GET /v1/minds/{mindId}/life` | 필수 | **D4**: 테넌트 격리 라이프 레저 이벤트, 컴파일된 습관 수, retick 상태, 턴 길이/질문/온도 밴드(`turnBehavior`) 조회 |
+| `POST /v1/minds/{mindId}/life/events` | 필수 | 테넌트 격리 라이프 이벤트 기록 (`operationId`·`Idempotency-Key` 멱등 지원 → `RecordLifeEventResponse`) |
+| `GET /v1/minds/{mindId}/traces` | 필수 | **D4**: 링 버퍼 감사 추적 조회 (`?limit=50`, `1..200`, 최근 순으로 `totalStored`와 `traces[]` 반환) |
 | `POST /v1/minds/{mindId}/simulate-batch` | 필수 | LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님 |
+
+### 3.1 마인드 상태 조회 & 응답 필드 레퍼런스 (D4 격리 포함)
+
+아래 표는 읽기/제어 엔드포인트가 반환하는 공개 필드와 D4 경계에서 항상 차단되는 내부 상태를 구분합니다.
+
+| 엔드포인트 / 스키마 | 읽기·제어 가능한 공개 필드 | D4 격리 대상 (절대 미노출) |
+| :--- | :--- | :--- |
+| `GET /v1/minds/{mindId}/telemetry` (`SafeTelemetry`) | `affectiveBand`, `fepMode`, `freeEnergy` (비평가 키는 `freeEnergyBand`: `low`\|`mid`\|`high`), `hotAbstained`, `kvPrefixEpoch`, `estimatedPrefixCachePct`, `activeMemoryCount`, `revocationEpoch`, `somaticTrend`, `relationshipStage`, `socialStrategy`, `activeGoalCount`, `openThreadCount`, `lengthBand`, `establishedNarrativeCount`, `llmLatencyMs`, `tokenUsage`, `escalatedToTier2`, `escalationReasons`, `effectiveProvider`, `effectiveModel`, `d4Redacted` | 원시 VAD 좌표(`valence`/`arousal`/`dominance`/`gut*`), Panksepp-7 회로(`panksepp7`/`panicGrief` 등), 호르몬·내분비 벡터(`cortisol`/`dopamine`/`oxytocin` 등), 뇌간·내수용 상태(`rasTonic01`/`lcPhasic01`/`vagalTone01`/`allostaticLoad`), 프로이트·융 그림자 풀(`shadowPool`/`archetypeTension`/`freudianTriad`/`defensePosture`), 원시 정밀도·놀라움(`rawFreeEnergy`/`precisionFloor`/`surpriseEma`) |
+| `GET/PATCH /v1/minds/{mindId}/config` (`MindConfigResponse`) | `mindId`, `tenantId`, `domain`, `cognitiveProfile`, `modelTier`, `promptTokenBudget`, `plainTextMode`, `modules` (15개 모듈 `off`\|`shadow`\|`enforce`), `activeModules`, `safetyPolicy`, `persona` (`name`, `role`, `language`, `bigFive`, `attachmentStyle`), `estimatedKernelLatencyMs`, `updatedAt` | 원시 `v13State` 모자이크 다이얼 가중치, 내부 보정 계수, `backstory` 금기 어간 |
+| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10개 축 `value`/`ema7`/`ema30`/`trend`/`evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | 기표 그래프 원시 노드·간선 가중치(`signifierGraph`), 자기개방 풀(`selfDisclosurePool`), 내부 계보(`archivedLineage`), 원시 `userModelVector`, `dialoguePlanRaw` / `socialStrategiesInternal` |
+| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | 내부 근거 루트 구조(`supportingEvents`/`counterRefs` 원시 배열), `narrativeInternal`, `narrativeRootsRaw` |
+| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | 내부 중재 가중치(`agencyGoalsInternal`), `intentionStack` 원시 상태 |
+| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | 원시 발췌 버퍼(`ownThreadsInternal`), 선택적 주의 점수(`selectiveAttention`) |
+| `GET /v1/minds/{mindId}/life` & `POST /events` (`LifeStateResponse`) | `mindId`, `tenantId`, `totalEvents`, `recentEvents[]`, `compiledHabitsCount`, `lastRetickStatus`, `lastRetickElapsedMs`, `turnBehavior` (`lengthBand`, `maxQuestions`, `temperatureOffset`, `situation`), `d4Redacted` | 습관 베타 매개변수(`habitBetaA`/`habitBetaB`/`habitsRaw`), `actrActivation`, `retickWinners`, `turnMindStateRaw`, `needExpectation`, `unsaidInternal` |
+| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (최대 200개 링 버퍼), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | `rawTracePayload`, 미마스킹 커널 벡터, `webhookSecret` / `signingSecret` |
+
+#### `GET /v1/minds/{mindId}/telemetry` 응답 예시
+
+```json
+{
+  "affectiveBand": "warm",
+  "fepMode": "automatic_low_fe",
+  "freeEnergy": 0.1842,
+  "hotAbstained": false,
+  "kvPrefixEpoch": 3,
+  "estimatedPrefixCachePct": 86.4,
+  "activeMemoryCount": 24,
+  "revocationEpoch": 1,
+  "somaticTrend": "positive_reinforcement",
+  "relationshipStage": "companion",
+  "socialStrategy": "VALIDATE",
+  "activeGoalCount": 2,
+  "openThreadCount": 1,
+  "lengthBand": "usual",
+  "establishedNarrativeCount": 1,
+  "llmLatencyMs": 412,
+  "tokenUsage": { "promptTokens": 1240, "completionTokens": 96, "cachedTokens": 1071 },
+  "escalatedToTier2": false,
+  "effectiveProvider": "openrouter",
+  "effectiveModel": "upstage/solar-mini-4-5",
+  "d4Redacted": true
+}
+```
+> **비평가(`eval` 스코프 외) 테넌트 키:** 응답 직렬화 시 숫자 `freeEnergy` 대신 구간 문자열 `"freeEnergyBand": "low" | "mid" | "high"`가 반환됩니다.
+
+#### `GET /v1/minds/{mindId}/relationship` 응답 예시
+
+```json
+{
+  "mindId": "mind_example",
+  "stage": "companion",
+  "overallScore": 64.5,
+  "primaryTrend": "rising",
+  "axes": [
+    { "axis": "trust", "value": 68.4, "ema7": 66.1, "ema30": 61.8, "trend": "rising", "evidenceCount": 9 },
+    { "axis": "closeness", "value": 61.2, "ema7": 59.5, "ema30": 54.0, "trend": "rising", "evidenceCount": 7 }
+  ],
+  "recentEvents": [
+    {
+      "eventId": "rel_7a91f02c8810e4b1",
+      "mindId": "mind_example",
+      "axis": "trust",
+      "delta": 4.5,
+      "before": 63.9,
+      "after": 68.4,
+      "confidence": 0.92,
+      "sourceMemoryIds": ["mem_104"],
+      "operationId": "turn_14_trust",
+      "createdAt": "2026-12-12T07:10:00.000Z"
+    }
+  ],
+  "userModel": {
+    "preferredTone": "warm",
+    "inferredLanguage": "ko",
+    "recurringTopics": ["tea", "architecture"],
+    "trustTrajectory": "rising",
+    "interactionCount": 14
+  },
+  "activeSignifierCount": 5,
+  "lastDialoguePlan": {
+    "baseAct": "answer",
+    "primaryStrategy": "VALIDATE",
+    "secondaryStrategies": ["FOLLOW_UP"],
+    "maxQuestions": 1
+  },
+  "d4Redacted": true
+}
+```
+
+#### `GET /v1/minds/{mindId}/narrative` 응답 예시
+
+```json
+{
+  "mindId": "mind_example",
+  "establishedCount": 1,
+  "hypothesisCount": 1,
+  "fadingCount": 0,
+  "models": [
+    {
+      "modelId": "nar_3c82e109f4a21b",
+      "modelKey": "routine_evening_reflection",
+      "mindId": "mind_example",
+      "statement": "User unwinds by reviewing daily design notes over oolong tea.",
+      "stage": "established",
+      "confidence": 0.874,
+      "independentRootCount": 3,
+      "distinctDayCount": 4,
+      "spanHours": 96.5,
+      "sourceMemoryIds": ["mem_18", "mem_52", "mem_104"],
+      "lastEvidenceAt": "2026-12-12T07:10:00.000Z",
+      "updatedAt": "2026-12-12T07:10:00.000Z"
+    }
+  ],
+  "d4Redacted": true
+}
+```
 
 ---
 

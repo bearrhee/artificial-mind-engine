@@ -239,6 +239,65 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '429':
           $ref: '#/components/responses/RateLimitedError'
+  /v1/minds/{mindId}/config:
+    get:
+      summary: Read per-Mind control-plane configuration, active module switches, persona dials, and safety policy
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Current per-Mind configuration snapshot
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MindConfigResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+    patch:
+      summary: Update per-Mind cognitive profile, module switches (off/shadow/enforce), model tier, safety policy, or Big Five/attachment dials
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMindConfigRequest'
+      responses:
+        '200':
+          description: Updated per-Mind configuration snapshot
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MindConfigResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/turn:
     post:
       summary: Mode A (Proxy BYO-LLM) — prepare cognitive state, invoke chosen LLM, and settle the turn
@@ -672,6 +731,320 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '429':
           $ref: '#/components/responses/RateLimitedError'
+  /v1/minds/{mindId}/relationship:
+    get:
+      summary: Read D4-safe 10-axis relationship trajectory (EMA-7/30), stage, user model summary, and last dialogue plan
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Public D4-redacted relationship state snapshot
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelationshipStateResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/relationship/event:
+    post:
+      summary: Record an explicit idempotent relationship axis delta event (supports operationId and Idempotency-Key)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelationshipEventInput'
+      responses:
+        '200':
+          description: Recorded relationship event and updated D4-safe relationship summary
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordRelationshipEventResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/narrative:
+    get:
+      summary: Read D4-safe 3-stage narrative identity hypotheses (hypothesis, established, fading)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Public D4-redacted narrative models and stage counts
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NarrativeStateResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/goals:
+    get:
+      summary: Read tenant-isolated Mind agency goals, priority tiers, active intention, and suspended intentions (D4 redacted)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Public D4-redacted agency goals and intention stack summary
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalsStateResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+    post:
+      summary: Create a tenant-isolated Mind goal and optionally activate its intention
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGoalRequest'
+      responses:
+        '201':
+          description: Created goal record and updated goals state
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalMutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/goals/{goalId}:
+    patch:
+      summary: Transition a Mind goal via status or motivation signal and update progress
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/GoalId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGoalRequest'
+      responses:
+        '200':
+          description: Updated goal record and goals state
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalMutationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/threads:
+    get:
+      summary: Read open, fulfilled, and expired own-threads (promises, deferrals, joint threads; D4 redacted)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Public D4-redacted own-threads list
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadsStateResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/life:
+    get:
+      summary: Read tenant-isolated life ledger events, compiled habit count, retick status, and turn behavior (D4 redacted)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+      responses:
+        '200':
+          description: Public D4-redacted life ledger and turn-behavior state
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LifeStateResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/life/events:
+    post:
+      summary: Record a tenant-isolated life ledger event (supports operationId and Idempotency-Key)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LifeEventInput'
+      responses:
+        '200':
+          description: Recorded life event and updated D4-safe life ledger summary
+          headers:
+            X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordLifeEventResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/minds/{mindId}/traces:
+    get:
+      summary: Read D4-safe audit trace ring buffer (most recent entries up to limit, default 50)
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Bounded D4-redacted audit trace records
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TracesResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/simulate-batch:
     post:
       summary: Deterministic simulation independent of Mind state (0 LLM calls; OFF arms use fixed reference rules)
@@ -818,6 +1191,11 @@ components:
       in: path
       required: true
       schema: { type: string, minLength: 1, maxLength: 256 }
+    GoalId:
+      name: goalId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
     SandboxVisitorToken:
       name: X-AME-Visitor-Token
       in: header
@@ -1406,26 +1784,511 @@ components:
         telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
     SafeTelemetry:
       type: object
-      description: Filtered public telemetry; sandbox cache figures are illustrative.
-      required: [affectiveBand, fepMode, freeEnergy, hotAbstained, kvPrefixEpoch, estimatedPrefixCachePct, activeMemoryCount, revocationEpoch, d4Redacted]
+      description: |
+        D4-filtered public telemetry (`d4Redacted: true`). Raw internal state vectors — including VAD
+        affective coordinates (valence/arousal/dominance), Panksepp-7 circuits, endocrine/hormone levels,
+        Freudian/Jungian shadow pools, raw free-energy/precision internals, signifier graph weights,
+        habit Beta parameters, and selective attention/need-expectation vectors — are strictly redacted at the
+        D4 boundary. Non-eval API keys receive `freeEnergyBand` instead of numeric `freeEnergy`. Sandbox cache figures are illustrative.
+      required: [affectiveBand, fepMode, hotAbstained, kvPrefixEpoch, estimatedPrefixCachePct, activeMemoryCount, revocationEpoch, d4Redacted]
       properties:
         affectiveBand: { type: string, enum: [steady, warm, alert, guarded, reflective] }
         fepMode: { type: string, enum: [automatic_low_fe, locked_high_fe] }
-        freeEnergy: { type: number }
+        freeEnergy: { type: number, minimum: 0, maximum: 1, description: 'Numeric free energy (0..1); replaced by freeEnergyBand for non-eval callers.' }
+        freeEnergyBand: { type: string, enum: [low, mid, high], description: 'Quantized free-energy band returned to non-eval callers in place of numeric freeEnergy.' }
         hotAbstained: { type: boolean }
-        kvPrefixEpoch: { type: integer }
-        estimatedPrefixCachePct: { type: number }
+        kvPrefixEpoch: { type: integer, minimum: 0 }
+        estimatedPrefixCachePct: { type: number, minimum: 0, maximum: 100 }
         cacheEstimateIllustrative: { type: boolean }
-        llmLatencyMs: { type: number }
-        activeMemoryCount: { type: integer }
-        revocationEpoch: { type: integer }
+        activeMemoryCount: { type: integer, minimum: 0 }
+        revocationEpoch: { type: integer, minimum: 0 }
         somaticTrend: { type: string, enum: [neutral, positive_reinforcement, aversive_caution] }
+        relationshipStage: { $ref: '#/components/schemas/RelationshipStage' }
+        socialStrategy: { type: string, description: 'Active primary dialogue social strategy (e.g., ACKNOWLEDGE, REFLECT, VALIDATE, COMFORT, ENCOURAGE, FOLLOW_UP, CLARIFY, SELF_DISCLOSE, ADVISE, HUMOR, TEASE, CHALLENGE, GIVE_SPACE, CHANGE_TOPIC, REPAIR).' }
+        activeGoalCount: { type: integer, minimum: 0, description: 'Count of Mind goals currently in active or progressing status.' }
+        openThreadCount: { type: integer, minimum: 0, description: 'Count of open conversational promises, deferrals, or joint threads.' }
+        lengthBand: { type: string, enum: [shorter, usual, longer], description: 'Response length band selected by the turn-state controller.' }
+        establishedNarrativeCount: { type: integer, minimum: 0, description: 'Count of narrative identity models promoted to established stage.' }
+        llmLatencyMs: { type: number, minimum: 0 }
         tokenUsage:
           $ref: '#/components/schemas/TokenUsageInput'
         escalatedToTier2: { type: boolean }
         escalationReasons:
           type: array
           items: { type: string }
+        effectiveProvider: { type: string, description: 'Actual LLM provider used after hybrid escalation or fallback resolution.' }
+        effectiveModel: { type: string, description: 'Actual LLM model used after hybrid escalation or fallback resolution.' }
+        d4Redacted: { type: boolean, enum: [true] }
+    AmeModuleKey:
+      type: string
+      enum:
+        - emotion
+        - memory
+        - workspace
+        - metacognition
+        - psychodynamics
+        - continuity
+        - selfLearning
+        - relationship
+        - socialStrategy
+        - signifiers
+        - agency
+        - lifeLedger
+        - habits
+        - retick
+        - narrative
+    AmeModuleMode:
+      type: string
+      enum: [off, shadow, enforce]
+    AmeModuleConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        emotion: { $ref: '#/components/schemas/AmeModuleMode' }
+        memory: { $ref: '#/components/schemas/AmeModuleMode' }
+        workspace: { $ref: '#/components/schemas/AmeModuleMode' }
+        metacognition: { $ref: '#/components/schemas/AmeModuleMode' }
+        psychodynamics: { $ref: '#/components/schemas/AmeModuleMode' }
+        continuity: { $ref: '#/components/schemas/AmeModuleMode' }
+        selfLearning: { $ref: '#/components/schemas/AmeModuleMode' }
+        relationship: { $ref: '#/components/schemas/AmeModuleMode' }
+        socialStrategy: { $ref: '#/components/schemas/AmeModuleMode' }
+        signifiers: { $ref: '#/components/schemas/AmeModuleMode' }
+        agency: { $ref: '#/components/schemas/AmeModuleMode' }
+        lifeLedger: { $ref: '#/components/schemas/AmeModuleMode' }
+        habits: { $ref: '#/components/schemas/AmeModuleMode' }
+        retick: { $ref: '#/components/schemas/AmeModuleMode' }
+        narrative: { $ref: '#/components/schemas/AmeModuleMode' }
+    AmeModuleMap:
+      type: object
+      required:
+        - emotion
+        - memory
+        - workspace
+        - metacognition
+        - psychodynamics
+        - continuity
+        - selfLearning
+        - relationship
+        - socialStrategy
+        - signifiers
+        - agency
+        - lifeLedger
+        - habits
+        - retick
+        - narrative
+      properties:
+        emotion: { $ref: '#/components/schemas/AmeModuleMode' }
+        memory: { $ref: '#/components/schemas/AmeModuleMode' }
+        workspace: { $ref: '#/components/schemas/AmeModuleMode' }
+        metacognition: { $ref: '#/components/schemas/AmeModuleMode' }
+        psychodynamics: { $ref: '#/components/schemas/AmeModuleMode' }
+        continuity: { $ref: '#/components/schemas/AmeModuleMode' }
+        selfLearning: { $ref: '#/components/schemas/AmeModuleMode' }
+        relationship: { $ref: '#/components/schemas/AmeModuleMode' }
+        socialStrategy: { $ref: '#/components/schemas/AmeModuleMode' }
+        signifiers: { $ref: '#/components/schemas/AmeModuleMode' }
+        agency: { $ref: '#/components/schemas/AmeModuleMode' }
+        lifeLedger: { $ref: '#/components/schemas/AmeModuleMode' }
+        habits: { $ref: '#/components/schemas/AmeModuleMode' }
+        retick: { $ref: '#/components/schemas/AmeModuleMode' }
+        narrative: { $ref: '#/components/schemas/AmeModuleMode' }
+    BigFiveTraits:
+      type: object
+      additionalProperties: false
+      properties:
+        O: { type: number, minimum: 0, maximum: 100 }
+        C: { type: number, minimum: 0, maximum: 100 }
+        E: { type: number, minimum: 0, maximum: 100 }
+        A: { type: number, minimum: 0, maximum: 100 }
+        N: { type: number, minimum: 0, maximum: 100 }
+    AttachmentStyle:
+      type: string
+      enum: [secure, anxious, avoidant, fearful]
+    SafetyPolicyConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        strictAbstention: { type: boolean }
+        antiSycophancy: { type: boolean }
+        crisisEscalation: { type: boolean }
+    MindConfigResponse:
+      type: object
+      required: [mindId, tenantId, domain, cognitiveProfile, modules, activeModules, safetyPolicy, persona, estimatedKernelLatencyMs, updatedAt]
+      properties:
+        mindId: { type: string }
+        tenantId: { type: string }
+        domain: { $ref: '#/components/schemas/DomainId' }
+        cognitiveProfile: { $ref: '#/components/schemas/CognitiveProfilePreset' }
+        modelTier: { $ref: '#/components/schemas/ModelTier' }
+        promptTokenBudget: { type: integer, minimum: 512, maximum: 65536 }
+        plainTextMode: { type: boolean }
+        modules: { $ref: '#/components/schemas/AmeModuleMap' }
+        activeModules:
+          type: array
+          items: { $ref: '#/components/schemas/AmeModuleKey' }
+        safetyPolicy:
+          type: object
+          required: [strictAbstention, antiSycophancy, crisisEscalation]
+          properties:
+            strictAbstention: { type: boolean }
+            antiSycophancy: { type: boolean }
+            crisisEscalation: { type: boolean }
+        persona:
+          type: object
+          properties:
+            name: { type: string }
+            role: { type: string }
+            language: { type: string }
+            bigFive: { $ref: '#/components/schemas/BigFiveTraits' }
+            attachmentStyle: { $ref: '#/components/schemas/AttachmentStyle' }
+        estimatedKernelLatencyMs: { type: number, minimum: 0 }
+        updatedAt: { type: string, format: date-time }
+    UpdateMindConfigRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        cognitiveProfile: { $ref: '#/components/schemas/CognitiveProfilePreset' }
+        modules: { $ref: '#/components/schemas/AmeModuleConfig' }
+        modelTier: { $ref: '#/components/schemas/ModelTier' }
+        promptTokenBudget: { type: integer, minimum: 512, maximum: 65536 }
+        plainTextMode: { type: boolean }
+        safetyPolicy: { $ref: '#/components/schemas/SafetyPolicyConfig' }
+        persona:
+          type: object
+          additionalProperties: false
+          properties:
+            bigFive: { $ref: '#/components/schemas/BigFiveTraits' }
+            attachmentStyle:
+              oneOf:
+                - $ref: '#/components/schemas/AttachmentStyle'
+                - type: 'null'
+    RelationshipTrend:
+      type: string
+      enum: [rising, stable, falling, unknown]
+    RelationshipStage:
+      type: string
+      enum: [stranger, acquaintance, companion, confidant, guarded]
+    RelationshipAxisName:
+      type: string
+      enum: [trust, closeness, intimacy, security, respect, familiarity, reciprocity, playfulness, tension, continuity]
+    RelationshipAxisTrajectory:
+      type: object
+      required: [axis, value, ema7, ema30, trend, evidenceCount]
+      properties:
+        axis: { $ref: '#/components/schemas/RelationshipAxisName' }
+        value: { type: number, minimum: 0, maximum: 100 }
+        ema7: { type: [number, 'null'] }
+        ema30: { type: [number, 'null'] }
+        trend: { $ref: '#/components/schemas/RelationshipTrend' }
+        evidenceCount: { type: integer, minimum: 0 }
+    RelationshipEventInput:
+      type: object
+      required: [delta]
+      properties:
+        axis: { $ref: '#/components/schemas/RelationshipAxisName' }
+        delta: { type: number, minimum: -25, maximum: 25 }
+        evidenceQuote: { type: string, maxLength: 1000 }
+        sourceMemoryIds:
+          type: array
+          maxItems: 32
+          items: { type: string, maxLength: 256 }
+        operationId: { type: string, maxLength: 256 }
+        confidence: { type: number, minimum: 0.5, maximum: 1 }
+        speaker: { type: string, maxLength: 256 }
+        occurredAt: { $ref: '#/components/schemas/EventTime' }
+    RelationshipEventRecord:
+      type: object
+      required: [eventId, mindId, axis, delta, before, after, confidence, sourceMemoryIds, operationId, createdAt]
+      properties:
+        eventId: { type: string }
+        mindId: { type: string }
+        axis: { $ref: '#/components/schemas/RelationshipAxisName' }
+        delta: { type: number }
+        before: { type: number }
+        after: { type: number }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+        operationId: { type: string }
+        createdAt: { type: string, format: date-time }
+    UserModelSummary:
+      type: object
+      required: [preferredTone, inferredLanguage, recurringTopics, trustTrajectory, interactionCount]
+      properties:
+        preferredTone: { type: string, enum: [warm, direct, playful, calm] }
+        inferredLanguage: { type: string }
+        recurringTopics:
+          type: array
+          items: { type: string }
+        trustTrajectory: { $ref: '#/components/schemas/RelationshipTrend' }
+        interactionCount: { type: integer, minimum: 0 }
+    RelationshipStateResponse:
+      type: object
+      description: D4-redacted relationship trajectory, user model summary, and last dialogue plan; raw signifier graph weights and disclosure pools remain isolated.
+      required: [mindId, stage, overallScore, primaryTrend, axes, recentEvents, userModel, activeSignifierCount, d4Redacted]
+      properties:
+        mindId: { type: string }
+        stage: { $ref: '#/components/schemas/RelationshipStage' }
+        overallScore: { type: number, minimum: 0, maximum: 100 }
+        primaryTrend: { $ref: '#/components/schemas/RelationshipTrend' }
+        axes:
+          type: array
+          items: { $ref: '#/components/schemas/RelationshipAxisTrajectory' }
+        recentEvents:
+          type: array
+          items: { $ref: '#/components/schemas/RelationshipEventRecord' }
+        userModel: { $ref: '#/components/schemas/UserModelSummary' }
+        activeSignifierCount: { type: integer, minimum: 0 }
+        lastDialoguePlan:
+          type: object
+          required: [baseAct, primaryStrategy, secondaryStrategies, maxQuestions]
+          properties:
+            baseAct: { type: string }
+            primaryStrategy: { type: [string, 'null'] }
+            secondaryStrategies:
+              type: array
+              items: { type: string }
+            maxQuestions: { type: integer, minimum: 0 }
+        d4Redacted: { type: boolean, enum: [true] }
+    RecordRelationshipEventResponse:
+      type: object
+      required: [ok, idempotentReplay, recordedEvent, relationship, d4Redacted]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        idempotentReplay: { type: boolean }
+        recordedEvent: { $ref: '#/components/schemas/RelationshipEventRecord' }
+        relationship: { $ref: '#/components/schemas/RelationshipStateResponse' }
+        d4Redacted: { type: boolean, enum: [true] }
+    NarrativeStage:
+      type: string
+      enum: [hypothesis, established, fading]
+    NarrativeHypothesisRecord:
+      type: object
+      required: [modelId, modelKey, mindId, statement, stage, confidence, independentRootCount, distinctDayCount, spanHours, sourceMemoryIds, lastEvidenceAt, updatedAt]
+      properties:
+        modelId: { type: string }
+        modelKey: { type: string }
+        mindId: { type: string }
+        statement: { type: string }
+        stage: { $ref: '#/components/schemas/NarrativeStage' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        independentRootCount: { type: integer, minimum: 0 }
+        distinctDayCount: { type: integer, minimum: 0 }
+        spanHours: { type: number, minimum: 0 }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+        lastEvidenceAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    NarrativeStateResponse:
+      type: object
+      description: D4-redacted 3-stage narrative identity model summary.
+      required: [mindId, establishedCount, hypothesisCount, fadingCount, models, d4Redacted]
+      properties:
+        mindId: { type: string }
+        establishedCount: { type: integer, minimum: 0 }
+        hypothesisCount: { type: integer, minimum: 0 }
+        fadingCount: { type: integer, minimum: 0 }
+        models:
+          type: array
+          items: { $ref: '#/components/schemas/NarrativeHypothesisRecord' }
+        d4Redacted: { type: boolean, enum: [true] }
+    GoalStatusType:
+      type: string
+      enum: [active, progressing, blocked, dormant, abandoned, completed]
+    GoalPriorityTier:
+      type: string
+      enum: [immutable_constraints, relationship_boundary, explicit_request, character_goal, micro_action]
+    MindGoalRecord:
+      type: object
+      required: [goalId, mindId, tenantId, title, priorityTier, status, progressPct, sourceMemoryIds, createdAt, updatedAt]
+      properties:
+        goalId: { type: string }
+        mindId: { type: string }
+        tenantId: { type: string }
+        title: { type: string }
+        description: { type: string }
+        priorityTier: { $ref: '#/components/schemas/GoalPriorityTier' }
+        status: { $ref: '#/components/schemas/GoalStatusType' }
+        progressPct: { type: number, minimum: 0, maximum: 100 }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    MindIntentionRecord:
+      type: object
+      required: [intentionId, mindId, title, status, sourceMemoryIds, updatedAt]
+      properties:
+        intentionId: { type: string }
+        mindId: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [active, suspended, resolved, cancelled] }
+        goalId: { type: string }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+        updatedAt: { type: string, format: date-time }
+    CreateGoalRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 500 }
+        priorityTier: { $ref: '#/components/schemas/GoalPriorityTier' }
+        sourceMemoryIds:
+          type: array
+          maxItems: 32
+          items: { type: string, maxLength: 256 }
+        activateIntention: { type: boolean }
+    UpdateGoalRequest:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/GoalStatusType' }
+        signal: { type: string, enum: [progress, block, resume, dormant, abandon, complete] }
+        progressPct: { type: number, minimum: 0, maximum: 100 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+    GoalsStateResponse:
+      type: object
+      description: D4-redacted tenant-isolated Mind goals and intention stack.
+      required: [mindId, tenantId, priorityTiers, goals, activeIntention, suspendedIntentions, d4Redacted]
+      properties:
+        mindId: { type: string }
+        tenantId: { type: string }
+        priorityTiers:
+          type: array
+          items: { $ref: '#/components/schemas/GoalPriorityTier' }
+        goals:
+          type: array
+          items: { $ref: '#/components/schemas/MindGoalRecord' }
+        activeIntention:
+          oneOf:
+            - $ref: '#/components/schemas/MindIntentionRecord'
+            - type: 'null'
+        suspendedIntentions:
+          type: array
+          items: { $ref: '#/components/schemas/MindIntentionRecord' }
+        d4Redacted: { type: boolean, enum: [true] }
+    GoalMutationResponse:
+      type: object
+      required: [goal, goals]
+      properties:
+        goal: { $ref: '#/components/schemas/MindGoalRecord' }
+        goals: { $ref: '#/components/schemas/GoalsStateResponse' }
+    OwnThreadKind:
+      type: string
+      enum: [promise, deferral, joint]
+    OwnThreadRecord:
+      type: object
+      required: [threadId, mindId, kind, topic, status, createdTurn, lastTouchedTurn, sourceMemoryIds]
+      properties:
+        threadId: { type: string }
+        mindId: { type: string }
+        kind: { $ref: '#/components/schemas/OwnThreadKind' }
+        topic: { type: string }
+        status: { type: string, enum: [open, fulfilled, expired] }
+        createdTurn: { type: integer, minimum: 0 }
+        lastTouchedTurn: { type: integer, minimum: 0 }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+    ThreadsStateResponse:
+      type: object
+      description: D4-redacted open/fulfilled/expired conversational threads.
+      required: [mindId, openCount, threads, d4Redacted]
+      properties:
+        mindId: { type: string }
+        openCount: { type: integer, minimum: 0 }
+        threads:
+          type: array
+          items: { $ref: '#/components/schemas/OwnThreadRecord' }
+        d4Redacted: { type: boolean, enum: [true] }
+    LifeEventInput:
+      type: object
+      required: [summary]
+      properties:
+        category: { type: string, enum: [milestone, routine, reflection, promise, event] }
+        summary: { type: string, minLength: 1, maxLength: 400 }
+        importance: { type: number, minimum: 0, maximum: 1 }
+        sourceMemoryIds:
+          type: array
+          maxItems: 32
+          items: { type: string, maxLength: 256 }
+        operationId: { type: string, maxLength: 256 }
+        occurredAt: { $ref: '#/components/schemas/EventTime' }
+    LifeEventRecord:
+      type: object
+      required: [eventId, mindId, tenantId, category, summary, importance, sourceMemoryIds, operationId, occurredAt]
+      properties:
+        eventId: { type: string }
+        mindId: { type: string }
+        tenantId: { type: string }
+        category: { type: string }
+        summary: { type: string }
+        importance: { type: number, minimum: 0, maximum: 1 }
+        sourceMemoryIds:
+          type: array
+          items: { type: string }
+        operationId: { type: string }
+        occurredAt: { type: string, format: date-time }
+    LifeStateResponse:
+      type: object
+      description: D4-redacted tenant-isolated life ledger, compiled habit count, retick telemetry, and turn behavior band.
+      required: [mindId, tenantId, totalEvents, recentEvents, compiledHabitsCount, lastRetickStatus, lastRetickElapsedMs, d4Redacted]
+      properties:
+        mindId: { type: string }
+        tenantId: { type: string }
+        totalEvents: { type: integer, minimum: 0 }
+        recentEvents:
+          type: array
+          items: { $ref: '#/components/schemas/LifeEventRecord' }
+        compiledHabitsCount: { type: integer, minimum: 0 }
+        lastRetickStatus: { type: string, enum: [skipped, hit, miss, timeout] }
+        lastRetickElapsedMs: { type: number, minimum: 0 }
+        turnBehavior:
+          type: object
+          required: [lengthBand, maxQuestions, temperatureOffset, situation]
+          properties:
+            lengthBand: { type: string, enum: [shorter, usual, longer] }
+            maxQuestions: { type: integer, enum: [0, 1] }
+            temperatureOffset: { type: integer, enum: [-1, 0, 1] }
+            situation: { type: [string, 'null'] }
+        d4Redacted: { type: boolean, enum: [true] }
+    RecordLifeEventResponse:
+      type: object
+      required: [ok, idempotentReplay, recordedEvent, life, d4Redacted]
+      properties:
+        ok: { type: boolean, enum: [true] }
+        idempotentReplay: { type: boolean }
+        recordedEvent: { $ref: '#/components/schemas/LifeEventRecord' }
+        life: { $ref: '#/components/schemas/LifeStateResponse' }
+        d4Redacted: { type: boolean, enum: [true] }
+    AuditTraceRecord:
+      type: object
+      required: [traceId, mindId, kind, turnIndex, timestamp, summary, metadata, d4Redacted]
+      properties:
+        traceId: { type: string }
+        mindId: { type: string }
+        kind: { type: string, enum: [prepare, settle, revoke, narrative_stage, goal_update, life_event, heartbeat, webhook_delivery] }
+        turnIndex: { type: integer, minimum: 0 }
+        timestamp: { type: string, format: date-time }
+        summary: { type: string }
+        metadata:
+          type: object
+          additionalProperties: true
+        d4Redacted: { type: boolean, enum: [true] }
+    TracesResponse:
+      type: object
+      description: D4-redacted audit trace ring buffer response.
+      required: [mindId, totalStored, traces, d4Redacted]
+      properties:
+        mindId: { type: string }
+        totalStored: { type: integer, minimum: 0 }
+        traces:
+          type: array
+          items: { $ref: '#/components/schemas/AuditTraceRecord' }
         d4Redacted: { type: boolean, enum: [true] }
     RevocationReceipt:
       type: object

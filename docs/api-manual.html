@@ -303,7 +303,7 @@
         <span data-i18n="brandTitle">AME B2B Mode B API 매뉴얼</span>
       </a>
       <nav class="nav" aria-label="Sections">
-        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a><a href="#personal-agent">v1.2.0 Personal Agent</a><a href="#slm-presets">v1.3.0 / v4.8 SLM</a>
+        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#mind-state">Mind State &amp; D4</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a><a href="#personal-agent">v1.2.0 Personal Agent</a><a href="#slm-presets">v1.3.0 / v4.8 SLM</a>
       </nav>
       <div class="actions">
         <button id="lang-ko" class="btn btn-sm active" type="button">한국어</button>
@@ -376,7 +376,7 @@
 </code></pre>
 <h3>멱등성 (<code>Idempotency-Key</code>) 및 레이트 리밋 헤더</h3>
 <ul>
-<li><code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, <code>/simulate-batch</code>의 각 논리 POST에 <code>Idempotency-Key</code>를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 <code>409 idempotency_key_reuse</code>입니다.</li>
+<li><code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, <code>/relationship/event</code>, <code>/goals</code>, <code>/life/events</code>, <code>/simulate-batch</code>의 각 논리 POST에 <code>Idempotency-Key</code>를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 <code>409 idempotency_key_reuse</code>입니다. (<code>/relationship/event</code>와 <code>/life/events</code>는 본문의 <code>operationId</code> 기반 멱등 재생도 지원합니다.)</li>
 <li>재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 <code>X-Idempotent-Replay: true</code>를 포함합니다.</li>
 <li>분당 제한을 켜면 <code>X-RateLimit-Limit</code>과 <code>X-RateLimit-Remaining</code>이 붙습니다. <code>Retry-After</code>가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.</li>
 <li>JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. <code>userInput</code>, <code>rawReply</code>, <code>backstory</code>는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.</li>
@@ -515,12 +515,218 @@
 <td style="text-align: left;"><strong>D4</strong>: 무의식 내부 벡터가 엄격히 차단(<code>d4Redacted: true</code>)된 안전 텔레메트리 스냅샷</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind별 제어 평면 설정 조회(<code>cognitiveProfile</code>, 15개 <code>modules</code> 스위치, <code>modelTier</code>, <code>safetyPolicy</code>, <code>persona.bigFive</code>/<code>attachmentStyle</code>, <code>estimatedKernelLatencyMs</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind별 인지 프로파일·모듈 스위치(<code>off</code>/<code>shadow</code>/<code>enforce</code>)·모델 티어·토큰 예산·안전 정책·Big Five/애착 유형 갱신</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 10축 관계 궤적(EMA-7/30), 관계 단계(<code>stage</code>), 사용자 모델 요약, 활성 기표 수, 최근 대화 계획 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/relationship/event</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">관계 축 델타(<code>delta</code> <code>-25..25</code>) 명시 기록 (<code>operationId</code>·<code>Idempotency-Key</code> 멱등 지원 → <code>RecordRelationshipEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 3단계 내러티브 정체성 가설(<code>hypothesis</code> / <code>established</code> / <code>fading</code>) 및 단계별 개수 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 테넌트 격리된 Mind 목표, 우선순위 티어 5종, 활성/유예 의도(<code>activeIntention</code> / <code>suspendedIntentions</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 격리된 목표 생성 및 의도 활성화 (<code>201</code>, <code>{ goal, goals }</code>, <code>Idempotency-Key</code> 지원)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/goals/{goalId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">목표 상태(<code>status</code>), 동기 신호(<code>signal</code>: <code>progress</code>/<code>block</code>/<code>resume</code>/<code>dormant</code>/<code>abandon</code>/<code>complete</code>), 진행률(<code>progressPct</code>) 갱신</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 미결·이행·만료 대화 스레드(<code>promise</code> / <code>deferral</code> / <code>joint</code>) 및 <code>openCount</code> 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 테넌트 격리 라이프 레저 이벤트, 컴파일된 습관 수, retick 상태, 턴 길이/질문/온도 밴드(<code>turnBehavior</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/life/events</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 격리 라이프 이벤트 기록 (<code>operationId</code>·<code>Idempotency-Key</code> 멱등 지원 → <code>RecordLifeEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 링 버퍼 감사 추적 조회 (<code>?limit=50</code>, <code>1..200</code>, 최근 순으로 <code>totalStored</code>와 <code>traces[]</code> 반환)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
 <td style="text-align: center;">필수</td>
 <td style="text-align: left;">LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님</td>
 </tr>
 </tbody>
 </table>
+<hr /></section>
+<section id="mind-state" data-section="mind-state"><h2>3.1 마인드 상태 조회 &amp; 응답 필드 레퍼런스 (D4 격리 포함)</h2>
+<p>아래 표는 읽기/제어 엔드포인트가 반환하는 공개 필드와 D4 경계에서 항상 차단되는 내부 상태를 구분합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">엔드포인트 / 스키마</th>
+<th style="text-align: left;">읽기·제어 가능한 공개 필드</th>
+<th style="text-align: left;">D4 격리 대상 (절대 미노출)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code> (<code>SafeTelemetry</code>)</td>
+<td style="text-align: left;"><code>affectiveBand</code>, <code>fepMode</code>, <code>freeEnergy</code> (비평가 키는 <code>freeEnergyBand</code>: <code>low</code>|<code>mid</code>|<code>high</code>), <code>hotAbstained</code>, <code>kvPrefixEpoch</code>, <code>estimatedPrefixCachePct</code>, <code>activeMemoryCount</code>, <code>revocationEpoch</code>, <code>somaticTrend</code>, <code>relationshipStage</code>, <code>socialStrategy</code>, <code>activeGoalCount</code>, <code>openThreadCount</code>, <code>lengthBand</code>, <code>establishedNarrativeCount</code>, <code>llmLatencyMs</code>, <code>tokenUsage</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>effectiveProvider</code>, <code>effectiveModel</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">원시 VAD 좌표(<code>valence</code>/<code>arousal</code>/<code>dominance</code>/<code>gut*</code>), Panksepp-7 회로(<code>panksepp7</code>/<code>panicGrief</code> 등), 호르몬·내분비 벡터(<code>cortisol</code>/<code>dopamine</code>/<code>oxytocin</code> 등), 뇌간·내수용 상태(<code>rasTonic01</code>/<code>lcPhasic01</code>/<code>vagalTone01</code>/<code>allostaticLoad</code>), 프로이트·융 그림자 풀(<code>shadowPool</code>/<code>archetypeTension</code>/<code>freudianTriad</code>/<code>defensePosture</code>), 원시 정밀도·놀라움(<code>rawFreeEnergy</code>/<code>precisionFloor</code>/<code>surpriseEma</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/PATCH /v1/minds/{mindId}/config</code> (<code>MindConfigResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>domain</code>, <code>cognitiveProfile</code>, <code>modelTier</code>, <code>promptTokenBudget</code>, <code>plainTextMode</code>, <code>modules</code> (15개 모듈 <code>off</code>|<code>shadow</code>|<code>enforce</code>), <code>activeModules</code>, <code>safetyPolicy</code>, <code>persona</code> (<code>name</code>, <code>role</code>, <code>language</code>, <code>bigFive</code>, <code>attachmentStyle</code>), <code>estimatedKernelLatencyMs</code>, <code>updatedAt</code></td>
+<td style="text-align: left;">원시 <code>v13State</code> 모자이크 다이얼 가중치, 내부 보정 계수, <code>backstory</code> 금기 어간</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code> (<code>RelationshipStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>stage</code>, <code>overallScore</code> (<code>0..100</code>), <code>primaryTrend</code>, <code>axes[]</code> (10개 축 <code>value</code>/<code>ema7</code>/<code>ema30</code>/<code>trend</code>/<code>evidenceCount</code>), <code>recentEvents[]</code>, <code>userModel</code> (<code>preferredTone</code>, <code>inferredLanguage</code>, <code>recurringTopics</code>, <code>trustTrajectory</code>, <code>interactionCount</code>), <code>activeSignifierCount</code>, <code>lastDialoguePlan</code> (<code>baseAct</code>, <code>primaryStrategy</code>, <code>secondaryStrategies</code>, <code>maxQuestions</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">기표 그래프 원시 노드·간선 가중치(<code>signifierGraph</code>), 자기개방 풀(<code>selfDisclosurePool</code>), 내부 계보(<code>archivedLineage</code>), 원시 <code>userModelVector</code>, <code>dialoguePlanRaw</code> / <code>socialStrategiesInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code> (<code>NarrativeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>establishedCount</code>, <code>hypothesisCount</code>, <code>fadingCount</code>, <code>models[]</code> (<code>modelId</code>, <code>modelKey</code>, <code>statement</code>, <code>stage</code>, <code>confidence</code>, <code>independentRootCount</code>, <code>distinctDayCount</code>, <code>spanHours</code>, <code>sourceMemoryIds</code>, <code>lastEvidenceAt</code>, <code>updatedAt</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">내부 근거 루트 구조(<code>supportingEvents</code>/<code>counterRefs</code> 원시 배열), <code>narrativeInternal</code>, <code>narrativeRootsRaw</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/POST /v1/minds/{mindId}/goals</code> &amp; <code>PATCH /{goalId}</code> (<code>GoalsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>priorityTiers</code>, <code>goals[]</code> (<code>goalId</code>, <code>title</code>, <code>description</code>, <code>priorityTier</code>, <code>status</code>, <code>progressPct</code>, <code>sourceMemoryIds</code>, <code>createdAt</code>, <code>updatedAt</code>), <code>activeIntention</code>, <code>suspendedIntentions[]</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">내부 중재 가중치(<code>agencyGoalsInternal</code>), <code>intentionStack</code> 원시 상태</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code> (<code>ThreadsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>openCount</code>, <code>threads[]</code> (<code>threadId</code>, <code>kind</code>: <code>promise</code>|<code>deferral</code>|<code>joint</code>, <code>topic</code>, <code>status</code>, <code>createdTurn</code>, <code>lastTouchedTurn</code>, <code>sourceMemoryIds</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">원시 발췌 버퍼(<code>ownThreadsInternal</code>), 선택적 주의 점수(<code>selectiveAttention</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code> &amp; <code>POST /events</code> (<code>LifeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>totalEvents</code>, <code>recentEvents[]</code>, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, <code>lastRetickElapsedMs</code>, <code>turnBehavior</code> (<code>lengthBand</code>, <code>maxQuestions</code>, <code>temperatureOffset</code>, <code>situation</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">습관 베타 매개변수(<code>habitBetaA</code>/<code>habitBetaB</code>/<code>habitsRaw</code>), <code>actrActivation</code>, <code>retickWinners</code>, <code>turnMindStateRaw</code>, <code>needExpectation</code>, <code>unsaidInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces?limit=50</code> (<code>TracesResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>totalStored</code> (최대 200개 링 버퍼), <code>traces[]</code> (<code>traceId</code>, <code>kind</code>, <code>turnIndex</code>, <code>timestamp</code>, <code>summary</code>, <code>metadata</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;"><code>rawTracePayload</code>, 미마스킹 커널 벡터, <code>webhookSecret</code> / <code>signingSecret</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>GET /v1/minds/{mindId}/telemetry</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;affectiveBand&quot;: &quot;warm&quot;,
+  &quot;fepMode&quot;: &quot;automatic_low_fe&quot;,
+  &quot;freeEnergy&quot;: 0.1842,
+  &quot;hotAbstained&quot;: false,
+  &quot;kvPrefixEpoch&quot;: 3,
+  &quot;estimatedPrefixCachePct&quot;: 86.4,
+  &quot;activeMemoryCount&quot;: 24,
+  &quot;revocationEpoch&quot;: 1,
+  &quot;somaticTrend&quot;: &quot;positive_reinforcement&quot;,
+  &quot;relationshipStage&quot;: &quot;companion&quot;,
+  &quot;socialStrategy&quot;: &quot;VALIDATE&quot;,
+  &quot;activeGoalCount&quot;: 2,
+  &quot;openThreadCount&quot;: 1,
+  &quot;lengthBand&quot;: &quot;usual&quot;,
+  &quot;establishedNarrativeCount&quot;: 1,
+  &quot;llmLatencyMs&quot;: 412,
+  &quot;tokenUsage&quot;: { &quot;promptTokens&quot;: 1240, &quot;completionTokens&quot;: 96, &quot;cachedTokens&quot;: 1071 },
+  &quot;escalatedToTier2&quot;: false,
+  &quot;effectiveProvider&quot;: &quot;openrouter&quot;,
+  &quot;effectiveModel&quot;: &quot;upstage/solar-mini-4-5&quot;,
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<blockquote><p><strong>비평가(<code>eval</code> 스코프 외) 테넌트 키:</strong> 응답 직렬화 시 숫자 <code>freeEnergy</code> 대신 구간 문자열 <code>&quot;freeEnergyBand&quot;: &quot;low&quot; | &quot;mid&quot; | &quot;high&quot;</code>가 반환됩니다.</p></blockquote>
+<h3><code>GET /v1/minds/{mindId}/relationship</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;stage&quot;: &quot;companion&quot;,
+  &quot;overallScore&quot;: 64.5,
+  &quot;primaryTrend&quot;: &quot;rising&quot;,
+  &quot;axes&quot;: [
+    { &quot;axis&quot;: &quot;trust&quot;, &quot;value&quot;: 68.4, &quot;ema7&quot;: 66.1, &quot;ema30&quot;: 61.8, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 9 },
+    { &quot;axis&quot;: &quot;closeness&quot;, &quot;value&quot;: 61.2, &quot;ema7&quot;: 59.5, &quot;ema30&quot;: 54.0, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 7 }
+  ],
+  &quot;recentEvents&quot;: [
+    {
+      &quot;eventId&quot;: &quot;rel_7a91f02c8810e4b1&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;axis&quot;: &quot;trust&quot;,
+      &quot;delta&quot;: 4.5,
+      &quot;before&quot;: 63.9,
+      &quot;after&quot;: 68.4,
+      &quot;confidence&quot;: 0.92,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_104&quot;],
+      &quot;operationId&quot;: &quot;turn_14_trust&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;userModel&quot;: {
+    &quot;preferredTone&quot;: &quot;warm&quot;,
+    &quot;inferredLanguage&quot;: &quot;ko&quot;,
+    &quot;recurringTopics&quot;: [&quot;tea&quot;, &quot;architecture&quot;],
+    &quot;trustTrajectory&quot;: &quot;rising&quot;,
+    &quot;interactionCount&quot;: 14
+  },
+  &quot;activeSignifierCount&quot;: 5,
+  &quot;lastDialoguePlan&quot;: {
+    &quot;baseAct&quot;: &quot;answer&quot;,
+    &quot;primaryStrategy&quot;: &quot;VALIDATE&quot;,
+    &quot;secondaryStrategies&quot;: [&quot;FOLLOW_UP&quot;],
+    &quot;maxQuestions&quot;: 1
+  },
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<h3><code>GET /v1/minds/{mindId}/narrative</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;establishedCount&quot;: 1,
+  &quot;hypothesisCount&quot;: 1,
+  &quot;fadingCount&quot;: 0,
+  &quot;models&quot;: [
+    {
+      &quot;modelId&quot;: &quot;nar_3c82e109f4a21b&quot;,
+      &quot;modelKey&quot;: &quot;routine_evening_reflection&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;statement&quot;: &quot;User unwinds by reviewing daily design notes over oolong tea.&quot;,
+      &quot;stage&quot;: &quot;established&quot;,
+      &quot;confidence&quot;: 0.874,
+      &quot;independentRootCount&quot;: 3,
+      &quot;distinctDayCount&quot;: 4,
+      &quot;spanHours&quot;: 96.5,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_18&quot;, &quot;mem_52&quot;, &quot;mem_104&quot;],
+      &quot;lastEvidenceAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
 <hr /></section>
 <section id="payloads" data-section="payloads"><h2>4. 핵심 페이로드</h2>
 <h3>4.1 로컬 봉인 게이트웨이의 실제 <code>/prepare</code> 응답</h3>
@@ -942,7 +1148,7 @@ Value-based pricing targets <strong>~5× customer cost savings</strong> (5×–8
 </code></pre>
 <h3>Idempotency (<code>Idempotency-Key</code>) &amp; Rate-Limit Headers</h3>
 <ul>
-<li>Use one <code>Idempotency-Key</code> (up to 255 characters) per logical POST to <code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, or <code>/simulate-batch</code>. Retry the same body with the same key. A different body gets <code>409 idempotency_key_reuse</code>.</li>
+<li>Use one <code>Idempotency-Key</code> (up to 255 characters) per logical POST to <code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, <code>/relationship/event</code>, <code>/goals</code>, <code>/life/events</code>, or <code>/simulate-batch</code>. Retry the same body with the same key. A different body gets <code>409 idempotency_key_reuse</code>. (<code>/relationship/event</code> and <code>/life/events</code> also support payload-level <code>operationId</code> idempotency.)</li>
 <li>Replay is not guaranteed indefinitely or after deletion. A replayed response includes <code>X-Idempotent-Replay: true</code>.</li>
 <li>When the per-minute limit is enabled, inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Wait at least <code>Retry-After</code> seconds when that header is present. Batch-concurrency and quota errors need not include a delay.</li>
 <li>JSON body limit: 1 MiB (1,048,576 bytes). <code>userInput</code>, <code>rawReply</code> and <code>backstory</code>: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.</li>
@@ -1081,12 +1287,218 @@ Value-based pricing targets <strong>~5× customer cost savings</strong> (5×–8
 <td style="text-align: left;"><strong>D4</strong>: Public telemetry snapshot with unconscious vectors strictly redacted (<code>d4Redacted: true</code>)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Read per-Mind control-plane configuration (<code>cognitiveProfile</code>, 15 <code>modules</code> switches, <code>modelTier</code>, <code>safetyPolicy</code>, <code>persona.bigFive</code>/<code>attachmentStyle</code>, <code>estimatedKernelLatencyMs</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Update per-Mind cognitive profile, module switches (<code>off</code>/<code>shadow</code>/<code>enforce</code>), <code>modelTier</code>, <code>promptTokenBudget</code>, <code>safetyPolicy</code>, or Big Five / attachment dials</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read 10-axis relationship trajectories (EMA-7/30), <code>stage</code>, <code>userModel</code> summary, <code>activeSignifierCount</code>, and <code>lastDialoguePlan</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/relationship/event</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Record an explicit relationship axis delta (<code>-25..25</code>; supports <code>operationId</code> &amp; <code>Idempotency-Key</code> → <code>RecordRelationshipEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read 3-stage narrative identity hypotheses (<code>hypothesis</code>, <code>established</code>, <code>fading</code>) and stage counts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read tenant-isolated Mind goals, 5 priority tiers, <code>activeIntention</code>, and <code>suspendedIntentions</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Create a tenant-isolated Mind goal and optionally activate its intention (<code>201</code>, <code>{ goal, goals }</code>, supports <code>Idempotency-Key</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/goals/{goalId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Update a goal via <code>status</code>, motivation <code>signal</code> (<code>progress</code>/<code>block</code>/<code>resume</code>/<code>dormant</code>/<code>abandon</code>/<code>complete</code>), or <code>progressPct</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read open, fulfilled, and expired conversational own-threads (<code>promise</code>, <code>deferral</code>, <code>joint</code>) and <code>openCount</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read tenant-isolated life ledger events, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, and <code>turnBehavior</code> bands</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/life/events</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Record a tenant-isolated life ledger event (supports <code>operationId</code> &amp; <code>Idempotency-Key</code> → <code>RecordLifeEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read bounded audit trace ring buffer (<code>?limit=50</code>, <code>1..200</code>, newest first → <code>{ mindId, totalStored, traces, d4Redacted }</code>)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
 <td style="text-align: center;">Required</td>
 <td style="text-align: left;">Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors</td>
 </tr>
 </tbody>
 </table>
+<hr /></section>
+<section id="mind-state-en" data-section="mind-state"><h2>3.1 Reading Mind State &amp; Response Field Reference (with D4 Isolation)</h2>
+<p>The table below separates public fields readable or controllable over the API from raw kernel internals that remain strictly redacted across the D4 boundary.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Endpoint / Schema</th>
+<th style="text-align: left;">Readable / Controllable Public Fields</th>
+<th style="text-align: left;">D4-Redacted Internals (Never Exposed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code> (<code>SafeTelemetry</code>)</td>
+<td style="text-align: left;"><code>affectiveBand</code>, <code>fepMode</code>, <code>freeEnergy</code> (non-eval keys receive <code>freeEnergyBand</code>: <code>low</code>|<code>mid</code>|<code>high</code>), <code>hotAbstained</code>, <code>kvPrefixEpoch</code>, <code>estimatedPrefixCachePct</code>, <code>activeMemoryCount</code>, <code>revocationEpoch</code>, <code>somaticTrend</code>, <code>relationshipStage</code>, <code>socialStrategy</code>, <code>activeGoalCount</code>, <code>openThreadCount</code>, <code>lengthBand</code>, <code>establishedNarrativeCount</code>, <code>llmLatencyMs</code>, <code>tokenUsage</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>effectiveProvider</code>, <code>effectiveModel</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">Raw VAD coordinates (<code>valence</code>, <code>arousal</code>, <code>dominance</code>, <code>gut*</code>), Panksepp-7 circuits (<code>panksepp7</code>, <code>panicGrief</code>, <code>seekingPassion01</code>, <code>lustPassion01</code>), endocrine/hormone vectors (<code>cortisol</code>, <code>dopamine</code>, <code>oxytocin</code>, <code>serotonin</code>, <code>norepinephrine</code>), brainstem/interoception (<code>rasTonic01</code>, <code>lcPhasic01</code>, <code>vagalTone01</code>, <code>allostaticLoad</code>), Freudian/Jungian shadow pools (<code>shadowPool</code>, <code>archetypeTension</code>, <code>freudianTriad</code>, <code>defensePosture</code>), raw surprise/precision internals (<code>rawFreeEnergy</code>, <code>precisionFloor</code>, <code>surpriseEma</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/PATCH /v1/minds/{mindId}/config</code> (<code>MindConfigResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>domain</code>, <code>cognitiveProfile</code>, <code>modelTier</code>, <code>promptTokenBudget</code>, <code>plainTextMode</code>, <code>modules</code> (15 module switches <code>off</code>|<code>shadow</code>|<code>enforce</code>), <code>activeModules</code>, <code>safetyPolicy</code>, <code>persona</code> (<code>name</code>, <code>role</code>, <code>language</code>, <code>bigFive</code>, <code>attachmentStyle</code>), <code>estimatedKernelLatencyMs</code>, <code>updatedAt</code></td>
+<td style="text-align: left;">Raw <code>v13State</code> mosaic dial weights, unconscious calibration coefficients, <code>backstory</code> taboo stems</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code> (<code>RelationshipStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>stage</code>, <code>overallScore</code> (<code>0..100</code>), <code>primaryTrend</code>, <code>axes[]</code> (10 axes: <code>value</code>, <code>ema7</code>, <code>ema30</code>, <code>trend</code>, <code>evidenceCount</code>), <code>recentEvents[]</code>, <code>userModel</code> (<code>preferredTone</code>, <code>inferredLanguage</code>, <code>recurringTopics</code>, <code>trustTrajectory</code>, <code>interactionCount</code>), <code>activeSignifierCount</code>, <code>lastDialoguePlan</code> (<code>baseAct</code>, <code>primaryStrategy</code>, <code>secondaryStrategies</code>, <code>maxQuestions</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Signifier graph raw nodes/edges/activation weights (<code>signifierGraph</code>), <code>selfDisclosurePool</code>, internal <code>archivedLineage</code>, raw <code>userModelVector</code>, <code>dialoguePlanRaw</code> / <code>socialStrategiesInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code> (<code>NarrativeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>establishedCount</code>, <code>hypothesisCount</code>, <code>fadingCount</code>, <code>models[]</code> (<code>modelId</code>, <code>modelKey</code>, <code>statement</code>, <code>stage</code>, <code>confidence</code>, <code>independentRootCount</code>, <code>distinctDayCount</code>, <code>spanHours</code>, <code>sourceMemoryIds</code>, <code>lastEvidenceAt</code>, <code>updatedAt</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Raw evidence support/counter structures (<code>supportingEvents</code>/<code>counterRefs</code>), <code>narrativeInternal</code>, <code>narrativeRootsRaw</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/POST /v1/minds/{mindId}/goals</code> &amp; <code>PATCH /{goalId}</code> (<code>GoalsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>priorityTiers</code>, <code>goals[]</code> (<code>goalId</code>, <code>title</code>, <code>description</code>, <code>priorityTier</code>, <code>status</code>, <code>progressPct</code>, <code>sourceMemoryIds</code>, <code>createdAt</code>, <code>updatedAt</code>), <code>activeIntention</code>, <code>suspendedIntentions[]</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">Internal arbitration weights (<code>agencyGoalsInternal</code>), raw <code>intentionStack</code> buffers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code> (<code>ThreadsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>openCount</code>, <code>threads[]</code> (<code>threadId</code>, <code>kind</code>: <code>promise</code>|<code>deferral</code>|<code>joint</code>, <code>topic</code>, <code>status</code>, <code>createdTurn</code>, <code>lastTouchedTurn</code>, <code>sourceMemoryIds</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Verbatim extraction buffers (<code>ownThreadsInternal</code>), <code>selectiveAttention</code> priority scores</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code> &amp; <code>POST /events</code> (<code>LifeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>totalEvents</code>, <code>recentEvents[]</code>, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, <code>lastRetickElapsedMs</code>, <code>turnBehavior</code> (<code>lengthBand</code>, <code>maxQuestions</code>, <code>temperatureOffset</code>, <code>situation</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Habit Beta parameters (<code>habitBetaA</code>, <code>habitBetaB</code>, <code>habitsRaw</code>), <code>actrActivation</code>, <code>retickWinners</code>, <code>turnMindStateRaw</code>, <code>needExpectation</code>, <code>unsaidInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces?limit=50</code> (<code>TracesResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>totalStored</code> (ring buffer capped at 200), <code>traces[]</code> (<code>traceId</code>, <code>kind</code>, <code>turnIndex</code>, <code>timestamp</code>, <code>summary</code>, <code>metadata</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;"><code>rawTracePayload</code>, unredacted kernel vectors, <code>webhookSecret</code> / <code>signingSecret</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>GET /v1/minds/{mindId}/telemetry</code> example</h3>
+<pre><code class="language-json">{
+  &quot;affectiveBand&quot;: &quot;warm&quot;,
+  &quot;fepMode&quot;: &quot;automatic_low_fe&quot;,
+  &quot;freeEnergy&quot;: 0.1842,
+  &quot;hotAbstained&quot;: false,
+  &quot;kvPrefixEpoch&quot;: 3,
+  &quot;estimatedPrefixCachePct&quot;: 86.4,
+  &quot;activeMemoryCount&quot;: 24,
+  &quot;revocationEpoch&quot;: 1,
+  &quot;somaticTrend&quot;: &quot;positive_reinforcement&quot;,
+  &quot;relationshipStage&quot;: &quot;companion&quot;,
+  &quot;socialStrategy&quot;: &quot;VALIDATE&quot;,
+  &quot;activeGoalCount&quot;: 2,
+  &quot;openThreadCount&quot;: 1,
+  &quot;lengthBand&quot;: &quot;usual&quot;,
+  &quot;establishedNarrativeCount&quot;: 1,
+  &quot;llmLatencyMs&quot;: 412,
+  &quot;tokenUsage&quot;: { &quot;promptTokens&quot;: 1240, &quot;completionTokens&quot;: 96, &quot;cachedTokens&quot;: 1071 },
+  &quot;escalatedToTier2&quot;: false,
+  &quot;effectiveProvider&quot;: &quot;openrouter&quot;,
+  &quot;effectiveModel&quot;: &quot;upstage/solar-mini-4-5&quot;,
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<blockquote><p><strong>Non-eval tenant keys:</strong> Response serialization replaces numeric <code>freeEnergy</code> with the quantized band <code>&quot;freeEnergyBand&quot;: &quot;low&quot; | &quot;mid&quot; | &quot;high&quot;</code>.</p></blockquote>
+<h3><code>GET /v1/minds/{mindId}/relationship</code> example</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;stage&quot;: &quot;companion&quot;,
+  &quot;overallScore&quot;: 64.5,
+  &quot;primaryTrend&quot;: &quot;rising&quot;,
+  &quot;axes&quot;: [
+    { &quot;axis&quot;: &quot;trust&quot;, &quot;value&quot;: 68.4, &quot;ema7&quot;: 66.1, &quot;ema30&quot;: 61.8, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 9 },
+    { &quot;axis&quot;: &quot;closeness&quot;, &quot;value&quot;: 61.2, &quot;ema7&quot;: 59.5, &quot;ema30&quot;: 54.0, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 7 }
+  ],
+  &quot;recentEvents&quot;: [
+    {
+      &quot;eventId&quot;: &quot;rel_7a91f02c8810e4b1&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;axis&quot;: &quot;trust&quot;,
+      &quot;delta&quot;: 4.5,
+      &quot;before&quot;: 63.9,
+      &quot;after&quot;: 68.4,
+      &quot;confidence&quot;: 0.92,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_104&quot;],
+      &quot;operationId&quot;: &quot;turn_14_trust&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;userModel&quot;: {
+    &quot;preferredTone&quot;: &quot;warm&quot;,
+    &quot;inferredLanguage&quot;: &quot;en&quot;,
+    &quot;recurringTopics&quot;: [&quot;tea&quot;, &quot;architecture&quot;],
+    &quot;trustTrajectory&quot;: &quot;rising&quot;,
+    &quot;interactionCount&quot;: 14
+  },
+  &quot;activeSignifierCount&quot;: 5,
+  &quot;lastDialoguePlan&quot;: {
+    &quot;baseAct&quot;: &quot;answer&quot;,
+    &quot;primaryStrategy&quot;: &quot;VALIDATE&quot;,
+    &quot;secondaryStrategies&quot;: [&quot;FOLLOW_UP&quot;],
+    &quot;maxQuestions&quot;: 1
+  },
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<h3><code>GET /v1/minds/{mindId}/narrative</code> example</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;establishedCount&quot;: 1,
+  &quot;hypothesisCount&quot;: 1,
+  &quot;fadingCount&quot;: 0,
+  &quot;models&quot;: [
+    {
+      &quot;modelId&quot;: &quot;nar_3c82e109f4a21b&quot;,
+      &quot;modelKey&quot;: &quot;routine_evening_reflection&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;statement&quot;: &quot;User unwinds by reviewing daily design notes over oolong tea.&quot;,
+      &quot;stage&quot;: &quot;established&quot;,
+      &quot;confidence&quot;: 0.874,
+      &quot;independentRootCount&quot;: 3,
+      &quot;distinctDayCount&quot;: 4,
+      &quot;spanHours&quot;: 96.5,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_18&quot;, &quot;mem_52&quot;, &quot;mem_104&quot;],
+      &quot;lastEvidenceAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
 <hr /></section>
 <section id="payloads-en" data-section="payloads"><h2>4. Payloads</h2>
 <h3>4.1 Local sealed gateway: actual <code>/prepare</code> response</h3>

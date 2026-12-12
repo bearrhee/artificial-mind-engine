@@ -44,7 +44,7 @@ Authorization: Bearer <YOUR_AME_API_KEY>
 
 ### Idempotency (`Idempotency-Key`) & Rate-Limit Headers
 
-- Use one `Idempotency-Key` (up to 255 characters) per logical POST to `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, or `/simulate-batch`. Retry the same body with the same key. A different body gets `409 idempotency_key_reuse`.
+- Use one `Idempotency-Key` (up to 255 characters) per logical POST to `/v1/minds`, `/prepare`, `/settle`, `/turn`, `/idle-tick`, `/connectors/{connectorId}/revoke`, `/relationship/event`, `/goals`, `/life/events`, or `/simulate-batch`. Retry the same body with the same key. A different body gets `409 idempotency_key_reuse`. (`/relationship/event` and `/life/events` also support payload-level `operationId` idempotency.)
 - Replay is not guaranteed indefinitely or after deletion. A replayed response includes `X-Idempotent-Replay: true`.
 - When the per-minute limit is enabled, inspect `X-RateLimit-Limit` and `X-RateLimit-Remaining`. Wait at least `Retry-After` seconds when that header is present. Batch-concurrency and quota errors need not include a delay.
 - JSON body limit: 1 MiB (1,048,576 bytes). `userInput`, `rawReply` and `backstory`: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.
@@ -79,7 +79,135 @@ SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idem
 | `POST /v1/minds/{mindId}/memories/search` | Required | Hybrid search across memories (`limit`, `epistemicTier`, `connectorId`, `category`, `includeRevoked`; aliases `topK`/`epistemicTiers` accepted) → `{ mindId, query, revocationEpoch, totalMatches, results }` |
 | `DELETE /v1/minds/{mindId}/memories/{memoryId}` | Required | Delete the specified memory and return a scoped receipt |
 | `GET /v1/minds/{mindId}/telemetry` | Required | **D4**: Public telemetry snapshot with unconscious vectors strictly redacted (`d4Redacted: true`) |
+| `GET /v1/minds/{mindId}/config` | Required | Read per-Mind control-plane configuration (`cognitiveProfile`, 15 `modules` switches, `modelTier`, `safetyPolicy`, `persona.bigFive`/`attachmentStyle`, `estimatedKernelLatencyMs`) |
+| `PATCH /v1/minds/{mindId}/config` | Required | Update per-Mind cognitive profile, module switches (`off`/`shadow`/`enforce`), `modelTier`, `promptTokenBudget`, `safetyPolicy`, or Big Five / attachment dials |
+| `GET /v1/minds/{mindId}/relationship` | Required | **D4**: Read 10-axis relationship trajectories (EMA-7/30), `stage`, `userModel` summary, `activeSignifierCount`, and `lastDialoguePlan` |
+| `POST /v1/minds/{mindId}/relationship/event` | Required | Record an explicit relationship axis delta (`-25..25`; supports `operationId` & `Idempotency-Key` → `RecordRelationshipEventResponse`) |
+| `GET /v1/minds/{mindId}/narrative` | Required | **D4**: Read 3-stage narrative identity hypotheses (`hypothesis`, `established`, `fading`) and stage counts |
+| `GET /v1/minds/{mindId}/goals` | Required | **D4**: Read tenant-isolated Mind goals, 5 priority tiers, `activeIntention`, and `suspendedIntentions` |
+| `POST /v1/minds/{mindId}/goals` | Required | Create a tenant-isolated Mind goal and optionally activate its intention (`201`, `{ goal, goals }`, supports `Idempotency-Key`) |
+| `PATCH /v1/minds/{mindId}/goals/{goalId}` | Required | Update a goal via `status`, motivation `signal` (`progress`/`block`/`resume`/`dormant`/`abandon`/`complete`), or `progressPct` |
+| `GET /v1/minds/{mindId}/threads` | Required | **D4**: Read open, fulfilled, and expired conversational own-threads (`promise`, `deferral`, `joint`) and `openCount` |
+| `GET /v1/minds/{mindId}/life` | Required | **D4**: Read tenant-isolated life ledger events, `compiledHabitsCount`, `lastRetickStatus`, and `turnBehavior` bands |
+| `POST /v1/minds/{mindId}/life/events` | Required | Record a tenant-isolated life ledger event (supports `operationId` & `Idempotency-Key` → `RecordLifeEventResponse`) |
+| `GET /v1/minds/{mindId}/traces` | Required | **D4**: Read bounded audit trace ring buffer (`?limit=50`, `1..200`, newest first → `{ mindId, totalStored, traces, d4Redacted }`) |
 | `POST /v1/minds/{mindId}/simulate-batch` | Required | Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors |
+
+### 3.1 Reading Mind State & Response Field Reference (with D4 Isolation)
+
+The table below separates public fields readable or controllable over the API from raw kernel internals that remain strictly redacted across the D4 boundary.
+
+| Endpoint / Schema | Readable / Controllable Public Fields | D4-Redacted Internals (Never Exposed) |
+| :--- | :--- | :--- |
+| `GET /v1/minds/{mindId}/telemetry` (`SafeTelemetry`) | `affectiveBand`, `fepMode`, `freeEnergy` (non-eval keys receive `freeEnergyBand`: `low`\|`mid`\|`high`), `hotAbstained`, `kvPrefixEpoch`, `estimatedPrefixCachePct`, `activeMemoryCount`, `revocationEpoch`, `somaticTrend`, `relationshipStage`, `socialStrategy`, `activeGoalCount`, `openThreadCount`, `lengthBand`, `establishedNarrativeCount`, `llmLatencyMs`, `tokenUsage`, `escalatedToTier2`, `escalationReasons`, `effectiveProvider`, `effectiveModel`, `d4Redacted` | Raw VAD coordinates (`valence`, `arousal`, `dominance`, `gut*`), Panksepp-7 circuits (`panksepp7`, `panicGrief`, `seekingPassion01`, `lustPassion01`), endocrine/hormone vectors (`cortisol`, `dopamine`, `oxytocin`, `serotonin`, `norepinephrine`), brainstem/interoception (`rasTonic01`, `lcPhasic01`, `vagalTone01`, `allostaticLoad`), Freudian/Jungian shadow pools (`shadowPool`, `archetypeTension`, `freudianTriad`, `defensePosture`), raw surprise/precision internals (`rawFreeEnergy`, `precisionFloor`, `surpriseEma`) |
+| `GET/PATCH /v1/minds/{mindId}/config` (`MindConfigResponse`) | `mindId`, `tenantId`, `domain`, `cognitiveProfile`, `modelTier`, `promptTokenBudget`, `plainTextMode`, `modules` (15 module switches `off`\|`shadow`\|`enforce`), `activeModules`, `safetyPolicy`, `persona` (`name`, `role`, `language`, `bigFive`, `attachmentStyle`), `estimatedKernelLatencyMs`, `updatedAt` | Raw `v13State` mosaic dial weights, unconscious calibration coefficients, `backstory` taboo stems |
+| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10 axes: `value`, `ema7`, `ema30`, `trend`, `evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | Signifier graph raw nodes/edges/activation weights (`signifierGraph`), `selfDisclosurePool`, internal `archivedLineage`, raw `userModelVector`, `dialoguePlanRaw` / `socialStrategiesInternal` |
+| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | Raw evidence support/counter structures (`supportingEvents`/`counterRefs`), `narrativeInternal`, `narrativeRootsRaw` |
+| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | Internal arbitration weights (`agencyGoalsInternal`), raw `intentionStack` buffers |
+| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | Verbatim extraction buffers (`ownThreadsInternal`), `selectiveAttention` priority scores |
+| `GET /v1/minds/{mindId}/life` & `POST /events` (`LifeStateResponse`) | `mindId`, `tenantId`, `totalEvents`, `recentEvents[]`, `compiledHabitsCount`, `lastRetickStatus`, `lastRetickElapsedMs`, `turnBehavior` (`lengthBand`, `maxQuestions`, `temperatureOffset`, `situation`), `d4Redacted` | Habit Beta parameters (`habitBetaA`, `habitBetaB`, `habitsRaw`), `actrActivation`, `retickWinners`, `turnMindStateRaw`, `needExpectation`, `unsaidInternal` |
+| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (ring buffer capped at 200), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | `rawTracePayload`, unredacted kernel vectors, `webhookSecret` / `signingSecret` |
+
+#### `GET /v1/minds/{mindId}/telemetry` example
+
+```json
+{
+  "affectiveBand": "warm",
+  "fepMode": "automatic_low_fe",
+  "freeEnergy": 0.1842,
+  "hotAbstained": false,
+  "kvPrefixEpoch": 3,
+  "estimatedPrefixCachePct": 86.4,
+  "activeMemoryCount": 24,
+  "revocationEpoch": 1,
+  "somaticTrend": "positive_reinforcement",
+  "relationshipStage": "companion",
+  "socialStrategy": "VALIDATE",
+  "activeGoalCount": 2,
+  "openThreadCount": 1,
+  "lengthBand": "usual",
+  "establishedNarrativeCount": 1,
+  "llmLatencyMs": 412,
+  "tokenUsage": { "promptTokens": 1240, "completionTokens": 96, "cachedTokens": 1071 },
+  "escalatedToTier2": false,
+  "effectiveProvider": "openrouter",
+  "effectiveModel": "upstage/solar-mini-4-5",
+  "d4Redacted": true
+}
+```
+> **Non-eval tenant keys:** Response serialization replaces numeric `freeEnergy` with the quantized band `"freeEnergyBand": "low" | "mid" | "high"`.
+
+#### `GET /v1/minds/{mindId}/relationship` example
+
+```json
+{
+  "mindId": "mind_example",
+  "stage": "companion",
+  "overallScore": 64.5,
+  "primaryTrend": "rising",
+  "axes": [
+    { "axis": "trust", "value": 68.4, "ema7": 66.1, "ema30": 61.8, "trend": "rising", "evidenceCount": 9 },
+    { "axis": "closeness", "value": 61.2, "ema7": 59.5, "ema30": 54.0, "trend": "rising", "evidenceCount": 7 }
+  ],
+  "recentEvents": [
+    {
+      "eventId": "rel_7a91f02c8810e4b1",
+      "mindId": "mind_example",
+      "axis": "trust",
+      "delta": 4.5,
+      "before": 63.9,
+      "after": 68.4,
+      "confidence": 0.92,
+      "sourceMemoryIds": ["mem_104"],
+      "operationId": "turn_14_trust",
+      "createdAt": "2026-12-12T07:10:00.000Z"
+    }
+  ],
+  "userModel": {
+    "preferredTone": "warm",
+    "inferredLanguage": "en",
+    "recurringTopics": ["tea", "architecture"],
+    "trustTrajectory": "rising",
+    "interactionCount": 14
+  },
+  "activeSignifierCount": 5,
+  "lastDialoguePlan": {
+    "baseAct": "answer",
+    "primaryStrategy": "VALIDATE",
+    "secondaryStrategies": ["FOLLOW_UP"],
+    "maxQuestions": 1
+  },
+  "d4Redacted": true
+}
+```
+
+#### `GET /v1/minds/{mindId}/narrative` example
+
+```json
+{
+  "mindId": "mind_example",
+  "establishedCount": 1,
+  "hypothesisCount": 1,
+  "fadingCount": 0,
+  "models": [
+    {
+      "modelId": "nar_3c82e109f4a21b",
+      "modelKey": "routine_evening_reflection",
+      "mindId": "mind_example",
+      "statement": "User unwinds by reviewing daily design notes over oolong tea.",
+      "stage": "established",
+      "confidence": 0.874,
+      "independentRootCount": 3,
+      "distinctDayCount": 4,
+      "spanHours": 96.5,
+      "sourceMemoryIds": ["mem_18", "mem_52", "mem_104"],
+      "lastEvidenceAt": "2026-12-12T07:10:00.000Z",
+      "updatedAt": "2026-12-12T07:10:00.000Z"
+    }
+  ],
+  "d4Redacted": true
+}
+```
 
 ---
 

@@ -14,6 +14,7 @@ info:
       - Pro ($99/mo): 200,000 kernel turns/mo, 5,000 monthly active minds, $0.50/1K overage, $0.01/mo extra active mind (dormant/cold minds $0), 600 RPM, instant PayPal USD checkout ($99.00 USD; planId pro_monthly or backward-compatible alias pro_beta_monthly) + auto X-AME-API-Key issuance at https://artificialmind.me/#pricing via /v1/billing/paypal/{config,prepare,confirm}.
       - Scale ($499/mo, $5,000/yr): 1,200,000 kernel turns/mo, 30,000 monthly active minds, $0.35/1K ($0.25/1K at 5M+), dedicated tenant isolation, priority SLA.
       - Enterprise Sealed VPC ($3,500+/mo, $42K–$240K/yr ACV): air-gapped / VPC sealed container (ame_kernel_sealed), unlimited minds, 100% customer data sovereignty, 99.9% SLA.
+    Value-based pricing targets ~5× customer cost savings (5×–8× net ROI vs. frontier-only inference & competing memory APIs; priced at ~15–20% of customer LLM savings).
     D3 revocation endpoints (/v1/minds/{mindId}/memories/{memoryId} and /v1/minds/{mindId}/connectors/{connectorId}/revoke) scope exclusively to AME-stored memories and do not delete originals on external OAuth/MCP services.
     JSON request bodies are limited to 1 MiB (1048576 bytes); string input limits are UTF-16 code units.
 servers:

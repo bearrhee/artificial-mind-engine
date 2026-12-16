@@ -1,0 +1,30 @@
+services:
+  ame-demo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.sandbox
+    ports:
+      # Loopback only: put a reverse proxy (nginx) in front for public access.
+      - "127.0.0.1:${AME_PORT:-8090}:8090"
+    environment:
+      AME_HOST: "0.0.0.0"
+      AME_PORT: "8090"
+      # Host-side proxy traffic reaches the container from the Docker bridge; trust its X-Real-IP.
+      AME_TRUSTED_PROXIES: ${AME_TRUSTED_PROXIES:-127.0.0.1/32,::1/128,172.16.0.0/12}
+      AME_API_KEY: ${AME_API_KEY:-}
+      AME_STORAGE_MODE: ${AME_STORAGE_MODE:-file}
+      AME_STORAGE_PATH: ${AME_STORAGE_PATH:-/data/ame-sandbox-state.json}
+    volumes:
+      - ame_demo_data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:8090/v1/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  ame_demo_data:

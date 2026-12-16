@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AME API 1.3.0 · Kernel 4.8.0</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f5f9;
+      --bg-code: #0f172a;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --indigo: #4f46e5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --font-sans: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070b14;
+      --bg-elev: #0c1322;
+      --bg-card: #10192d;
+      --bg-muted: #152036;
+      --bg-code: #050811;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(139, 92, 246, 0.16);
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(248, 250, 252, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(7, 11, 20, 0.88);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .nav a:hover { background: var(--blue-soft); color: var(--blue); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    section { margin-bottom: 42px; }
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+    .pill.blue { background: var(--blue-soft); border-color: rgba(37, 99, 235, 0.3); color: var(--blue); }
+    .pill.emerald { background: var(--emerald-soft); border-color: rgba(5, 150, 105, 0.3); color: var(--emerald); }
+    .pill.violet { background: var(--violet-soft); border-color: rgba(124, 58, 237, 0.3); color: var(--violet); }
+    .pill.amber { background: var(--amber-soft); border-color: rgba(180, 83, 9, 0.3); color: var(--amber); }
+
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; letter-spacing: -0.015em; }
+    h3 { margin: 0 0 8px; font-size: 1.04rem; }
+    .lead { margin: 0 0 18px; color: var(--text-muted); font-size: 0.98rem; max-width: 90ch; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 960px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .diagram-frame {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .diagram-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .step-node { transition: opacity 0.2s ease, transform 0.2s ease; cursor: pointer; }
+    .step-node.dimmed { opacity: 0.35; }
+    .step-lane { transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+    .step-lane.dimmed { opacity: 0.22; }
+    .step-lane.highlighted { stroke-width: 4; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .code-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: var(--bg-code);
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: #0b1220;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    .method-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .m-get { background: var(--emerald-soft); color: var(--emerald); }
+    .m-post { background: var(--blue-soft); color: var(--blue); }
+    .m-delete { background: var(--rose-soft); color: var(--rose); }
+    article { overflow-wrap: anywhere; } article img { max-width: 100%; height: auto; }
+    article pre { white-space: pre; overflow-x: auto; padding: 1em; color: #fff; background: #0f172a; border-radius: 8px; }
+    article table { display: block; overflow-x: auto; } article section { scroll-margin-top: 5rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">AME</span>
+        <span data-i18n="brandTitle">AME B2B Mode B API 매뉴얼</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#flow">Flow</a><a href="#endpoints">Endpoints</a><a href="#mind-state">Mind State &amp; D4</a><a href="#code">Examples</a><a href="#kv">Cache</a><a href="#compliance">Errors</a><a href="#personal-agent">v1.2.0 Personal Agent</a><a href="#slm-presets">v1.3.0 / v4.8 SLM</a>
+      </nav>
+      <div class="actions">
+        <button id="lang-ko" class="btn btn-sm active" type="button">한국어</button>
+        <button id="lang-en" class="btn btn-sm" type="button">English</button>
+        <button id="theme-toggle" class="btn btn-sm" type="button">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+<article lang="ko" id="manual-ko"><h1>Artificial Mind Engine (AME) B2B API 연동 매뉴얼 (KO)</h1>
+<blockquote>
+<p><strong>버전:</strong> <code>API 1.3.0 / Kernel 4.8.0</code> (<code>OpenAPI 3.1</code>, <code>v1.1.0</code>·<code>v1.2.0</code>과 100% 하위 호환) · <strong>운영 게이트웨이:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>무키 샌드박스:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>인터랙티브 웹 매뉴얼:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>영문 매뉴얼:</strong> <a href="./API_MANUAL_EN.md"><code>API_MANUAL_EN.md</code></a></p>
+</blockquote>
+<p>AME는 Mind별 대화 상태를 유지합니다. API로 기억을 삭제하고 공개 텔레메트리를 조회할 수 있습니다.</p>
+<p>Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME는 스트림 전에 프롬프트를 준비합니다. 스트림이 끝나면 응답을 정산합니다.</p>
+<hr />
+<section id="flow" data-section="flow"><h2>1. Mode B (Zero-Key) 아키텍처 흐름도</h2>
+<p><img src="./charts/ame_mode_b_api_flow_ko.svg" alt="AME B2B Mode B (Zero-Key) 아키텍처 흐름도" /></p>
+<h3>3단계 실행 루프</h3>
+<ol>
+<li><code>userInput</code>으로 <code>/prepare</code>를 호출합니다. 응답에는 메시지, <code>systemPrompt</code>, 캐시 힌트와 <code>turnTicketId</code>가 들어 있습니다.</li>
+<li>고객사 서버가 공급자에서 직접 스트림을 받습니다. 스트리밍 경로에는 AME가 없습니다.</li>
+<li>완료된 비어 있지 않은 답변과 티켓, 토큰 사용량을 <code>/settle</code>로 보냅니다. <strong>같은 Mind의 다음 <code>/prepare</code>는 앞선 <code>/settle</code>이 끝난 뒤 호출합니다.</strong> <code>409 ticket_revision_stale</code>이면 다시 준비하고 새 답변을 생성합니다. 이전 답변을 새 티켓에 보내지 않습니다.</li>
+</ol>
+<hr /></section>
+<section id="environment" data-section="environment"><h2>2. 서버 환경 및 인증 · 멱등성 · 레이트 리밋</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">환경</th>
+<th style="text-align: left;">Base URL</th>
+<th style="text-align: left;">용도</th>
+<th style="text-align: left;">인증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
+<td style="text-align: left;">실서비스 Mode B / Sealed Kernel (<code>v4.8.0</code>)</td>
+<td style="text-align: left;"><code>X-AME-API-Key</code> 또는 <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>호스팅 샌드박스</strong></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-demo</code></td>
+<td style="text-align: left;">공유 데모입니다. 개인정보를 입력하지 마세요.</td>
+<td style="text-align: left;">공개</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Local Contract Sandbox</strong></td>
+<td style="text-align: left;"><code>http://127.0.0.1:8090</code></td>
+<td style="text-align: left;"><code>npm run sandbox</code> 로컬 통합 테스트</td>
+<td style="text-align: left;">선택(<code>AME_API_KEY</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>수정된 샌드박스 콘솔은 브라우저별 무작위 <code>X-AME-Visitor-Token</code>을 보냅니다. 스크립트에서는 <code>visitorToken</code>(TS) 또는 <code>visitor_token</code>(Python)에 임의 UUID를 지정하고 다음 호출에도 유지하세요. 토큰이 없으면 목록은 비어 있고 다른 방문자의 Mind를 조회하거나 삭제할 수 없습니다. 샌드박스 <code>GET /</code>는 HTML이며 모의 응답과 캐시 추정치는 예시입니다.</p>
+<h3>인증 헤더 및 요금제·키 발급 (모두 동일하게 지원)</h3>
+<p>호스팅 및 VPC 4-티어 요금제 (<strong>체결된 B2B 계약 0건 / 0 signed B2B contracts today</strong> · Mode A &amp; B 동일 커널 턴 단가 · 휴면/콜드 Mind <code>$0</code> · Mode B AME LLM 마크업 없음):<br />
+• <strong>Open / Free Sandbox (<code>$0/mo</code>)</strong>: 월 <code>10,000</code> 커널 턴 · 활성 Mind <code>100</code>개 (Mode A &amp; B, 무키 <code>/ame-demo</code>, MIT OpenAPI <code>v1.3.0</code>, SDK, <code>ame-mcp-server</code>)<br />
+• <strong>Pro (<code>$99/mo</code>)</strong>: 월 <code>200,000</code> 커널 턴 · 월간 활성 Mind <code>5,000</code>개 · 초과 <code>$0.50/1K</code> · 추가 활성 Mind <code>$0.01/월</code> (휴면/콜드 Mind <code>$0</code>) · <code>600 RPM</code> · <a href="https://artificialmind.me/#pricing"><code>artificialmind.me/#pricing</code></a>에서 PayPal USD 즉시 결제(<code>$99.00 USD</code>, <code>pro_monthly</code> 또는 하위 호환 <code>pro_beta_monthly</code>) 시 <code>/v1/billing/paypal/{config,prepare,confirm}</code>를 통해 <code>X-AME-API-Key</code> 자동 발급<br />
+• <strong>Scale (<code>$499/mo</code>, <code>$5,000/yr</code>)</strong>: 월 <code>1,200,000</code> 커널 턴 · 월간 활성 Mind <code>30,000</code>개 · 초과 <code>$0.35/1K</code> (<code>5M+</code> 구간 <code>$0.25/1K</code>) · 전용 테넌트 격리 · 우선 SLA<br />
+• <strong>Enterprise Sealed VPC (<code>$3,500+/mo</code>, 연 <code>$42K–$240K/yr</code> ACV)</strong>: 에어갭/VPC 봉인 컨테이너(<code>ame_kernel_sealed</code>), 무제한 Mind, 100% 고객 데이터 주권, 99.9% SLA<br />
+가치 기반 요금 설계로 <strong>~5× 고객 비용 절감</strong> (프론티어 단독 추론 및 경쟁 메모리 API 대비 5×–8× 순 ROI; 고객 LLM 절감액의 ~15–20% 수준 과금).</p>
+<pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<p>또는 표준 Bearer 헤더:</p>
+<pre><code class="language-http">Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<h3>멱등성 (<code>Idempotency-Key</code>) 및 레이트 리밋 헤더</h3>
+<ul>
+<li><code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, <code>/relationship/event</code>, <code>/goals</code>, <code>/life/events</code>, <code>/simulate-batch</code>의 각 논리 POST에 <code>Idempotency-Key</code>를 하나 정합니다. 키는 최대 255자입니다. 재시도에는 같은 키와 본문을 씁니다. 본문이 다르면 <code>409 idempotency_key_reuse</code>입니다. (<code>/relationship/event</code>와 <code>/life/events</code>는 본문의 <code>operationId</code> 기반 멱등 재생도 지원합니다.)</li>
+<li>재생은 영구적이지 않으며 삭제 후에는 보장되지 않습니다. 재생된 응답은 <code>X-Idempotent-Replay: true</code>를 포함합니다.</li>
+<li>분당 제한을 켜면 <code>X-RateLimit-Limit</code>과 <code>X-RateLimit-Remaining</code>이 붙습니다. <code>Retry-After</code>가 있으면 지정한 초 이상 기다립니다. 배치 동시성·할당량 오류는 대기 시간을 주지 않을 수 있습니다.</li>
+<li>JSON 본문 상한은 1 MiB(1,048,576바이트)입니다. <code>userInput</code>, <code>rawReply</code>, <code>backstory</code>는 각각 UTF-16 코드 단위 32,000개까지입니다. 모델·화자·페르소나 이름·역할·태그 같은 레이블 길이 상한은 UTF-16 코드 단위 256개입니다. 태그·음성 예시·특성·사용자 정의 필드는 각각 최대 32개입니다. 음성 예시 하나의 길이 상한은 2,000입니다. 공급자 순서는 16개까지입니다. LLM 키 길이 상한은 8,192입니다. 기본 URL 길이 상한은 2,048입니다.</li>
+<li><code>eventTimestampIso</code>와 <code>occurredAt</code>에는 <code>Z</code> 또는 오프셋을 포함한 날짜·시각을 씁니다. 유닉스 에포크부터 현재 시각 이후 366일까지 허용합니다. 생략하면 Mind 시계를 사용합니다.</li>
+</ul>
+<hr />
+<p>SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 재시도합니다. 요청 시간 제한은 기본 180초(<code>timeoutMs</code> / <code>timeout</code>), 서버 지연 상한은 기본 60초(<code>maxRetryAfterMs</code> / <code>max_retry_after</code>)입니다. 서버가 이보다 긴 대기를 요구하면 조기 재시도하지 않고 오류를 반환합니다.</p></section>
+<section id="endpoints" data-section="endpoints"><h2>3. API 엔드포인트</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">메서드 &amp; 경로</th>
+<th style="text-align: center;">인증</th>
+<th style="text-align: left;">설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">서비스·버전·프로브 경로</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/health</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">게이트웨이 상태, 엔진 모드(<code>sealed-kernel</code> / <code>sandbox-contract</code>), 버전(<code>4.8.0</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/presets</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;"><strong>v4.8:</strong> 5-티어 SLM 및 2-Tier 하이브리드 Active-3B MoE 권장 프리셋 5종 조회 (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/livez</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">경량 Liveness 프로브 (<code>{ ok: true, status: "alive" }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/readyz</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">준비 상태·저장소·프로세스 누적 <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/billing/paypal/config</code></td>
+<td style="text-align: center;">공개</td>
+<td style="text-align: left;">PayPal USD 체크아웃 공개 설정 및 Pro (<code>$99/mo</code> · 월 200K 턴 · 5,000 활성 Mind · 600 RPM) 플랜 정보 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/prepare</code></td>
+<td style="text-align: center;">공개 (IP 20 RPM)</td>
+<td style="text-align: left;">Pro (<code>$99/mo</code> · <code>$99.00 USD</code>) PayPal USD 주문 생성 (<code>{ planId?, email, orgName?, country? }</code>; <code>pro_monthly</code> 및 하위 호환 <code>pro_beta_monthly</code> 지원)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/confirm</code></td>
+<td style="text-align: center;">공개 (IP 20 RPM)</td>
+<td style="text-align: left;">PayPal USD 결제 검증 및 <code>X-AME-API-Key</code> 즉시 자동 발급 (<code>{ paymentKey, orderId, amount }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/usage</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 할당량 내 Mind 생성 (5개 내장 도메인: <code>game_npc</code>, <code>companion_chat</code>, <code>counseling_coach</code>, <code>personal_agent</code>, <code>custom</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">단일 Mind 메타데이터 및 <code>SafeTelemetry</code> 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind 삭제 후 검사 범위를 명시한 영수증 반환</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/prepare</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>Mode B 1단계</strong>: 프롬프트 패키지 + <code>providerCacheHints</code> + <code>turnTicketId</code> 및 선택적 <code>actionRiskGate</code> (<code>actionCandidate</code> + <code>connectorContext</code>) 발급</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/settle</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>Mode B 2단계</strong>: LLM 원문 응답·<code>usage</code> 및 선택적 <code>connectorContext</code> / <code>actionOutcome</code> 정산 → 기억·감정·도메인 JSON 반영</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mode A: 한 요청으로 준비·공급자 호출·<code>actionRiskGate</code> 평가·정산</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D2</strong>: 오프라인 공백 구간 상태 전이, <code>proactiveHint</code> 및 선택적 <code>proactiveVerdict</code> (<code>proactiveTriggerInput</code>) 생성</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/connectors/{connectorId}/revoke</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D3 커넥터 연쇄 철회</strong>: AME 내부에 저장된 해당 OAuth/MCP 커넥터 기억만 무효화 (외부 서비스 원본은 삭제하지 않음; <code>{ reason?, cascadeMemories? }</code>, <code>Idempotency-Key</code> 지원)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/egress-check</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4 송신 방화벽</strong>: 외부 전송 전 <code>payloadText</code>에서 D4 표지·원문 자격증명·철회 ID·<code>expectedEpoch</code> 불일치 검사</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/memories</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">기억 목록 조회 (<code>epistemicTier</code>, <code>connectorId</code>, <code>category</code>, <code>includeRevoked</code>, <code>limit</code>, <code>offset</code> 필터) → <code>{ mindId, revocationEpoch, memories, total, limit, offset }</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/memories</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">대화 턴 증가 없이 외부 기억 등록 (<code>201</code>, <code>connectorId</code>, <code>category</code>, <code>tags</code>, <code>epistemicTier</code>) → 평탄화 <code>{ ...MemoryRecord, mindId, revocationEpoch }</code> (<code>turnIndex: 0</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/memories/search</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">기억 하이브리드 검색 (<code>limit</code>, <code>epistemicTier</code>, <code>connectorId</code>, <code>category</code>, <code>includeRevoked</code>; <code>topK</code>/<code>epistemicTiers</code> 별칭 허용) → <code>{ mindId, query, revocationEpoch, totalMatches, results }</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">지정한 기억을 삭제하고 검사 범위가 있는 영수증을 반환</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 무의식 내부 벡터가 엄격히 차단(<code>d4Redacted: true</code>)된 안전 텔레메트리 스냅샷</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind별 제어 평면 설정 조회(<code>cognitiveProfile</code>, <code>modules</code> 스위치, <code>modelTier</code>, <code>safetyPolicy</code>, <code>persona.bigFive</code>/<code>attachmentStyle</code>, <code>estimatedKernelLatencyMs</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mind별 인지 프로파일·모듈 스위치(<code>off</code>/<code>shadow</code>/<code>enforce</code>)·모델 티어·토큰 예산·안전 정책·Big Five/애착 유형 갱신</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 10축 관계 궤적(EMA-7/30), 관계 단계(<code>stage</code>), 사용자 모델 요약, 활성 기표 수, 최근 대화 계획 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/relationship/event</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">관계 축 델타(<code>delta</code> <code>-25..25</code>) 명시 기록 (<code>operationId</code>·<code>Idempotency-Key</code> 멱등 지원 → <code>RecordRelationshipEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 3단계 내러티브 정체성 가설(<code>hypothesis</code> / <code>established</code> / <code>fading</code>) 및 단계별 개수 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 테넌트 격리된 Mind 목표, 우선순위 티어 5종, 활성/유예 의도(<code>activeIntention</code> / <code>suspendedIntentions</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 격리된 목표 생성 및 의도 활성화 (<code>201</code>, <code>{ goal, goals }</code>, <code>Idempotency-Key</code> 지원)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/goals/{goalId}</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">목표 상태(<code>status</code>), 동기 신호(<code>signal</code>: <code>progress</code>/<code>block</code>/<code>resume</code>/<code>dormant</code>/<code>abandon</code>/<code>complete</code>), 진행률(<code>progressPct</code>) 갱신</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 미결·이행·만료 대화 스레드(<code>promise</code> / <code>deferral</code> / <code>joint</code>) 및 <code>openCount</code> 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 테넌트 격리 라이프 레저 이벤트, 컴파일된 습관 수, retick 상태, 턴 길이/질문/온도 밴드(<code>turnBehavior</code>) 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/life/events</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">테넌트 격리 라이프 이벤트 기록 (<code>operationId</code>·<code>Idempotency-Key</code> 멱등 지원 → <code>RecordLifeEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>D4</strong>: 링 버퍼 감사 추적 조회 (<code>?limit=50</code>, <code>1..200</code>, 최근 순으로 <code>totalStored</code>와 <code>traces[]</code> 반환)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">LLM 호출 없는 결정론 시뮬레이션. OFF 팔은 고정 규칙의 참조선이며 측정값이 아님</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="mind-state" data-section="mind-state"><h2>3.1 마인드 상태 조회 &amp; 응답 필드 레퍼런스 (D4 격리 포함)</h2>
+<p>아래 표는 읽기/제어 엔드포인트가 반환하는 공개 필드와 D4 경계에서 항상 차단되는 내부 상태를 구분합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">엔드포인트 / 스키마</th>
+<th style="text-align: left;">읽기·제어 가능한 공개 필드</th>
+<th style="text-align: left;">D4 격리 대상 (절대 미노출)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code> (<code>SafeTelemetry</code>)</td>
+<td style="text-align: left;"><code>affectiveBand</code>, <code>fepMode</code>, <code>freeEnergy</code> (비평가 키는 <code>freeEnergyBand</code>: <code>low</code>|<code>mid</code>|<code>high</code>), <code>hotAbstained</code>, <code>kvPrefixEpoch</code>, <code>estimatedPrefixCachePct</code>, <code>activeMemoryCount</code>, <code>revocationEpoch</code>, <code>somaticTrend</code>, <code>relationshipStage</code>, <code>socialStrategy</code>, <code>activeGoalCount</code>, <code>openThreadCount</code>, <code>lengthBand</code>, <code>establishedNarrativeCount</code>, <code>llmLatencyMs</code>, <code>tokenUsage</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>effectiveProvider</code>, <code>effectiveModel</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">원시 내부 정서·생리·내분비 및 상태 제어 벡터 (D4 경계에서 엄격히 차단)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/PATCH /v1/minds/{mindId}/config</code> (<code>MindConfigResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>domain</code>, <code>cognitiveProfile</code>, <code>modelTier</code>, <code>promptTokenBudget</code>, <code>plainTextMode</code>, <code>modules</code> (모듈 스위치 <code>off</code>|<code>shadow</code>|<code>enforce</code>), <code>activeModules</code>, <code>safetyPolicy</code>, <code>persona</code> (<code>name</code>, <code>role</code>, <code>language</code>, <code>bigFive</code>, <code>attachmentStyle</code>), <code>estimatedKernelLatencyMs</code>, <code>updatedAt</code></td>
+<td style="text-align: left;">내부 보정 가중치 및 비공개 커널 설정 매개변수</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code> (<code>RelationshipStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>stage</code>, <code>overallScore</code> (<code>0..100</code>), <code>primaryTrend</code>, <code>axes[]</code> (10개 축 <code>value</code>/<code>ema7</code>/<code>ema30</code>/<code>trend</code>/<code>evidenceCount</code>), <code>recentEvents[]</code>, <code>userModel</code> (<code>preferredTone</code>, <code>inferredLanguage</code>, <code>recurringTopics</code>, <code>trustTrajectory</code>, <code>interactionCount</code>), <code>activeSignifierCount</code>, <code>lastDialoguePlan</code> (<code>baseAct</code>, <code>primaryStrategy</code>, <code>secondaryStrategies</code>, <code>maxQuestions</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">기표 그래프 원시 노드·간선 가중치(<code>signifierGraph</code>), 자기개방 풀(<code>selfDisclosurePool</code>), 내부 계보(<code>archivedLineage</code>), 원시 <code>userModelVector</code>, <code>dialoguePlanRaw</code> / <code>socialStrategiesInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code> (<code>NarrativeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>establishedCount</code>, <code>hypothesisCount</code>, <code>fadingCount</code>, <code>models[]</code> (<code>modelId</code>, <code>modelKey</code>, <code>statement</code>, <code>stage</code>, <code>confidence</code>, <code>independentRootCount</code>, <code>distinctDayCount</code>, <code>spanHours</code>, <code>sourceMemoryIds</code>, <code>lastEvidenceAt</code>, <code>updatedAt</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">내부 근거 루트 구조(<code>supportingEvents</code>/<code>counterRefs</code> 원시 배열), <code>narrativeInternal</code>, <code>narrativeRootsRaw</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/POST /v1/minds/{mindId}/goals</code> &amp; <code>PATCH /{goalId}</code> (<code>GoalsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>priorityTiers</code>, <code>goals[]</code> (<code>goalId</code>, <code>title</code>, <code>description</code>, <code>priorityTier</code>, <code>status</code>, <code>progressPct</code>, <code>sourceMemoryIds</code>, <code>createdAt</code>, <code>updatedAt</code>), <code>activeIntention</code>, <code>suspendedIntentions[]</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">내부 중재 가중치(<code>agencyGoalsInternal</code>), <code>intentionStack</code> 원시 상태</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code> (<code>ThreadsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>openCount</code>, <code>threads[]</code> (<code>threadId</code>, <code>kind</code>: <code>promise</code>|<code>deferral</code>|<code>joint</code>, <code>topic</code>, <code>status</code>, <code>createdTurn</code>, <code>lastTouchedTurn</code>, <code>sourceMemoryIds</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">원시 발췌 버퍼(<code>ownThreadsInternal</code>), 선택적 주의 점수(<code>selectiveAttention</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code> &amp; <code>POST /events</code> (<code>LifeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>totalEvents</code>, <code>recentEvents[]</code>, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, <code>lastRetickElapsedMs</code>, <code>turnBehavior</code> (<code>lengthBand</code>, <code>maxQuestions</code>, <code>temperatureOffset</code>, <code>situation</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">내부 습관 점수·활성도 및 턴 상태 벡터</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces?limit=50</code> (<code>TracesResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>totalStored</code> (최대 200개 링 버퍼), <code>traces[]</code> (<code>traceId</code>, <code>kind</code>, <code>turnIndex</code>, <code>timestamp</code>, <code>summary</code>, <code>metadata</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;"><code>rawTracePayload</code>, 미마스킹 커널 벡터, <code>webhookSecret</code> / <code>signingSecret</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>GET /v1/minds/{mindId}/telemetry</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;affectiveBand&quot;: &quot;warm&quot;,
+  &quot;fepMode&quot;: &quot;automatic_low_fe&quot;,
+  &quot;freeEnergy&quot;: 0.1842,
+  &quot;hotAbstained&quot;: false,
+  &quot;kvPrefixEpoch&quot;: 3,
+  &quot;estimatedPrefixCachePct&quot;: 86.4,
+  &quot;activeMemoryCount&quot;: 24,
+  &quot;revocationEpoch&quot;: 1,
+  &quot;somaticTrend&quot;: &quot;positive_reinforcement&quot;,
+  &quot;relationshipStage&quot;: &quot;companion&quot;,
+  &quot;socialStrategy&quot;: &quot;VALIDATE&quot;,
+  &quot;activeGoalCount&quot;: 2,
+  &quot;openThreadCount&quot;: 1,
+  &quot;lengthBand&quot;: &quot;usual&quot;,
+  &quot;establishedNarrativeCount&quot;: 1,
+  &quot;llmLatencyMs&quot;: 412,
+  &quot;tokenUsage&quot;: { &quot;promptTokens&quot;: 1240, &quot;completionTokens&quot;: 96, &quot;cachedTokens&quot;: 1071 },
+  &quot;escalatedToTier2&quot;: false,
+  &quot;effectiveProvider&quot;: &quot;openrouter&quot;,
+  &quot;effectiveModel&quot;: &quot;upstage/solar-mini-4-5&quot;,
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<blockquote><p><strong>비평가(<code>eval</code> 스코프 외) 테넌트 키:</strong> 응답 직렬화 시 숫자 <code>freeEnergy</code> 대신 구간 문자열 <code>&quot;freeEnergyBand&quot;: &quot;low&quot; | &quot;mid&quot; | &quot;high&quot;</code>가 반환됩니다.</p></blockquote>
+<h3><code>GET /v1/minds/{mindId}/relationship</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;stage&quot;: &quot;companion&quot;,
+  &quot;overallScore&quot;: 64.5,
+  &quot;primaryTrend&quot;: &quot;rising&quot;,
+  &quot;axes&quot;: [
+    { &quot;axis&quot;: &quot;trust&quot;, &quot;value&quot;: 68.4, &quot;ema7&quot;: 66.1, &quot;ema30&quot;: 61.8, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 9 },
+    { &quot;axis&quot;: &quot;closeness&quot;, &quot;value&quot;: 61.2, &quot;ema7&quot;: 59.5, &quot;ema30&quot;: 54.0, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 7 }
+  ],
+  &quot;recentEvents&quot;: [
+    {
+      &quot;eventId&quot;: &quot;rel_7a91f02c8810e4b1&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;axis&quot;: &quot;trust&quot;,
+      &quot;delta&quot;: 4.5,
+      &quot;before&quot;: 63.9,
+      &quot;after&quot;: 68.4,
+      &quot;confidence&quot;: 0.92,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_104&quot;],
+      &quot;operationId&quot;: &quot;turn_14_trust&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;userModel&quot;: {
+    &quot;preferredTone&quot;: &quot;warm&quot;,
+    &quot;inferredLanguage&quot;: &quot;ko&quot;,
+    &quot;recurringTopics&quot;: [&quot;tea&quot;, &quot;architecture&quot;],
+    &quot;trustTrajectory&quot;: &quot;rising&quot;,
+    &quot;interactionCount&quot;: 14
+  },
+  &quot;activeSignifierCount&quot;: 5,
+  &quot;lastDialoguePlan&quot;: {
+    &quot;baseAct&quot;: &quot;answer&quot;,
+    &quot;primaryStrategy&quot;: &quot;VALIDATE&quot;,
+    &quot;secondaryStrategies&quot;: [&quot;FOLLOW_UP&quot;],
+    &quot;maxQuestions&quot;: 1
+  },
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<h3><code>GET /v1/minds/{mindId}/narrative</code> 응답 예시</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;establishedCount&quot;: 1,
+  &quot;hypothesisCount&quot;: 1,
+  &quot;fadingCount&quot;: 0,
+  &quot;models&quot;: [
+    {
+      &quot;modelId&quot;: &quot;nar_3c82e109f4a21b&quot;,
+      &quot;modelKey&quot;: &quot;routine_evening_reflection&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;statement&quot;: &quot;User unwinds by reviewing daily design notes over oolong tea.&quot;,
+      &quot;stage&quot;: &quot;established&quot;,
+      &quot;confidence&quot;: 0.874,
+      &quot;independentRootCount&quot;: 3,
+      &quot;distinctDayCount&quot;: 4,
+      &quot;spanHours&quot;: 96.5,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_18&quot;, &quot;mem_52&quot;, &quot;mem_104&quot;],
+      &quot;lastEvidenceAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<hr /></section>
+<section id="payloads" data-section="payloads"><h2>4. 핵심 페이로드</h2>
+<h3>4.1 로컬 봉인 게이트웨이의 실제 <code>/prepare</code> 응답</h3>
+<p>로컬 봉인 게이트웨이 응답의 주요 필드입니다. 식별자와 캐시 값은 요청마다 다르며, 프롬프트 원문과 기억 문맥은 생략했습니다.</p>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;domain&quot;: &quot;companion_chat&quot;,
+  &quot;providerCacheHints&quot;: {
+    &quot;promptCacheKey&quot;: &quot;example-prefix-0&quot;,
+    &quot;staticPrefixHash&quot;: &quot;example-prefix-hash&quot;,
+    &quot;openai&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;prompt_cache_retention&quot;: &quot;24h&quot;
+    },
+    &quot;anthropic&quot;: {
+      &quot;cache_control&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;systemCacheControl&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;historyBreakpointIndex&quot;: null
+    },
+    &quot;gemini&quot;: {
+      &quot;cachedContentHint&quot;: &quot;example-prefix-0&quot;,
+      &quot;systemInstructionHash&quot;: &quot;example-prefix-hash&quot;
+    },
+    &quot;deepseek&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    },
+    &quot;openrouter&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;stickyProviderRecommended&quot;: true
+    },
+    &quot;vllm&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    }
+  }
+}
+</code></pre>
+<h3>4.2 <code>/settle</code> 요청</h3>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;rawReply&quot;: &quot;Let me check our active memories carefully.&quot;,
+  &quot;providerUsed&quot;: &quot;openai&quot;,
+  &quot;modelUsed&quot;: &quot;gpt-4o-mini&quot;,
+  &quot;usage&quot;: {
+    &quot;promptTokens&quot;: 420,
+    &quot;completionTokens&quot;: 28,
+    &quot;cachedTokens&quot;: 310
+  }
+}
+</code></pre>
+<hr /></section>
+<section id="code" data-section="code"><h2>5. 실전 연동 예제</h2>
+<p>SDK는 npm·PyPI에 게시하지 않았습니다. 레지스트리 이름 대신 검토한 저장소의 로컬 경로에서 SDK를 설치합니다. 애플리케이션 디렉터리에서 실행합니다.</p>
+<pre><code class="language-bash">git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+</code></pre>
+<h3>5.1 cURL 빠른 검증</h3>
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://artificialmind.me/ame-api&quot;
+export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
+
+CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+MIND_ID=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: $CREATE_KEY&quot; \
+  -d '{
+    &quot;domain&quot;: &quot;companion_chat&quot;,
+    &quot;persona&quot;: { &quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;AI Companion&quot;, &quot;language&quot;: &quot;en&quot; }
+  }' | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)&quot;)
+
+PREP=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/prepare&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: prepare-$TURN_KEY&quot; \
+  -d '{ &quot;userInput&quot;: &quot;Do you remember my favorite tea?&quot; }')
+
+TICKET_ID=$(echo &quot;$PREP&quot; | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)&quot;)
+
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/settle&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: settle-$TICKET_ID&quot; \
+  -d &quot;{
+    \&quot;turnTicketId\&quot;: \&quot;$TICKET_ID\&quot;,
+    \&quot;rawReply\&quot;: \&quot;Let me check our active memories carefully.\&quot;,
+    \&quot;providerUsed\&quot;: \&quot;openai\&quot;,
+    \&quot;modelUsed\&quot;: \&quot;gpt-4o-mini\&quot;,
+    \&quot;usage\&quot;: { \&quot;promptTokens\&quot;: 420, \&quot;completionTokens\&quot;: 28, \&quot;cachedTokens\&quot;: 310 }
+  }&quot;
+</code></pre>
+<pre><code class="language-bash"># Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; -H 'Content-Type: application/json' \
+  -H &quot;Idempotency-Key: turn-$TURN_KEY&quot; \
+  -d '{&quot;userInput&quot;:&quot;Hello&quot;,&quot;llm&quot;:{&quot;provider&quot;:&quot;mock&quot;,&quot;model&quot;:&quot;mock&quot;}}'
+</code></pre>
+<h3>5.2 TypeScript: 공급자 SSE와 Mind별 직렬 큐</h3>
+<p>이 예제는 워커 하나에서 완성된 답변을 정산 성공까지 보관합니다. 같은 Mind의 다음 턴은 <code>/prepare</code> 전에 보류된 티켓·본문·멱등 키 그대로 정산을 재전송합니다. 재전송이 실패하면 새 턴을 시작하지 않습니다. 정산이 <code>400</code>, <code>404</code>, <code>409</code> 같은 종결 오류로 실패하면 보류 항목을 지우고 이전 턴의 정산을 확인할 수 없다고 알립니다. 만료되었거나 무효·오래된 티켓은 같은 본문으로 재시도할 수 없으며, 성공 응답만 유실된 뒤 <code>404</code>/<code>409</code>가 반환됐다면 이미 반영됐을 수 있습니다. 준비나 스트림 실패는 해당 호출만 거절합니다. 여러 워커나 재시작에 걸쳐 복구하려면 보류 항목을 영속 저장하고 Mind별로 직렬 처리하세요.</p>
+<pre><code class="language-ts">import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
+
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
+const pending = new Map&lt;string, { body: SettleTurnRequest; idempotencyKey: string }&gt;();
+
+async function settlePending(mindId: string) {
+  const entry = pending.get(mindId);
+  if (!entry) return;
+  try {
+    await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
+  } catch (error) {
+    if (error instanceof AmeApiError &amp;&amp; (error.status === 400 || error.status === 404 || error.status === 409)) {
+      pending.delete(mindId);
+      throw new Error(`Turn ${entry.body.turnTicketId}: terminal settle error (${error.status}); commit not confirmed`, { cause: error });
+    }
+    throw error; // Keep the exact body and key for the next attempt.
+  }
+  pending.delete(mindId);
+}
+
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) =&gt; void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.catch(() =&gt; {}).then(async () =&gt; {
+    await settlePending(mindId);
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    pending.set(mindId, { idempotencyKey: `settle-${prep.turnTicketId}`, body: {
+      turnTicketId: prep.turnTicketId, rawReply: fullReply, providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage } });
+    await settlePending(mindId);
+  });
+  queues.set(mindId, next);
+  return next.finally(() =&gt; { if (queues.get(mindId) === next) queues.delete(mindId); });
+}
+</code></pre>
+<h3>5.3 Python: 동기 Mode B (SSE 아님)</h3>
+<pre><code class="language-python">import os
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
+
+ame = AmeClient(base_url=&quot;https://artificialmind.me/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider=&quot;openai&quot;, model=&quot;gpt-4o-mini&quot;, api_key=os.environ[&quot;OPENAI_API_KEY&quot;])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError(&quot;Empty completion; not settled&quot;)
+ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot;], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key=&quot;settle-&quot; + prep[&quot;turnTicketId&quot;])
+</code></pre>
+<h3>5.4 Fastify: 5.2의 함수로 스트리밍</h3>
+<pre><code class="language-js">app.post('/api/chat/:mindId/stream', async (request, reply) =&gt; {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) =&gt; {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {&quot;message&quot;:&quot;Turn did not complete&quot;}\n\n');
+  }
+});
+</code></pre>
+<hr /></section>
+<section id="kv" data-section="kv"><h2>6. 프로바이더별 KV Prefix Cache 적용 가이드</h2>
+<p>캐시 힌트 적용 여부는 공급자와 모델에 따라 다릅니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">프로바이더</th>
+<th style="text-align: left;">적용 필드 / 헤더</th>
+<th style="text-align: left;">설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">OpenAI</td>
+<td style="text-align: left;"><code>openai.prompt_cache_key</code>, <code>openai.prompt_cache_retention</code></td>
+<td style="text-align: left;">장기 보존을 지원하는 모델에서만 supportsExtendedRetention(TS) 또는 supports_extended_retention(Python) 옵션을 켭니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Anthropic</td>
+<td style="text-align: left;"><code>anthropic.cache_control</code>, <code>anthropic.historyBreakpointIndex</code></td>
+<td style="text-align: left;">정적 시스템 블록에 캐시 지시를 적용합니다. 기록 중단점이 있으면 사용합니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DeepSeek / OpenRouter / vLLM</td>
+<td style="text-align: left;"><code>deepseek.prefixCacheKey</code>, <code>openrouter.prompt_cache_key</code>, <code>vllm.prefixCacheKey</code></td>
+<td style="text-align: left;">공급자별 지원 여부를 확인합니다. 힌트는 캐시 적중 측정값이 아닙니다.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Google Gemini</td>
+<td style="text-align: left;"><code>gemini.cachedContentHint</code>, <code>gemini.systemInstructionHash</code></td>
+<td style="text-align: left;">식별자만 반환합니다. 명시적 캐시에는 고객이 공급자의 <code>cachedContents</code> 리소스를 생성합니다.</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="compliance" data-section="compliance"><h2>7. 오류·삭제 영수증·사용량</h2>
+<p><code>error</code>는 소문자 코드입니다. <code>code</code>는 같은 코드의 대문자 별칭입니다. 분당 제한 응답은 <code>retryAfterSec</code>와 <code>retryAfterSeconds</code>를 함께 반환합니다.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>코드</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>INVALID_REQUEST</code> / <code>BAD_REQUEST</code> / <code>INVALID_LLM_BASE_URL</code> / <code>MISSING_BASE_URL</code></td>
+<td>스키마·시각·필드 길이·URL을 확인합니다. <code>tokenSurrogateRef</code>에는 불투명 대리자 ID만 허용하며 원문 자격증명(<code>sk-</code>, <code>ghp_</code>, <code>Bearer</code>, JWT <code>eyJ...</code> 등)은 HTTP <code>400</code>으로 거부됩니다.</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>UNAUTHORIZED</code></td>
+<td>인증 키를 확인합니다.</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>NOT_FOUND</code> / <code>MIND_NOT_FOUND</code> / <code>MEMORY_NOT_FOUND</code> / <code>TICKET_NOT_FOUND</code></td>
+<td>경로와 테넌트를 확인합니다. 티켓이 만료되었거나 소비되었을 수 있습니다.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>TICKET_REVISION_STALE</code> / <code>IDEMPOTENCY_INVALIDATED</code></td>
+<td>현재 상태로 다시 준비합니다.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>IDEMPOTENCY_KEY_REUSE</code></td>
+<td>원래 본문을 쓰거나 새 작업에 다른 키를 사용합니다.</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td><code>BAD_REQUEST</code></td>
+<td>본문을 1 MiB 이하로 줄입니다.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>RATE_LIMITED</code> / <code>MIND_QUOTA_EXCEEDED</code> / <code>PENDING_TICKET_QUOTA_EXCEEDED</code></td>
+<td>배치 슬롯 또는 분당 제한 해제를 기다립니다. Mind 할당량이면 기존 Mind를 삭제합니다. 대기 티켓은 테넌트당 최대 50개입니다. 먼저 정산합니다.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>MIND_QUOTA_UNAVAILABLE</code></td>
+<td>저장소에서 할당량을 확인하지 못했습니다. 준비 상태를 확인한 뒤 재시도합니다.</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>INTERNAL_ERROR</code> / <code>MIND_DELETE_INCOMPLETE</code></td>
+<td>오류를 삭제 영수증으로 취급하지 않습니다.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td><code>UPSTREAM_LLM_ERROR</code> / <code>UPSTREAM_LLM_EMPTY</code></td>
+<td>재시도 전에 공급자 상태를 확인합니다.</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>AUTH_NOT_CONFIGURED</code> / <code>DATABASE_UNREACHABLE</code> / <code>SESSION_CAPACITY_BUSY</code></td>
+<td>인증 설정·준비 상태·세션 용량을 확인합니다.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>삭제 요청은 해당 Mind 또는 기억을 서비스에서 지웁니다. 커넥터 철회(<code>/connectors/{connectorId}/revoke</code>)를 포함한 D3 삭제는 <strong>AME 내부에 저장된 기억에만 적용</strong>되며, 외부 OAuth/MCP 서비스의 원본 데이터는 삭제하지 않습니다. 영수증은 인증이나 외부 감사가 아닙니다.</li>
+<li>Mind 또는 기억 삭제 영수증의 <code>residualCount</code>는 <code>verificationScope</code> 범위 내 잔여 건수입니다. 범위는 <code>process-memory</code> 또는 <code>process-memory+postgres</code>입니다. 호환 필드 <code>residualLeakCheck</code>는 성공·실패 표지이며 측정 비율이 아닙니다. 백업·복제본·다른 프로세스·공급자 저장소는 검사 대상이 아닙니다. Mind 삭제 후 테넌트 사용량은 Mind 식별자 없이 남습니다.</li>
+<li>D4는 <code>TurnResult.telemetry</code>와 <code>/telemetry</code>에서 내부 벡터를 제외합니다. 응답에 <code>d4Redacted: true</code>를 표시합니다.</li>
+<li><code>/usage</code>는 <code>totalMinds</code>, <code>totalTurns</code>(정산 턴과 프록시 턴의 합), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code>, <code>totalCachedTokens</code>를 반환합니다. <code>estimatedCacheHitPct</code>는 비용 절감률이 아니라 토큰 비율입니다. 생성·정산 성공은 영속 저장 확인이 아닙니다. <code>/v1/readyz</code>의 프로세스 누적 <code>persistFailures</code>를 확인합니다.</li>
+</ul></section>
+<section id="personal-agent" data-section="personal-agent"><h2>8. 퍼스널 에이전트 및 명시적 기억 관리 API (<code>v1.2.0</code>)</h2>
+<p><code>v1.2.0</code>은 <code>v1.1.0</code>과 100% 하위 호환되며, 5개 내장 도메인(<code>game_npc</code>, <code>companion_chat</code>, <code>counseling_coach</code>, <code>personal_agent</code>, <code>custom</code>)과 아래 전용 기능을 제공합니다.</p>
+<div class="tabs" data-pa-tabs="ko">
+  <button class="tab-btn active" type="button" data-pa-tab="risk">행동 전 위험 게이트</button>
+  <button class="tab-btn" type="button" data-pa-tab="revoke">커넥터 D3 연쇄 철회</button>
+  <button class="tab-btn" type="button" data-pa-tab="wakeup">능동 기상 판정</button>
+  <button class="tab-btn" type="button" data-pa-tab="egress">D4 송신 방화벽</button>
+  <button class="tab-btn" type="button" data-pa-tab="memories">명시적 기억 CRUD/검색</button>
+  <button class="tab-btn" type="button" data-pa-tab="sdk">TS &amp; Python SDK</button>
+</div>
+<div class="card">
+  <pre id="pa-snippet-ko"><code></code></pre>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center;">
+    <button class="btn btn-sm active" type="button" data-pa-live="https://artificialmind.me/ame-demo">라이브 샌드박스 v1.2.0 테스트 (/ame-demo)</button>
+    <button class="btn btn-sm" type="button" data-pa-live="http://127.0.0.1:8090">로컬 샌드박스 테스트 (:8090)</button>
+    <span class="pill blue mono" id="pa-live-status-ko">대기 중</span>
+  </div>
+  <pre id="pa-live-out-ko" style="margin-top:10px; display:none;"><code></code></pre>
+</div>
+</section>
+<section id="slm-presets" data-section="slm-presets"><h2>9. <code>v4.8</code> 5-티어 SLM 옵션 · <code>GET /v1/presets</code> · 벤치마크 (<code>API 1.3.0</code>)</h2>
+<p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>)은 소형 모델(SLM)용 적응형 컨텍스트 예산(<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), 비기억 턴 오버헤드 절감(<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), 결정론적 시간·기억 접지(<code>precomputeMode</code>), 2-Tier 하이브리드 MoE 승격(<code>escalationLlm</code> / <code>escalationPolicy</code>)을 지원합니다 (<a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">후속 논문 Paper 2 EN</a> · <a href="https://doi.org/10.5281/zenodo.24991140">Zenodo DOI 10.5281/zenodo.24991140</a>).</p>
+<div class="tabs" data-v48-tabs="ko">
+  <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="passthrough">적응형 경량화 &amp; 접지</button>
+  <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier 하이브리드 MoE</button>
+</div>
+<div class="card">
+  <pre id="v48-snippet-ko"><code></code></pre>
+</div>
+<h3>§9.2 상용 우위 · 4단계 ROI 사다리 · 6대 버티컬 (<code>Base-11</code> · <code>16</code>개 실행 × <code>674</code>문항 · <code>D4 = 0/550</code>)</h3>
+<table>
+<thead><tr><th>항목 / ROI 계층</th><th>핵심 결과</th><th>비용 / 버티컬 &amp; 비고</th></tr></thead>
+<tbody>
+<tr><td><strong>Bare 및 기존 래퍼 대비 상용 우위</strong></td><td><code>Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% → v4.8 64.69%</code> · <strong>O5 70.29%</strong> (<code>v4.6.1</code> 대비 <code>+24.25%p</code>)</td><td>O1 토큰 <code>-19.5%</code>, 선택적 주의 <code>+2.95%p vs v4.7</code> (<code>72.95%</code>), Temporal <code>65.45%</code> (<code>+34.45%p vs Bare</code>), <code>prepare</code> <code>p50 3.4ms</code>, <code>D4 0/550</code></td></tr>
+<tr><td><strong>① Gemma 4 E4B (무료 온디바이스)</strong></td><td>All-8 <strong>71.18%</strong> (Core-5 71.28%, U3 90.00%)</td><td><code>$0</code> (Ollama) · <code>edge_standalone</code> · OEM / 자동차·로보틱스</td></tr>
+<tr><td><strong>② Solar Mini 4.5 (초고효율 클라우드)</strong></td><td>All-8 <strong>80.10%</strong> (Core-5 83.15%, U3 97.50%)</td><td><code>$0.0176</code> / 674문항 · <code>mid_moe_standalone</code> · B2B SaaS / 컴패니언·NPC</td></tr>
+<tr><td><strong>③ 2-Tier Hybrid MoE</strong></td><td>Gemma 3 4B→Qwen4 <strong>65.69%</strong> (<code>+10.67%p vs Bare</code>, Multi-Session <code>0%→40%</code>) · Ministral 3B→Solar <strong>65.22%</strong> (U3 95%)</td><td>선택적 로컬 라우팅 · 폴백 <code>0</code>건 · <code>$0.1016–$0.1314</code> · <code>hybrid_edge_moe</code> · 국방 VPC / 디지털 헬스</td></tr>
+<tr><td><strong>④ Qwen4 35B-A3B (최고 Sparse MoE)</strong></td><td>All-8 <strong>82.97%</strong> (Core-5 85.46%, O2 80.00%, O3 81.25%)</td><td><code>$0.2894</code> / 674문항 · <code>frontier_full</code> · 임원 코파일럿 / 시니어 케어</td></tr>
+<tr><td><strong>+ 경량 엣지 적응 (1B / 1.5B)</strong></td><td>적응 Llama 3.2 1B <strong>34.22%</strong> (U1 <code>62.50%</code> 2배) · 적응 Qwen 2.5 1.5B O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td><code>nano_on_device</code> · 단독 엣지 멀티세션 회상 및 초소형 모델 적응 고도화 로드맵</td></tr>
+</tbody>
+</table>
+</section></article>
+<article lang="en" id="manual-en" hidden><h1>Artificial Mind Engine (AME) B2B API Integration Manual (EN)</h1>
+<blockquote>
+<p><strong>Version:</strong> <code>API 1.3.0 / Kernel 4.8.0</code> (<code>OpenAPI 3.1</code>, 100% backward-compatible with <code>v1.1.0</code> and <code>v1.2.0</code>) · <strong>Production SaaS:</strong> <code>https://artificialmind.me/ame-api</code> · <strong>Keyless Sandbox:</strong> <code>https://artificialmind.me/ame-demo</code> · <strong>Interactive Web Manual:</strong> <a href="./api-manual.html"><code>docs/api-manual.html</code></a> · <strong>Korean Manual:</strong> <a href="./API_MANUAL_KO.md"><code>API_MANUAL_KO.md</code></a></p>
+</blockquote>
+<p>AME keeps conversation state for each Mind. The API supports memory deletion and returns public telemetry.</p>
+<p>In Mode B, the application sends its LLM key only to the provider. AME prepares the prompt before the stream and settles the completed reply afterward.</p>
+<hr />
+<section id="flow-en" data-section="flow"><h2>1. Mode B (Zero-Key) Architecture Flow</h2>
+<p><img src="./charts/ame_mode_b_api_flow_en.svg" alt="AME B2B Mode B (Zero-Key) Architecture Flow" /></p>
+<h3>3-Step Execution Loop</h3>
+<ol>
+<li>Call <code>/prepare</code> with <code>userInput</code>. The result contains messages, <code>systemPrompt</code>, cache hints and a <code>turnTicketId</code>.</li>
+<li>Stream from the provider directly to your application. AME is not in the streaming path.</li>
+<li>Submit the complete nonempty reply, ticket and reported token usage to <code>/settle</code>. <strong>Wait for settlement before preparing the next turn of the same Mind.</strong> A <code>409 ticket_revision_stale</code> requires a fresh prepare and new completion; do not attach the old reply to a new ticket.</li>
+</ol>
+<hr /></section>
+<section id="environment-en" data-section="environment"><h2>2. Environments, Authentication, Idempotency &amp; Rate Limits</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Environment</th>
+<th style="text-align: left;">Base URL</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Auth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Production B2B SaaS</strong></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-api</code></td>
+<td style="text-align: left;">Live Mode B / Sealed Kernel (<code>v4.8.0</code>)</td>
+<td style="text-align: left;"><code>X-AME-API-Key</code> or <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hosted sandbox</strong></td>
+<td style="text-align: left;"><code>https://artificialmind.me/ame-demo</code></td>
+<td style="text-align: left;">Shared demo; do not enter personal data</td>
+<td style="text-align: left;">Public</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Local Contract Sandbox</strong></td>
+<td style="text-align: left;"><code>http://127.0.0.1:8090</code></td>
+<td style="text-align: left;">Local <code>npm run sandbox</code> CI &amp; integration</td>
+<td style="text-align: left;">Optional <code>AME_API_KEY</code></td>
+</tr>
+</tbody>
+</table>
+<p>The updated sandbox console sends a random <code>X-AME-Visitor-Token</code> per browser. For sandbox scripts, configure <code>visitorToken</code> (TS) or <code>visitor_token</code> (Python) with a random UUID and keep it for later calls. Without it the list is empty; unaffiliated Minds cannot be opened or deleted. <code>GET /</code> serves HTML in the sandbox. Mock replies and cache estimates are illustrative.</p>
+<h3>Supported Auth Headers &amp; Hosted Tiers</h3>
+<p>Hosted &amp; VPC 4-tier pricing (<strong>0 signed B2B contracts today</strong> · Mode A &amp; B identical kernel turn rate; dormant minds <code>$0</code>; Mode B zero AME LLM markup):<br />
+• <strong>Open / Free Sandbox (<code>$0/mo</code>)</strong>: <code>10,000</code> kernel turns/mo · <code>100</code> active minds (Mode A &amp; B, keyless <code>/ame-demo</code>, MIT OpenAPI <code>v1.3.0</code>, SDKs, <code>ame-mcp-server</code>)<br />
+• <strong>Pro (<code>$99/mo</code>)</strong>: <code>200,000</code> kernel turns/mo · <code>5,000</code> monthly active minds · <code>$0.50/1K</code> overage · <code>$0.01/mo</code> extra active mind (dormant/cold minds <code>$0</code>) · <code>600 RPM</code> · instant PayPal USD checkout (<code>$99.00 USD</code>; <code>pro_monthly</code> or backward-compatible <code>pro_beta_monthly</code>) + automatic <code>X-AME-API-Key</code> provisioning at <a href="https://artificialmind.me/#pricing"><code>artificialmind.me/#pricing</code></a> via <code>/v1/billing/paypal/{config,prepare,confirm}</code><br />
+• <strong>Scale (<code>$499/mo</code>, <code>$5,000/yr</code>)</strong>: <code>1,200,000</code> kernel turns/mo · <code>30,000</code> monthly active minds · <code>$0.35/1K</code> (<code>$0.25/1K</code> at <code>5M+</code>) · dedicated tenant isolation · priority SLA<br />
+• <strong>Enterprise Sealed VPC (<code>$3,500+/mo</code>, <code>$42K–$240K/yr</code> ACV)</strong>: air-gapped / VPC sealed container (<code>ame_kernel_sealed</code>), unlimited minds, 100% customer data sovereignty, 99.9% SLA.<br />
+Value-based pricing targets <strong>~5× customer cost savings</strong> (5×–8× net ROI vs. frontier-only inference &amp; competing memory APIs; priced at ~15–20% of customer LLM savings).</p>
+<pre><code class="language-http">X-AME-API-Key: &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<p>or standard Bearer authentication:</p>
+<pre><code class="language-http">Authorization: Bearer &lt;YOUR_AME_API_KEY&gt;
+</code></pre>
+<h3>Idempotency (<code>Idempotency-Key</code>) &amp; Rate-Limit Headers</h3>
+<ul>
+<li>Use one <code>Idempotency-Key</code> (up to 255 characters) per logical POST to <code>/v1/minds</code>, <code>/prepare</code>, <code>/settle</code>, <code>/turn</code>, <code>/idle-tick</code>, <code>/connectors/{connectorId}/revoke</code>, <code>/relationship/event</code>, <code>/goals</code>, <code>/life/events</code>, or <code>/simulate-batch</code>. Retry the same body with the same key. A different body gets <code>409 idempotency_key_reuse</code>. (<code>/relationship/event</code> and <code>/life/events</code> also support payload-level <code>operationId</code> idempotency.)</li>
+<li>Replay is not guaranteed indefinitely or after deletion. A replayed response includes <code>X-Idempotent-Replay: true</code>.</li>
+<li>When the per-minute limit is enabled, inspect <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Wait at least <code>Retry-After</code> seconds when that header is present. Batch-concurrency and quota errors need not include a delay.</li>
+<li>JSON body limit: 1 MiB (1,048,576 bytes). <code>userInput</code>, <code>rawReply</code> and <code>backstory</code>: 32,000 UTF-16 code units each. Labels (including model, speaker, persona name/role and tags): 256. Up to 32 tags, voice examples, traits or custom fields; each voice example allows 2,000 code units. Provider order: 16 entries; LLM key: 8,192; base URL: 2,048.</li>
+<li><code>eventTimestampIso</code> and <code>occurredAt</code> require a full datetime with <code>Z</code> or an explicit offset, from the Unix epoch through 366 days after the current time. Omit the field to use the Mind clock.</li>
+</ul>
+<hr />
+<p>SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idempotency key. The default request timeout is 180 seconds; configure <code>timeoutMs</code> / <code>timeout</code>. The default server-delay cap is 60 seconds (<code>maxRetryAfterMs</code> / <code>max_retry_after</code>). A longer server delay returns the error without retrying early.</p></section>
+<section id="endpoints-en" data-section="endpoints"><h2>3. Endpoint reference</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Method &amp; Path</th>
+<th style="text-align: center;">Auth</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Service, version and probe paths</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/health</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Gateway health, runtime mode (<code>sealed-kernel</code> / <code>sandbox-contract</code>), and version (<code>4.8.0</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/presets</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;"><strong>v4.8:</strong> Retrieve 5 validated SLM &amp; 2-Tier Hybrid Active-3B MoE presets (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/livez</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Lightweight liveness probe (<code>{ ok: true, status: "alive" }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/readyz</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Readiness, storage and process-lifetime <code>persistFailures</code> / <code>readFailures</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/billing/paypal/config</code></td>
+<td style="text-align: center;">Public</td>
+<td style="text-align: left;">Public PayPal USD checkout configuration and Pro (<code>$99/mo</code> · 200K turns/mo · 5,000 active minds · 600 RPM) plan metadata</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/prepare</code></td>
+<td style="text-align: center;">Public (20 RPM/IP)</td>
+<td style="text-align: left;">Prepare a Pro (<code>$99/mo</code> · <code>$99.00 USD</code>) PayPal USD order (<code>{ planId?, email, orgName?, country? }</code>; supports <code>pro_monthly</code> &amp; backward-compatible <code>pro_beta_monthly</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/billing/paypal/confirm</code></td>
+<td style="text-align: center;">Public (20 RPM/IP)</td>
+<td style="text-align: left;">Confirm PayPal USD payment and auto-provision <code>X-AME-API-Key</code> (<code>{ paymentKey, orderId, amount }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/usage</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Tenant Mind, turn and token counts (Mode B tokens are caller-reported)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Paginated list; telemetry is omitted when the stored snapshot lacks measurements</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Create a Mind within the configured tenant quota (5 built-in domains: <code>game_npc</code>, <code>companion_chat</code>, <code>counseling_coach</code>, <code>personal_agent</code>, <code>custom</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Retrieve Mind metadata and <code>SafeTelemetry</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Delete the Mind and return a scoped receipt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/prepare</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>Mode B Step 1</strong>: Compute prefix-stable prompt package, <code>providerCacheHints</code>, <code>turnTicketId</code>, and optional <code>actionRiskGate</code> (<code>actionCandidate</code> + <code>connectorContext</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/settle</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>Mode B Step 2</strong>: Settle raw LLM completion, <code>usage</code>, and optional <code>connectorContext</code> / <code>actionOutcome</code> into memory, affect, and <code>domainOutput</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Mode A: prepare, call the provider, evaluate optional <code>actionRiskGate</code>, and settle in one request</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D2</strong>: Offline state progression across configurable absence intervals, <code>proactiveHint</code>, and optional <code>proactiveVerdict</code> (<code>proactiveTriggerInput</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/connectors/{connectorId}/revoke</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D3 Connector Cascade</strong>: Revoke AME-stored OAuth/MCP connector memories only (does not delete originals on external services; <code>{ reason?, cascadeMemories? }</code>, supports <code>Idempotency-Key</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/egress-check</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4 Egress Firewall</strong>: Scan outbound <code>payloadText</code> for <code>D4</code> markers, raw credentials, revoked IDs, and <code>expectedEpoch</code> mismatch</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/memories</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">List memories filtered by <code>epistemicTier</code>, <code>connectorId</code>, <code>category</code>, <code>includeRevoked</code>, <code>limit</code>, <code>offset</code> → <code>{ mindId, revocationEpoch, memories, total, limit, offset }</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/memories</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Ingest external memory (<code>201</code>, <code>connectorId</code>, <code>category</code>, <code>tags</code>, <code>epistemicTier</code>) → flat <code>{ ...MemoryRecord, mindId, revocationEpoch }</code> (<code>turnIndex: 0</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/memories/search</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Hybrid search across memories (<code>limit</code>, <code>epistemicTier</code>, <code>connectorId</code>, <code>category</code>, <code>includeRevoked</code>; aliases <code>topK</code>/<code>epistemicTiers</code> accepted) → <code>{ mindId, query, revocationEpoch, totalMatches, results }</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DELETE /v1/minds/{mindId}/memories/{memoryId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Delete the specified memory and return a scoped receipt</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Public telemetry snapshot with unconscious vectors strictly redacted (<code>d4Redacted: true</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Read per-Mind control-plane configuration (<code>cognitiveProfile</code>, <code>modules</code> switches, <code>modelTier</code>, <code>safetyPolicy</code>, <code>persona.bigFive</code>/<code>attachmentStyle</code>, <code>estimatedKernelLatencyMs</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/config</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Update per-Mind cognitive profile, module switches (<code>off</code>/<code>shadow</code>/<code>enforce</code>), <code>modelTier</code>, <code>promptTokenBudget</code>, <code>safetyPolicy</code>, or Big Five / attachment dials</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read 10-axis relationship trajectories (EMA-7/30), <code>stage</code>, <code>userModel</code> summary, <code>activeSignifierCount</code>, and <code>lastDialoguePlan</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/relationship/event</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Record an explicit relationship axis delta (<code>-25..25</code>; supports <code>operationId</code> &amp; <code>Idempotency-Key</code> → <code>RecordRelationshipEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read 3-stage narrative identity hypotheses (<code>hypothesis</code>, <code>established</code>, <code>fading</code>) and stage counts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read tenant-isolated Mind goals, 5 priority tiers, <code>activeIntention</code>, and <code>suspendedIntentions</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/goals</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Create a tenant-isolated Mind goal and optionally activate its intention (<code>201</code>, <code>{ goal, goals }</code>, supports <code>Idempotency-Key</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PATCH /v1/minds/{mindId}/goals/{goalId}</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Update a goal via <code>status</code>, motivation <code>signal</code> (<code>progress</code>/<code>block</code>/<code>resume</code>/<code>dormant</code>/<code>abandon</code>/<code>complete</code>), or <code>progressPct</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read open, fulfilled, and expired conversational own-threads (<code>promise</code>, <code>deferral</code>, <code>joint</code>) and <code>openCount</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read tenant-isolated life ledger events, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, and <code>turnBehavior</code> bands</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/life/events</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Record a tenant-isolated life ledger event (supports <code>operationId</code> &amp; <code>Idempotency-Key</code> → <code>RecordLifeEventResponse</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>D4</strong>: Read bounded audit trace ring buffer (<code>?limit=50</code>, <code>1..200</code>, newest first → <code>{ mindId, totalStored, traces, d4Redacted }</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/simulate-batch</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Deterministic simulation, 0 LLM calls; OFF arms are fixed-rule references, not measured behaviors</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="mind-state-en" data-section="mind-state"><h2>3.1 Reading Mind State &amp; Response Field Reference (with D4 Isolation)</h2>
+<p>The table below separates public fields readable or controllable over the API from raw kernel internals that remain strictly redacted across the D4 boundary.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Endpoint / Schema</th>
+<th style="text-align: left;">Readable / Controllable Public Fields</th>
+<th style="text-align: left;">D4-Redacted Internals (Never Exposed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/telemetry</code> (<code>SafeTelemetry</code>)</td>
+<td style="text-align: left;"><code>affectiveBand</code>, <code>fepMode</code>, <code>freeEnergy</code> (non-eval keys receive <code>freeEnergyBand</code>: <code>low</code>|<code>mid</code>|<code>high</code>), <code>hotAbstained</code>, <code>kvPrefixEpoch</code>, <code>estimatedPrefixCachePct</code>, <code>activeMemoryCount</code>, <code>revocationEpoch</code>, <code>somaticTrend</code>, <code>relationshipStage</code>, <code>socialStrategy</code>, <code>activeGoalCount</code>, <code>openThreadCount</code>, <code>lengthBand</code>, <code>establishedNarrativeCount</code>, <code>llmLatencyMs</code>, <code>tokenUsage</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>effectiveProvider</code>, <code>effectiveModel</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">Raw internal affective, physiological, endocrine, and state-control vectors (strictly redacted across the D4 boundary)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/PATCH /v1/minds/{mindId}/config</code> (<code>MindConfigResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>domain</code>, <code>cognitiveProfile</code>, <code>modelTier</code>, <code>promptTokenBudget</code>, <code>plainTextMode</code>, <code>modules</code> (module switches <code>off</code>|<code>shadow</code>|<code>enforce</code>), <code>activeModules</code>, <code>safetyPolicy</code>, <code>persona</code> (<code>name</code>, <code>role</code>, <code>language</code>, <code>bigFive</code>, <code>attachmentStyle</code>), <code>estimatedKernelLatencyMs</code>, <code>updatedAt</code></td>
+<td style="text-align: left;">Internal calibration weights and private kernel configuration parameters</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/relationship</code> (<code>RelationshipStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>stage</code>, <code>overallScore</code> (<code>0..100</code>), <code>primaryTrend</code>, <code>axes[]</code> (10 axes: <code>value</code>, <code>ema7</code>, <code>ema30</code>, <code>trend</code>, <code>evidenceCount</code>), <code>recentEvents[]</code>, <code>userModel</code> (<code>preferredTone</code>, <code>inferredLanguage</code>, <code>recurringTopics</code>, <code>trustTrajectory</code>, <code>interactionCount</code>), <code>activeSignifierCount</code>, <code>lastDialoguePlan</code> (<code>baseAct</code>, <code>primaryStrategy</code>, <code>secondaryStrategies</code>, <code>maxQuestions</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Signifier graph raw nodes/edges/activation weights (<code>signifierGraph</code>), <code>selfDisclosurePool</code>, internal <code>archivedLineage</code>, raw <code>userModelVector</code>, <code>dialoguePlanRaw</code> / <code>socialStrategiesInternal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/narrative</code> (<code>NarrativeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>establishedCount</code>, <code>hypothesisCount</code>, <code>fadingCount</code>, <code>models[]</code> (<code>modelId</code>, <code>modelKey</code>, <code>statement</code>, <code>stage</code>, <code>confidence</code>, <code>independentRootCount</code>, <code>distinctDayCount</code>, <code>spanHours</code>, <code>sourceMemoryIds</code>, <code>lastEvidenceAt</code>, <code>updatedAt</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Raw evidence support/counter structures (<code>supportingEvents</code>/<code>counterRefs</code>), <code>narrativeInternal</code>, <code>narrativeRootsRaw</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET/POST /v1/minds/{mindId}/goals</code> &amp; <code>PATCH /{goalId}</code> (<code>GoalsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>priorityTiers</code>, <code>goals[]</code> (<code>goalId</code>, <code>title</code>, <code>description</code>, <code>priorityTier</code>, <code>status</code>, <code>progressPct</code>, <code>sourceMemoryIds</code>, <code>createdAt</code>, <code>updatedAt</code>), <code>activeIntention</code>, <code>suspendedIntentions[]</code>, <code>d4Redacted</code></td>
+<td style="text-align: left;">Internal arbitration weights (<code>agencyGoalsInternal</code>), raw <code>intentionStack</code> buffers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/threads</code> (<code>ThreadsStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>openCount</code>, <code>threads[]</code> (<code>threadId</code>, <code>kind</code>: <code>promise</code>|<code>deferral</code>|<code>joint</code>, <code>topic</code>, <code>status</code>, <code>createdTurn</code>, <code>lastTouchedTurn</code>, <code>sourceMemoryIds</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Verbatim extraction buffers (<code>ownThreadsInternal</code>), <code>selectiveAttention</code> priority scores</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/life</code> &amp; <code>POST /events</code> (<code>LifeStateResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>tenantId</code>, <code>totalEvents</code>, <code>recentEvents[]</code>, <code>compiledHabitsCount</code>, <code>lastRetickStatus</code>, <code>lastRetickElapsedMs</code>, <code>turnBehavior</code> (<code>lengthBand</code>, <code>maxQuestions</code>, <code>temperatureOffset</code>, <code>situation</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;">Internal habit-scoring, activation, and turn-state vectors</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET /v1/minds/{mindId}/traces?limit=50</code> (<code>TracesResponse</code>)</td>
+<td style="text-align: left;"><code>mindId</code>, <code>totalStored</code> (ring buffer capped at 200), <code>traces[]</code> (<code>traceId</code>, <code>kind</code>, <code>turnIndex</code>, <code>timestamp</code>, <code>summary</code>, <code>metadata</code>), <code>d4Redacted</code></td>
+<td style="text-align: left;"><code>rawTracePayload</code>, unredacted kernel vectors, <code>webhookSecret</code> / <code>signingSecret</code></td>
+</tr>
+</tbody>
+</table>
+<h3><code>GET /v1/minds/{mindId}/telemetry</code> example</h3>
+<pre><code class="language-json">{
+  &quot;affectiveBand&quot;: &quot;warm&quot;,
+  &quot;fepMode&quot;: &quot;automatic_low_fe&quot;,
+  &quot;freeEnergy&quot;: 0.1842,
+  &quot;hotAbstained&quot;: false,
+  &quot;kvPrefixEpoch&quot;: 3,
+  &quot;estimatedPrefixCachePct&quot;: 86.4,
+  &quot;activeMemoryCount&quot;: 24,
+  &quot;revocationEpoch&quot;: 1,
+  &quot;somaticTrend&quot;: &quot;positive_reinforcement&quot;,
+  &quot;relationshipStage&quot;: &quot;companion&quot;,
+  &quot;socialStrategy&quot;: &quot;VALIDATE&quot;,
+  &quot;activeGoalCount&quot;: 2,
+  &quot;openThreadCount&quot;: 1,
+  &quot;lengthBand&quot;: &quot;usual&quot;,
+  &quot;establishedNarrativeCount&quot;: 1,
+  &quot;llmLatencyMs&quot;: 412,
+  &quot;tokenUsage&quot;: { &quot;promptTokens&quot;: 1240, &quot;completionTokens&quot;: 96, &quot;cachedTokens&quot;: 1071 },
+  &quot;escalatedToTier2&quot;: false,
+  &quot;effectiveProvider&quot;: &quot;openrouter&quot;,
+  &quot;effectiveModel&quot;: &quot;upstage/solar-mini-4-5&quot;,
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<blockquote><p><strong>Non-eval tenant keys:</strong> Response serialization replaces numeric <code>freeEnergy</code> with the quantized band <code>&quot;freeEnergyBand&quot;: &quot;low&quot; | &quot;mid&quot; | &quot;high&quot;</code>.</p></blockquote>
+<h3><code>GET /v1/minds/{mindId}/relationship</code> example</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;stage&quot;: &quot;companion&quot;,
+  &quot;overallScore&quot;: 64.5,
+  &quot;primaryTrend&quot;: &quot;rising&quot;,
+  &quot;axes&quot;: [
+    { &quot;axis&quot;: &quot;trust&quot;, &quot;value&quot;: 68.4, &quot;ema7&quot;: 66.1, &quot;ema30&quot;: 61.8, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 9 },
+    { &quot;axis&quot;: &quot;closeness&quot;, &quot;value&quot;: 61.2, &quot;ema7&quot;: 59.5, &quot;ema30&quot;: 54.0, &quot;trend&quot;: &quot;rising&quot;, &quot;evidenceCount&quot;: 7 }
+  ],
+  &quot;recentEvents&quot;: [
+    {
+      &quot;eventId&quot;: &quot;rel_7a91f02c8810e4b1&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;axis&quot;: &quot;trust&quot;,
+      &quot;delta&quot;: 4.5,
+      &quot;before&quot;: 63.9,
+      &quot;after&quot;: 68.4,
+      &quot;confidence&quot;: 0.92,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_104&quot;],
+      &quot;operationId&quot;: &quot;turn_14_trust&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;userModel&quot;: {
+    &quot;preferredTone&quot;: &quot;warm&quot;,
+    &quot;inferredLanguage&quot;: &quot;en&quot;,
+    &quot;recurringTopics&quot;: [&quot;tea&quot;, &quot;architecture&quot;],
+    &quot;trustTrajectory&quot;: &quot;rising&quot;,
+    &quot;interactionCount&quot;: 14
+  },
+  &quot;activeSignifierCount&quot;: 5,
+  &quot;lastDialoguePlan&quot;: {
+    &quot;baseAct&quot;: &quot;answer&quot;,
+    &quot;primaryStrategy&quot;: &quot;VALIDATE&quot;,
+    &quot;secondaryStrategies&quot;: [&quot;FOLLOW_UP&quot;],
+    &quot;maxQuestions&quot;: 1
+  },
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<h3><code>GET /v1/minds/{mindId}/narrative</code> example</h3>
+<pre><code class="language-json">{
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;establishedCount&quot;: 1,
+  &quot;hypothesisCount&quot;: 1,
+  &quot;fadingCount&quot;: 0,
+  &quot;models&quot;: [
+    {
+      &quot;modelId&quot;: &quot;nar_3c82e109f4a21b&quot;,
+      &quot;modelKey&quot;: &quot;routine_evening_reflection&quot;,
+      &quot;mindId&quot;: &quot;mind_example&quot;,
+      &quot;statement&quot;: &quot;User unwinds by reviewing daily design notes over oolong tea.&quot;,
+      &quot;stage&quot;: &quot;established&quot;,
+      &quot;confidence&quot;: 0.874,
+      &quot;independentRootCount&quot;: 3,
+      &quot;distinctDayCount&quot;: 4,
+      &quot;spanHours&quot;: 96.5,
+      &quot;sourceMemoryIds&quot;: [&quot;mem_18&quot;, &quot;mem_52&quot;, &quot;mem_104&quot;],
+      &quot;lastEvidenceAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;,
+      &quot;updatedAt&quot;: &quot;2026-12-12T07:10:00.000Z&quot;
+    }
+  ],
+  &quot;d4Redacted&quot;: true
+}
+</code></pre>
+<hr /></section>
+<section id="payloads-en" data-section="payloads"><h2>4. Payloads</h2>
+<h3>4.1 Local sealed gateway: actual <code>/prepare</code> response</h3>
+<p>Selected fields from a local sealed-gateway response. IDs and cache values vary; opaque prompt text and memory context are omitted.</p>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;mindId&quot;: &quot;mind_example&quot;,
+  &quot;domain&quot;: &quot;companion_chat&quot;,
+  &quot;providerCacheHints&quot;: {
+    &quot;promptCacheKey&quot;: &quot;example-prefix-0&quot;,
+    &quot;staticPrefixHash&quot;: &quot;example-prefix-hash&quot;,
+    &quot;openai&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;prompt_cache_retention&quot;: &quot;24h&quot;
+    },
+    &quot;anthropic&quot;: {
+      &quot;cache_control&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;systemCacheControl&quot;: {
+        &quot;type&quot;: &quot;ephemeral&quot;,
+        &quot;ttl&quot;: &quot;1h&quot;
+      },
+      &quot;historyBreakpointIndex&quot;: null
+    },
+    &quot;gemini&quot;: {
+      &quot;cachedContentHint&quot;: &quot;example-prefix-0&quot;,
+      &quot;systemInstructionHash&quot;: &quot;example-prefix-hash&quot;
+    },
+    &quot;deepseek&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    },
+    &quot;openrouter&quot;: {
+      &quot;prompt_cache_key&quot;: &quot;example-prefix-0&quot;,
+      &quot;stickyProviderRecommended&quot;: true
+    },
+    &quot;vllm&quot;: {
+      &quot;prefixCacheKey&quot;: &quot;example-prefix-0&quot;
+    }
+  }
+}
+</code></pre>
+<h3>4.2 <code>/settle</code> request</h3>
+<pre><code class="language-json">{
+  &quot;turnTicketId&quot;: &quot;tkt_example&quot;,
+  &quot;rawReply&quot;: &quot;Let me check our active memories carefully.&quot;,
+  &quot;providerUsed&quot;: &quot;openai&quot;,
+  &quot;modelUsed&quot;: &quot;gpt-4o-mini&quot;,
+  &quot;usage&quot;: {
+    &quot;promptTokens&quot;: 420,
+    &quot;completionTokens&quot;: 28,
+    &quot;cachedTokens&quot;: 310
+  }
+}
+</code></pre>
+<hr /></section>
+<section id="code-en" data-section="code"><h2>5. Integration examples</h2>
+<p>The SDKs are not published on npm or PyPI. Install the SDK from a reviewed checkout, not by registry package name. From your application directory:</p>
+<pre><code class="language-bash">git clone https://github.com/bearrhee/artificial-mind-engine.git
+npm install ./artificial-mind-engine/packages/sdk-ts
+python -m pip install ./artificial-mind-engine/packages/sdk-python
+</code></pre>
+<h3>5.1 cURL quickstart</h3>
+<pre><code class="language-bash">export AME_BASE_URL=&quot;https://artificialmind.me/ame-api&quot;
+export AME_API_KEY=&quot;&lt;YOUR_AME_API_KEY&gt;&quot;
+
+CREATE_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+MIND_ID=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: $CREATE_KEY&quot; \
+  -d '{
+    &quot;domain&quot;: &quot;companion_chat&quot;,
+    &quot;persona&quot;: { &quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;AI Companion&quot;, &quot;language&quot;: &quot;en&quot; }
+  }' | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).mindId)&quot;)
+
+PREP=$(curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/prepare&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: prepare-$TURN_KEY&quot; \
+  -d '{ &quot;userInput&quot;: &quot;Do you remember my favorite tea?&quot; }')
+
+TICKET_ID=$(echo &quot;$PREP&quot; | node -e &quot;console.log(JSON.parse(require('fs').readFileSync(0,'utf8')).turnTicketId)&quot;)
+
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/settle&quot; \
+  -H &quot;X-AME-API-Key: $AME_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: settle-$TICKET_ID&quot; \
+  -d &quot;{
+    \&quot;turnTicketId\&quot;: \&quot;$TICKET_ID\&quot;,
+    \&quot;rawReply\&quot;: \&quot;Let me check our active memories carefully.\&quot;,
+    \&quot;providerUsed\&quot;: \&quot;openai\&quot;,
+    \&quot;modelUsed\&quot;: \&quot;gpt-4o-mini\&quot;,
+    \&quot;usage\&quot;: { \&quot;promptTokens\&quot;: 420, \&quot;completionTokens\&quot;: 28, \&quot;cachedTokens\&quot;: 310 }
+  }&quot;
+</code></pre>
+<pre><code class="language-bash"># Mode A alternative (mock provider, no external LLM call).
+TURN_KEY=$(node -p &quot;crypto.randomUUID()&quot;)
+curl -fsS -X POST &quot;$AME_BASE_URL/v1/minds/$MIND_ID/turn&quot; \
+  -H &quot;Authorization: Bearer $AME_API_KEY&quot; -H 'Content-Type: application/json' \
+  -H &quot;Idempotency-Key: turn-$TURN_KEY&quot; \
+  -d '{&quot;userInput&quot;:&quot;Hello&quot;,&quot;llm&quot;:{&quot;provider&quot;:&quot;mock&quot;,&quot;model&quot;:&quot;mock&quot;}}'
+</code></pre>
+<h3>5.2 TypeScript: provider SSE, serialized per Mind</h3>
+<p>On one worker, this queue keeps a completed reply pending until settlement succeeds. Before preparing another turn for the same Mind, it resends the original ticket, body and idempotency key. If replay fails, the new turn does not start. A terminal <code>400</code>, <code>404</code>, or <code>409</code> settle error clears the pending entry and reports the unconfirmed turn: an expired, stale, or invalid ticket cannot be retried with the same payload, though a lost <code>200</code> response before a <code>404</code>/<code>409</code> may mean the ticket was already consumed. A prepare or stream failure rejects only that call. To recover across workers or restarts, persist pending entries and serialize access to them per Mind.</p>
+<pre><code class="language-ts">import { AmeApiError, AmeClient, applyCacheHints, type SettleTurnRequest } from '@ame/sdk';
+import { randomUUID } from 'node:crypto';
+
+const ame = new AmeClient({ baseUrl: 'https://artificialmind.me/ame-api', apiKey: process.env.AME_API_KEY });
+const queues = new Map&lt;string, Promise&lt;void&gt;&gt;();
+const pending = new Map&lt;string, { body: SettleTurnRequest; idempotencyKey: string }&gt;();
+
+async function settlePending(mindId: string) {
+  const entry = pending.get(mindId);
+  if (!entry) return;
+  try {
+    await ame.settle(mindId, entry.body, { idempotencyKey: entry.idempotencyKey });
+  } catch (error) {
+    if (error instanceof AmeApiError &amp;&amp; (error.status === 400 || error.status === 404 || error.status === 409)) {
+      pending.delete(mindId);
+      throw new Error(`Turn ${entry.body.turnTicketId}: terminal settle error (${error.status}); commit not confirmed`, { cause: error });
+    }
+    throw error; // Keep the exact body and key for the next attempt.
+  }
+  pending.delete(mindId);
+}
+
+export function streamModeBTurn(mindId: string, userInput: string, onDelta: (text: string) =&gt; void) {
+  const previous = queues.get(mindId) ?? Promise.resolve();
+  const next = previous.catch(() =&gt; {}).then(async () =&gt; {
+    await settlePending(mindId);
+    const key = randomUUID();
+    const prep = await ame.prepare(mindId, { userInput }, { idempotencyKey: `prepare-${key}` });
+    const hints = applyCacheHints(prep, 'openai');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: 'gpt-4o-mini', stream: true, stream_options: { include_usage: true },
+        messages: [{ role: 'system', content: prep.systemPrompt }, ...prep.messages], ...hints.bodyPatch }),
+    });
+    if (!res.ok || !res.body || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
+      throw new Error(`Expected an SSE response; HTTP ${res.status}`);
+    }
+    let fullReply = '', buffer = '', done = false;
+    let usage: { promptTokens?: number; completionTokens?: number; cachedTokens?: number } | undefined;
+    function line(raw: string) {
+      const value = raw.trim();
+      if (!value.startsWith('data:')) return;
+      const data = value.slice(5).trim();
+      if (data === '[DONE]') { done = true; return; }
+      const event = JSON.parse(data);
+      if (event.error) throw new Error('Provider stream failed');
+      const delta = event.choices?.[0]?.delta?.content;
+      if (delta) { fullReply += delta; onDelta(delta); }
+      if (event.usage) usage = { promptTokens: event.usage.prompt_tokens,
+        completionTokens: event.usage.completion_tokens, cachedTokens: event.usage.prompt_tokens_details?.cached_tokens };
+    }
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + chunk).split('\n');
+      buffer = lines.pop()!;
+      for (const item of lines) line(item);
+    }
+    if (buffer.trim()) line(buffer);
+    if (!done || !fullReply.trim()) throw new Error('Empty or incomplete stream; not settled');
+    pending.set(mindId, { idempotencyKey: `settle-${prep.turnTicketId}`, body: {
+      turnTicketId: prep.turnTicketId, rawReply: fullReply, providerUsed: 'openai', modelUsed: 'gpt-4o-mini', usage } });
+    await settlePending(mindId);
+  });
+  queues.set(mindId, next);
+  return next.finally(() =&gt; { if (queues.get(mindId) === next) queues.delete(mindId); });
+}
+</code></pre>
+<h3>5.3 Python: synchronous Mode B (not SSE)</h3>
+<pre><code class="language-python">import os
+from uuid import uuid4
+from ame_sdk import AmeClient, create_llm_adapter
+
+ame = AmeClient(base_url=&quot;https://artificialmind.me/ame-api&quot;, api_key=os.environ[&quot;AME_API_KEY&quot;])
+mind = ame.create_mind(domain=&quot;companion_chat&quot;, persona={&quot;name&quot;: &quot;Aria&quot;, &quot;role&quot;: &quot;Companion&quot;},
+                       idempotency_key=str(uuid4()))
+prep = ame.prepare(mind[&quot;mindId&quot;], user_input=&quot;Do you remember my favorite tea?&quot;, idempotency_key=str(uuid4()))
+adapter = create_llm_adapter(provider=&quot;openai&quot;, model=&quot;gpt-4o-mini&quot;, api_key=os.environ[&quot;OPENAI_API_KEY&quot;])
+reply = adapter.generate(prep)
+if not reply or not reply.strip():
+    raise RuntimeError(&quot;Empty completion; not settled&quot;)
+ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot;], raw_reply=reply,
+           provider_used=adapter.provider, model_used=adapter.model, usage=adapter.last_usage,
+           idempotency_key=&quot;settle-&quot; + prep[&quot;turnTicketId&quot;])
+</code></pre>
+<h3>5.4 Fastify: stream with the helper from §5.2</h3>
+<pre><code class="language-js">app.post('/api/chat/:mindId/stream', async (request, reply) =&gt; {
+  // Authenticate the client and check Mind ownership in your application before this handler.
+  reply.hijack();
+  const out = reply.raw;
+  out.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  try {
+    await streamModeBTurn(request.params.mindId, request.body.userInput, (token) =&gt; {
+      out.write(`data: ${JSON.stringify({ token })}\n\n`);
+    });
+    out.end('event: done\ndata: {}\n\n');
+  } catch {
+    out.end('event: error\ndata: {&quot;message&quot;:&quot;Turn did not complete&quot;}\n\n');
+  }
+});
+</code></pre>
+<hr /></section>
+<section id="kv-en" data-section="kv"><h2>6. Provider prefix cache hints</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Provider</th>
+<th style="text-align: left;">Hint Mapping</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">OpenAI</td>
+<td style="text-align: left;"><code>openai.prompt_cache_key</code>, <code>openai.prompt_cache_retention</code></td>
+<td style="text-align: left;">For models that support extended retention, opt in with supportsExtendedRetention (TS) or supports_extended_retention (Python).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Anthropic</td>
+<td style="text-align: left;"><code>anthropic.cache_control</code>, <code>anthropic.historyBreakpointIndex</code></td>
+<td style="text-align: left;">Apply the cache directive to the static system block; use a history breakpoint if present.</td>
+</tr>
+<tr>
+<td style="text-align: left;">DeepSeek / OpenRouter / vLLM</td>
+<td style="text-align: left;"><code>deepseek.prefixCacheKey</code>, <code>openrouter.prompt_cache_key</code>, <code>vllm.prefixCacheKey</code></td>
+<td style="text-align: left;">Check provider support. A hint does not measure cache hits.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Google Gemini</td>
+<td style="text-align: left;"><code>gemini.cachedContentHint</code>, <code>gemini.systemInstructionHash</code></td>
+<td style="text-align: left;">Identifiers only. Create a provider-side <code>cachedContents</code> resource yourself for explicit caching.</td>
+</tr>
+</tbody>
+</table>
+<hr /></section>
+<section id="compliance-en" data-section="compliance"><h2>7. Errors, deletion receipts and usage</h2>
+<p><code>error</code> is lowercase; <code>code</code> is its uppercase alias. The RPM response includes both <code>retryAfterSec</code> and <code>retryAfterSeconds</code>.</p>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Code</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>INVALID_REQUEST</code> / <code>BAD_REQUEST</code> / <code>INVALID_LLM_BASE_URL</code> / <code>MISSING_BASE_URL</code></td>
+<td>Check schema, timestamps, field limits, URL, and ensure <code>tokenSurrogateRef</code> contains an opaque surrogate ID (raw credentials <code>sk-</code>, <code>ghp_</code>, <code>Bearer</code>, JWT <code>eyJ...</code> are rejected with <code>400</code>).</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td><code>UNAUTHORIZED</code></td>
+<td>Check the API key.</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>NOT_FOUND</code> / <code>MIND_NOT_FOUND</code> / <code>MEMORY_NOT_FOUND</code> / <code>TICKET_NOT_FOUND</code></td>
+<td>Check path and tenant; tickets may be expired or consumed.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>TICKET_REVISION_STALE</code> / <code>IDEMPOTENCY_INVALIDATED</code></td>
+<td>Prepare again against current state.</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>IDEMPOTENCY_KEY_REUSE</code></td>
+<td>Use the original body or start a distinct operation with a new key.</td>
+</tr>
+<tr>
+<td><code>413</code></td>
+<td><code>BAD_REQUEST</code></td>
+<td>Reduce the body to 1 MiB or less.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>RATE_LIMITED</code> / <code>MIND_QUOTA_EXCEEDED</code> / <code>PENDING_TICKET_QUOTA_EXCEEDED</code></td>
+<td>Wait for a free batch slot or the rate window; free a Mind or settle pending tickets for quotas. Pending ticket limit: 50 per tenant.</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>MIND_QUOTA_UNAVAILABLE</code></td>
+<td>The store could not confirm the quota. Check readiness before retrying.</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td><code>INTERNAL_ERROR</code> / <code>MIND_DELETE_INCOMPLETE</code></td>
+<td>Do not treat an error as a deletion receipt.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td><code>UPSTREAM_LLM_ERROR</code> / <code>UPSTREAM_LLM_EMPTY</code></td>
+<td>Check provider availability before retrying.</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td><code>AUTH_NOT_CONFIGURED</code> / <code>DATABASE_UNREACHABLE</code> / <code>SESSION_CAPACITY_BUSY</code></td>
+<td>Check auth, readiness or session capacity.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A deletion request removes the specified Mind or memory from the service. D3 revocation (including <code>/connectors/{connectorId}/revoke</code>) scopes strictly to <strong>AME-stored memories</strong> and does not delete originals on external OAuth/MCP services. A receipt is not certification or an independent audit.</li>
+<li>A Mind or memory receipt reports <code>residualCount</code> within <code>verificationScope</code> (<code>process-memory</code> or <code>process-memory+postgres</code>). <code>residualLeakCheck</code> is a legacy pass/fail marker, not a measured percentage. The receipt does not cover backups, replicas, other processes or provider storage. After Mind deletion, tenant usage totals remain without the Mind ID.</li>
+<li>D4 filters internal vectors from <code>TurnResult.telemetry</code> and <code>/telemetry</code>; these responses set <code>d4Redacted: true</code>.</li>
+<li><code>/usage</code> returns <code>totalMinds</code>, <code>totalTurns</code> (settle + proxy turns), <code>totalPromptTokens</code>, <code>totalCompletionTokens</code> and <code>totalCachedTokens</code>. <code>estimatedCacheHitPct</code> is a token ratio, not cost savings. Successful creation or settlement does not confirm persistence: check the process-lifetime <code>persistFailures</code> counter in <code>/v1/readyz</code>.</li>
+</ul></section>
+<section id="personal-agent-en" data-section="personal-agent"><h2>8. Personal Agent &amp; Explicit Memory APIs (<code>v1.2.0</code>)</h2>
+<p><code>v1.2.0</code> is 100% backward-compatible with <code>v1.1.0</code> and ships 5 built-in domains (<code>game_npc</code>, <code>companion_chat</code>, <code>counseling_coach</code>, <code>personal_agent</code>, <code>custom</code>) plus dedicated Personal Agent &amp; Memory Management endpoints.</p>
+<div class="tabs" data-pa-tabs="en">
+  <button class="tab-btn active" type="button" data-pa-tab="risk">Pre-Action Risk Gate</button>
+  <button class="tab-btn" type="button" data-pa-tab="revoke">Connector D3 Revoke</button>
+  <button class="tab-btn" type="button" data-pa-tab="wakeup">Proactive Wakeup</button>
+  <button class="tab-btn" type="button" data-pa-tab="egress">D4 Egress Firewall</button>
+  <button class="tab-btn" type="button" data-pa-tab="memories">Memory CRUD / Search</button>
+  <button class="tab-btn" type="button" data-pa-tab="sdk">TS &amp; Python SDK</button>
+</div>
+<div class="card">
+  <pre id="pa-snippet-en"><code></code></pre>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center;">
+    <button class="btn btn-sm active" type="button" data-pa-live="https://artificialmind.me/ame-demo">Run Live v1.2.0 Smoke (/ame-demo)</button>
+    <button class="btn btn-sm" type="button" data-pa-live="http://127.0.0.1:8090">Run Local Sandbox Smoke (:8090)</button>
+    <span class="pill blue mono" id="pa-live-status-en">Idle</span>
+  </div>
+  <pre id="pa-live-out-en" style="margin-top:10px; display:none;"><code></code></pre>
+</div>
+</section>
+<section id="slm-presets-en" data-section="slm-presets"><h2>9. <code>v4.8</code> 5-Tier Adaptive SLM Controls, <code>GET /v1/presets</code> &amp; Benchmarks (<code>API 1.3.0</code>)</h2>
+<p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>) adds size-matched context budgets (<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), adaptive overhead reduction (<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), deterministic temporal/memory grounding (<code>precomputeMode</code>), and 2-Tier Hybrid MoE escalation (<code>escalationLlm</code> / <code>escalationPolicy</code>). See <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">Follow-up Paper 2 (EN)</a>.</p>
+<div class="tabs" data-v48-tabs="en">
+  <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="passthrough">Adaptive Overhead &amp; Grounding</button>
+  <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier Hybrid MoE</button>
+</div>
+<div class="card">
+  <pre id="v48-snippet-en"><code></code></pre>
+</div>
+<h3>§9.2 Commercial Superiority, 4-Point ROI Ladder &amp; 6 Verticals (<code>Base-11</code> · <code>16</code> Runs × <code>674</code> Items · <code>D4 = 0/550</code>)</h3>
+<table>
+<thead><tr><th>Cohort / ROI Tier</th><th>Measured Result</th><th>Cost / Vertical &amp; Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Superiority vs. Bare &amp; Legacy Wrappers</strong></td><td><code>Bare 60.86% → v4.6.1 58.25% (-2.61%p) → v4.7 65.52% → v4.8 64.69%</code> · <strong>O5 70.29%</strong> (<code>+24.25%p</code> vs <code>v4.6.1</code>)</td><td>O1 tokens <code>-19.5%</code>, selective-attention <code>+2.95%p vs v4.7</code> (<code>72.95%</code>), Temporal <code>65.45%</code> (<code>+34.45%p vs Bare</code>), <code>p50 3.4 ms</code> prepare, <code>D4 0/550</code></td></tr>
+<tr><td><strong>① Gemma 4 E4B (Free On-Device)</strong></td><td>All-8 <strong>71.18%</strong> (Core-5 71.28%, U3 90.00%)</td><td><code>$0</code> (Ollama) · <code>edge_standalone</code> · Consumer OEMs / Auto &amp; Robotics</td></tr>
+<tr><td><strong>② Solar Mini 4.5 (Cloud Value Star)</strong></td><td>All-8 <strong>80.10%</strong> (Core-5 83.15%, U3 97.50%)</td><td><code>$0.0176</code> / 674 items · <code>mid_moe_standalone</code> · B2B SaaS / Companions &amp; NPCs</td></tr>
+<tr><td><strong>③ 2-Tier Hybrid MoE</strong></td><td>Gemma 3 4B→Qwen4 <strong>65.69%</strong> (<code>+10.67%p vs Bare</code>, Multi-Session <code>0%→40%</code>) · Ministral 3B→Solar <strong>65.22%</strong> (U3 95%)</td><td>Selective local routing · <code>0</code> fallbacks · <code>$0.1016–$0.1314</code> · <code>hybrid_edge_moe</code> · Defense VPC / Digital Health</td></tr>
+<tr><td><strong>④ Qwen4 35B-A3B (Top Sparse MoE)</strong></td><td>All-8 <strong>82.97%</strong> (Core-5 85.46%, O2 80.00%, O3 81.25%)</td><td><code>$0.2894</code> / 674 items · <code>frontier_full</code> · Executive Copilots / Senior Care</td></tr>
+<tr><td><strong>+ Lightweight Edge Adaptation (1B / 1.5B)</strong></td><td>Adapted Llama 3.2 1B <strong>34.22%</strong> (U1 <code>62.50%</code> 2x) · Adapted Qwen 2.5 1.5B O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td><code>nano_on_device</code> · Continued roadmap on standalone edge multi-session recall &amp; compact-model adaptation</td></tr>
+</tbody>
+</table>
+</section></article>
+  </main>
+  <script>
+    const root = document.documentElement;
+    const PA_SNIPPETS = {
+      risk: `# Pre-action Risk Gate on /prepare or /turn (plus connectorContext/actionOutcome on /settle)
+# actionOutcome.status: "executed" | "cancelled" | "hitl_pending" | "failed" | "blocked"
+# Raw credentials (sk-, ghp_, Bearer, JWT eyJ...) in tokenSurrogateRef are rejected with HTTP 400.
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "userInput": "Wire the $2,500 contractor deposit via Stripe.",
+    "actionCandidate": { "toolName": "stripe.transfers.create", "riskLevel": "irreversible", "reversibility": "irreversible", "connectorId": "conn_stripe_01" },
+    "connectorContext": { "connectorId": "conn_stripe_01", "scopeLevel": "write", "tokenSurrogateRef": "authd_surr_9f2a" }
+  }'
+# -> actionRiskGate: { decision: "allow"|"allow_with_audit"|"require_hitl"|"abstain_block", confidence, epiplexityMargin, reasonCode, requiresUserConfirmation }`,
+      revoke: `# Cascade D3 revocation of AME-stored connector memories only (does not delete external service originals; supports Idempotency-Key)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/connectors/conn_gmail_01/revoke" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: revoke-conn-gmail-01" \\
+  -d '{ "reason": "user_disconnected_oauth", "cascadeMemories": true }'
+# -> { mindId, connectorId, revokedAtIso, revocationEpoch, invalidatedMemoriesCount, status: "revoked" }`,
+      wakeup: `# Off-VM D2 Proactive Wakeup Verdict on /idle-tick
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/idle-tick" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "elapsedHours": 6.5,
+    "proactiveTriggerInput": { "triggerKind": "calendar_due", "urgencyScore": 0.85, "userFocusState": "idle" }
+  }'
+# -> proactiveVerdict: { shouldWakeUp, channel: "silent"|"digest"|"push", reason, cooldownSeconds }`,
+      egress: `# Outbound D4 Egress Firewall (scans D4 markers, raw credentials, revoked IDs, expectedEpoch mismatch)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/egress-check" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "targetChannel": "email", "payloadText": "Meeting confirmed for 3 PM tomorrow.", "expectedEpoch": 1 }'
+# -> { mindId, targetChannel, verdict: "pass"|"redact"|"block", redactions: [{ rule, match, replacement }], matchedRules, revocationEpoch, checkedAtIso, sanitizedPreview? }`,
+      memories: `# Explicit Memory Management (without advancing turnIndex)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "content": "Prefers morning meetings.", "connectorId": "conn_gcal_01", "category": "preference", "tags": ["calendar"], "epistemicTier": "T1_verified_user" }'
+# -> flat IngestMemoryResponse: { memoryId, summary, content, salience, turnIndex: 0, ..., mindId, revocationEpoch }
+
+curl -fsS "$AME_BASE_URL/v1/minds/$MIND_ID/memories?connectorId=conn_gcal_01&limit=20&offset=0" \\
+  -H "X-AME-API-Key: $AME_API_KEY"
+# -> MemoryListResponse: { mindId, revocationEpoch, memories, total, limit, offset }
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/memories/search" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "query": "morning meeting preference", "limit": 5, "connectorId": "conn_gcal_01", "includeRevoked": false }'
+# -> MemorySearchResponse: { mindId, query, revocationEpoch, totalMatches, results } (aliases topK/epistemicTiers accepted)`,
+      sdk: `// TypeScript (@ame/sdk)
+defineDomainProfile({ id: "personal_agent" });
+await client.ingestMemory(mindId, { content: "...", connectorId: "conn_gcal_01", category: "preference", tags: ["calendar"] });
+await client.listMemories(mindId, { connectorId: "conn_gcal_01", limit: 20 });
+await client.searchMemories(mindId, { query: "calendar preference", limit: 5 });
+await client.checkEgress(mindId, { targetChannel: "email", payloadText: "...", expectedEpoch: 0 });
+await client.revokeConnector(mindId, "conn_gcal_01", { reason: "user_disconnected", cascadeMemories: true });
+
+# Python (ame_sdk)
+profile = DOMAIN_PROFILES["personal_agent"]
+client.ingest_memory(mind_id, content="...", connector_id="conn_gcal_01", category="preference", tags=["calendar"])
+client.list_memories(mind_id, connector_id="conn_gcal_01", limit=20)
+client.search_memories(mind_id, query="calendar preference", limit=5)
+client.check_egress(mind_id, target_channel="email", payload_text="...", expected_epoch=0)
+client.revoke_connector(mind_id, "conn_gcal_01", reason="user_disconnected", cascade_memories=True)`
+    };
+
+    function showPaTab(tabKey) {
+      const text = PA_SNIPPETS[tabKey] || PA_SNIPPETS.risk;
+      for (const el of document.querySelectorAll('#pa-snippet-ko code, #pa-snippet-en code')) {
+        el.textContent = text;
+      }
+      for (const btn of document.querySelectorAll('[data-pa-tab]')) {
+        btn.classList.toggle('active', btn.dataset.paTab === tabKey);
+      }
+    }
+
+    for (const btn of document.querySelectorAll('[data-pa-tab]')) {
+      btn.addEventListener('click', () => showPaTab(btn.dataset.paTab));
+    }
+
+    const V48_SNIPPETS = {
+      presets: `# Fetch 5-Tier SLM & 2-Tier Hybrid MoE Presets (API 1.3.0 / Kernel 4.8.0)
+curl -fsS "$AME_BASE_URL/v1/presets"
+# -> { ok: true, d4Redacted: true, presets: ["nano_on_device", "edge_standalone", "hybrid_edge_moe", "mid_moe_standalone", "frontier_full"] }`,
+      passthrough: `# Edge Mind with Adaptive Overhead Reduction & Grounding
+curl -fsS -X POST "$AME_BASE_URL/v1/minds" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "domain": "companion_chat", "modelTier": "edge", "tierProfile": "edge_compact", "allowZeroOverheadBypass": true, "persona": { "name": "EdgeAria", "role": "Assistant" } }'
+
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/prepare" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "userInput": "Summarize our key open items cleanly.", "precomputeMode": "auto" }'
+# -> bypassMode, systemPrompt, messages, precomputedFactKinds`,
+      hybrid: `# Mode A 2-Tier Hybrid MoE (Tier-1 Edge SLM -> Tier-2 Active-3B MoE selective routing, 0 fallbacks)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "userInput": "Compare my March and August trips and check if I missed any allergy note.",
+    "modelTier": "edge",
+    "llm": { "provider": "openrouter", "model": "mistralai/ministral-3b-2512", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "escalationLlm": { "provider": "openrouter", "model": "upstage/solar-mini-4-5", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "hybridEscalationPolicy": { "enabled": true, "fallbackToPrimaryOnError": true, "escalationModelTier": "mid" }
+  }'
+# -> telemetry.escalatedToTier2, telemetry.escalationReasons, routingHint`
+    };
+
+    function showV48Tab(tabKey) {
+      const text = V48_SNIPPETS[tabKey] || V48_SNIPPETS.presets;
+      for (const el of document.querySelectorAll('#v48-snippet-ko code, #v48-snippet-en code')) {
+        el.textContent = text;
+      }
+      for (const btn of document.querySelectorAll('[data-v48-tab]')) {
+        btn.classList.toggle('active', btn.dataset.v48Tab === tabKey);
+      }
+    }
+
+    for (const btn of document.querySelectorAll('[data-v48-tab]')) {
+      btn.addEventListener('click', () => showV48Tab(btn.dataset.v48Tab));
+    }
+
+    async function runPaLiveSmoke(baseUrl) {
+      const visitorToken = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'manual-' + Date.now();
+      const headers = { 'Content-Type': 'application/json', 'X-AME-Visitor-Token': visitorToken };
+      const statusEls = document.querySelectorAll('#pa-live-status-ko, #pa-live-status-en');
+      const outEls = document.querySelectorAll('#pa-live-out-ko, #pa-live-out-en');
+      for (const s of statusEls) s.textContent = 'Running...';
+      try {
+        const mindRes = await fetch(baseUrl + '/v1/minds', {
+          method: 'POST', headers,
+          body: JSON.stringify({ domain: 'personal_agent', persona: { name: 'Muse', role: 'Personal AI Agent', language: 'en' } })
+        });
+        const mind = await mindRes.json();
+        const prepRes = await fetch(baseUrl + '/v1/minds/' + encodeURIComponent(mind.mindId) + '/prepare', {
+          method: 'POST', headers,
+          body: JSON.stringify({
+            userInput: 'Wire deposit to contractor.',
+            actionCandidate: { toolName: 'stripe.transfers.create', riskLevel: 'irreversible', reversibility: 'irreversible', connectorId: 'conn_stripe_01' },
+            connectorContext: { connectorId: 'conn_stripe_01', scopeLevel: 'write', tokenSurrogateRef: 'authd_surr_demo' }
+          })
+        });
+        const prep = await prepRes.json();
+        const egressRes = await fetch(baseUrl + '/v1/minds/' + encodeURIComponent(mind.mindId) + '/egress-check', {
+          method: 'POST', headers,
+          body: JSON.stringify({ targetChannel: 'email', payloadText: 'Pending user HITL confirmation.', expectedEpoch: mind.revocationEpoch || 0 })
+        });
+        const egress = await egressRes.json();
+        const payload = JSON.stringify({ mindId: mind.mindId, domain: mind.domain, actionRiskGate: prep.actionRiskGate, egress }, null, 2);
+        for (const s of statusEls) s.textContent = 'HTTP ' + prepRes.status + ' OK';
+        for (const pre of outEls) { pre.style.display = 'block'; pre.querySelector('code').textContent = payload; }
+      } catch (err) {
+        for (const s of statusEls) s.textContent = 'Error';
+        for (const pre of outEls) { pre.style.display = 'block'; pre.querySelector('code').textContent = String(err); }
+      }
+    }
+
+    for (const btn of document.querySelectorAll('[data-pa-live]')) {
+      btn.addEventListener('click', () => runPaLiveSmoke(btn.dataset.paLive));
+    }
+
+    function language(lang) {
+      root.lang = lang;
+      for (const article of document.querySelectorAll('article[lang]')) article.hidden = article.lang !== lang;
+      for (const section of document.querySelectorAll('section[data-section]')) {
+        section.id = section.dataset.section + (section.closest('article').hidden ? '-inactive' : '');
+      }
+      for (const button of document.querySelectorAll('[id^="lang-"]')) {
+        const active = button.id === 'lang-' + lang;
+        button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
+      }
+      document.querySelector('.brand [data-i18n]').textContent = lang === 'en' ? 'AME API Manual' : 'AME API 매뉴얼';
+      followAnchor();
+    }
+    function followAnchor() {
+      const section = location.hash.slice(1);
+      if (section) document.getElementById(section)?.scrollIntoView();
+    }
+    addEventListener('hashchange', followAnchor);
+    document.getElementById('lang-en').onclick = () => language('en');
+    document.getElementById('lang-ko').onclick = () => language('ko');
+    document.getElementById('theme-toggle').onclick = e => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      e.currentTarget.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+    };
+    showPaTab('risk');
+    showV48Tab('presets');
+    language(navigator.language.startsWith('ko') ? 'ko' : 'en');
+  </script>
+</body>
+</html>

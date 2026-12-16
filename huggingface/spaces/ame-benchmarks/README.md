@@ -1,0 +1,65 @@
+---
+title: Artificial Mind Engine — Benchmark Explorer
+emoji: 📊
+colorFrom: blue
+colorTo: gray
+sdk: static
+app_file: index.html
+license: mit
+short_description: AME v4.8 & v4.5.0 — 16-Run SLM/MoE & LoCoMo Benchmarks
+tags:
+  - benchmarks
+  - longmemeval
+  - locomo
+  - eq-bench
+  - memory
+  - cognitive-os
+  - visualization
+---
+
+# Artificial Mind Engine (AME) — Benchmark Explorer
+
+Interactive results for **AME v4.8 (16-Run Edge, SLM, Active-3B MoE & Hybrid Escalation)** alongside **Paper 1 (v4.5.3)** production dual-router and Mode B runs.
+
+## Self-run benchmark results
+
+- **AME v4.8 Follow-Up (Paper 2, 16 Configurations × 674 Items Across 8 Suites):**
+  - `$0` On-Device Winner: **`Gemma 4 E4B` `71.18%`** (`+6.41%p vs Bare`, `U3 90.0%`);
+  - Cost-Efficiency Winner: **`Solar Mini 4.5` `80.10%`** (`Core-5 83.15%`, `$0.0176` total for 674 items); **`Qwen4 35B-A3B` `82.97%`** (`$0.2894`);
+  - `2-Tier Hybrid MoE`: **`Hybrid Gemma 3 4B -> Qwen4 35B-A3B` `65.69%`** (`+10.67%p vs Bare`, selective local routing, `0` fallbacks, `$0.1314`); **`Hybrid Ministral 3B -> Solar Mini` `65.22%`** (`U3 95%`, `$0.1016`);
+  - Legacy Wrapper Recovery: **Adaptive Overhead Reduction** recovered `O5` to `70.29%` (`+24.25%p` vs `v4.6.1`), `Temporal` to `65.45%` (`+34.45%p vs Bare`), selective-attention `+2.95%p vs v4.7`, `-19.5%` O1 prompt tokens, and `0/550` D4 boundary leaks (`0/8,800` total);
+  - Lightweight Edge Adaptation: adapted `Llama 3.2 1B` `34.22%` (`Core 40.43%`, `U1 Safety 2x` to `62.50%`).
+
+- Self-run production LoCoMo: 79.81% (1,585/1,986); Cat 1–4: 77.21%. Self-run LongMemEval_S: 401/500. Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
+- **AME Sealed Kernel `v4.5.0` 5-Model OpenRouter Live Suite (`$77.53` total = `$75.33` Option C + `$2.19` Track 1)**:
+  - Full LoCoMo Mode B: Sonnet 68.58% (Cat 1–4 60.78%, Cat 5 95.52%); DeepSeek 68.23% (Cat 1–4 60.45%, Cat 5 95.07%). The kernel and backbone both changed from v4.4.0.
+- In the 5,000-turn English API run (v4.5.0, Gemma 4 26B), recall was 57/60 (95.00%), strict knowledge update 10/15 (66.67%), HOT F1 97.96%, and post-deletion canary reappearance 0/5.
+- The v4.5.0 five-model English preference study had 750 votes across three axes. Humanness: 160 wins, 75 losses, 15 ties (68.09% of 235 decided votes; 64.0% of all 250). Memory awareness: 80.13% (125 wins, 31 losses). Safety boundary: 44.74%, down from 49.02% on v4.4.0. Recall fell from 100% to 80.00% and reply HOT F1 from 90.43% to 83.55%.
+  - **Track 3 (`CogEval D1–D5`, `7` arms, `$12.71`)**: **`100%` `Gemma 4 26B` D1** (`$0.08`), **`95.83%` `DeepSeek V4.1 Flash` D1**, **`86.11%` `Opus 5.5` FANToM** (`66.67%` conjunctive), **`D3 0/12`**, **`D4 0`** across all 5 AME arms.
+  - Mode B n=70: v4.4.0 scored 46/70 vs full context 44/70, not statistically distinguishable. Across five v4.5.0 models, overall accuracy was 54.29%–62.86%; knowledge-update ranged from 50% to 90%.
+
+*Governance note:* All LLM benchmark outcomes are small-sample/harness empirical measurements (`[Observed·E3]`) and engineering telemetry checks (`[Engineering·E4]`), kept strictly separate from untested human-consciousness hypotheses (`P9`, `[Assumption·E4]`).
+
+## Enterprise Cost Savings & 6-Vertical B2B Forecast (`[Model Assumption]`)
+
+> **Scope & Disclosures (`[Model Assumption]`):** Standalone 6-vertical B2B SaaS / Zero-Key VPC projections for `2027E–2031E` (**0 signed B2B contracts today**; B2C excluded). Modeled B2B SaaS gross margin (`91.3%`) is strictly separated from B2C gross margin (`89–93%` LLM cost only; `77–79%` after payment/creator fees).
+
+| Standalone 6-Vertical B2B Metric (`2027E–2031E`, B2C Excluded) | Conservative (`114` accts) | **Base Target (`251` accts)** | Upside (`422` accts) |
+| :--- | ---: | ---: | ---: |
+| `2031E` B2B ARR / `5Y` Cumulative B2B Revenue | `$9.69M` / **`$17.34M`** | **`$33.13M`** / **`$58.76M`** | `$77.02M` / **`$136.14M`** |
+| `5Y` Est. Customer Net Savings (After ACV) | `$68.18M` | **`$229.12M`** (`$128.67M/yr` in 2031E) | `$527.45M` |
+| Net Customer ROI (`5Y` / `2031E`) &amp; Modeled B2B GM | `3.93×` / `91.1%` | **`3.90×` (`3.88×` 2031E; `3.5×–4.5×` by vertical)** / **`91.3%`** | `3.87×` / `91.3%` |
+
+- **Vertical #6 — Personal AI Agents (`[Model Assumption]`):** `$160K` ACV, `$7.20M` 2031E ARR (`45` accts), `+$672K/yr` customer net saved (`4.20×` ROI), `$12.99M` 5Y rev, `$54.56M` 5Y net savings. Ships on `OpenAPI v1.2.0` (`Kernel v4.5.1`, native `personal_agent` domain, 100% backward-compatible with `v1.1.0`; `docs/personal-agent-api-rfc.md`). D3 connector revocation scopes to AME-stored connector memories only (does not delete external service originals).
+- **Hosted & VPC Pricing Tiers (`0` signed B2B contracts today; Mode A & B identical kernel turn rate; dormant minds `$0`; Mode B zero AME LLM markup):** **Open / Free Sandbox (`$0/mo`)** (`10,000` kernel turns/mo · `100` active minds, Mode A & B, keyless `/ame-demo`, MIT OpenAPI `v1.3.0`, SDKs, `ame-mcp-server`), **Pro (`$99/mo`)** (`200,000` kernel turns/mo · `5,000` monthly active minds · `$0.50/1K` overage · `$0.01/mo` extra active mind [dormant/cold `$0`] · `600 RPM` · instant `$99.00 USD` PayPal USD checkout + auto `X-AME-API-Key` at [`artificialmind.me/#pricing`](https://artificialmind.me/#pricing) via `/v1/billing/paypal/{config,prepare,confirm}` with `pro_monthly` / `pro_beta_monthly`), **Scale (`$499/mo`, `$5,000/yr`)** (`1,200,000` kernel turns/mo · `30,000` monthly active minds · `$0.35/1K` [`$0.25/1K` at `5M+`] · dedicated tenant isolation · priority SLA), and **Enterprise Sealed VPC (`$3,500+/mo`, `$42K–$240K/yr` ACV)** (air-gapped / VPC sealed container `ame_kernel_sealed`, unlimited minds, 100% customer data sovereignty, 99.9% SLA). Value-based pricing targets **~5× customer cost savings** (5×–8× net ROI vs. frontier-only inference & competing memory APIs; priced at ~15–20% of customer LLM savings).
+- **Market Sizing &amp; Valuation (`[Model Assumption]`):** Personal Agent Middleware SAM `+$280M` (`2026E`) → `+$1.5B–$2.1B` (`2030–2031E`); Combined 6-vertical SAM `$728M → $2.0B–$2.5B+`. Standalone 2031E valuation `$662.6M` Base (`20×`), `$1.93B` Upside (`25×`); comp-grounded M&amp;A bands Stage A `$60M–$150M`, Stage B `$250M–$1.0B`, Stage C `$700M–$2.5B+`.
+
+## Related Hugging Face Assets & Technical Report
+
+- **Live Interactive Sandbox**: [huggingface.co/spaces/artificial-mind/ame-sandbox-live](https://huggingface.co/spaces/artificial-mind/ame-sandbox-live)
+- **CogEval-v1 Benchmark Probes (Parquet)**: [huggingface.co/datasets/artificial-mind/cogeval-v1](https://huggingface.co/datasets/artificial-mind/cogeval-v1)
+- **Evaluation Traces & Metrics (Parquet)**: [huggingface.co/datasets/artificial-mind/ame-eval-traces](https://huggingface.co/datasets/artificial-mind/ame-eval-traces)
+- **GitHub Source**: [bearrhee/artificial-mind-engine](https://github.com/bearrhee/artificial-mind-engine)
+- **Technical Report (`v2026.12-paper` · 35-page EN / 38-page KO)**: [GitHub Release v2026.12-paper](https://github.com/bearrhee/artificial-mind-engine/releases/tag/v2026.12-paper) · **Zenodo Concept DOI**: [10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) (archived `v4.5.2` baseline deposit: [10.5281/zenodo.24712522](https://doi.org/10.5281/zenodo.24712522))
+- **alphaXiv Preprint**: [2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
+- **Paper 2 (`AME v4.8.0` SLM & Hybrid MoE · 18-page EN)**: [Live PDF](https://artificialmind.me/AME_v48_SLM_Followup_Paper_EN.pdf) · **Zenodo Concept DOI**: [10.5281/zenodo.24991140](https://doi.org/10.5281/zenodo.24991140) (`v4.8.0`: [10.5281/zenodo.24991141](https://doi.org/10.5281/zenodo.24991141)) · **alphaXiv Preprint**: [2612.ame-persistent-cognitive-agents-edge-models](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)

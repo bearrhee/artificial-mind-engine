@@ -148,7 +148,7 @@ result = run_turn_with_local_llm(
 
 ## Running Tests
 
-From the repository root (`D:\_Code\artificial-mind-engine`):
+Run the tests from the repository root.
 
 ```bash
 python -m unittest discover -s packages/sdk-python/tests -v

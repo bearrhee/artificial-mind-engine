@@ -101,12 +101,12 @@ The table below separates public fields readable or controllable over the API fr
 | :--- | :--- | :--- |
 | `GET /v1/minds/{mindId}/telemetry` (`SafeTelemetry`) | `affectiveBand`, `fepMode`, `freeEnergy` (non-eval keys receive `freeEnergyBand`: `low`\|`mid`\|`high`), `hotAbstained`, `kvPrefixEpoch`, `estimatedPrefixCachePct`, `activeMemoryCount`, `revocationEpoch`, `somaticTrend`, `relationshipStage`, `socialStrategy`, `activeGoalCount`, `openThreadCount`, `lengthBand`, `establishedNarrativeCount`, `llmLatencyMs`, `tokenUsage`, `escalatedToTier2`, `escalationReasons`, `effectiveProvider`, `effectiveModel`, `d4Redacted` | Raw internal affective, physiological, endocrine, and state-control vectors (strictly redacted across the D4 boundary) |
 | `GET/PATCH /v1/minds/{mindId}/config` (`MindConfigResponse`) | `mindId`, `tenantId`, `domain`, `cognitiveProfile`, `modelTier`, `promptTokenBudget`, `plainTextMode`, `modules` (module switches `off`\|`shadow`\|`enforce`), `activeModules`, `safetyPolicy`, `persona` (`name`, `role`, `language`, `bigFive`, `attachmentStyle`), `estimatedKernelLatencyMs`, `updatedAt` | Internal calibration weights and private kernel configuration parameters |
-| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10 axes: `value`, `ema7`, `ema30`, `trend`, `evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | Signifier graph raw nodes/edges/activation weights (`signifierGraph`), `selfDisclosurePool`, internal `archivedLineage`, raw `userModelVector`, `dialoguePlanRaw` / `socialStrategiesInternal` |
-| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | Raw evidence support/counter structures (`supportingEvents`/`counterRefs`), `narrativeInternal`, `narrativeRootsRaw` |
-| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | Internal arbitration weights (`agencyGoalsInternal`), raw `intentionStack` buffers |
-| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | Verbatim extraction buffers (`ownThreadsInternal`), `selectiveAttention` priority scores |
+| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10 axes: `value`, `ema7`, `ema30`, `trend`, `evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | Internal relational graph weights, disclosure pools, lineage refs, user vectors, and raw strategy plans |
+| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | Internal evidence structures and raw narrative roots |
+| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | Internal goal arbitration weights and raw intention buffers |
+| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | Verbatim extraction buffers and internal attention scores |
 | `GET /v1/minds/{mindId}/life` & `POST /events` (`LifeStateResponse`) | `mindId`, `tenantId`, `totalEvents`, `recentEvents[]`, `compiledHabitsCount`, `lastRetickStatus`, `lastRetickElapsedMs`, `turnBehavior` (`lengthBand`, `maxQuestions`, `temperatureOffset`, `situation`), `d4Redacted` | Internal habit-scoring, activation, and turn-state vectors |
-| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (ring buffer capped at 200), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | `rawTracePayload`, unredacted kernel vectors, `webhookSecret` / `signingSecret` |
+| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (ring buffer capped at 200), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | Raw internal trace payloads, unredacted kernel vectors, and webhook signing secrets |
 
 #### `GET /v1/minds/{mindId}/telemetry` example
 
@@ -114,7 +114,7 @@ The table below separates public fields readable or controllable over the API fr
 {
   "affectiveBand": "warm",
   "fepMode": "automatic_low_fe",
-  "freeEnergy": 0.1842,
+  "freeEnergyBand": "low",
   "hotAbstained": false,
   "kvPrefixEpoch": 3,
   "estimatedPrefixCachePct": 86.4,
@@ -196,7 +196,6 @@ The table below separates public fields readable or controllable over the API fr
       "mindId": "mind_example",
       "statement": "User unwinds by reviewing daily design notes over oolong tea.",
       "stage": "established",
-      "confidence": 0.874,
       "independentRootCount": 3,
       "distinctDayCount": 4,
       "spanHours": 96.5,
@@ -494,8 +493,6 @@ Pass `actionCandidate` and `connectorContext` on `/prepare` or `/turn` (and `con
 {
   "actionRiskGate": {
     "decision": "require_hitl",
-    "confidence": 0.91,
-    "epiplexityMargin": 0.24,
     "reasonCode": "irreversible_external_write_needs_hitl",
     "requiresUserConfirmation": true
   }

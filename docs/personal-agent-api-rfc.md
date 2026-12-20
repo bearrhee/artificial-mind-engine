@@ -59,8 +59,6 @@ Submit optional `actionCandidate` (`{ toolName, riskLevel: "low"|"medium"|"high"
   ```json
   {
     "decision": "allow | allow_with_audit | require_hitl | abstain_block",
-    "confidence": 0.91,
-    "epiplexityMargin": 0.24,
     "reasonCode": "irreversible_external_write_needs_hitl",
     "requiresUserConfirmation": true
   }

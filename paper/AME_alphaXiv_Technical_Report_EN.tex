@@ -11,6 +11,14 @@
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
+  \DeclareUnicodeCharacter{2013}{\textendash{}}
+  \DeclareUnicodeCharacter{00B7}{\textperiodcentered{}}
+  \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+  \DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+  \DeclareUnicodeCharacter{00A7}{\S{}}
+  \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+  \DeclareUnicodeCharacter{00B2}{\ensuremath{^2}}
+  \DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
   \usepackage{textcomp} % provide euro and other symbols
 \else % if luatex or xetex
   \usepackage{unicode-math} % this also loads fontspec
@@ -84,7 +92,7 @@
 
 \section{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics}\label{decoupling-stateful-cognition-from-stateless-foundation-models-long-horizon-memory-causal-behavioral-control-and-sub-cent-unit-economics}
 
-\textbf{Last Updated:} 2026-12-16
+\textbf{Last Updated:} 2026-12-20
 
 \textbf{Shin-young Rhee} · \textbf{Jae-young Kim} · \textbf{Ki-won Yoo}\\
 \emph{Artificial Mind Inc.} (\texttt{help@artificialmind.me})
@@ -104,12 +112,12 @@
 \item
   \textbf{alphaXiv Preprint:} https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory
 \item
-  \textbf{Zenodo Archive (Concept DOI; cite this):} https://doi.org/10.5281/zenodo.24652170 (this edition: \texttt{v4.5.3}, corrected; not yet deposited · archived \texttt{v4.5.2} Version DOI: \texttt{10.5281/zenodo.24712522})
+  \textbf{Zenodo Archive (Concept DOI; cite this):} https://doi.org/10.5281/zenodo.24652170 (this edition: \texttt{v4.5.3} Zenodo/alphaXiv update package · archived \texttt{v4.5.2} Version DOI: \texttt{10.5281/zenodo.24712522})
 \end{itemize}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\textbf{Archival \& Citation Identifiers:} alphaXiv \href{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}{\texttt{2611.stateful-cognition-long-horizon-memory}} · Zenodo Concept DOI (cite this) \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}} · This edition: \texttt{v4.5.3} (corrected; not yet deposited) · Archived \texttt{v4.5.2} Version DOI \href{https://doi.org/10.5281/zenodo.24712522}{\texttt{10.5281/zenodo.24712522}} (26 pages) · Kernel \texttt{v4.5.1} (benchmarks measured on \texttt{v4.5.0}).
+\textbf{Archival \& Citation Identifiers:} alphaXiv \href{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}{\texttt{2611.stateful-cognition-long-horizon-memory}} · Zenodo Concept DOI (cite this) \href{https://doi.org/10.5281/zenodo.24652170}{\texttt{10.5281/zenodo.24652170}} · This edition: \texttt{v4.5.3} Zenodo/alphaXiv update package (corrected) · Archived \texttt{v4.5.2} Version DOI \href{https://doi.org/10.5281/zenodo.24712522}{\texttt{10.5281/zenodo.24712522}} (26 pages) · Kernel \texttt{v4.5.1} (benchmarks measured on \texttt{v4.5.0}).
 
 \subsection{Abstract}\label{abstract}
 
@@ -699,7 +707,7 @@ AME runs in production on its B2C flagship, \textbf{TheSoulThread} (\texttt{http
 
 \subsubsection{7.1 Self-Reported Production Telemetry (TheSoulThread)}\label{self-reported-production-telemetry-thesoulthread}
 
-Over a 3-month window, self-reported from internal analytics (bots and admin accounts excluded): - \textbf{Growth:} Unique Visitor MAU was \texttt{525\ →\ 5,599\ →\ 7,920} (\texttt{+41\%} in the latest month; \texttt{13,980} cumulative), and Active Chat MAU was \texttt{54\ →\ 211\ →\ 1,385} (\texttt{+556\%} in the latest month, \texttt{211\ →\ 1,385}; \texttt{1,636} cumulative). Member MAU was \texttt{125}. - \textbf{Chat Users by Country (3-mo cumulative):} Of \texttt{1,636} cumulative chat users over the three months, Taiwan had \texttt{787}, South Korea \texttt{619}, Japan \texttt{187}, and the US \texttt{10}. These are 3-month cumulative counts and are not comparable to the monthly MAU above. About \texttt{8,394} paid ad clicks occurred in the latest 30 days. - \textbf{Retention \& Paid Acquisition Test:} Week-1 retention (\textbf{23\%}) was higher than Day-1 retention (\textbf{18\%}) in internal analytics. A 30-day Meta test (\texttt{₩881,424}) coincided with \texttt{111} new signups, i.e., a \textbf{\texttt{\$5.67} cost per signup}; this is not a paying-customer CAC. Per Meta-attributed signup (\texttt{62}), the cost is about \texttt{\$10.16}. LTV/CAC has not been measured. - \textbf{\$0-COGS Non-Generative Affective Visuals:} Rather than burning \texttt{\$0.02–\$0.08/image} and \texttt{3–8s} of latency on per-turn diffusion generation---which breaks character face consistency---TheSoulThread composes live webtoon scenes deterministically across \textbf{46,299 curated visual motifs} at \textbf{\$0 marginal image COGS}, already spanning \texttt{2,173} public Korean community characters.
+Over a 3-month window, self-reported from internal analytics (bots and admin accounts excluded): - \textbf{Growth:} Unique Visitor MAU was \texttt{525\ →\ 5,599\ →\ 7,920} (\texttt{+41\%} in the latest month; \texttt{13,980} cumulative), and Active Chat MAU was \texttt{54\ →\ 211\ →\ 1,385} (\texttt{+556\%} in the latest month, \texttt{211\ →\ 1,385}; \texttt{1,636} cumulative). Member MAU was \texttt{125}. - \textbf{Chat Users by Country (3-mo cumulative):} Of \texttt{1,636} cumulative chat users over the three months, Taiwan had \texttt{787}, South Korea \texttt{619}, Japan \texttt{187}, and the US \texttt{10}. These are 3-month cumulative counts and are not comparable to the monthly MAU above. About \texttt{8,394} paid ad clicks occurred in the latest 30 days. - \textbf{Retention \& Paid Acquisition Test:} Week-1 retention (\textbf{23\%}) was higher than Day-1 retention (\textbf{18\%}) in internal analytics. A 30-day Meta test (\texttt{KRW~881,424}) coincided with \texttt{111} new signups, i.e., a \textbf{\texttt{\$5.67} cost per signup}; this is not a paying-customer CAC. Per Meta-attributed signup (\texttt{62}), the cost is about \texttt{\$10.16}. LTV/CAC has not been measured. - \textbf{\$0-COGS Non-Generative Affective Visuals:} Rather than burning \texttt{\$0.02–\$0.08/image} and \texttt{3–8s} of latency on per-turn diffusion generation---which breaks character face consistency---TheSoulThread composes live webtoon scenes deterministically across \textbf{46,299 curated visual motifs} at \textbf{\$0 marginal image COGS}, already spanning \texttt{2,173} public Korean community characters.
 
 \subsubsection{7.2 Six Industrial Verticals Over One Kernel}\label{six-industrial-verticals-over-one-kernel}
 
@@ -844,7 +852,7 @@ Primary Responsibility \& Measured / Shipped Property
   \begin{itemize}
   \tightlist
   \item
-    \textbf{\texttt{actionRiskGate} on \texttt{/prepare} \& \texttt{/turn} (plus \texttt{connectorContext} / \texttt{actionOutcome} on \texttt{/settle}):} Evaluates \texttt{actionCandidate} + \texttt{connectorContext} and returns \texttt{actionRiskGate} (\texttt{decision}: \texttt{"allow"\ \textbar{}\ "allow\_with\_audit"\ \textbar{}\ "require\_hitl"\ \textbar{}\ "abstain\_block"}, \texttt{confidence}, \texttt{epiplexityMargin}, \texttt{reasonCode}, \texttt{requiresUserConfirmation}) to drive Sentinel HITL approval cards before tool execution, while rejecting raw API keys, OAuth tokens, and bearer credentials inside \texttt{connectorContext.tokenSurrogateRef} with HTTP \texttt{400}.
+    \textbf{\texttt{actionRiskGate} on \texttt{/prepare} \& \texttt{/turn} (plus \texttt{connectorContext} / \texttt{actionOutcome} on \texttt{/settle}):} Evaluates \texttt{actionCandidate} + \texttt{connectorContext} and returns \texttt{actionRiskGate} (\texttt{decision}: \texttt{"allow"\ \textbar{}\ "allow\_with\_audit"\ \textbar{}\ "require\_hitl"\ \textbar{}\ "abstain\_block"}, \texttt{reasonCode}, \texttt{requiresUserConfirmation}) to drive Sentinel HITL approval cards before tool execution, while rejecting raw API keys, OAuth tokens, and bearer credentials inside \texttt{connectorContext.tokenSurrogateRef} with HTTP \texttt{400}.
   \item
     \textbf{\texttt{POST\ /v1/minds/\{mindId\}/connectors/\{connectorId\}/revoke}:} Tags episodic entries with originating MCP/OAuth connector scope and triggers deterministic cascade D3 revocation of AME-stored connector memories and derived memories only (\texttt{0/30} Mode A · \texttt{0/12} Mode B observed canary baseline; does not delete original records on external services) while advancing \texttt{revocationEpoch} when a user revokes calendar, mail, or CRM access (\texttt{Idempotency-Key} supported).
   \item

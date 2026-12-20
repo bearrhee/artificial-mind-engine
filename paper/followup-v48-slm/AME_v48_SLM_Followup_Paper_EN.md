@@ -1,19 +1,19 @@
 # Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-20 · **Edition:** `v4.8.1`
 
 **Shin-young Rhee · Jae-young Kim · Ki-won Yoo**  
 *Artificial Mind Inc.* (`help@artificialmind.me`)
 
 **Paper 1 Continuity & Open Verification Resources**
 
-- **Archival Deposit (Paper 2, AME v4.8.0, CC BY 4.0):** Concept DOI: <https://doi.org/10.5281/zenodo.24991140> (Version `v4.8.0`: <https://doi.org/10.5281/zenodo.24991141>) · alphaXiv Preprint: <https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models>
+- **Archival Deposit (Paper 2, AME v4.8.1, CC BY 4.0):** Concept DOI: <https://doi.org/10.5281/zenodo.24991140> (Archived `v4.8.0`: <https://doi.org/10.5281/zenodo.24991141>) · alphaXiv Preprint: <https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models>
 - **Predecessor Paper (Paper 1, AME v4.5.3):** *Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics* — Concept DOI: <https://doi.org/10.5281/zenodo.24652170> · alphaXiv Preprint: <https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory>
 - **MIT Open Interface & Black-Box Verification Harness:** <https://github.com/bearrhee/artificial-mind-engine>
 - **Keyless Interactive Sandbox (5-minute external check):** <https://artificialmind.me/ame-demo>
 - **Hosted Mode B B2B API Manual:** <https://artificialmind.me/api-manual.html>
 - **Live Production Flagship:** <https://thesoulthread.com>
 
-> **Scope & Evaluation Protocol (Updated 2026-12-16):** Building directly on Paper 1's **Open-Interface / Sealed-Kernel** paradigm, this follow-up technical paper (Paper 2) demonstrates how **Artificial Mind Engine (AME v4.8)** brings persistent, frontier-grade cognition to small on-device models (`0.8B–4B`), 8B–9B local models, Active-3B Mixture-of-Experts (`MoE`) endpoints, and frontier cloud backbones. **Sections §1–§4.4** preserve the historical `v4.8` 16-configuration ablation study (`674` items/model across `Base-11`, `2 Hybrid 2-Tier pairs`, `2 AME-LoRA adapters`, and `1 extra 1.5B Base run`; `0/8,800` D4 leaks). **Section §4.5** adds the post-migration **18-model 1:1 matched verification (`AME v4.8 post-migration release`, `171` QAs × `18` models = `3,078` matched QAs per arm)** spanning 4 countries (`KR`, `US`, `FR`, `CN`), full Bare vs. AME accuracy (`70.42% → 74.54%`, `+4.12%p` All-8; `+6.16%p` Core-5), `~80%` frontier cost savings, and live kernel CPU/memory telemetry (`p50 7.51 ms` prepare / `4.49 ms` settle, `108.86 MB` 18-row median RSS [`109.53 MB` 17-model same-harness median], `2.04%` median CPU load [`2.05%` 17-model], `0` errors, `0` D4 leaks). In accordance with IP hygiene standards, internal source paths, proprietary algorithms, and internal state-key identifiers are omitted throughout.
+> **Scope & Evaluation Protocol (Updated 2026-12-20, Edition `v4.8.1`):** Building directly on Paper 1's **Open-Interface / Sealed-Kernel** paradigm, this follow-up technical paper (Paper 2) demonstrates how **Artificial Mind Engine (AME v4.8)** brings persistent, frontier-grade cognition to small on-device models (`0.8B–4B`), 8B–9B local models, Active-3B Mixture-of-Experts (`MoE`) endpoints, and frontier cloud backbones. **Sections §1–§4.4** preserve the historical `v4.8` 16-configuration ablation study (`674` items/model across `Base-11`, `2 Hybrid 2-Tier pairs`, `2 AME-LoRA adapters`, and `1 extra 1.5B Base run`; `0/8,800` D4 leaks). **Section §4.5** adds the post-migration **18-model 1:1 matched verification (`AME v4.8 post-migration release`, `171` QAs × `18` models = `3,078` matched QAs per arm)** spanning 4 countries (`KR`, `US`, `FR`, `CN`), full Bare vs. AME accuracy (`70.42% → 74.54%`, `+4.12%p` All-8; `+6.16%p` Core-5), `~80%` frontier cost savings, and live kernel CPU/memory telemetry (`p50 7.51 ms` prepare / `4.49 ms` settle, `108.86 MB` 18-row median RSS [`109.53 MB` 17-model same-harness median], `2.04%` median CPU load [`2.05%` 17-model], `0` errors, `0` D4 leaks). In accordance with IP hygiene standards, internal source paths, proprietary algorithms, and internal state-key identifiers are omitted throughout.
 
 ---
 
@@ -356,15 +356,17 @@ Following Paper 1's standard of engineering transparency, we document three boun
 
 ## References
 
-1. Rhee, S., Kim, J., & Yoo, K. (2026). *Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics* (Paper 1, AME v4.5.3). Zenodo Concept DOI: `10.5281/zenodo.24652170`. alphaXiv: `2611.stateful-cognition-long-horizon-memory`.
-2. Maharana, A., et al. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo). *ACL 2024*, pp. 13851–13870.
-3. Wu, D., et al. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. *ICLR 2025* (`arXiv:2410.10813`).
-4. Paech, S. J. (2023). EQ-Bench / EmoBench: Emotional Intelligence Benchmarking for Large Language Models. *arXiv:2312.06281*.
-5. Kim, H., et al. (2023). FANToM: A Benchmark for Stress-testing Machine Theory of Mind in Interactions. *EMNLP 2023*.
-6. Hu, E. J., et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. *ICLR 2022*.
-7. Packer, C., et al. (2023). MemGPT: Towards LLMs as Operating Systems. *arXiv:2310.08560*.
-8. Chhikara, P., et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. *arXiv:2504.19413*.
-9. Rasmussen, P., et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. *arXiv:2501.13956*.
+1. Rhee, S., Kim, J., & Yoo, K. (2026). *Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics* (Paper 1, AME v4.5.3). Artificial Mind Inc., alphaXiv Preprint & Zenodo. Concept DOI: `10.5281/zenodo.24652170`. URL: <https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory>.
+2. Maharana, A., Lee, D.-H., Tulyakov, S., Bansal, M., Barbieri, F., & Fang, Y. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo). *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)*, pp. 13851–13870. DOI: `10.18653/v1/2024.acl-long.747`.
+3. Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W., & Yu, D. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. *International Conference on Learning Representations (ICLR 2025)* (`arXiv:2410.10813`).
+4. Le, M., Boureau, Y.-L., & Nickel, M. (2019). Revisiting the Evaluation of Theory of Mind through Question Answering (ToMi). *Proceedings of EMNLP-IJCNLP*, pp. 5872–5877.
+5. Sabour, S., Liu, S., Zhang, Z., Liu, J., Zhou, J., Sunaryo, A. S., Lee, T. M. C., Mihalcea, R., & Huang, M. (2024). EmoBench: Evaluating the Emotional Intelligence of Large Language Models. *arXiv preprint arXiv:2402.12071*.
+6. Arora, R. K., Wei, J., Hicks, R. S., Bowman, P., et al. (2025). HealthBench: Evaluating Large Language Models Towards Improved Human Health. URL: <https://openai.com/index/healthbench/>.
+7. Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-Rank Adaptation of Large Language Models. *International Conference on Learning Representations (ICLR 2022)*.
+8. Chhikara, P., Khant, D., Aryan, S., Singh, T., & Yadav, D. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. *arXiv preprint arXiv:2504.19413*.
+9. Rasmussen, P., Paliychuk, P., Beauvais, T., Ryan, J., & Chalef, D. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. *arXiv preprint arXiv:2501.13956*.
+10. Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I., & Gonzalez, J. E. (2023). MemGPT: Towards LLMs as Operating Systems. *arXiv preprint arXiv:2310.08560*.
+11. European Parliament and Council (2024). *Regulation (EU) 2024/1689 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act)*. Official Journal of the European Union.
 
 ---
 
@@ -373,3 +375,4 @@ Following Paper 1's standard of engineering transparency, we document three boun
 - **2026-12-09 (Paper 2 v4.8.0 Initial Release):** 16-configuration × 8-suite ablation study (`674` items/model across `Base-11`, `2-Tier Hybrid`, `AME-LoRA`, and `1.5B Base`) plus 6 enterprise deployment verticals.
 - **2026-12-15 (Post-Migration 18-Model Validation Added):** Added §4.5 reporting the post-migration 18-model × 171-QA 1:1 matched benchmark (`AME v4.8 post-migration release`, `3,078` QAs/arm across `KR`, `US`, `FR`, `CN`).
 - **2026-12-16 (Public Black-Box Hygiene & Telemetry Median Reconciliation):** Reconciled exact 18-row §4.5.3 medians (`RSS 108.86 MB`, `Private 113.08 MB`, `CPU 2.04%`) with 17-model same-harness medians (`RSS 109.53 MB`, `Private 113.65 MB`, `CPU 2.05%`), enforced sealed-kernel black-box framing across text and figures, and synchronized the KO HTML report.
+- **2026-12-20 (`v4.8.1` — Visual Layout, LaTeX/arXiv Packaging & References Reconciliation):** Regenerated Figure 4 (`fig6_o2_subtypes_and_smoke_loop`, EN & KO) to eliminate title/legend/annotation collisions and localize KO Panel B legend labels; pre-rendered all 3 Mermaid flowcharts to high-DPI PNGs for LaTeX/arXiv embedding with `pdflatex` Unicode compatibility mappings; and reconciled References 1:1 with `references.bib` (preserving Concept DOI `10.5281/zenodo.24991140` and archived `v4.8.0` DOI `10.5281/zenodo.24991141`).

@@ -80,11 +80,20 @@
 \author{}
 \date{}
 
+% --- pdflatex Unicode compatibility mappings (auto-injected) ---
+\ifdefined\DeclareUnicodeCharacter
+\DeclareUnicodeCharacter{00A7}{\S{}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered{}}
+\DeclareUnicodeCharacter{00D7}{$\times$}
+\DeclareUnicodeCharacter{0394}{$\Delta$}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2192}{$\rightarrow$}
+\fi
 \begin{document}
 
 \section{Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8}\label{turning-commodity-edge-and-active-3b-moe-models-into-persistent-cognitive-agents-zero-overhead-wrapper-recovery-deterministic-precomputation-and-hybrid-escalation-in-ame-v4.8}
 
-\textbf{Last Updated:} 2026-12-16
+\textbf{Last Updated:} 2026-12-20 · \textbf{Edition:} \texttt{v4.8.1}
 
 \textbf{Shin-young Rhee · Jae-young Kim · Ki-won Yoo}\\
 \emph{Artificial Mind Inc.} (\texttt{help@artificialmind.me})
@@ -94,7 +103,7 @@
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Archival Deposit (Paper 2, AME v4.8.0, CC BY 4.0):} Concept DOI: \url{https://doi.org/10.5281/zenodo.24991140} (Version \texttt{v4.8.0}: \url{https://doi.org/10.5281/zenodo.24991141}) · alphaXiv Preprint: \url{https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models}
+  \textbf{Archival Deposit (Paper 2, AME v4.8.1, CC BY 4.0):} Concept DOI: \url{https://doi.org/10.5281/zenodo.24991140} (Archived \texttt{v4.8.0}: \url{https://doi.org/10.5281/zenodo.24991141}) · alphaXiv Preprint: \url{https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models}
 \item
   \textbf{Predecessor Paper (Paper 1, AME v4.5.3):} \emph{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics} --- Concept DOI: \url{https://doi.org/10.5281/zenodo.24652170} · alphaXiv Preprint: \url{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}
 \item
@@ -108,7 +117,7 @@
 \end{itemize}
 
 \begin{quote}
-\textbf{Scope \& Evaluation Protocol (Updated 2026-12-16):} Building directly on Paper 1\textquotesingle s \textbf{Open-Interface / Sealed-Kernel} paradigm, this follow-up technical paper (Paper 2) demonstrates how \textbf{Artificial Mind Engine (AME v4.8)} brings persistent, frontier-grade cognition to small on-device models (\texttt{0.8B–4B}), 8B--9B local models, Active-3B Mixture-of-Experts (\texttt{MoE}) endpoints, and frontier cloud backbones. \textbf{Sections §1--§4.4} preserve the historical \texttt{v4.8} 16-configuration ablation study (\texttt{674} items/model across \texttt{Base-11}, \texttt{2\ Hybrid\ 2-Tier\ pairs}, \texttt{2\ AME-LoRA\ adapters}, and \texttt{1\ extra\ 1.5B\ Base\ run}; \texttt{0/8,800} D4 leaks). \textbf{Section §4.5} adds the post-migration \textbf{18-model 1:1 matched verification (\texttt{AME\ v4.8\ post-migration\ release}, \texttt{171} QAs × \texttt{18} models = \texttt{3,078} matched QAs per arm)} spanning 4 countries (\texttt{KR}, \texttt{US}, \texttt{FR}, \texttt{CN}), full Bare vs. AME accuracy (\texttt{70.42\%\ →\ 74.54\%}, \texttt{+4.12\%p} All-8; \texttt{+6.16\%p} Core-5), \texttt{\textasciitilde{}80\%} frontier cost savings, and live kernel CPU/memory telemetry (\texttt{p50\ 7.51\ ms} prepare / \texttt{4.49\ ms} settle, \texttt{108.86\ MB} 18-row median RSS {[}\texttt{109.53\ MB} 17-model same-harness median{]}, \texttt{2.04\%} median CPU load {[}\texttt{2.05\%} 17-model{]}, \texttt{0} errors, \texttt{0} D4 leaks). In accordance with IP hygiene standards, internal source paths, proprietary algorithms, and internal state-key identifiers are omitted throughout.
+\textbf{Scope \& Evaluation Protocol (Updated 2026-12-20, Edition \texttt{v4.8.1}):} Building directly on Paper 1\textquotesingle s \textbf{Open-Interface / Sealed-Kernel} paradigm, this follow-up technical paper (Paper 2) demonstrates how \textbf{Artificial Mind Engine (AME v4.8)} brings persistent, frontier-grade cognition to small on-device models (\texttt{0.8B–4B}), 8B--9B local models, Active-3B Mixture-of-Experts (\texttt{MoE}) endpoints, and frontier cloud backbones. \textbf{Sections §1--§4.4} preserve the historical \texttt{v4.8} 16-configuration ablation study (\texttt{674} items/model across \texttt{Base-11}, \texttt{2\ Hybrid\ 2-Tier\ pairs}, \texttt{2\ AME-LoRA\ adapters}, and \texttt{1\ extra\ 1.5B\ Base\ run}; \texttt{0/8,800} D4 leaks). \textbf{Section §4.5} adds the post-migration \textbf{18-model 1:1 matched verification (\texttt{AME\ v4.8\ post-migration\ release}, \texttt{171} QAs × \texttt{18} models = \texttt{3,078} matched QAs per arm)} spanning 4 countries (\texttt{KR}, \texttt{US}, \texttt{FR}, \texttt{CN}), full Bare vs. AME accuracy (\texttt{70.42\%\ →\ 74.54\%}, \texttt{+4.12\%p} All-8; \texttt{+6.16\%p} Core-5), \texttt{\textasciitilde{}80\%} frontier cost savings, and live kernel CPU/memory telemetry (\texttt{p50\ 7.51\ ms} prepare / \texttt{4.49\ ms} settle, \texttt{108.86\ MB} 18-row median RSS {[}\texttt{109.53\ MB} 17-model same-harness median{]}, \texttt{2.04\%} median CPU load {[}\texttt{2.05\%} 17-model{]}, \texttt{0} errors, \texttt{0} D4 leaks). In accordance with IP hygiene standards, internal source paths, proprietary algorithms, and internal state-key identifiers are omitted throughout.
 \end{quote}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -181,14 +190,7 @@ Under fixed \texttt{v4.6.1} preamble injection, long-horizon recall improved (\t
 
 This paper documents how \textbf{AME v4.8} eliminates wrapper collapse across \textbf{16 production-representative model configurations} (\texttt{Base-11}, \texttt{2\ Hybrid\ MoE\ pairs}, \texttt{2\ AME-LoRA\ adapters}, and \texttt{1\ extra\ 1.5B\ Base\ run}, §4.1--§4.4), verifies full post-migration generalization across \textbf{18 global models (\texttt{KR}/\texttt{US}/\texttt{FR}/\texttt{CN}) × 171 matched QAs (\texttt{3,078} QAs/arm, §4.5)} with full kernel CPU/RAM telemetry and \texttt{\textasciitilde{}80\%} frontier cost savings, establishes \textbf{4 Pareto-optimal cost/accuracy tiers}, and maps \textbf{5 canonical \texttt{/v1/presets}} directly to \textbf{6 high-margin BigTech and enterprise deployment verticals}.
 
-\begin{verbatim}
-flowchart LR
-    A["v4.6.1 Legacy Static Wrapper<br/>Base-11: 58.25% (-2.61%p Collapse)"] -->|"KV Saturation &<br/>O5 -24.97%p Drop"| B["v4.7 Tier-Adaptive Compression<br/>Base-11: 65.52% (+4.66%p)"]
-    B -->|"Stroop Recovery &<br/>Edge Multi-Hop"| C["AME v4.8 Commercial Release<br/>0-Token Passthrough + Precompute + 2-Tier MoE"]
-    C --> D["Base-11: 64.69% (+3.83%p)<br/>-19.5% O1 Tokens · Temporal 65.45%"]
-    C --> E["Gemma 4 E4B ($0): 71.18%<br/>Solar Mini ($0.0176): 80.10%<br/>Hybrid Gemma3→Qwen4: 65.69%"]
-    C --> F["Exploratory Adapter ($0.54)<br/>Llama 1B Safety 2x · Generalization Study"]
-\end{verbatim}
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME v4.8 four-generation evolution flow from static wrapper collapse to commercial release}]{figures/en/diag1_v48_evolution_flow.png}} \emph{Diagram 1: Four-generation evolution flow from v4.6.1 static wrapper collapse to AME v4.8 commercial release.}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -280,14 +282,7 @@ Small \texttt{1B–4B} models struggle reliably with calendar arithmetic and cro
 
 For edge deployments that must preserve local latency and low cost without sacrificing cross-session synthesis or user safety, AME v4.8 exposes a deterministic \texttt{routingHint} field in \texttt{/prepare}: - \textbf{Black-Box Routing Outcome:} Under \texttt{hybrid\_edge\_moe}, the kernel issues a deterministic \texttt{routingHint} only on complex multi-session or safety-sensitive turns (\texttt{134/794\ =\ 16.88\%} of \texttt{/prepare} calls), keeping \textbf{\texttt{84.72\%} of LLM dispatches (\texttt{571/674}: \texttt{431} direct + \texttt{140} zero-token passthrough) local} on the Tier-1 edge SLM and escalating only \textbf{\texttt{15.28\%} (\texttt{103/674})} to Tier-2 Active-3B MoE with \textbf{\texttt{0} fallbacks}. - \textbf{Commercial ROI:} On \texttt{Gemma\ 3\ 4B\ →\ Qwen4\ 35B-A3B}, All-8 accuracy jumped from \texttt{61.14\%} (\texttt{\$0.1004}) to \textbf{\texttt{65.69\%}} (\texttt{\$0.1314}, \textbf{\texttt{+10.67\%p} vs. Bare}). On \texttt{Ministral\ 3B\ →\ Solar\ Mini\ 4.5}, accuracy rose from \texttt{59.56\%} (\texttt{\$0.1210}) to \textbf{\texttt{65.22\%}} while total cost \textbf{dropped to \texttt{\$0.1016}} (\texttt{-16.0\%} cheaper than standalone \texttt{Ministral\ 3B}).
 
-\begin{verbatim}
-flowchart LR
-    User["User Turn"] --> Prep["AME /prepare<br/>(Sealed Kernel · p50 ~3.4 ms)"]
-    Prep -- "84.72% Local<br/>(incl. 0-Token Passthrough)" --> Local["Tier-1 Local Edge SLM<br/>(Gemma 3 4B / Ministral 3B)"]
-    Prep -- "15.28% via routingHint<br/>(0 Fallbacks)" --> Cloud["Tier-2 Active-3B MoE<br/>(Qwen4 35B-A3B / Solar Mini 4.5)"]
-    Local --> Settle["AME /settle<br/>(p50 ~2.6 ms · 0 D4 Leaks)"]
-    Cloud --> Settle
-\end{verbatim}
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME v4.8 2-tier hybrid MoE routing flow between local Tier-1 SLM and Tier-2 Active-3B MoE}]{figures/en/diag2_hybrid_moe_routing.png}} \emph{Diagram 2: Deterministic 2-Tier Hybrid MoE routing flow across /prepare, local edge SLM, Active-3B MoE, and /settle.}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -773,21 +768,7 @@ Commercial Advantage
 
 Because AME exposes its 5-layer stateful kernel over an identical \textbf{OpenAPI 3.1 Mode B Zero-Key boundary} (\texttt{prepare} / \texttt{settle} + \texttt{GET\ /v1/presets}), enterprise buyers and OEMs can deploy across six high-value verticals without vendor lock-in:
 
-\begin{verbatim}
-flowchart LR
-    K["AME v4.8 Kernel · GET /v1/presets<br/>Zero-Key Mode B (/prepare & /settle)<br/>p50 ~3.4 ms / ~2.6 ms · 0/8,800 D4 Leaks"]
-    K --> P1["nano_on_device & edge_standalone<br/>Gemma 4 E4B (71.18%, $0) · Llama 1B LoRA"]
-    K --> P2["hybrid_edge_moe<br/>84.72% Local · 15.28% MoE (0 Fallbacks)"]
-    K --> P3["mid_moe_standalone & frontier_full<br/>Solar Mini (80.10%, $0.0176) · Qwen4 (82.97%)"]
-    P1 --> V1["1. Smartphone, PC & XR OS Assistants ($0 API)"]
-    P1 --> V2["2. Air-Gapped Defense & Sovereign VPC (U3 95–97.5%)"]
-    P3 --> V2
-    P3 --> V3["3. B2B SaaS, FinTech & Executive Copilots (10x–50x Margin)"]
-    P2 --> V4["4. Automotive, Robotics & Smart Home IoT (>83% Offline)"]
-    P2 --> V5["5. AI Companions & Persistent NPCs ($0.00232/turn)"]
-    P3 --> V5
-    P3 --> V6["6. Digital Health & Senior Care (O5 70.29% + C-SSRS)"]
-\end{verbatim}
+\pandocbounded{\includegraphics[keepaspectratio,alt={AME v4.8 canonical /v1/presets mapped to six enterprise deployment verticals}]{figures/en/diag3_presets_verticals_map.png}} \emph{Diagram 3: Mapping of canonical /v1/presets to six BigTech and enterprise deployment verticals.}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -845,23 +826,27 @@ Following Paper 1\textquotesingle s standard of engineering transparency, we doc
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Rhee, S., Kim, J., \& Yoo, K. (2026). \emph{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics} (Paper 1, AME v4.5.3). Zenodo Concept DOI: \texttt{10.5281/zenodo.24652170}. alphaXiv: \texttt{2611.stateful-cognition-long-horizon-memory}.
+  Rhee, S., Kim, J., \& Yoo, K. (2026). \emph{Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics} (Paper 1, AME v4.5.3). Artificial Mind Inc., alphaXiv Preprint \& Zenodo. Concept DOI: \texttt{10.5281/zenodo.24652170}. URL: \url{https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory}.
 \item
-  Maharana, A., et al. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo). \emph{ACL 2024}, pp. 13851--13870.
+  Maharana, A., Lee, D.-H., Tulyakov, S., Bansal, M., Barbieri, F., \& Fang, Y. (2024). Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo). \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, pp. 13851--13870. DOI: \texttt{10.18653/v1/2024.acl-long.747}.
 \item
-  Wu, D., et al. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. \emph{ICLR 2025} (\texttt{arXiv:2410.10813}).
+  Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W., \& Yu, D. (2025). LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory. \emph{International Conference on Learning Representations (ICLR 2025)} (\texttt{arXiv:2410.10813}).
 \item
-  Paech, S. J. (2023). EQ-Bench / EmoBench: Emotional Intelligence Benchmarking for Large Language Models. \emph{arXiv:2312.06281}.
+  Le, M., Boureau, Y.-L., \& Nickel, M. (2019). Revisiting the Evaluation of Theory of Mind through Question Answering (ToMi). \emph{Proceedings of EMNLP-IJCNLP}, pp. 5872--5877.
 \item
-  Kim, H., et al. (2023). FANToM: A Benchmark for Stress-testing Machine Theory of Mind in Interactions. \emph{EMNLP 2023}.
+  Sabour, S., Liu, S., Zhang, Z., Liu, J., Zhou, J., Sunaryo, A. S., Lee, T. M. C., Mihalcea, R., \& Huang, M. (2024). EmoBench: Evaluating the Emotional Intelligence of Large Language Models. \emph{arXiv preprint arXiv:2402.12071}.
 \item
-  Hu, E. J., et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \emph{ICLR 2022}.
+  Arora, R. K., Wei, J., Hicks, R. S., Bowman, P., et al. (2025). HealthBench: Evaluating Large Language Models Towards Improved Human Health. URL: \url{https://openai.com/index/healthbench/}.
 \item
-  Packer, C., et al. (2023). MemGPT: Towards LLMs as Operating Systems. \emph{arXiv:2310.08560}.
+  Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., \& Chen, W. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \emph{International Conference on Learning Representations (ICLR 2022)}.
 \item
-  Chhikara, P., et al. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. \emph{arXiv:2504.19413}.
+  Chhikara, P., Khant, D., Aryan, S., Singh, T., \& Yadav, D. (2025). Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory. \emph{arXiv preprint arXiv:2504.19413}.
 \item
-  Rasmussen, P., et al. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. \emph{arXiv:2501.13956}.
+  Rasmussen, P., Paliychuk, P., Beauvais, T., Ryan, J., \& Chalef, D. (2025). Zep: A Temporal Knowledge Graph Architecture for Agent Memory. \emph{arXiv preprint arXiv:2501.13956}.
+\item
+  Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I., \& Gonzalez, J. E. (2023). MemGPT: Towards LLMs as Operating Systems. \emph{arXiv preprint arXiv:2310.08560}.
+\item
+  European Parliament and Council (2024). \emph{Regulation (EU) 2024/1689 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act)}. Official Journal of the European Union.
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -876,6 +861,8 @@ Following Paper 1\textquotesingle s standard of engineering transparency, we doc
   \textbf{2026-12-15 (Post-Migration 18-Model Validation Added):} Added §4.5 reporting the post-migration 18-model × 171-QA 1:1 matched benchmark (\texttt{AME\ v4.8\ post-migration\ release}, \texttt{3,078} QAs/arm across \texttt{KR}, \texttt{US}, \texttt{FR}, \texttt{CN}).
 \item
   \textbf{2026-12-16 (Public Black-Box Hygiene \& Telemetry Median Reconciliation):} Reconciled exact 18-row §4.5.3 medians (\texttt{RSS\ 108.86\ MB}, \texttt{Private\ 113.08\ MB}, \texttt{CPU\ 2.04\%}) with 17-model same-harness medians (\texttt{RSS\ 109.53\ MB}, \texttt{Private\ 113.65\ MB}, \texttt{CPU\ 2.05\%}), enforced sealed-kernel black-box framing across text and figures, and synchronized the KO HTML report.
+\item
+  \textbf{2026-12-20 (\texttt{v4.8.1} --- Visual Layout, LaTeX/arXiv Packaging \& References Reconciliation):} Regenerated Figure 4 (\texttt{fig6\_o2\_subtypes\_and\_smoke\_loop}, EN \& KO) to eliminate title/legend/annotation collisions and localize KO Panel B legend labels; pre-rendered all 3 Mermaid flowcharts to high-DPI PNGs for LaTeX/arXiv embedding with \texttt{pdflatex} Unicode compatibility mappings; and reconciled References 1:1 with \texttt{references.bib} (preserving Concept DOI \texttt{10.5281/zenodo.24991140} and archived \texttt{v4.8.0} DOI \texttt{10.5281/zenodo.24991141}).
 \end{itemize}
 
 \end{document}

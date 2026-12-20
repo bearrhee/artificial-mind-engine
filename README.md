@@ -763,7 +763,7 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
 
 ### Paper 2 (Follow-up, `AME v4.8` · Updated `2026-12-16`): Edge, Mobile, Active-3B MoE & 18-Model Post-Migration Benchmark
 * **Title:** *Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8*
-* **Concept DOI (Zenodo, CC BY 4.0; resolves to the latest deposited version):** [https://doi.org/10.5281/zenodo.24991140](https://doi.org/10.5281/zenodo.24991140). The archived `v4.8.0` deposit is [`10.5281/zenodo.24991141`](https://doi.org/10.5281/zenodo.24991141) ([Zenodo record](https://zenodo.org/records/24991141)).
+* **Concept DOI (Zenodo, CC BY 4.0; resolves to the latest deposited version):** [https://doi.org/10.5281/zenodo.24991140](https://doi.org/10.5281/zenodo.24991140). The latest `v4.8.1` deposit is [`10.5281/zenodo.25449880`](https://doi.org/10.5281/zenodo.25449880) ([Zenodo record](https://zenodo.org/records/25449880)).
 * **alphaXiv Preprint:** [https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)
 * **PDF (EN, 18 pages):** [`AME_v48_SLM_Followup_Paper_EN.pdf`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf) · **LaTeX / arXiv Bundle:** [`AME_v48_SLM_arXiv_Submission_EN.tar.gz`](./paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz)
 * **English Markdown · LaTeX · BibTeX:** [`AME_v48_SLM_Followup_Paper_EN.md`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) · [`AME_v48_SLM_Followup_Paper_EN.tex`](./paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.tex) · [`references.bib`](./paper/followup-v48-slm/references.bib)
@@ -778,14 +778,14 @@ Public CI checks the TypeScript and Python SDKs, starts the contract sandbox and
   month       = {dec},
   doi         = {10.5281/zenodo.24991140},
   url         = {https://doi.org/10.5281/zenodo.24991140},
-  note        = {Version v4.8.0 deposit: 10.5281/zenodo.24991141. alphaXiv preprint: https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models}
+  note        = {Version v4.8.1 deposit: 10.5281/zenodo.25449880. alphaXiv preprint: https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models}
 }
 ```
 
 ### Paper 1 (Foundational, `AME v4.5.3` · `2026-12`): Decoupling Stateful Cognition from Stateless Foundation Models
 
 * **PDF (EN, `v4.5.3`, corrected; not yet deposited):** [`paper/AME_alphaXiv_Technical_Report_EN.pdf`](./paper/AME_alphaXiv_Technical_Report_EN.pdf)
-* **Concept DOI (Zenodo, CC BY 4.0; resolves to the latest deposited version):** [https://doi.org/10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170). The archived `v4.5.2` deposit is `10.5281/zenodo.24712522`.
+* **Concept DOI (Zenodo, CC BY 4.0; resolves to the latest deposited version):** [https://doi.org/10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170). The latest `v4.5.3` deposit is [`10.5281/zenodo.25449770`](https://doi.org/10.5281/zenodo.25449770) ([Zenodo record](https://zenodo.org/records/25449770)).
 * **alphaXiv Preprint:** [https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)
 * **Markdown · LaTeX · BibTeX:** [`AME_alphaXiv_Technical_Report_EN.md`](./paper/AME_alphaXiv_Technical_Report_EN.md) · [`AME_alphaXiv_Technical_Report_EN.tex`](./paper/AME_alphaXiv_Technical_Report_EN.tex) · [`references.bib`](./paper/references.bib)
 

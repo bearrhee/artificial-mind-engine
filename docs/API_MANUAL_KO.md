@@ -101,12 +101,12 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | :--- | :--- | :--- |
 | `GET /v1/minds/{mindId}/telemetry` (`SafeTelemetry`) | `affectiveBand`, `fepMode`, `freeEnergy` (비평가 키는 `freeEnergyBand`: `low`\|`mid`\|`high`), `hotAbstained`, `kvPrefixEpoch`, `estimatedPrefixCachePct`, `activeMemoryCount`, `revocationEpoch`, `somaticTrend`, `relationshipStage`, `socialStrategy`, `activeGoalCount`, `openThreadCount`, `lengthBand`, `establishedNarrativeCount`, `llmLatencyMs`, `tokenUsage`, `escalatedToTier2`, `escalationReasons`, `effectiveProvider`, `effectiveModel`, `d4Redacted` | 원시 내부 정서·생리·내분비 및 상태 제어 벡터 (D4 경계에서 엄격히 차단) |
 | `GET/PATCH /v1/minds/{mindId}/config` (`MindConfigResponse`) | `mindId`, `tenantId`, `domain`, `cognitiveProfile`, `modelTier`, `promptTokenBudget`, `plainTextMode`, `modules` (모듈 스위치 `off`\|`shadow`\|`enforce`), `activeModules`, `safetyPolicy`, `persona` (`name`, `role`, `language`, `bigFive`, `attachmentStyle`), `estimatedKernelLatencyMs`, `updatedAt` | 내부 보정 가중치 및 비공개 커널 설정 매개변수 |
-| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10개 축 `value`/`ema7`/`ema30`/`trend`/`evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | 기표 그래프 원시 노드·간선 가중치(`signifierGraph`), 자기개방 풀(`selfDisclosurePool`), 내부 계보(`archivedLineage`), 원시 `userModelVector`, `dialoguePlanRaw` / `socialStrategiesInternal` |
-| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | 내부 근거 루트 구조(`supportingEvents`/`counterRefs` 원시 배열), `narrativeInternal`, `narrativeRootsRaw` |
-| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | 내부 중재 가중치(`agencyGoalsInternal`), `intentionStack` 원시 상태 |
-| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | 원시 발췌 버퍼(`ownThreadsInternal`), 선택적 주의 점수(`selectiveAttention`) |
+| `GET /v1/minds/{mindId}/relationship` (`RelationshipStateResponse`) | `mindId`, `stage`, `overallScore` (`0..100`), `primaryTrend`, `axes[]` (10개 축 `value`/`ema7`/`ema30`/`trend`/`evidenceCount`), `recentEvents[]`, `userModel` (`preferredTone`, `inferredLanguage`, `recurringTopics`, `trustTrajectory`, `interactionCount`), `activeSignifierCount`, `lastDialoguePlan` (`baseAct`, `primaryStrategy`, `secondaryStrategies`, `maxQuestions`), `d4Redacted` | 내부 관계 그래프 가중치, 자기개방 풀, 내부 계보 참조, 원시 사용자 벡터 및 전략 계획 |
+| `GET /v1/minds/{mindId}/narrative` (`NarrativeStateResponse`) | `mindId`, `establishedCount`, `hypothesisCount`, `fadingCount`, `models[]` (`modelId`, `modelKey`, `statement`, `stage`, `confidence`, `independentRootCount`, `distinctDayCount`, `spanHours`, `sourceMemoryIds`, `lastEvidenceAt`, `updatedAt`), `d4Redacted` | 내부 근거 구조 및 원시 서사 루트 데이터 |
+| `GET/POST /v1/minds/{mindId}/goals` & `PATCH /{goalId}` (`GoalsStateResponse`) | `mindId`, `tenantId`, `priorityTiers`, `goals[]` (`goalId`, `title`, `description`, `priorityTier`, `status`, `progressPct`, `sourceMemoryIds`, `createdAt`, `updatedAt`), `activeIntention`, `suspendedIntentions[]`, `d4Redacted` | 내부 목표 중재 가중치 및 원시 의도 버퍼 |
+| `GET /v1/minds/{mindId}/threads` (`ThreadsStateResponse`) | `mindId`, `openCount`, `threads[]` (`threadId`, `kind`: `promise`\|`deferral`\|`joint`, `topic`, `status`, `createdTurn`, `lastTouchedTurn`, `sourceMemoryIds`), `d4Redacted` | 원시 발췌 버퍼 및 내부 주의 점수 |
 | `GET /v1/minds/{mindId}/life` & `POST /events` (`LifeStateResponse`) | `mindId`, `tenantId`, `totalEvents`, `recentEvents[]`, `compiledHabitsCount`, `lastRetickStatus`, `lastRetickElapsedMs`, `turnBehavior` (`lengthBand`, `maxQuestions`, `temperatureOffset`, `situation`), `d4Redacted` | 내부 습관 점수·활성도 및 턴 상태 벡터 |
-| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (최대 200개 링 버퍼), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | `rawTracePayload`, 미마스킹 커널 벡터, `webhookSecret` / `signingSecret` |
+| `GET /v1/minds/{mindId}/traces?limit=50` (`TracesResponse`) | `mindId`, `totalStored` (최대 200개 링 버퍼), `traces[]` (`traceId`, `kind`, `turnIndex`, `timestamp`, `summary`, `metadata`), `d4Redacted` | 원시 내부 트레이스 페이로드, 미마스킹 커널 벡터, 웹훅 서명 비밀키 |
 
 #### `GET /v1/minds/{mindId}/telemetry` 응답 예시
 
@@ -114,7 +114,7 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 {
   "affectiveBand": "warm",
   "fepMode": "automatic_low_fe",
-  "freeEnergy": 0.1842,
+  "freeEnergyBand": "low",
   "hotAbstained": false,
   "kvPrefixEpoch": 3,
   "estimatedPrefixCachePct": 86.4,
@@ -196,7 +196,6 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
       "mindId": "mind_example",
       "statement": "User unwinds by reviewing daily design notes over oolong tea.",
       "stage": "established",
-      "confidence": 0.874,
       "independentRootCount": 3,
       "distinctDayCount": 4,
       "spanHours": 96.5,
@@ -496,8 +495,6 @@ app.post('/api/chat/:mindId/stream', async (request, reply) => {
 {
   "actionRiskGate": {
     "decision": "require_hitl",
-    "confidence": 0.91,
-    "epiplexityMargin": 0.24,
     "reasonCode": "irreversible_external_write_needs_hitl",
     "requiresUserConfirmation": true
   }

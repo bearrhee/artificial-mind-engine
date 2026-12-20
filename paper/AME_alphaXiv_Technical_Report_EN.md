@@ -1,6 +1,6 @@
 # Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics
 
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-20
 
 **Shin-young Rhee** · **Jae-young Kim** · **Ki-won Yoo**  
 *Artificial Mind Inc.* (`help@artificialmind.me`)
@@ -11,11 +11,11 @@
 - **Benchmarks & Artifacts:** https://huggingface.co/artificial-mind
 - **Live Production Flagship:** https://thesoulthread.com
 - **alphaXiv Preprint:** https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory
-- **Zenodo Archive (Concept DOI; cite this):** https://doi.org/10.5281/zenodo.24652170 (this edition: `v4.5.3`, corrected; not yet deposited · archived `v4.5.2` Version DOI: `10.5281/zenodo.24712522`)
+- **Zenodo Archive (Concept DOI; cite this):** https://doi.org/10.5281/zenodo.24652170 (this edition: `v4.5.3` Zenodo/alphaXiv update package · archived `v4.5.2` Version DOI: `10.5281/zenodo.24712522`)
 
 ---
 
-**Archival & Citation Identifiers:** alphaXiv [`2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · Zenodo Concept DOI (cite this) [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170) · This edition: `v4.5.3` (corrected; not yet deposited) · Archived `v4.5.2` Version DOI [`10.5281/zenodo.24712522`](https://doi.org/10.5281/zenodo.24712522) (26 pages) · Kernel `v4.5.1` (benchmarks measured on `v4.5.0`).
+**Archival & Citation Identifiers:** alphaXiv [`2611.stateful-cognition-long-horizon-memory`](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory) · Zenodo Concept DOI (cite this) [`10.5281/zenodo.24652170`](https://doi.org/10.5281/zenodo.24652170) · This edition: `v4.5.3` Zenodo/alphaXiv update package (corrected) · Archived `v4.5.2` Version DOI [`10.5281/zenodo.24712522`](https://doi.org/10.5281/zenodo.24712522) (26 pages) · Kernel `v4.5.1` (benchmarks measured on `v4.5.0`).
 
 ## Abstract
 
@@ -400,7 +400,7 @@ Always-on personal AI agents—exemplified by **Meta Muse** (September 2026, `Mu
 
 1. **Five Built-In Domains & Zero-Key Compatibility (`[Observed]`):** `OpenAPI v1.2.0` ships five built-in domains (`game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) alongside the SDK `defineDomainProfile({ id: 'personal_agent' })` helper (`DOMAIN_PROFILES["personal_agent"]` in Python) over `https://artificialmind.me/ame-api/v1` (interactive manual: `https://artificialmind.me/api-manual.html`). Existing `v1.1.0` `POST /v1/minds/{mindId}/prepare` and `POST /v1/minds/{mindId}/settle` clients continue running unchanged while customer VMs retain full control over LLM credentials, `authd` tokens, and direct SSE streaming.
 2. **Shipped Personal Agent & Explicit Memory Endpoints (`OpenAPI v1.2.0` GA):**
-    - **`actionRiskGate` on `/prepare` & `/turn` (plus `connectorContext` / `actionOutcome` on `/settle`):** Evaluates `actionCandidate` + `connectorContext` and returns `actionRiskGate` (`decision`: `"allow" | "allow_with_audit" | "require_hitl" | "abstain_block"`, `confidence`, `epiplexityMargin`, `reasonCode`, `requiresUserConfirmation`) to drive Sentinel HITL approval cards before tool execution, while rejecting raw API keys, OAuth tokens, and bearer credentials inside `connectorContext.tokenSurrogateRef` with HTTP `400`.
+    - **`actionRiskGate` on `/prepare` & `/turn` (plus `connectorContext` / `actionOutcome` on `/settle`):** Evaluates `actionCandidate` + `connectorContext` and returns `actionRiskGate` (`decision`: `"allow" | "allow_with_audit" | "require_hitl" | "abstain_block"`, `reasonCode`, `requiresUserConfirmation`) to drive Sentinel HITL approval cards before tool execution, while rejecting raw API keys, OAuth tokens, and bearer credentials inside `connectorContext.tokenSurrogateRef` with HTTP `400`.
     - **`POST /v1/minds/{mindId}/connectors/{connectorId}/revoke`:** Tags episodic entries with originating MCP/OAuth connector scope and triggers deterministic cascade D3 revocation of AME-stored connector memories and derived memories only (`0/30` Mode A · `0/12` Mode B observed canary baseline; does not delete original records on external services) while advancing `revocationEpoch` when a user revokes calendar, mail, or CRM access (`Idempotency-Key` supported).
     - **Off-VM `POST /v1/minds/{mindId}/idle-tick` (`proactiveVerdict`):** Advances D2 temporal homeostasis, circadian fatigue, and optional `proactiveTriggerInput` into `proactiveVerdict` (`shouldWakeUp`, `channel: "silent"|"digest"|"push"`, `cooldownSeconds`) outside the isolated VM at **`0` LLM/VM cost**, replacing blind cron heartbeats.
     - **`POST /v1/minds/{mindId}/egress-check` & Turn-Neutral `/memories` CRUD/Search:** Scans outbound payloads prior to external channel dispatch (`verdict: "pass"|"redact"|"block"`, `D4 0/12,109` scan baseline) and exposes turn-index-neutral `GET/POST /v1/minds/{mindId}/memories` and `POST /v1/minds/{mindId}/memories/search` (alongside `DELETE /v1/minds/{mindId}/memories/{memoryId}`).

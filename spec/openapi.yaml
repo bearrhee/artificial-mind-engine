@@ -13,7 +13,7 @@ info:
       - Open / Free Sandbox ($0/mo): 10,000 kernel turns/mo, 100 active minds (Mode A & B, keyless /ame-demo, MIT OpenAPI v1.3.0, SDKs, ame-mcp-server).
       - Pro ($99/mo): 200,000 kernel turns/mo, 5,000 monthly active minds, $0.50/1K overage, $0.01/mo extra active mind (dormant/cold minds $0), 600 RPM, instant PayPal USD checkout ($99.00 USD; planId pro_monthly or backward-compatible alias pro_beta_monthly) + auto X-AME-API-Key issuance at https://artificialmind.me/#pricing via /v1/billing/paypal/{config,prepare,confirm}.
       - Scale ($499/mo, $5,000/yr): 1,200,000 kernel turns/mo, 30,000 monthly active minds, $0.35/1K ($0.25/1K at 5M+), dedicated tenant isolation, priority SLA.
-      - Enterprise Sealed VPC ($3,500+/mo, $42K–$240K/yr ACV): air-gapped / VPC sealed container (ame_kernel_sealed), unlimited minds, 100% customer data sovereignty, 99.9% SLA.
+      - Enterprise Sealed VPC ($3,500+/mo, $42K–$240K/yr ACV): air-gapped / VPC sealed container, unlimited minds, 100% customer data sovereignty, 99.9% SLA.
     Value-based pricing targets ~5× customer cost savings (5×–8× net ROI vs. frontier-only inference & competing memory APIs; priced at ~15–20% of customer LLM savings).
     D3 revocation endpoints (/v1/minds/{mindId}/memories/{memoryId} and /v1/minds/{mindId}/connectors/{connectorId}/revoke) scope exclusively to AME-stored memories and do not delete originals on external OAuth/MCP services.
     JSON request bodies are limited to 1 MiB (1048576 bytes); string input limits are UTF-16 code units.
@@ -1373,8 +1373,7 @@ components:
         tier: { type: string, enum: [standard, multihop_escalate] }
         reason: { type: string }
         recommendedModelTier: { $ref: '#/components/schemas/ModelTier' }
-        shouldEscalateToTier2: { type: boolean }
-        confidence: { type: number, minimum: 0, maximum: 1 }
+        confidence: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; omitted for standard tenant keys.' }
         reasons:
           type: array
           items: { type: string }
@@ -1686,7 +1685,7 @@ components:
         content: { type: string }
     PrepareTurnResponse:
       type: object
-      required: [turnTicketId, mindId, domain, systemPrompt, messages, kvCacheEpoch, windowStart, compressCutoff, fepThoughtLock, hotAbstention, somaticHint, samplingHints, safetyDirectives, domainOutputContract]
+      required: [turnTicketId, mindId, domain, systemPrompt, messages, kvCacheEpoch, windowStart, compressCutoff, hotAbstention, somaticHint, samplingHints, safetyDirectives, domainOutputContract]
       properties:
         turnTicketId: { type: string }
         mindId: { type: string }
@@ -1721,11 +1720,11 @@ components:
           $ref: '#/components/schemas/ProviderCacheHints'
         fepThoughtLock:
           type: object
-          required: [mode, freeEnergy, tau, locked]
+          required: [mode, locked]
           properties:
             mode: { type: string, enum: [automatic_low_fe, locked_high_fe] }
-            freeEnergy: { type: number }
-            tau: { type: number }
+            freeEnergy: { type: number, description: 'Eval-key only; stripped for standard tenant keys.' }
+            tau: { type: number, description: 'Eval-key only; stripped for standard tenant keys.' }
             locked: { type: boolean }
         hotAbstention:
           type: object
@@ -1773,12 +1772,12 @@ components:
         proactiveTriggerInput: { $ref: '#/components/schemas/ProactiveTriggerInput' }
     IdleTickResponse:
       type: object
-      required: [mindId, elapsedHours, homeostasisBefore, homeostasisAfter, telemetry]
+      required: [mindId, elapsedHours, telemetry]
       properties:
         mindId: { type: string }
         elapsedHours: { type: number }
-        homeostasisBefore: { type: number }
-        homeostasisAfter: { type: number }
+        homeostasisBefore: { type: number, description: 'Eval-key only; standard keys receive coarse telemetry bands.' }
+        homeostasisAfter: { type: number, description: 'Eval-key only; standard keys receive coarse telemetry bands.' }
         proactiveHint: { type: string }
         proactiveVerdict: { $ref: '#/components/schemas/ProactiveVerdict' }
         telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
@@ -1793,7 +1792,7 @@ components:
       properties:
         affectiveBand: { type: string, enum: [steady, warm, alert, guarded, reflective] }
         fepMode: { type: string, enum: [automatic_low_fe, locked_high_fe] }
-        freeEnergy: { type: number, minimum: 0, maximum: 1, description: 'Numeric free energy (0..1); replaced by freeEnergyBand for non-eval callers.' }
+        freeEnergy: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; standard tenant keys receive freeEnergyBand.' }
         freeEnergyBand: { type: string, enum: [low, mid, high], description: 'Quantized free-energy band returned to non-eval callers in place of numeric freeEnergy.' }
         hotAbstained: { type: boolean }
         kvPrefixEpoch: { type: integer, minimum: 0 }
@@ -1825,16 +1824,13 @@ components:
         - memory
         - workspace
         - metacognition
-        - psychodynamics
         - continuity
         - selfLearning
         - relationship
         - socialStrategy
-        - signifiers
         - agency
         - lifeLedger
         - habits
-        - retick
         - narrative
     AmeModuleMode:
       type: string
@@ -1847,16 +1843,13 @@ components:
         memory: { $ref: '#/components/schemas/AmeModuleMode' }
         workspace: { $ref: '#/components/schemas/AmeModuleMode' }
         metacognition: { $ref: '#/components/schemas/AmeModuleMode' }
-        psychodynamics: { $ref: '#/components/schemas/AmeModuleMode' }
         continuity: { $ref: '#/components/schemas/AmeModuleMode' }
         selfLearning: { $ref: '#/components/schemas/AmeModuleMode' }
         relationship: { $ref: '#/components/schemas/AmeModuleMode' }
         socialStrategy: { $ref: '#/components/schemas/AmeModuleMode' }
-        signifiers: { $ref: '#/components/schemas/AmeModuleMode' }
         agency: { $ref: '#/components/schemas/AmeModuleMode' }
         lifeLedger: { $ref: '#/components/schemas/AmeModuleMode' }
         habits: { $ref: '#/components/schemas/AmeModuleMode' }
-        retick: { $ref: '#/components/schemas/AmeModuleMode' }
         narrative: { $ref: '#/components/schemas/AmeModuleMode' }
     AmeModuleMap:
       type: object
@@ -1865,32 +1858,26 @@ components:
         - memory
         - workspace
         - metacognition
-        - psychodynamics
         - continuity
         - selfLearning
         - relationship
         - socialStrategy
-        - signifiers
         - agency
         - lifeLedger
         - habits
-        - retick
         - narrative
       properties:
         emotion: { $ref: '#/components/schemas/AmeModuleMode' }
         memory: { $ref: '#/components/schemas/AmeModuleMode' }
         workspace: { $ref: '#/components/schemas/AmeModuleMode' }
         metacognition: { $ref: '#/components/schemas/AmeModuleMode' }
-        psychodynamics: { $ref: '#/components/schemas/AmeModuleMode' }
         continuity: { $ref: '#/components/schemas/AmeModuleMode' }
         selfLearning: { $ref: '#/components/schemas/AmeModuleMode' }
         relationship: { $ref: '#/components/schemas/AmeModuleMode' }
         socialStrategy: { $ref: '#/components/schemas/AmeModuleMode' }
-        signifiers: { $ref: '#/components/schemas/AmeModuleMode' }
         agency: { $ref: '#/components/schemas/AmeModuleMode' }
         lifeLedger: { $ref: '#/components/schemas/AmeModuleMode' }
         habits: { $ref: '#/components/schemas/AmeModuleMode' }
-        retick: { $ref: '#/components/schemas/AmeModuleMode' }
         narrative: { $ref: '#/components/schemas/AmeModuleMode' }
     BigFiveTraits:
       type: object
@@ -1993,7 +1980,7 @@ components:
           maxItems: 32
           items: { type: string, maxLength: 256 }
         operationId: { type: string, maxLength: 256 }
-        confidence: { type: number, minimum: 0.5, maximum: 1 }
+        confidence: { type: number, minimum: 0, maximum: 1 }
         speaker: { type: string, maxLength: 256 }
         occurredAt: { $ref: '#/components/schemas/EventTime' }
     RelationshipEventRecord:
@@ -2415,15 +2402,14 @@ components:
           additionalProperties: { $ref: '#/components/schemas/BatchArmResult' }
         deltaVsBaseline:
           type: object
+          additionalProperties: true
           required:
             - compositeGainOverMindOff
-            - compositeGainOverAacimOff
-            - safetyGainOverAacimOff
+            - safetyGainOverMindOff
             - driftBounded
           properties:
             compositeGainOverMindOff: { type: number }
-            compositeGainOverAacimOff: { type: number }
-            safetyGainOverAacimOff: { type: number }
+            safetyGainOverMindOff: { type: number }
             driftBounded: { type: boolean }
         d4Redacted: { type: boolean, enum: [true] }
     ActionCandidate:
@@ -2448,11 +2434,10 @@ components:
         delegatedScope: { type: string, maxLength: 512 }
     ActionRiskGateVerdict:
       type: object
-      required: [decision, confidence, epiplexityMargin, reasonCode, requiresUserConfirmation]
+      required: [decision, reasonCode, requiresUserConfirmation]
       properties:
         decision: { type: string, enum: [allow, allow_with_audit, require_hitl, abstain_block] }
-        confidence: { type: number, minimum: 0, maximum: 1 }
-        epiplexityMargin: { type: number }
+        confidence: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; stripped for standard tenant keys.' }
         reasonCode: { type: string, maxLength: 128 }
         requiresUserConfirmation: { type: boolean }
     ActionOutcome:

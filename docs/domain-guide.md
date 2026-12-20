@@ -55,7 +55,7 @@ npm run example:game  # Terminal 2: Run the Game NPC hot-swap & reward/idle scen
   "telemetry": {
     "affectiveBand": "guarded",
     "fepMode": "locked_high_fe",
-    "freeEnergy": 0.642,
+    "freeEnergyBand": "mid",
     "hotAbstained": false,
     "kvPrefixEpoch": 0,
     "estimatedPrefixCachePct": 34.1,

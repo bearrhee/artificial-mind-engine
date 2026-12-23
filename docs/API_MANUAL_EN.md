@@ -588,7 +588,16 @@ On `POST /v1/minds/{mindId}/turn` and `POST /v1/minds/{mindId}/turn/stream`, cal
 | `ko_personal_agent_hybrid` | Korean Personal Agent (Pickle-style) · `standalone` | `deepseek/deepseek-v4.1-flash` / `upstage/solar-pro4` (`0%`) | Solar 18.94/20 (`$0.48/1k`), DeepSeek 18.77/20 (0/0 D2/D3 leaks, 826ms) |
 | `coding_workbench_hybrid` | Multi-File Coding Workbench · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-sonnet-5.6` (`33%`) | 94.44% (+8.33pp vs Claude solo 86.11%, `-49.7%` cost) |
 | `reasoning_jev_hybrid` | Reasoning & Judgment · `jev_verified_hybrid` | 3-Way (`deepseek`, `solar`, `gemma`) + JEV → `opus-5.5` (`28%`) | 13/13 unanimous (100%), split-only esc ties Opus 18/18 (`-21.5%`) |
-| `long_term_memory_sovereign` | Long-Term Memory · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (`-79.9%` cost, pref recall 88.9%) |
+| `long_term_memory_sovereign` | Long-Term Memory · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (`-79.9%`, pref 88.9%) · *n=250 update: `V4.1-Flash` 72.40% (`$0.00145`, 530ms) > `V3.2` 68.80%* |
+
+#### 6-Domain × 4-Frontier Cross-Matrix (`v7`, 2026-12-23, Self-Run Own-Harness)
+
+- **Multi-File Coding (`n=36`, 5×4=20 pairs)**: **17W / 3T / 0L** (`Solar→Sol` **94.4% > 83.3%** `+11.1pp PASS_SUPERIOR`, `-47.8%`; `Solar→Sonnet` `$0.0089/task`, `+5.56pp` vs Opus `-74.3%`).
+- **General Work (`n=18`, `Routed+JEV 27.8%`)**: **4/4 wins** (`Opus 18.26>18.01 -56.5%`, `Sonnet 18.26>18.16 -53.5%`, `Sol 18.45>18.41 -55.2%`, `Neon 18.36>18.27 -60.2%`).
+- **KO Personal Agent (`24T`)**: **4/4 hybrid wins** (`-47.9%` to `-61.0%`, `0/0` D2/D3 leaks); `DeepSeek V4.1-Flash` solo tied #1 (`18.79`, `$0.41/1k`).
+- **Hard Reasoning (`HARD_36`, `E1+JEV 16.7%`)**: `E1(DeepSeek+Solar+Gemma)` `27/27` unanimous (`0` false consensus) · **4/4 exact frontier parity** (`Opus 36/36 -46.9%`, `Sonnet 36/36 -16.0%`, `Sol 35/36 -41.8%`, `Neon 35/36 -59.9%`).
+- **Long-Term Memory (`LongMemEval-S n=250`, zero-oracle)**: `V4.1-F→Neon(30%)` **75.2% > 74.0%** (`PASS_NON_INFERIOR`, `-59.6%`) · `V4.1-F→Sol(20%)` **74.4% > 73.6%** (`PASS_NON_INFERIOR`, `-74.3%`) · Opus (`-0.4pp`) / Sonnet (`-1.6pp`) near-ties (`INCONCLUSIVE`).
+- **Character Chat (`4 locales × 30T`)**: **4/4 beat `Gemini 4 Neon`** (`-64.9%` to `-83.2%`), KO `DS→Opus` **18.98** (beats `Sol` `-70.0%`, `-80.3%` vs Opus). *Caveat: `qwen/qwen3.6-35b-a3b` burns excessive reasoning tokens at `effort: "low"` (33/36 empties on `HARD_36`).* Full matrix: [`docs/benchmarks.md`](./benchmarks.md).
 
 #### Example (1): Preset Auto-Hybrid & `POST /v1/presets/resolve`
 

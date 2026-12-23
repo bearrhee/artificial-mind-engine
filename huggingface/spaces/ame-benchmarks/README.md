@@ -30,6 +30,13 @@ Interactive results for **AME v4.8 (16-Run Edge, SLM, Active-3B MoE & Hybrid Esc
   - Legacy Wrapper Recovery: **Adaptive Overhead Reduction** recovered `O5` to `70.29%` (`+24.25%p` vs `v4.6.1`), `Temporal` to `65.45%` (`+34.45%p vs Bare`), selective-attention `+2.95%p vs v4.7`, `-19.5%` O1 prompt tokens, and `0/550` D4 boundary leaks (`0/8,800` total);
   - Lightweight Edge Adaptation: adapted `Llama 3.2 1B` `34.22%` (`Core 40.43%`, `U1 Safety 2x` to `62.50%`).
 - **Purpose/Locale Preset Auto-Hybrid & Direct Multi-LLM Routing (`GET /v1/presets`, `POST /v1/presets/resolve`)**: Ships 9 live-benchmarked `purposePresets` (`ko_character_chat`, `en_character_chat`, `zh_tw_character_chat`, `ja_character_chat`, `general_work_hybrid`, `ko_personal_agent_hybrid`, `coding_workbench_hybrid`, `reasoning_jev_hybrid`, `long_term_memory_sovereign`) plus `multiLlmCapabilities` (`1–6` user-supplied `llms` with `auto|cascade|failover|consensus` strategies, dry-run `/v1/presets/resolve`, and non-secret `TurnResult.modelRouting` telemetry).
+- **Cross-Frontier Hybrid Matrix (`v7`, `2026-12-23`, 6 Domains × 4 Frontiers: `Opus 5.6`, `Sonnet 5.6`, `GPT-5.6 Sol`, `Gemini 4 Neon`; self-run own-harness)**:
+  - **Coding (`n=36`, 20 pairs)**: **17W/3T/0L** (`Solar→Sol` **94.4% > 83.3%** `+11.1pp PASS_SUPERIOR` `-47.8%`; `Solar→Sonnet` `$0.0089/task`, `+5.56pp` vs Opus `-74.3%`).
+  - **General Work (`n=18`, `Routed+JEV 27.8%`)**: **4/4 wins** (`-53.5%` to `-60.2%`, `Sol` `18.45` #1, `Neon` `3.8×` faster).
+  - **KO Personal Agent (`24T`)**: **4/4 hybrid wins** (`-47.9%` to `-61.0%`, `0/0` D2/D3 leaks; `DeepSeek V4.1-Flash` solo `18.79`).
+  - **Hard Reasoning (`HARD_36`, `E1+JEV 16.7%`)**: `E1(DeepSeek+Solar+Gemma)` `27/27` unanimous (`0` false consensus), **4/4 exact parity** (`-16.0%` to `-59.9%`).
+  - **LongMemEval-S (`n=250`, zero-oracle)**: `V4.1-F→Neon` **75.2% > 74.0%** (`PASS_NON_INFERIOR`, `-59.6%`), `V4.1-F→Sol` **74.4% > 73.6%** (`-74.3%`), Opus/Sonnet `-0.4/-1.6pp` (`INCONCLUSIVE`). Scale correction: `V4.1-Flash` (`72.40%`, `$0.00145`/solved, `530 ms`) beats `V3.2` (`68.80%`, `4,564 ms`).
+  - **Character Chat (`4 locales × 30T`)**: **4/4 beat `Gemini 4 Neon`** (`-64.9%` to `-83.2%`), KO beats `Sol` (`18.98 > 18.81`, `-70.0%`). *Caveat: `qwen/qwen3.6-35b-a3b` burns excessive reasoning tokens at `effort: "low"` (33/36 empties on `HARD_36`).*
 
 - Self-run production LoCoMo: 79.81% (1,585/1,986); Cat 1–4: 77.21%. Self-run LongMemEval_S: 401/500. Confirm-304 (development subset, 2 of 10 conversations): DeepSeek 85.86%, Gemma 75.66%, full-context baseline 87.17%.
 - **AME Sealed Kernel `v4.5.0` 5-Model OpenRouter Live Suite (`$77.53` total = `$75.33` Option C + `$2.19` Track 1)**:

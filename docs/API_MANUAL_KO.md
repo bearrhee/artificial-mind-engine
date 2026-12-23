@@ -590,7 +590,16 @@ curl -fsS "$AME_BASE_URL/v1/presets"
 | `ko_personal_agent_hybrid` | 피클형 한국어 개인 에이전트 · `standalone` | `deepseek/deepseek-v4.1-flash` / `upstage/solar-pro4` (`0%`) | Solar 18.94/20 (`$0.48/1k`), DeepSeek 18.77/20 (D2/D3 누출 0/0, 826ms) |
 | `coding_workbench_hybrid` | 다중파일 코딩 워크벤치 · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-sonnet-5.6` (`33%`) | 94.44% (Claude 단독 86.11% 대비 +8.33%p, 비용 -49.7%) |
 | `reasoning_jev_hybrid` | 복합 추론·판단 · `jev_verified_hybrid` | 3-Way(`deepseek`, `solar`, `gemma`) + JEV → `opus-5.5` (`28%`) | 만장일치 13/13(100%), 불일치만 승격 시 Opus 동점(18/18, -21.5%) |
-| `long_term_memory_sovereign` | 장기 기억·취향 회상 · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (비용 -79.9%, 취향 회상 88.9%) |
+| `long_term_memory_sovereign` | 장기 기억·취향 회상 · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (비용 -79.9%, 취향 회상 88.9%) · *n=250 교정: `V4.1-Flash` 72.40% (`$0.00145`, 530ms) > `V3.2` 68.80%* |
+
+#### 6대 영역 × 4대 프론티어 교차 매트릭스 (`v7`, 2026-12-23, 자체 하네스 실측)
+
+- **코딩(`n=36`, 5×4=20쌍)**: **17승 3무 0패** (`Solar→Sol` **94.4% > 83.3%** `+11.1pp PASS_SUPERIOR`, `-47.8%`; `Solar→Sonnet` `$0.0089/과제`, Opus 대비 `+5.56pp`·`-74.3%`).
+- **일반 업무(`n=18`, `Routed+JEV 27.8%`)**: **4/4 전승** (`Opus 18.26>18.01 -56.5%`, `Sonnet 18.26>18.16 -53.5%`, `Sol 18.45>18.41 -55.2%`, `Neon 18.36>18.27 -60.2%`).
+- **한국어 개인 에이전트(`24T`)**: **4/4 하이브리드 전승** (`-47.9% ~ -61.0%`, D2/D3 0/0); `DeepSeek V4.1-Flash` 단독 공동 1위 (`18.79`, `$0.41/1k`).
+- **고난도 추론(`HARD_36`, `E1+JEV 16.7%`)**: `E1(DeepSeek+Solar+Gemma)` 만장일치 `27/27`(오합의 `0`) · **4/4 프론티어 동점** (`Opus 36/36 -46.9%`, `Sonnet 36/36 -16.0%`, `Sol 35/36 -41.8%`, `Neon 35/36 -59.9%`).
+- **장기 기억(`LongMemEval-S n=250`, 무오라클)**: `V4.1-F→Neon(30%)` **75.2% > 74.0%** (`PASS_NON_INFERIOR`, `-59.6%`) · `V4.1-F→Sol(20%)` **74.4% > 73.6%** (`PASS_NON_INFERIOR`, `-74.3%`) · Opus(`-0.4pp`)/Sonnet(`-1.6pp`) 근접(`INCONCLUSIVE`).
+- **캐릭터 채팅(`4언어×30T`)**: **4언어 모두 `Gemini 4 Neon` 추월** (`-64.9% ~ -83.2%`), 한국어 `DS→Opus` **18.98** (`Sol` 추월 `-70.0%`, `Opus` 대비 `-80.3%`). *주의: `qwen3.6-35b-a3b`는 `effort:"low"` 사고 토큰 과소비(`HARD_36` 33/36 빈 응답)로 저비용 Tier-1 주력 비권장.* 전체 표: [`docs/benchmarks.md`](./benchmarks.md).
 
 #### 요청 예시: (1) 프리셋 자동 하이브리드 + `POST /v1/presets/resolve`
 

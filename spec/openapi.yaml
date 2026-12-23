@@ -80,18 +80,58 @@ paths:
               schema: { $ref: '#/components/schemas/ReadinessFailure' }
   /v1/presets:
     get:
-      summary: Retrieve validated 5-Tier SLM and 2-Tier Hybrid Active-3B MoE deployment presets (v4.8)
+      summary: Retrieve validated 5-Tier SLM, 9 purpose/locale auto-hybrid presets, and multi-LLM routing capabilities
       description: |
-        Returns the 5 canonical AME v4.8 deployment presets (`nano_on_device`, `edge_standalone`, `hybrid_edge_moe`, `mid_moe_standalone`, `frontier_full`)
-        backed by the Base-11 / 16-model empirical evaluation suite (674 items/model, D4 leak = 0/550).
+        Returns the 5 canonical AME v4.8 tier presets (`nano_on_device`, `edge_standalone`, `hybrid_edge_moe`, `mid_moe_standalone`, `frontier_full`),
+        9 live-benchmarked purpose/locale presets (`purposePresets`: `ko_character_chat`, `en_character_chat`, `zh_tw_character_chat`,
+        `ja_character_chat`, `general_work_hybrid`, `ko_personal_agent_hybrid`, `coding_workbench_hybrid`, `reasoning_jev_hybrid`,
+        `long_term_memory_sovereign`), sovereign open-weight presets (`sovereignPresets`), and `multiLlmCapabilities`
+        (`maxModels: 6`, `maxConsensusPrimary: 3`, `strategies`, `roles`, `tiers`).
       security: []
       responses:
         '200':
-          description: Recommended 5-Tier SLM and Hybrid MoE presets (D4 redacted)
+          description: Recommended tier presets, purpose/locale presets, and multi-LLM routing capabilities (D4 redacted)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PresetsResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
+  /v1/presets/resolve:
+    post:
+      summary: Dry-run preset auto-hybrid & multi-LLM routing preview (0 LLM calls, no secrets returned)
+      description: |
+        Resolves any combination of `presetId` (or locale alias `ko`, `en`, `ja`, `zh-TW`), `presetAuth`, `presetOptions`,
+        direct `llms` (1–6 candidates), `llmStrategy`, and legacy `llm` / `escalationLlm` into a safe execution plan preview
+        without calling any upstream LLM or exposing API keys.
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolvePresetRequest'
+      responses:
+        '200':
+          description: Resolved routing plan preview (D4 redacted, zero secrets)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolvePresetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -300,7 +340,16 @@ paths:
           $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/turn:
     post:
-      summary: Mode A (Proxy BYO-LLM) — prepare cognitive state, invoke chosen LLM, and settle the turn
+      summary: Mode A (Proxy BYO-LLM) — single model, preset auto-hybrid, or direct 1–6 multi-LLM turn
+      description: |
+        Executes a full stateful turn (prepare → LLM dispatch → settle) in one request.
+        Supply at least one of:
+        - `llm` (legacy single-model BYO-LLM, 100% backward-compatible),
+        - `llms` (1–6 candidates with optional `role` and `llmStrategy`: `auto|cascade|failover|consensus`), or
+        - `presetId` (9 purpose/locale presets or locale alias `ko|en|ja|zh-TW`) + `presetAuth` (+ optional `presetOptions`).
+        Precedence: `llm` / `escalationLlm` override `llms`, which override `presetId` slots.
+        OpenRouter `anthropic/claude-opus-5.6` and `claude-sonnet-5.6` automatically send `reasoning: { effort: "low" }`.
+        For SSE streaming, call `POST /v1/minds/{mindId}/turn/stream` with the same request body.
       parameters:
         - $ref: '#/components/parameters/SandboxVisitorToken'
         - $ref: '#/components/parameters/MindId'
@@ -313,7 +362,7 @@ paths:
               $ref: '#/components/schemas/ProxyTurnRequest'
       responses:
         '200':
-          description: Grounded reply, domain-shaped structured output, KV cache stats & D4-filtered telemetry
+          description: Grounded reply, domain-shaped structured output, KV cache stats, optional modelRouting telemetry & D4-filtered telemetry
           headers:
             X-Idempotent-Replay: { schema: { const: 'true' }, description: Present on a replayed response. }
             X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
@@ -340,6 +389,46 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '429':
           $ref: '#/components/responses/RateLimitedError'
+  /v1/minds/{mindId}/turn/stream:
+    post:
+      summary: Mode A SSE Streaming Proxy — supports preset auto-hybrid and direct 1–6 multi-LLM routing
+      description: |
+        Accepts the same `ProxyTurnRequest` body as `POST /v1/minds/{mindId}/turn` and emits Server-Sent Events (`delta`, `done`, `error`).
+        Multi-model consensus and post-primary validation (strict JSON / verifier escalation) automatically buffer deltas prior to release.
+      parameters:
+        - $ref: '#/components/parameters/SandboxVisitorToken'
+        - $ref: '#/components/parameters/MindId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyTurnRequest'
+      responses:
+        '200':
+          description: SSE event stream ending with final TurnResult payload including optional modelRouting telemetry
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '413':
+          $ref: '#/components/responses/TooLargeError'
+        '429':
+          $ref: '#/components/responses/RateLimitedError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/UnavailableError'
   /v1/minds/{mindId}/prepare:
     post:
       summary: Mode B Step 1 (Zero-Key) — compute prefix-aligned prompts, providerCacheHints, FEP lock & safety directives without sending LLM keys
@@ -1355,6 +1444,16 @@ components:
         presets:
           type: array
           items: { $ref: '#/components/schemas/AmeTierPresetSpec' }
+        purposePresets:
+          type: array
+          items: { $ref: '#/components/schemas/PurposePresetSpec' }
+        sovereignPresets:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        multiLlmCapabilities:
+          $ref: '#/components/schemas/MultiLlmCapabilities'
         d4Redacted: { type: boolean, const: true }
     EscalationPolicy:
       type: object
@@ -1610,7 +1709,11 @@ components:
         ttl: { const: 1h }
     ProxyTurnRequest:
       type: object
-      required: [userInput, llm]
+      required: [userInput]
+      anyOf:
+        - required: [llm]
+        - required: [llms]
+        - required: [presetId]
       properties:
         userInput: { type: string, minLength: 1, maxLength: 32000 }
         eventTimestampIso: { $ref: '#/components/schemas/EventTime' }
@@ -1618,7 +1721,29 @@ components:
         speaker: { type: string, maxLength: 256 }
         voiceExamples: { type: array, maxItems: 32, items: { type: string, maxLength: 2000 } }
         surfacingMode: { type: string, enum: [IMPLICIT_COLOR, CASUAL_ALLUSION, DIRECT_RECALL] }
-        llm: { $ref: '#/components/schemas/LlmProviderConfig' }
+        llm:
+          $ref: '#/components/schemas/LlmProviderConfig'
+          description: Legacy single-model BYO-LLM config (optional when `llms` or `presetId` + `presetAuth` is supplied; overrides primary slot).
+        llms:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items: { $ref: '#/components/schemas/LlmCandidateConfig' }
+          description: Direct multi-LLM selection (1–6 candidates) with optional `role`; overrides preset slots.
+        llmStrategy:
+          $ref: '#/components/schemas/MultiLlmStrategy'
+          description: Multi-LLM routing strategy (default `auto`).
+        presetId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Purpose/locale preset ID from `GET /v1/presets` (`purposePresets`) or locale alias (`ko`, `en`, `ja`, `zh-TW`).
+        presetAuth:
+          $ref: '#/components/schemas/PresetAuthConfig'
+          description: Provider credentials and shared sampling defaults used to hydrate `presetId` models. Required when `presetId` is passed without `llm`/`llms`.
+        presetOptions:
+          $ref: '#/components/schemas/PresetExecutionOptions'
+          description: Optional preset execution controls (`tier`, `turnCategory`, `tension`, `affectiveMode`, `beatAdvance`, `verifier`).
         rewardSignal: { type: number, minimum: -1000, maximum: 1000 }
         outcomeTags: { type: array, maxItems: 32, items: { type: string, maxLength: 256 } }
         directEval:
@@ -2306,6 +2431,9 @@ components:
         reply: { type: string }
         actionRiskGate: { $ref: '#/components/schemas/ActionRiskGateVerdict' }
         routingHint: { $ref: '#/components/schemas/RoutingHint' }
+        modelRouting:
+          $ref: '#/components/schemas/TurnModelRoutingTelemetry'
+          description: Non-secret preset / multi-LLM routing telemetry (omitted on legacy single-`llm` turns).
         domainOutput:
           type: object
           additionalProperties: true
@@ -2664,3 +2792,144 @@ components:
         rpmLimit: { type: integer }
         maxMinds: { type: integer }
         expiresAt: { type: [string, 'null'], format: date-time }
+    LlmCandidateRole:
+      type: string
+      enum: [primary, secondary, escalation, fallback, verifier]
+    MultiLlmStrategy:
+      type: string
+      enum: [auto, cascade, failover, consensus]
+    PresetExecutionTier:
+      type: string
+      enum: [hybrid, tier1_only, ultra_budget, tier2_only]
+    LlmCandidateConfig:
+      allOf:
+        - $ref: '#/components/schemas/LlmProviderConfig'
+        - type: object
+          properties:
+            role: { $ref: '#/components/schemas/LlmCandidateRole' }
+            label: { type: string, maxLength: 256 }
+    PresetAuthConfig:
+      type: object
+      required: [provider]
+      properties:
+        provider: { type: string, enum: [openai, anthropic, gemini, deepseek, openrouter, openai-compat, mock] }
+        apiKey: { type: string, maxLength: 8192 }
+        baseUrl: { type: string, format: uri, maxLength: 2048 }
+        temperature: { type: number, minimum: 0, maximum: 2 }
+        maxTokens: { type: integer, minimum: 1, maximum: 65536 }
+        minTokens: { type: integer, minimum: 0, maximum: 65536 }
+        providerOrder: { type: array, maxItems: 16, items: { type: string, maxLength: 128 } }
+        allowFallbacks: { type: boolean }
+        samplingHints: { $ref: '#/components/schemas/SamplingHints' }
+        promptCacheKey: { type: string, maxLength: 256 }
+        supportsExtendedRetention: { type: boolean }
+        promptCacheRetention: { type: string, enum: [in_memory, 24h] }
+        disableReasoning: { type: boolean }
+    PresetVerifierConfig:
+      type: object
+      required: [provider, model]
+      properties:
+        provider: { type: string, enum: [openai, anthropic, gemini, deepseek, openrouter, openai-compat, mock] }
+        model: { type: string, minLength: 1, maxLength: 256 }
+        apiKey: { type: string, maxLength: 8192 }
+        baseUrl: { type: string, format: uri, maxLength: 2048 }
+        minCertaintyScore: { type: number, minimum: 0, maximum: 4 }
+    PresetExecutionOptions:
+      type: object
+      properties:
+        tier: { $ref: '#/components/schemas/PresetExecutionTier' }
+        turnCategory: { type: string, enum: [casual, climax] }
+        tension: { type: number, minimum: 0, maximum: 1 }
+        affectiveMode: { type: string, maxLength: 256 }
+        beatAdvance: { type: boolean }
+        verifier: { $ref: '#/components/schemas/PresetVerifierConfig' }
+    PurposePresetSpec:
+      type: object
+      required: [id, label, purpose, locale, mode, cognitiveProfile, tier1Models, verifier, tier2FrontierFallback, expectedEscalationPct, evidenceStatus, empiricalNotes]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        purpose: { type: string }
+        locale: { type: string }
+        mode: { type: string, enum: [hybrid_cascade, jev_verified_hybrid, standalone] }
+        cognitiveProfile: { type: string }
+        tier1Models: { type: array, items: { type: string } }
+        ultraBudgetModel: { type: string }
+        verifier: { type: string }
+        verifierModel: { type: string }
+        tier2FrontierFallback: { type: array, items: { type: string } }
+        expectedEscalationPct: { type: number }
+        evidenceStatus: { type: string, enum: [live_benchmarked, untested_locale_prior] }
+        localeGuard: { type: string }
+        empiricalNotes: { type: string }
+    MultiLlmCapabilities:
+      type: object
+      required: [maxModels, maxConsensusPrimary, strategies, roles, tiers]
+      properties:
+        maxModels: { type: integer, const: 6 }
+        maxConsensusPrimary: { type: integer, const: 3 }
+        strategies: { type: array, items: { $ref: '#/components/schemas/MultiLlmStrategy' } }
+        roles: { type: array, items: { $ref: '#/components/schemas/LlmCandidateRole' } }
+        tiers: { type: array, items: { $ref: '#/components/schemas/PresetExecutionTier' } }
+    ResolvePresetRequest:
+      type: object
+      properties:
+        presetId: { type: string, minLength: 1, maxLength: 128 }
+        userInput: { type: string, maxLength: 32000 }
+        llm: { $ref: '#/components/schemas/LlmProviderConfig' }
+        escalationLlm: { $ref: '#/components/schemas/LlmProviderConfig' }
+        llms: { type: array, minItems: 1, maxItems: 6, items: { $ref: '#/components/schemas/LlmCandidateConfig' } }
+        llmStrategy: { $ref: '#/components/schemas/MultiLlmStrategy' }
+        presetAuth: { $ref: '#/components/schemas/PresetAuthConfig' }
+        presetOptions: { $ref: '#/components/schemas/PresetExecutionOptions' }
+    SafeModelRefPreview:
+      type: object
+      required: [provider, model]
+      properties:
+        provider: { type: string }
+        model: { type: string }
+        label: { type: string }
+    SafeResolvedPlanPreview:
+      type: object
+      required: [strategy, primary, consensusPeers, fallbacks, preDispatchEscalate, preDispatchReasons, requireStrictJsonCheck]
+      properties:
+        presetId: { type: string }
+        label: { type: string }
+        strategy: { type: string, enum: [cascade, failover, consensus] }
+        primary: { $ref: '#/components/schemas/SafeModelRefPreview' }
+        consensusPeers: { type: array, items: { $ref: '#/components/schemas/SafeModelRefPreview' } }
+        fallbacks: { type: array, items: { $ref: '#/components/schemas/SafeModelRefPreview' } }
+        escalation: { $ref: '#/components/schemas/SafeModelRefPreview' }
+        verifier:
+          allOf:
+            - $ref: '#/components/schemas/SafeModelRefPreview'
+            - type: object
+              properties:
+                minCertaintyScore: { type: number }
+        preDispatchEscalate: { type: boolean }
+        preDispatchReasons: { type: array, items: { type: string } }
+        requireStrictJsonCheck: { type: boolean }
+    ResolvePresetResponse:
+      type: object
+      required: [ok, plan]
+      properties:
+        ok: { const: true }
+        plan: { $ref: '#/components/schemas/SafeResolvedPlanPreview' }
+    TurnModelRoutingTelemetry:
+      type: object
+      required: [strategy, primaryModel, selectedProvider, selectedModel, attemptedModels, escalatedToTier2, escalationReasons, failoverCount]
+      properties:
+        presetId: { type: string }
+        presetTier: { $ref: '#/components/schemas/PresetExecutionTier' }
+        strategy: { type: string, enum: [cascade, failover, consensus] }
+        primaryModel: { type: string }
+        selectedProvider: { type: string }
+        selectedModel: { type: string }
+        attemptedModels: { type: array, items: { type: string } }
+        escalatedToTier2: { type: boolean }
+        escalationReasons: { type: array, items: { type: string } }
+        failoverCount: { type: integer, minimum: 0 }
+        consensusKind: { type: string, enum: [unanimous, majority, split, single] }
+        verifierUsed: { type: boolean }
+        verifierCertainty: { type: number }
+        requireStrictJsonCheck: { type: boolean }

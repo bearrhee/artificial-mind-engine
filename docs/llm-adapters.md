@@ -124,7 +124,21 @@ const { text, providerUsed, modelUsed, raw } = await localAdapter.generate(prep)
 raw_reply: str = adapter.generate(prep)
 ```
 
+### Automatic Transient Error Retries (`AmeClient`)
+
 - **Automatic Transient Error Retries (`AmeClient`)**: Both TypeScript (`@ame/sdk`) and Python (`ame_sdk`) `AmeClient` instances automatically retry transient HTTP `429`, `502`, `503`, and `504` responses using exponential backoff (`maxRetries=3` in TS, `max_retries=3` in Python).
+
+### Mode A Preset Auto-Hybrid & Direct Multi-LLM Routing (1–6 Models)
+
+`POST /v1/minds/{mindId}/turn` and `/turn/stream` support three compatible Mode A configurations (precedence: `llm` / `escalationLlm` → `llms` → `presetId` defaults):
+
+1. **Legacy Single Model (`llm`)**: 100% backward-compatible single-provider call.
+2. **Preset Auto-Hybrid (`presetId` + `presetAuth` + optional `presetOptions`)**: Select any of the 9 live-benchmarked `purposePresets` (`ko_character_chat`, `en_character_chat`, `zh_tw_character_chat`, `ja_character_chat`, `general_work_hybrid`, `ko_personal_agent_hybrid`, `coding_workbench_hybrid`, `reasoning_jev_hybrid`, `long_term_memory_sovereign`) or locale aliases (`ko`, `en`, `ja`, `zh-TW`), with `presetOptions.tier` (`"hybrid" | "tier1_only" | "ultra_budget" | "tier2_only"`).
+3. **Direct Multi-LLM (`llms` 1–6 models + `llmStrategy`)**: Pass 1–6 `LlmCandidateConfig` objects with optional `role` (`"primary" | "secondary" | "escalation" | "fallback" | "verifier"`) and `llmStrategy` (`"auto" | "cascade" | "failover" | "consensus"`).
+
+- **Dry-Run Preview**: Call `POST /v1/presets/resolve` (authenticated, 0 LLM calls, zero secrets returned) to inspect the resolved routing plan (`primary`, `consensusPeers`, `fallbacks`, `escalation`, `verifier`, `preDispatchEscalate`, `requireStrictJsonCheck`).
+- **Telemetry**: Non-legacy turns emit `TurnResult.modelRouting` with non-secret selection and escalation metadata.
+- **OpenRouter Claude 5.6 Compatibility**: `anthropic/claude-opus-5.6` and `claude-sonnet-5.6` via OpenRouter automatically send `{ reasoning: { effort: "low" } }` to prevent HTTP 400.
 
 ---
 

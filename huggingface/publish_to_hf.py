@@ -229,7 +229,7 @@ def stage_dataset(name: str, dest: pathlib.Path) -> dict[str, str]:
 
 def ensure_collection(api: HfApi, org: str) -> None:
     title = "Stateful Cognitive Control & Long-Horizon Memory Stack (AME)"
-    description = "AME v4.8 & v4.5.3 (OpenAPI 1.3.0): live sandbox, 16-run SLM/MoE Pareto benchmarks, CogEval-v1 & traces."
+    description = "AME v4.9 / v4.8 (OpenAPI 1.3.0): live sandbox, 9 purpose presets + 1–6 multi-LLM routing, SLM/MoE benchmarks, CogEval-v1 & traces."
     existing_slug = None
     try:
         for col in api.list_collections(owner=org):

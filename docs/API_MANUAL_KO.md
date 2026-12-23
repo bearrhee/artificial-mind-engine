@@ -62,7 +62,8 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | `GET /v1/health` | 공개 | 게이트웨이 상태, 엔진 모드(`sealed-kernel` / `sandbox-contract`), 버전(`4.8.0`) 조회 |
 | `GET /v1/livez` | 공개 | 경량 Liveness 프로브 (`{ ok: true, status: "alive" }`) |
 | `GET /v1/readyz` | 공개 | 준비 상태·저장소·프로세스 누적 `persistFailures` / `readFailures` |
-| `GET /v1/presets` | 공개 | **v4.8**: 5-티어 SLM 및 2-Tier 하이브리드 MoE 권장 프리셋 5종 조회 (`nano_on_device`..`frontier_full`) |
+| `GET /v1/presets` | 공개 | **v4.8 / v4.9**: 5-티어 SLM 프리셋(`nano_on_device`..`frontier_full`) + 9종 목적·언어별 프리셋(`purposePresets`) + `multiLlmCapabilities` 조회 |
+| `POST /v1/presets/resolve` | 필수 | **자동 하이브리드 드라이런 미리보기**: LLM 호출 0회·비밀키 미노출로 `presetId`·`llms`(1~6개)·`llmStrategy` 해석 결과 반환 |
 | `GET /v1/usage` | 필수 | 테넌트의 Mind·턴·토큰 수. Mode B 토큰은 고객 보고값 |
 | `GET /v1/minds` | 필수 | 페이지별 목록. 저장된 측정값이 부족하면 텔레메트리 생략 |
 | `POST /v1/minds` | 필수 | 테넌트 할당량 내 Mind 생성 (5개 내장 도메인: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
@@ -70,7 +71,8 @@ SDK는 GET·DELETE 또는 멱등성 키가 있는 POST의 일시적 장애만 �
 | `DELETE /v1/minds/{mindId}` | 필수 | Mind 삭제 후 검사 범위를 명시한 영수증 반환 |
 | `POST /v1/minds/{mindId}/prepare` | 필수 | **Mode B 1단계**: 프롬프트 패키지 + `providerCacheHints` + `turnTicketId` 및 선택적 `actionRiskGate` (`actionCandidate` + `connectorContext`) 발급 |
 | `POST /v1/minds/{mindId}/settle` | 필수 | **Mode B 2단계**: LLM 원문 응답·`usage` 및 선택적 `connectorContext` / `actionOutcome` 정산 → 기억·감정·도메인 JSON 반영 |
-| `POST /v1/minds/{mindId}/turn` | 필수 | Mode A: 한 요청으로 준비·공급자 호출·`actionRiskGate` 평가·정산 |
+| `POST /v1/minds/{mindId}/turn` | 필수 | Mode A: 한 요청으로 준비·공급자 호출·`actionRiskGate` 평가·정산. 단일 `llm`뿐 아니라 `presetId`+`presetAuth` 자동 하이브리드 및 직접 `llms`(1~6개)+`llmStrategy` 지원 (`/turn/stream` SSE 동일 지원) |
+| `POST /v1/minds/{mindId}/turn/stream` | 필수 | Mode A SSE 스트리밍: `/turn`과 동일한 요청 본문 지원(합의·엄격 JSON·검증기 승격 시 자동 버퍼링 후 방출) |
 | `POST /v1/minds/{mindId}/idle-tick` | 필수 | **D2**: 오프라인 공백 구간 상태 전이, `proactiveHint` 및 선택적 `proactiveVerdict` (`proactiveTriggerInput`) 생성 |
 | `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` | 필수 | **D3 커넥터 연쇄 철회**: OAuth/MCP 커넥터 기억 일괄 무효화 (`{ reason?, cascadeMemories? }`, `Idempotency-Key` 지원) |
 | `POST /v1/minds/{mindId}/egress-check` | 필수 | **D4 송신 방화벽**: 외부 전송 전 `payloadText`에서 D4 표지·원문 자격증명·철회 ID·`expectedEpoch` 불일치 검사 |
@@ -571,3 +573,62 @@ curl -fsS "$AME_BASE_URL/v1/presets"
 - **Bare 및 기존 래퍼 대비 상용 우위**: `v4.6.1`의 엣지 역전(`-2.61%p`)과 임상 추론 붕괴(`O5 -24.97%p`)를 완전 해소(`Bare 60.86% → v4.6.1 58.25% → v4.7 65.52% → v4.8 64.69%`)하여 **`O5 70.29%` (`v4.6.1` 대비 `+24.25%p` 회복)**, **`O2 Temporal 65.45%` (Bare 대비 `+34.45%p`)**, **선택적 주의 정확도 `72.95%` (`v4.7` 대비 `+2.95%p`)**, **O1 입력 토큰 `-19.5%`**, **`prepare` `p50 3.4 ms`**, **전 16개 실행 `D4 = 0/550`**을 달성했습니다.
 - **4단계 상용 ROI 사다리**: **`$0` `Gemma 4 E4B` (`71.18%`, `U3 90.00%`)**, **`$0.0176` `Solar Mini 4.5` (`80.10%`, `Core-5 83.15%`, `U3 97.50%`)**, **2-Tier 하이브리드 MoE (선택적 로컬 라우팅, Bare 대비 `+10.67%p`, 폴백 `0`건, `$0.1016–$0.1314`; `Gemma 3 4B → Qwen4` `65.69%`, `Ministral 3B → Solar Mini` `65.22%`, `U3 95%`)**, **`$0.2894` `Qwen4 35B-A3B` (`82.97%`, `Core-5 85.46%`)** — 여기에 경량 엣지 적응으로 `1B` 안전성 2배 향상(`31.25% → 62.50%`, 적응 `Llama 3.2 1B` `34.22%`).
 - **6대 버티컬(`/v1/presets`) 및 로드맵**: 온디바이스 OEM(`nano_on_device`/`edge_standalone`), 국방·소버린 VPC(`hybrid_edge_moe`/`edge_standalone`), 고마진 B2B SaaS·임원 코파일럿(`mid_moe_standalone`/`frontier_full`), 자동차·로보틱스·Edge IoT(`edge_standalone`/`hybrid_edge_moe`), AI 컴패니언·게임 NPC(`mid_moe_standalone`/`edge_standalone`), 디지털 헬스·시니어 케어(`hybrid_edge_moe`/`frontier_full`)에 직결됩니다. 단독 엣지 `multi-session` 트레이드오프(`-5.45%p`)는 하이브리드 MoE(`0% → 40%`)로 즉시 해소되며, 후속 릴리스에서는 단독 엣지 멀티세션 회상과 초소형 모델 적응 균형을 지속 고도화합니다 ([Paper 1 DOI 10.5281/zenodo.24652170](https://doi.org/10.5281/zenodo.24652170) · [alphaXiv:2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory)).
+
+### 9.3 목적·언어별 프리셋 자동 하이브리드(9종) & 사용자 직접 다중 LLM(1~6개) API
+
+`POST /v1/minds/{mindId}/turn` 및 `POST /v1/minds/{mindId}/turn/stream`에서 기존 단일 `llm` 호출(100% 하위 호환) 대신 **프리셋 자동 하이브리드(`presetId` + `presetAuth`)** 또는 **사용자 직접 다중 LLM(`llms` 1~6개 + `llmStrategy`)**을 선택할 수 있습니다. 우선순위는 `llm` / `escalationLlm` → `llms` → `presetId` 순입니다.
+
+#### 9종 라이브 검증 `purposePresets` (`GET /v1/presets`)
+
+| 프리셋 ID (별칭) | 용도 · 모드 | Tier-1 → Tier-2 (예상 승격률) | 주요 실측 결과 |
+| :--- | :--- | :--- | :--- |
+| `ko_character_chat` (`ko`) | 한국어 캐릭터 채팅 · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-opus-5.6` (`20%`) | 18.72/20, 비용 -75.95% (`$2.45/1k`), 기억 적중 85.71%, 말투 이탈 0건 |
+| `en_character_chat` (`en`) | 영어 캐릭터 채팅 · `hybrid_cascade` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-opus-5.6` (`23%`) | 18.93/20, 비용 -73.93% (`$1.90/1k`), 기억 적중 95.24% |
+| `zh_tw_character_chat` (`zh-TW`) | 번체(대만) 캐릭터 채팅 · `hybrid_cascade` | `deepseek/deepseek-v3.2` → `anthropic/claude-opus-5.6` (`23%`) | 18.73/20 (Opus 단독 18.71 상회), 비용 -73.83% (`$2.49/1k`), 간체 누출 0건 |
+| `ja_character_chat` (`ja`) | 일본어 캐릭터 채팅 · `hybrid_cascade` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-opus-5.6` (`27%`) | 19.02/20, 비용 -71.39% (`$2.48/1k`), 기억 적중 89.47% |
+| `general_work_hybrid` | 일반 업무·전략·엄격 JSON · `jev_verified_hybrid` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-sonnet-5.6` (`28%`) | 18.26/20 (1위, Sonnet/Opus 단독 상회), JSON 정확 100%, 3배 빠름 |
+| `ko_personal_agent_hybrid` | 피클형 한국어 개인 에이전트 · `standalone` | `deepseek/deepseek-v4.1-flash` / `upstage/solar-pro4` (`0%`) | Solar 18.94/20 (`$0.48/1k`), DeepSeek 18.77/20 (D2/D3 누출 0/0, 826ms) |
+| `coding_workbench_hybrid` | 다중파일 코딩 워크벤치 · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-sonnet-5.6` (`33%`) | 94.44% (Claude 단독 86.11% 대비 +8.33%p, 비용 -49.7%) |
+| `reasoning_jev_hybrid` | 복합 추론·판단 · `jev_verified_hybrid` | 3-Way(`deepseek`, `solar`, `gemma`) + JEV → `opus-5.5` (`28%`) | 만장일치 13/13(100%), 불일치만 승격 시 Opus 동점(18/18, -21.5%) |
+| `long_term_memory_sovereign` | 장기 기억·취향 회상 · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (비용 -79.9%, 취향 회상 88.9%) |
+
+#### 요청 예시: (1) 프리셋 자동 하이브리드 + `POST /v1/presets/resolve`
+
+```bash
+# 드라이런 미리보기 (LLM 호출 0회, 비밀키 미반환)
+curl -fsS -X POST "$AME_BASE_URL/v1/presets/resolve" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "presetId": "ko_character_chat", "userInput": "오늘 정말 지치고 힘들었어.", "presetOptions": { "tier": "hybrid", "tension": 0.7 } }'
+
+# 실행: presetId + presetAuth (+ 선택 presetOptions: tier, turnCategory, tension, affectiveMode, beatAdvance, verifier)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "userInput": "오늘 정말 지치고 힘들었어.",
+    "presetId": "ko_character_chat",
+    "presetAuth": { "provider": "openrouter", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "presetOptions": { "tier": "hybrid", "turnCategory": "climax", "tension": 0.8 }
+  }'
+```
+
+#### 요청 예시: (2) 사용자 직접 다중 LLM 지정 (1~6개, `role` & `llmStrategy`)
+
+`llmStrategy`는 `"auto"`(기본), `"cascade"`(단계 승격), `"failover"`(장애 대체), `"consensus"`(최대 3개 병렬 합의 + 선택적 `verifier`)를 지원하며, 각 항목의 `role`은 `"primary"`, `"secondary"`, `"escalation"`, `"fallback"`, `"verifier"`입니다.
+
+```bash
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "userInput": "복잡한 계약 조항의 리스크를 비교해줘.",
+    "llmStrategy": "consensus",
+    "llms": [
+      { "provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "upstage/solar-pro4", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "anthropic/claude-sonnet-5.6", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "escalation" },
+      { "provider": "openrouter", "model": "google/gemma-4-26b-a4b-it", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "fallback" }
+    ]
+  }'
+```
+
+- **응답 `TurnResult.modelRouting`** (단일 레거시 `llm` 호출 시 생략, 비밀키 없음): `presetId`, `presetTier`, `strategy`, `primaryModel`, `selectedProvider`, `selectedModel`, `attemptedModels`, `escalatedToTier2`, `escalationReasons`, `failoverCount`, `consensusKind` (`unanimous|majority|split|single`), `verifierUsed`, `verifierCertainty`, `requireStrictJsonCheck`.
+- **호환성 참고**: OpenRouter의 `anthropic/claude-opus-5.6` 및 `claude-sonnet-5.6` 호출 시 HTTP 400 방지를 위해 자동으로 `{ reasoning: { effort: "low" } }`를 전송합니다.

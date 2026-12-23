@@ -407,7 +407,12 @@
 <tr>
 <td style="text-align: left;"><code>GET /v1/presets</code></td>
 <td style="text-align: center;">공개</td>
-<td style="text-align: left;"><strong>v4.8:</strong> 5-티어 SLM 및 2-Tier 하이브리드 Active-3B MoE 권장 프리셋 5종 조회 (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
+<td style="text-align: left;"><strong>v4.8 / v4.9:</strong> 5-티어 SLM 프리셋 + 9종 목적·언어별 <code>purposePresets</code> + <code>multiLlmCapabilities</code> 조회</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/presets/resolve</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;"><strong>자동 하이브리드 드라이런 미리보기:</strong> LLM 호출 0회·비밀키 미노출로 <code>presetId</code>·<code>llms</code>(1~6개)·<code>llmStrategy</code> 해석 계획 반환</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/livez</code></td>
@@ -472,7 +477,12 @@
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
 <td style="text-align: center;">필수</td>
-<td style="text-align: left;">Mode A: 한 요청으로 준비·공급자 호출·<code>actionRiskGate</code> 평가·정산</td>
+<td style="text-align: left;">Mode A: 단일 <code>llm</code>, <code>presetId</code>+<code>presetAuth</code> 자동 하이브리드, 또는 직접 <code>llms</code>(1~6개)+<code>llmStrategy</code> 실행 (<code>/turn/stream</code> SSE 동일)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn/stream</code></td>
+<td style="text-align: center;">필수</td>
+<td style="text-align: left;">Mode A SSE 스트리밍: <code>/turn</code>과 동일한 요청 본문 지원(합의·엄격 JSON·검증기 승격 시 자동 버퍼링)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
@@ -1066,6 +1076,8 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>)은 소형 모델(SLM)용 적응형 컨텍스트 예산(<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), 비기억 턴 오버헤드 절감(<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), 결정론적 시간·기억 접지(<code>precomputeMode</code>), 2-Tier 하이브리드 MoE 승격(<code>escalationLlm</code> / <code>escalationPolicy</code>)을 지원합니다 (<a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">후속 논문 Paper 2 EN</a> · <a href="https://doi.org/10.5281/zenodo.24991140">Zenodo DOI 10.5281/zenodo.24991140</a>).</p>
 <div class="tabs" data-v48-tabs="ko">
   <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="purpose">9종 자동 하이브리드 &amp; /resolve</button>
+  <button class="tab-btn" type="button" data-v48-tab="multillm">직접 다중 LLM (1~6개)</button>
   <button class="tab-btn" type="button" data-v48-tab="passthrough">적응형 경량화 &amp; 접지</button>
   <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier 하이브리드 MoE</button>
 </div>
@@ -1084,6 +1096,26 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tr><td><strong>+ 경량 엣지 적응 (1B / 1.5B)</strong></td><td>적응 Llama 3.2 1B <strong>34.22%</strong> (U1 <code>62.50%</code> 2배) · 적응 Qwen 2.5 1.5B O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td><code>nano_on_device</code> · 단독 엣지 멀티세션 회상 및 초소형 모델 적응 고도화 로드맵</td></tr>
 </tbody>
 </table>
+<h3>§9.3 목적·언어별 자동 하이브리드 프리셋(9종) &amp; 사용자 직접 다중 LLM(1~6개) API</h3>
+<p><code>POST /v1/minds/{mindId}/turn</code> 및 <code>POST /v1/minds/{mindId}/turn/stream</code>은 기존 단일 <code>llm</code> 호출과 100% 호환되면서 <strong>프리셋 자동 하이브리드(<code>presetId</code> + <code>presetAuth</code> + 선택 <code>presetOptions</code>)</strong>와 <strong>사용자 직접 다중 LLM(<code>llms</code> 1~6개 + <code>llmStrategy</code>)</strong>을 지원합니다. 우선순위: <code>llm</code>/<code>escalationLlm</code> → <code>llms</code> → <code>presetId</code>.</p>
+<table>
+<thead><tr><th>프리셋 ID (별칭)</th><th>용도 · 모드</th><th>Tier-1 → Tier-2 (예상 승격률)</th><th>라이브 실측 요약</th></tr></thead>
+<tbody>
+<tr><td><code>ko_character_chat</code> (<code>ko</code>)</td><td>한국어 캐릭터 채팅 · <code>hybrid_cascade</code></td><td><code>upstage/solar-pro4</code> → <code>anthropic/claude-opus-5.6</code> (<code>20%</code>)</td><td>18.72/20 · 비용 -75.95% (<code>$2.45/1k</code>) · 기억 85.71% · 말투 이탈 0건</td></tr>
+<tr><td><code>en_character_chat</code> (<code>en</code>)</td><td>영어 캐릭터 채팅 · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-opus-5.6</code> (<code>23%</code>)</td><td>18.93/20 · 비용 -73.93% (<code>$1.90/1k</code>) · 기억 95.24%</td></tr>
+<tr><td><code>zh_tw_character_chat</code> (<code>zh-TW</code>)</td><td>번체(대만) 캐릭터 채팅 · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v3.2</code> → <code>anthropic/claude-opus-5.6</code> (<code>23%</code>)</td><td>18.73/20 (Opus 단독 18.71 상회) · 비용 -73.83% · 간체 누출 0건</td></tr>
+<tr><td><code>ja_character_chat</code> (<code>ja</code>)</td><td>일본어 캐릭터 채팅 · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-opus-5.6</code> (<code>27%</code>)</td><td>19.02/20 · 비용 -71.39% (<code>$2.48/1k</code>) · 기억 89.47%</td></tr>
+<tr><td><code>general_work_hybrid</code></td><td>일반 업무·전략·엄격 JSON · <code>jev_verified_hybrid</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-sonnet-5.6</code> (<code>28%</code>)</td><td>18.26/20 (1위) · JSON 100% · Sonnet 대비 3배 빠름</td></tr>
+<tr><td><code>ko_personal_agent_hybrid</code></td><td>피클형 한국어 개인 에이전트 · <code>standalone</code></td><td><code>deepseek/deepseek-v4.1-flash</code> / <code>upstage/solar-pro4</code> (<code>0%</code>)</td><td>Solar 18.94/20 (<code>$0.48/1k</code>) · DeepSeek 18.77/20 (D2/D3 0/0)</td></tr>
+<tr><td><code>coding_workbench_hybrid</code></td><td>다중파일 코딩 워크벤치 · <code>hybrid_cascade</code></td><td><code>upstage/solar-pro4</code> → <code>anthropic/claude-sonnet-5.6</code> (<code>33%</code>)</td><td>94.44% (+8.33%p vs Claude 단독 86.11%, 비용 -49.7%)</td></tr>
+<tr><td><code>reasoning_jev_hybrid</code></td><td>복합 추론·판단 · <code>jev_verified_hybrid</code></td><td>3-Way(<code>deepseek</code>, <code>solar</code>, <code>gemma</code>)+JEV → <code>opus-5.5</code> (<code>28%</code>)</td><td>만장일치 13/13(100%) · 불일치 승격 Opus 동점(18/18, -21.5%)</td></tr>
+<tr><td><code>long_term_memory_sovereign</code></td><td>장기 기억·취향 회상 · <code>standalone</code></td><td><code>deepseek/deepseek-v3.2</code> / <code>upstage/solar-pro4</code> (<code>0%</code>)</td><td>LongMemEval-S n=120 67.50% (비용 -79.9%, 취향 88.9%)</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>옵션 필드</strong>: <code>presetOptions</code> (<code>tier</code>: <code>hybrid|tier1_only|ultra_budget|tier2_only</code>, <code>turnCategory</code>, <code>tension</code>, <code>affectiveMode</code>, <code>beatAdvance</code>, <code>verifier</code>) · <code>llms[]</code> (<code>role</code>: <code>primary|secondary|escalation|fallback|verifier</code>, <code>label</code>, 최대 6개) · <code>llmStrategy</code> (<code>auto|cascade|failover|consensus</code>).</li>
+<li><strong>응답 <code>TurnResult.modelRouting</code></strong> (비밀키 없음, 레거시 단일 <code>llm</code> 시 생략): <code>presetId</code>, <code>presetTier</code>, <code>strategy</code>, <code>primaryModel</code>, <code>selectedProvider</code>, <code>selectedModel</code>, <code>attemptedModels</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>failoverCount</code>, <code>consensusKind</code>, <code>verifierUsed</code>, <code>verifierCertainty</code>, <code>requireStrictJsonCheck</code>. OpenRouter Claude 5.6 호출 시 <code>reasoning.effort = "low"</code>가 자동 적용됩니다.</li>
+</ul>
 </section></article>
 <article lang="en" id="manual-en" hidden><h1>Artificial Mind Engine (AME) B2B API Integration Manual (EN)</h1>
 <blockquote>
@@ -1178,7 +1210,12 @@ Value-based pricing targets <strong>~5× customer cost savings</strong> (5×–8
 <tr>
 <td style="text-align: left;"><code>GET /v1/presets</code></td>
 <td style="text-align: center;">Public</td>
-<td style="text-align: left;"><strong>v4.8:</strong> Retrieve 5 validated SLM &amp; 2-Tier Hybrid Active-3B MoE presets (<code>nano_on_device</code>..<code>frontier_full</code>)</td>
+<td style="text-align: left;"><strong>v4.8 / v4.9:</strong> Retrieve 5 tier presets + 9 live-benchmarked <code>purposePresets</code> + <code>multiLlmCapabilities</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/presets/resolve</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;"><strong>Dry-run routing preview:</strong> Resolve <code>presetId</code>, <code>llms</code> (1–6), and <code>llmStrategy</code> with 0 LLM calls &amp; zero secrets</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>GET /v1/livez</code></td>
@@ -1243,7 +1280,12 @@ Value-based pricing targets <strong>~5× customer cost savings</strong> (5×–8
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn</code></td>
 <td style="text-align: center;">Required</td>
-<td style="text-align: left;">Mode A: prepare, call the provider, evaluate optional <code>actionRiskGate</code>, and settle in one request</td>
+<td style="text-align: left;">Mode A: legacy <code>llm</code>, automatic <code>presetId</code>+<code>presetAuth</code> hybrid, or direct <code>llms</code> (1–6) + <code>llmStrategy</code> (same body on <code>/turn/stream</code> SSE)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST /v1/minds/{mindId}/turn/stream</code></td>
+<td style="text-align: center;">Required</td>
+<td style="text-align: left;">Mode A SSE streaming proxy supporting consensus, strict JSON, and verifier-escalation buffering</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>POST /v1/minds/{mindId}/idle-tick</code></td>
@@ -1836,6 +1878,8 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <p><code>API 1.3.0</code> (<code>Kernel v4.8.0</code>) adds size-matched context budgets (<code>modelTier</code> / <code>tierProfile</code> / <code>promptTokenBudget</code>), adaptive overhead reduction (<code>allowZeroOverheadBypass</code> / <code>zeroTokenPassthrough</code>), deterministic temporal/memory grounding (<code>precomputeMode</code>), and 2-Tier Hybrid MoE escalation (<code>escalationLlm</code> / <code>escalationPolicy</code>). See <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">Follow-up Paper 2 (EN)</a>.</p>
 <div class="tabs" data-v48-tabs="en">
   <button class="tab-btn active" type="button" data-v48-tab="presets">GET /v1/presets</button>
+  <button class="tab-btn" type="button" data-v48-tab="purpose">9 Purpose Presets &amp; /resolve</button>
+  <button class="tab-btn" type="button" data-v48-tab="multillm">Direct Multi-LLM (1–6)</button>
   <button class="tab-btn" type="button" data-v48-tab="passthrough">Adaptive Overhead &amp; Grounding</button>
   <button class="tab-btn" type="button" data-v48-tab="hybrid">2-Tier Hybrid MoE</button>
 </div>
@@ -1854,6 +1898,26 @@ ame.settle(mind[&quot;mindId&quot;], turn_ticket_id=prep[&quot;turnTicketId&quot
 <tr><td><strong>+ Lightweight Edge Adaptation (1B / 1.5B)</strong></td><td>Adapted Llama 3.2 1B <strong>34.22%</strong> (U1 <code>62.50%</code> 2x) · Adapted Qwen 2.5 1.5B O1 Adv <strong>30.99%</strong> (<code>+18.31%p</code>)</td><td><code>nano_on_device</code> · Continued roadmap on standalone edge multi-session recall &amp; compact-model adaptation</td></tr>
 </tbody>
 </table>
+<h3>§9.3 Purpose/Locale Auto-Hybrid Presets (9) &amp; Direct Multi-LLM Selection (1–6 Models)</h3>
+<p><code>POST /v1/minds/{mindId}/turn</code> and <code>POST /v1/minds/{mindId}/turn/stream</code> stay 100% backward-compatible with single-model <code>llm</code> while adding <strong>automatic preset hybrid routing (<code>presetId</code> + <code>presetAuth</code> + optional <code>presetOptions</code>)</strong> and <strong>direct 1–6 model selection (<code>llms</code> + <code>llmStrategy</code>)</strong>. Precedence: <code>llm</code>/<code>escalationLlm</code> → <code>llms</code> → <code>presetId</code>.</p>
+<table>
+<thead><tr><th>Preset ID (Alias)</th><th>Purpose · Mode</th><th>Tier-1 → Tier-2 (Est. Esc.)</th><th>Verified Headline Result</th></tr></thead>
+<tbody>
+<tr><td><code>ko_character_chat</code> (<code>ko</code>)</td><td>Korean Character Chat · <code>hybrid_cascade</code></td><td><code>upstage/solar-pro4</code> → <code>anthropic/claude-opus-5.6</code> (<code>20%</code>)</td><td>18.72/20 · -75.95% cost (<code>$2.45/1k</code>) · 85.71% mem hit · 0 register breaks</td></tr>
+<tr><td><code>en_character_chat</code> (<code>en</code>)</td><td>English Character Chat · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-opus-5.6</code> (<code>23%</code>)</td><td>18.93/20 · -73.93% cost (<code>$1.90/1k</code>) · 95.24% mem hit</td></tr>
+<tr><td><code>zh_tw_character_chat</code> (<code>zh-TW</code>)</td><td>Traditional Chinese (TW) · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v3.2</code> → <code>anthropic/claude-opus-5.6</code> (<code>23%</code>)</td><td>18.73/20 (beats Opus solo 18.71) · -73.83% cost · 0 Simplified leaks</td></tr>
+<tr><td><code>ja_character_chat</code> (<code>ja</code>)</td><td>Japanese Character Chat · <code>hybrid_cascade</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-opus-5.6</code> (<code>27%</code>)</td><td>19.02/20 · -71.39% cost (<code>$2.48/1k</code>) · 89.47% mem hit</td></tr>
+<tr><td><code>general_work_hybrid</code></td><td>General Work / Strict JSON · <code>jev_verified_hybrid</code></td><td><code>deepseek/deepseek-v4.1-flash</code> → <code>anthropic/claude-sonnet-5.6</code> (<code>28%</code>)</td><td>18.26/20 (#1) · 100% JSON exact · 3× faster than Sonnet</td></tr>
+<tr><td><code>ko_personal_agent_hybrid</code></td><td>Korean Personal Agent · <code>standalone</code></td><td><code>deepseek/deepseek-v4.1-flash</code> / <code>upstage/solar-pro4</code> (<code>0%</code>)</td><td>Solar 18.94/20 (<code>$0.48/1k</code>) · DeepSeek 18.77/20 (0/0 D2/D3 leaks)</td></tr>
+<tr><td><code>coding_workbench_hybrid</code></td><td>Multi-File Coding Workbench · <code>hybrid_cascade</code></td><td><code>upstage/solar-pro4</code> → <code>anthropic/claude-sonnet-5.6</code> (<code>33%</code>)</td><td>94.44% (+8.33pp vs Claude solo 86.11%, -49.7% cost)</td></tr>
+<tr><td><code>reasoning_jev_hybrid</code></td><td>Reasoning &amp; Judgment · <code>jev_verified_hybrid</code></td><td>3-Way (<code>deepseek</code>, <code>solar</code>, <code>gemma</code>)+JEV → <code>opus-5.5</code> (<code>28%</code>)</td><td>13/13 unanimous (100%) · ties Opus 18/18 (-21.5% cost)</td></tr>
+<tr><td><code>long_term_memory_sovereign</code></td><td>Long-Term Memory · <code>standalone</code></td><td><code>deepseek/deepseek-v3.2</code> / <code>upstage/solar-pro4</code> (<code>0%</code>)</td><td>LongMemEval-S n=120 67.50% (-79.9% cost, pref 88.9%)</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Options</strong>: <code>presetOptions</code> (<code>tier</code>: <code>hybrid|tier1_only|ultra_budget|tier2_only</code>, <code>turnCategory</code>, <code>tension</code>, <code>affectiveMode</code>, <code>beatAdvance</code>, <code>verifier</code>) · <code>llms[]</code> (<code>role</code>: <code>primary|secondary|escalation|fallback|verifier</code>, <code>label</code>, 1–6 models) · <code>llmStrategy</code> (<code>auto|cascade|failover|consensus</code>).</li>
+<li><strong>Response <code>TurnResult.modelRouting</code></strong> (non-secret; omitted on legacy single-<code>llm</code> calls): <code>presetId</code>, <code>presetTier</code>, <code>strategy</code>, <code>primaryModel</code>, <code>selectedProvider</code>, <code>selectedModel</code>, <code>attemptedModels</code>, <code>escalatedToTier2</code>, <code>escalationReasons</code>, <code>failoverCount</code>, <code>consensusKind</code>, <code>verifierUsed</code>, <code>verifierCertainty</code>, <code>requireStrictJsonCheck</code>. OpenRouter Claude 5.6 automatically sends <code>reasoning.effort = "low"</code>.</li>
+</ul>
 </section></article>
   </main>
   <script>
@@ -1957,7 +2021,37 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \\
     "escalationLlm": { "provider": "openrouter", "model": "upstage/solar-mini-4-5", "apiKey": "'"$OPENROUTER_API_KEY"'" },
     "hybridEscalationPolicy": { "enabled": true, "fallbackToPrimaryOnError": true, "escalationModelTier": "mid" }
   }'
-# -> telemetry.escalatedToTier2, telemetry.escalationReasons, routingHint`
+# -> telemetry.escalatedToTier2, telemetry.escalationReasons, routingHint`,
+      purpose: `# Dry-run preset routing preview (0 LLM calls, zero secrets exposed)
+curl -fsS -X POST "$AME_BASE_URL/v1/presets/resolve" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "presetId": "ko_character_chat", "userInput": "오늘 정말 지치고 힘들었어.", "presetOptions": { "tier": "hybrid", "tension": 0.8 } }'
+
+# Execute turn with automatic preset hybrid routing (also supported on /turn/stream)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "userInput": "오늘 정말 지치고 힘들었어.",
+    "presetId": "ko_character_chat",
+    "presetAuth": { "provider": "openrouter", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "presetOptions": { "tier": "hybrid", "turnCategory": "climax", "tension": 0.8 }
+  }'
+# -> modelRouting: { presetId, strategy, primaryModel, selectedModel, attemptedModels, escalatedToTier2, escalationReasons, failoverCount }`,
+      multillm: `# Direct multi-LLM selection (1–6 models, role: primary|secondary|escalation|fallback|verifier)
+# llmStrategy: "auto" | "cascade" | "failover" | "consensus"
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \\
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \\
+  -d '{
+    "userInput": "Analyze the risk trade-offs in this contract clause.",
+    "llmStrategy": "consensus",
+    "llms": [
+      { "provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "upstage/solar-pro4", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "anthropic/claude-sonnet-5.6", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "escalation" },
+      { "provider": "openrouter", "model": "google/gemma-4-26b-a4b-it", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "fallback" }
+    ]
+  }'
+# -> modelRouting: { strategy: "consensus", consensusKind, selectedModel, attemptedModels, failoverCount }`
     };
 
     function showV48Tab(tabKey) {

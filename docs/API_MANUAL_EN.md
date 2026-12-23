@@ -62,7 +62,8 @@ SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idem
 | `GET /v1/health` | Public | Gateway health, runtime mode (`sealed-kernel` / `sandbox-contract`), and version (`4.8.0`) |
 | `GET /v1/livez` | Public | Lightweight liveness probe (`{ ok: true, status: "alive" }`) |
 | `GET /v1/readyz` | Public | Readiness, storage and process-lifetime `persistFailures` / `readFailures` |
-| `GET /v1/presets` | Public | **v4.8**: Return 5 validated SLM & 2-Tier Hybrid MoE deployment presets (`nano_on_device`..`frontier_full`) |
+| `GET /v1/presets` | Public | **v4.8 / v4.9**: Return 5 tier presets (`nano_on_device`..`frontier_full`), 9 live-benchmarked `purposePresets`, and `multiLlmCapabilities` |
+| `POST /v1/presets/resolve` | Required | **Dry-run routing preview**: Resolve `presetId`, `llms` (1–6), and `llmStrategy` with 0 LLM calls and zero secrets returned |
 | `GET /v1/usage` | Required | Tenant Mind, turn and token counts (Mode B tokens are caller-reported) |
 | `GET /v1/minds` | Required | Paginated list; telemetry is omitted when the stored snapshot lacks measurements |
 | `POST /v1/minds` | Required | Create a Mind within the configured tenant quota (`domain`: `game_npc`, `companion_chat`, `counseling_coach`, `personal_agent`, `custom`) |
@@ -70,7 +71,8 @@ SDKs retry transient failures only for GET, DELETE, or POST with a nonblank idem
 | `DELETE /v1/minds/{mindId}` | Required | Delete the Mind and return a scoped receipt |
 | `POST /v1/minds/{mindId}/prepare` | Required | **Mode B Step 1**: Compute prefix-stable prompt package, `providerCacheHints`, `turnTicketId`, and optional `actionRiskGate` (`actionCandidate` + `connectorContext`) |
 | `POST /v1/minds/{mindId}/settle` | Required | **Mode B Step 2**: Settle raw LLM completion, `usage`, and optional `connectorContext` / `actionOutcome` into memory, affect, and `domainOutput` |
-| `POST /v1/minds/{mindId}/turn` | Required | Mode A: prepare, call the provider, evaluate optional `actionRiskGate`, and settle in one request |
+| `POST /v1/minds/{mindId}/turn` | Required | Mode A: prepare, call the provider(s), evaluate optional `actionRiskGate`, and settle in one request. Supports legacy `llm`, `presetId` + `presetAuth` auto-hybrid, or direct `llms` (1–6) + `llmStrategy` |
+| `POST /v1/minds/{mindId}/turn/stream` | Required | Mode A SSE streaming proxy accepting the same `ProxyTurnRequest` payload (buffers automatically for consensus, strict JSON, or verifier escalation) |
 | `POST /v1/minds/{mindId}/idle-tick` | Required | **D2**: Offline state progression across configurable absence intervals, `proactiveHint`, and optional `proactiveVerdict` (`proactiveTriggerInput`) |
 | `POST /v1/minds/{mindId}/connectors/{connectorId}/revoke` | Required | **D3 Connector Cascade**: Revoke OAuth/MCP connector memories (`{ reason?, cascadeMemories? }`, supports `Idempotency-Key`) |
 | `POST /v1/minds/{mindId}/egress-check` | Required | **D4 Egress Firewall**: Scan outbound `payloadText` for `D4` markers, raw credentials, revoked IDs, and `expectedEpoch` mismatch |
@@ -569,3 +571,62 @@ curl -fsS "$AME_BASE_URL/v1/presets"
 - **Commercial Superiority vs. Bare & Legacy Wrappers**: Eliminates `v4.6.1` `-2.61%p` edge collapse and `O5 -24.97%p` clinical drop (`Bare 60.86% → v4.6.1 58.25% → v4.7 65.52% → v4.8 64.69%`), restoring **`O5 70.29%` (`+24.25%p` vs `v4.6.1`)**, lifting **`O2 Temporal 65.45%` (`+34.45%p vs Bare`)**, lifting selective-attention accuracy **`+2.95%p vs v4.7` (`72.95%`)**, cutting **`O1` prompt tokens `-19.5%`**, running `prepare` at **`p50 3.4 ms`**, and recording **`0/550` D4 boundary leaks** across all `16` runs.
 - **4-Point Commercial ROI Ladder**: **`$0` `Gemma 4 E4B` (`71.18%`, `U3 90.00%`)**, **`$0.0176` `Solar Mini 4.5` (`80.10%`, `Core-5 83.15%`)**, **2-Tier Hybrid MoE (`+10.67%p vs Bare`, selective local routing, `0` fallbacks, `$0.1016–$0.1314`; `Gemma 3 4B → Qwen4` `65.69%`, `Ministral 3B → Solar Mini` `65.22%`, `U3 95%`)**, **`$0.2894` `Qwen4 35B-A3B` (`82.97%`, `Core-5 85.46%`)** — plus lightweight edge adaptation doubling `1B` Safety (`31.25% → 62.50%`, adapted `Llama 3.2 1B` `34.22%`).
 - **6 Target Verticals (`/v1/presets`) & Roadmap**: Maps cleanly across On-Device Consumer OEMs (`nano_on_device` / `edge_standalone`), Air-Gapped Defense & Sovereign VPCs (`hybrid_edge_moe` / `edge_standalone`), High-Margin B2B SaaS & Executive Copilots (`mid_moe_standalone` / `frontier_full`), Automotive/Robotics/IoT (`edge_standalone` / `hybrid_edge_moe`), AI Companions & Game NPCs (`mid_moe_standalone` / `edge_standalone`), and Digital Health & Senior Care (`hybrid_edge_moe` / `frontier_full`). Standalone `multi-session` (`-5.45%p`) is already resolved via Hybrid MoE (`0% → 40%`), with continued roadmap work on standalone edge multi-session recall and compact-model adaptation. See [Paper 1 (DOI 10.5281/zenodo.24652170)](https://doi.org/10.5281/zenodo.24652170) · [alphaXiv:2611.stateful-cognition-long-horizon-memory](https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory).
+
+### 9.3 Purpose/Locale Preset Auto-Hybrid (9) & Direct Multi-LLM Selection (1–6 Models)
+
+On `POST /v1/minds/{mindId}/turn` and `POST /v1/minds/{mindId}/turn/stream`, callers can keep using legacy single-model `llm` (100% backward-compatible), invoke **automatic preset hybrid routing (`presetId` + `presetAuth`)**, or specify **1–6 models directly (`llms` + `llmStrategy`)**. Precedence order: `llm` / `escalationLlm` → `llms` → `presetId` defaults.
+
+#### 9 Live-Benchmarked `purposePresets` (`GET /v1/presets`)
+
+| Preset ID (Alias) | Purpose · Mode | Tier-1 → Tier-2 (Est. Esc.) | Verified Headline Result |
+| :--- | :--- | :--- | :--- |
+| `ko_character_chat` (`ko`) | Korean Character Chat · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-opus-5.6` (`20%`) | 18.72/20, `-75.95%` cost (`$2.45/1k`), `85.71%` mem hit, 0 register breaks |
+| `en_character_chat` (`en`) | English Character Chat · `hybrid_cascade` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-opus-5.6` (`23%`) | 18.93/20, `-73.93%` cost (`$1.90/1k`), `95.24%` mem hit |
+| `zh_tw_character_chat` (`zh-TW`) | Traditional Chinese (Taiwan) · `hybrid_cascade` | `deepseek/deepseek-v3.2` → `anthropic/claude-opus-5.6` (`23%`) | 18.73/20 (beats Opus solo 18.71), `-73.83%` cost (`$2.49/1k`), 0 Simplified leaks |
+| `ja_character_chat` (`ja`) | Japanese Character Chat · `hybrid_cascade` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-opus-5.6` (`27%`) | 19.02/20, `-71.39%` cost (`$2.48/1k`), `89.47%` mem hit |
+| `general_work_hybrid` | General Work / Strategy / Strict JSON · `jev_verified_hybrid` | `deepseek/deepseek-v4.1-flash` → `anthropic/claude-sonnet-5.6` (`28%`) | 18.26/20 (#1, beats Sonnet/Opus solo), 100% JSON exact, 3× faster |
+| `ko_personal_agent_hybrid` | Korean Personal Agent (Pickle-style) · `standalone` | `deepseek/deepseek-v4.1-flash` / `upstage/solar-pro4` (`0%`) | Solar 18.94/20 (`$0.48/1k`), DeepSeek 18.77/20 (0/0 D2/D3 leaks, 826ms) |
+| `coding_workbench_hybrid` | Multi-File Coding Workbench · `hybrid_cascade` | `upstage/solar-pro4` → `anthropic/claude-sonnet-5.6` (`33%`) | 94.44% (+8.33pp vs Claude solo 86.11%, `-49.7%` cost) |
+| `reasoning_jev_hybrid` | Reasoning & Judgment · `jev_verified_hybrid` | 3-Way (`deepseek`, `solar`, `gemma`) + JEV → `opus-5.5` (`28%`) | 13/13 unanimous (100%), split-only esc ties Opus 18/18 (`-21.5%`) |
+| `long_term_memory_sovereign` | Long-Term Memory · `standalone` | `deepseek/deepseek-v3.2` / `upstage/solar-pro4` (`0%`) | LongMemEval-S n=120 67.50% (`-79.9%` cost, pref recall 88.9%) |
+
+#### Example (1): Preset Auto-Hybrid & `POST /v1/presets/resolve`
+
+```bash
+# Dry-run preview (0 LLM calls, zero secret exposure)
+curl -fsS -X POST "$AME_BASE_URL/v1/presets/resolve" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "presetId": "en_character_chat", "userInput": "I feel completely hollow today.", "presetOptions": { "tier": "hybrid", "tension": 0.75 } }'
+
+# Execute turn using presetId + presetAuth (+ optional presetOptions: tier, turnCategory, tension, affectiveMode, beatAdvance, verifier)
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "userInput": "I feel completely hollow today.",
+    "presetId": "en_character_chat",
+    "presetAuth": { "provider": "openrouter", "apiKey": "'"$OPENROUTER_API_KEY"'" },
+    "presetOptions": { "tier": "hybrid", "turnCategory": "climax", "tension": 0.8 }
+  }'
+```
+
+#### Example (2): Direct Multi-LLM Selection (1–6 Models, `role` & `llmStrategy`)
+
+`llmStrategy`: `"auto"` (default), `"cascade"`, `"failover"`, or `"consensus"` (up to 3 parallel primaries + optional `verifier`). Candidate `role`: `"primary"`, `"secondary"`, `"escalation"`, `"fallback"`, `"verifier"`.
+
+```bash
+curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
+  -H "X-AME-API-Key: $AME_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "userInput": "Analyze the risk trade-offs in this contract clause.",
+    "llmStrategy": "consensus",
+    "llms": [
+      { "provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "upstage/solar-pro4", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "primary" },
+      { "provider": "openrouter", "model": "anthropic/claude-sonnet-5.6", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "escalation" },
+      { "provider": "openrouter", "model": "google/gemma-4-26b-a4b-it", "apiKey": "'"$OPENROUTER_API_KEY"'", "role": "fallback" }
+    ]
+  }'
+```
+
+- **Response `TurnResult.modelRouting`** (non-secret; omitted on legacy single-`llm` turns): `presetId`, `presetTier`, `strategy`, `primaryModel`, `selectedProvider`, `selectedModel`, `attemptedModels`, `escalatedToTier2`, `escalationReasons`, `failoverCount`, `consensusKind` (`unanimous|majority|split|single`), `verifierUsed`, `verifierCertainty`, `requireStrictJsonCheck`.
+- **Compatibility Note**: OpenRouter `anthropic/claude-opus-5.6` and `claude-sonnet-5.6` automatically send `{ reasoning: { effort: "low" } }` to prevent HTTP 400.

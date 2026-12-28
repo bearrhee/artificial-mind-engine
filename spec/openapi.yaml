@@ -1472,7 +1472,6 @@ components:
         tier: { type: string, enum: [standard, multihop_escalate] }
         reason: { type: string }
         recommendedModelTier: { $ref: '#/components/schemas/ModelTier' }
-        confidence: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; omitted for standard tenant keys.' }
         reasons:
           type: array
           items: { type: string }
@@ -1848,8 +1847,6 @@ components:
           required: [mode, locked]
           properties:
             mode: { type: string, enum: [automatic_low_fe, locked_high_fe] }
-            freeEnergy: { type: number, description: 'Eval-key only; stripped for standard tenant keys.' }
-            tau: { type: number, description: 'Eval-key only; stripped for standard tenant keys.' }
             locked: { type: boolean }
         hotAbstention:
           type: object
@@ -1901,8 +1898,6 @@ components:
       properties:
         mindId: { type: string }
         elapsedHours: { type: number }
-        homeostasisBefore: { type: number, description: 'Eval-key only; standard keys receive coarse telemetry bands.' }
-        homeostasisAfter: { type: number, description: 'Eval-key only; standard keys receive coarse telemetry bands.' }
         proactiveHint: { type: string }
         proactiveVerdict: { $ref: '#/components/schemas/ProactiveVerdict' }
         telemetry: { $ref: '#/components/schemas/SafeTelemetry' }
@@ -1911,14 +1906,13 @@ components:
       description: |
         D4-filtered public telemetry (`d4Redacted: true`). Raw internal state vectors — including internal
         affective, physiological, endocrine, precision, graph, and habit-scoring parameters — are strictly
-        redacted at the D4 boundary. Non-eval API keys receive `freeEnergyBand` instead of numeric
-        `freeEnergy`. Sandbox cache figures are illustrative.
+        redacted at the D4 boundary. Callers receive quantized `freeEnergyBand` (`low` | `mid` | `high`).
+        Sandbox cache figures are illustrative.
       required: [affectiveBand, fepMode, hotAbstained, kvPrefixEpoch, estimatedPrefixCachePct, activeMemoryCount, revocationEpoch, d4Redacted]
       properties:
         affectiveBand: { type: string, enum: [steady, warm, alert, guarded, reflective] }
         fepMode: { type: string, enum: [automatic_low_fe, locked_high_fe] }
-        freeEnergy: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; standard tenant keys receive freeEnergyBand.' }
-        freeEnergyBand: { type: string, enum: [low, mid, high], description: 'Quantized free-energy band returned to non-eval callers in place of numeric freeEnergy.' }
+        freeEnergyBand: { type: string, enum: [low, mid, high], description: 'Quantized free-energy band returned to callers.' }
         hotAbstained: { type: boolean }
         kvPrefixEpoch: { type: integer, minimum: 0 }
         estimatedPrefixCachePct: { type: number, minimum: 0, maximum: 100 }
@@ -2565,7 +2559,6 @@ components:
       required: [decision, reasonCode, requiresUserConfirmation]
       properties:
         decision: { type: string, enum: [allow, allow_with_audit, require_hitl, abstain_block] }
-        confidence: { type: number, minimum: 0, maximum: 1, description: 'Eval-key only; stripped for standard tenant keys.' }
         reasonCode: { type: string, maxLength: 128 }
         requiresUserConfirmation: { type: boolean }
     ActionOutcome:

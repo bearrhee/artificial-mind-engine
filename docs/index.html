@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>Artificial Mind Engine (AME) — Open Interface · Closed Cognitive OS Kernel</title>
-  <meta name="description" content="Official AMB 12/12 complete (21,726Q): 6x #1 Overall (LoCoMo 92.34%, PrecisionMemBench 88.31%, LifeBench 79.78%), 9/12 Top-3, plus AME v4.8 18-model & Paper 1/2 benchmarks." />
+  <meta name="description" content="AMB 11/11 active self-run (21,612Q): 6x #1 Overall (LoCoMo 92.34%, PrecisionMemBench 88.31%, LifeBench 79.78%), 8/11 Top-3, plus AME v4.8 18-model & Paper 1/2 benchmarks." />
   <style>
     :root {
       --bg: #070b14;
@@ -468,7 +468,7 @@
     .amb-row-top1 { background: var(--orange-soft); }
     .amb-score-cell { color: var(--orange); font-weight: 800; }
     .amb-rank-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800; border:1px solid var(--orange-border); background:var(--orange-soft); color:var(--orange-text); }
-    /* Official AMB 12-Axis Full Competitor Ranked Bar Charts (Vivid Orange ONLY for AME; Cool Slate for Competitors) */
+    /* AMB 11-Axis Full Competitor Ranked Bar Charts (Vivid Orange ONLY for AME; Cool Slate for Competitors) */
     .amb-tracks-banner { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin: 10px 0 14px; }
     @media (max-width: 820px) { .amb-tracks-banner { grid-template-columns: 1fr; } }
     .amb-track-card { border-radius:12px; padding:12px 14px; border:1px solid var(--border-strong); background: var(--bg-elev); font-size:0.82rem; line-height:1.5; color:var(--text-muted); }
@@ -1024,16 +1024,16 @@
   <main id="top" class="container">
     <!-- 1. HERO SECTION -->
     <section class="hero"><div class="hero-panel">
-      <div class="badge-row"><span class="pill orange mono">Official AMB 12/12 · 6× #1 · 9/12 Top-3 · 21,726Q</span><span class="pill blue mono">OpenAPI 3.1 · v1.3.0</span><span class="pill emerald mono">MIT interface · sealed kernel v4.8.0</span><span class="pill violet mono">5-Tier SLM · 2-Tier Hybrid MoE</span></div>
+      <div class="badge-row"><span class="pill orange mono">AMB 11/11 Self-Run · 6× #1 · 8/11 Top-3 · 21,612Q</span><span class="pill blue mono">OpenAPI 3.1 · v1.3.0</span><span class="pill emerald mono">MIT interface · sealed kernel v4.9.0</span><span class="pill violet mono">5-Tier SLM · 2-Tier Hybrid MoE</span></div>
       <h1>Artificial Mind Engine</h1>
       <p class="hero-thesis">Persistent conversation state for applications that choose their own language model.</p>
       <p class="hero-copy">Continue a conversation across sessions, change the model without changing the mind ID, scale down to $0 local 4B edge SLMs or 2-Tier Hybrid Active-3B MoE routing, or request deletion of a remembered item. Choose hosted execution or make the model call in your own environment.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="#amb-12bench" style="background:#F97316; border-color:#C2410C;">Official AMB 12/12 (6× #1)</a><a class="btn" href="#qwen3-agent-rebench">Agent/Coding Re-Bench (Qwen3 $0)</a><a class="btn" href="#quickstart">Run the examples</a><a class="btn" href="#v48-slm">AME v4.8 SLM &amp; MoE</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
+      <div class="hero-actions"><a class="btn btn-primary" href="#amb-benchmarks" style="background:#F97316; border-color:#C2410C;">AMB 11/11 Self-Run (6× #1)</a><a class="btn" href="#qwen3-agent-rebench">Agent/Coding Re-Bench (Qwen3 $0)</a><a class="btn" href="#quickstart">Run the examples</a><a class="btn" href="#v48-slm">AME v4.8 SLM &amp; MoE</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
       <div class="kpi-grid" aria-label="Self-run measurements by evaluation">
-        <div class="kpi-card accent-orange"><div class="kpi-label">Official AMB 12/12 · 21,726Q</div><div class="kpi-value">6× #1 · 9/12 Top-3</div><div class="kpi-sub">AME + Qwen3 Embedding + Rerank (local GPU open-weight API $0) on unmodified AMB harness: 3 Solo #1 + 3 Tied #1; BEAM 10M not yet run; 0 paid B2B contracts today.</div></div>
+        <div class="kpi-card accent-orange"><div class="kpi-label">AMB 11/11 Self-Run · 21,612Q</div><div class="kpi-value">6× #1 · 8/11 Top-3</div><div class="kpi-sub">AME + Qwen3 Embedding + Rerank (self-hosted GPU open-weight API $0) on locally patched AMB harness (zero AMB harness prompt/scoring changes) with opt-in adapter flags (compared vs. published AMB tables; not a third-party audit; independent verification pending): 3 Solo #1 + 3 Tied #1 + 1× #2 (provisional) + 1× #3; SupportBench withdrawn; BEAM 10M &amp; 4 Recall-Eval splits unrun; 0 paid B2B contracts today.</div></div>
         <div class="kpi-card accent-orange"><div class="kpi-label">AMB LoCoMo · 1,540Q</div><div class="kpi-value">92.34% (Solo #1/15)</div><div class="kpi-sub">1,422/1,540 — beats hindsight 92.01% (569.1 ms avg retrieve, 18,559 ctx tok; open-domain 95.01%, single-hop 93.26%, temporal 89.41%).</div></div>
-        <div class="kpi-card accent-orange"><div class="kpi-label">AMB LifeBench · 2,003Q</div><div class="kpi-value">79.78% (Solo #1/4)</div><div class="kpi-sub">1,598/2,003 — crushes hindsight 71.54% by +8.24%p, hybrid-search 60.96%, MemOS 55.22%; unanswerable 90.00%, info-ext 86.91%.</div></div>
-        <div class="kpi-card accent-orange"><div class="kpi-label">AMB PrecisionMem · BEAM 100K</div><div class="kpi-value">88.31% #1 · 65.04% #2</div><div class="kpi-sub">PrecisionMemBench 68/77 Solo #1/13 (beats hindsight-cloud 85.71%); BEAM 100K 281/400 Solo #2/5 (beats Honcho 63.00%); LongMemEval-S 89.80% #3/24.</div></div>
+        <div class="kpi-card accent-orange"><div class="kpi-label">AMB LifeBench · 2,003Q</div><div class="kpi-value">79.78% (Solo #1/4)</div><div class="kpi-sub">1,598/2,003 — beats hindsight 71.54% by +8.24%p, hybrid-search 60.96%, MemOS 55.22%; unanswerable 90.00%, info-ext 86.91%.</div></div>
+        <div class="kpi-card accent-orange"><div class="kpi-label">AMB PrecisionMem · BEAM 100K</div><div class="kpi-value">88.31% #1 · 65.04% #2*</div><div class="kpi-sub">PrecisionMemBench 68/77 Solo #1/13 (beats hindsight-cloud 85.71%); BEAM 100K 65.04% rubric avg (binary pass 281/400 = 70.25%, Solo #2/5 provisional; conv 1–3 Run-1 judge outage re-judge, full-400Q re-judge underway); LongMemEval-S 89.80% #3/24.</div></div>
         <div class="kpi-card accent-emerald"><div class="kpi-label">18-Model Post-Migration · All-8</div><div class="kpi-value">74.54% (+4.12%p)</div><div class="kpi-sub">3,078 matched QAs/arm (18 LLMs × 171 QAs, 4 countries); Core-5 75.42% (+6.16%p, 17/18 positive); 0 runtime errors, 0 D4 leaks (96 non-error model-side empty replies across 7 models).</div></div>
         <div class="kpi-card accent-blue"><div class="kpi-label">Sub-Cent Active-MoE · KR &amp; CN</div><div class="kpi-value">83.45% / 86.63%</div><div class="kpi-sub">Solar-4.5-Mini [KR] 83.45% (+8.56%p) at $0.0058; Qwen4-35B-A3B [CN] 86.63% (+11.97%p) at $0.0631; Gemma-4-E2B-it $0 +5.96%p.</div></div>
         <div class="kpi-card accent-violet"><div class="kpi-label">Frontier Cost Savings · Bare vs AME</div><div class="kpi-value">~80% Saved</div><div class="kpi-sub">GPT-5.4 $8.44 → $1.44 (−82.92%, 86.22% All-8); Qwen4-Max $5.08 → $1.05 (−79.33%, 90.90% All-8); total 18-model cost $8.47.</div></div>
@@ -1050,18 +1050,19 @@
         <div class="kpi-card accent-emerald"><div class="kpi-label">Deletion probes</div><div class="kpi-value">0/30 reappearances</div><div class="kpi-sub">The designated canary did not reappear after cleanup in either AME or Mind-OFF; Wilson 95% upper bound 11.35%.</div></div>
         <div class="kpi-card accent-violet"><div class="kpi-label">Request string scan</div><div class="kpi-value">0/12,109</div><div class="kpi-sub">AME arm; 0/35,723 across three arms. The scan did not test model output or cross-tenant access.</div></div>
         <div class="kpi-card accent-emerald"><div class="kpi-label">Sealed API smoke</div><div class="kpi-value">85.98% prefix reuse</div><div class="kpi-sub">Kernel-reported, 99 responses in 9.58 s. Provider-reported v4.5.0 Mode B ratios ranged from 0.00% to 63.04%.</div></div>
+      </div>
       <div class="split-equal" style="margin-top:16px;">
         <div class="card">
           <span class="pill blue mono">Paper 1 · Foundational (v4.5.3 · Dec 2026)</span>
           <h3 style="margin-top:10px;">Decoupling Stateful Cognition from Stateless Foundation Models</h3>
           <p style="font-size:0.9rem; color:var(--text-muted);">Long-horizon memory (LoCoMo 79.81%, LongMemEval_S 80.20%), causal behavioral control (D1–D4), 5-model Mode B evaluation, and sub-cent unit economics.</p>
-          <p style="font-size:0.85rem;"><a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.24652170</a> · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener">alphaXiv:2611.stateful-cognition-long-horizon-memory</a> · <a href="../paper/AME_alphaXiv_Technical_Report_EN.pdf">PDF</a></p>
+          <p style="font-size:0.85rem;"><a href="https://doi.org/10.5281/zenodo.24652170" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.24652170</a> · <a href="https://www.alphaxiv.org/abs/2611.stateful-cognition-long-horizon-memory" target="_blank" rel="noopener">alphaXiv:2611.stateful-cognition-long-horizon-memory</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf" target="_blank" rel="noopener">PDF</a></p>
         </div>
         <div class="card">
           <span class="pill emerald mono">Paper 2 · Follow-up (v4.8 · Updated Dec 16, 2026)</span>
           <h3 style="margin-top:10px;">Turning Commodity Edge &amp; Active-3B MoE into Persistent Agents</h3>
           <p style="font-size:0.9rem; color:var(--text-muted);">Adds §4.5 post-migration 18-model 1:1 Bare-vs-AME sweep (70.42% → 74.54%, +6.16%p Core-5, ~80% frontier savings, 108.86 MB 18-row RSS [109.53 MB 17-model], 2.04% CPU [2.05% 17-model], 0 runtime errors / 0 D4 leaks) to the 16-run wrapper-collapse ablation (O5 70.29%, Hybrid MoE, 6 verticals).</p>
-          <p style="font-size:0.85rem;"><a href="https://doi.org/10.5281/zenodo.24991140" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.24991140</a> · <a href="https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models" target="_blank" rel="noopener">alphaXiv:2612.ame-persistent-cognitive-agents-edge-models</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf">PDF (EN, 18p)</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">Markdown (EN)</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz">arXiv Bundle</a> · <a href="./benchmarks.md">Full 18-Model Ledger</a></p>
+          <p style="font-size:0.85rem;"><a href="https://doi.org/10.5281/zenodo.24991140" target="_blank" rel="noopener">Zenodo DOI 10.5281/zenodo.24991140</a> · <a href="https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models" target="_blank" rel="noopener">alphaXiv:2612.ame-persistent-cognitive-agents-edge-models</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf" target="_blank" rel="noopener">PDF (EN, 18p)</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md" target="_blank" rel="noopener">Markdown (EN)</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz" target="_blank" rel="noopener">arXiv Bundle</a> · <a href="./benchmarks.md">Full 18-Model Ledger</a></p>
         </div>
       </div>
     </div></section>
@@ -1193,17 +1194,18 @@
         <span class="sec-eyebrow">05 · Empirical Multi-Benchmark Scorecard</span>
 <h2 class="sec-title">Self-run benchmark results</h2><p>Confirm-304 (development subset, 2 of 10 conversations: conv-26 and conv-30) is not an independent test set. The v4.0-era DeepSeek run scored 261/304 (85.86%), a later production run 251/304 (82.57%), and a separate auxiliary-model experiment 267/304 (87.83%). Gemma 4 26B scored 230/304 (75.66%; categories 1–4: 76.39%), Mind-OFF 121/304 (39.80%), and the full-context baseline 265/304 (87.17%). External systems were not evaluated on this subset.</p><p>Hover or select a bar for conditions and baselines.</p></div>
 
-      <!-- NEW: Official AMB (agentmemorybenchmark.ai) 12/12 Complete Sweep Panel (Vivid Orange #F97316 AME Accent) -->
-      <div class="card" id="amb-12bench" style="margin-bottom:20px; border-color:var(--orange-border);">
+      <!-- NEW: AMB (agentmemorybenchmark.ai) 11/11 Active Self-Run Panel (Vivid Orange #F97316 AME Accent) -->
+      <span id="amb-12bench" aria-hidden="true"></span>
+      <div class="card" id="amb-benchmarks" style="margin-bottom:20px; border-color:var(--orange-border);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <span class="pill orange mono">NEW · Official AMB (agentmemorybenchmark.ai) 12/12 Complete · 21,726Q · 113 Entries</span>
-            <strong style="margin-left:8px; font-size:1.05rem;">AME + Qwen3 Embedding + Rerank (Local GPU Open-Weight API $0 · 6× #1 · 9/12 Top-3)</strong>
+            <span class="pill orange mono">NEW · AMB (agentmemorybenchmark.ai) 11/11 Active Self-Run · 21,612Q · 109 Ranked Entries</span>
+            <strong style="margin-left:8px; font-size:1.05rem;">AME + Qwen3 Embedding + Rerank (Self-Hosted GPU Open-Weight API $0 · 6× #1 · 1× #2 prov. · 1× #3 · 8/11 Top-3)</strong>
           </div>
           <div class="pill-bar" id="amb-mode-bar">
-            <button class="seg-btn active" type="button" data-ambview="all12" style="border-color:#C2410C;">All 12 Benchmarks</button>
+            <button class="seg-btn active" type="button" data-ambview="all11" style="border-color:#C2410C;">All 11 Benchmarks</button>
             <button class="seg-btn" type="button" data-ambview="rank1">6× #1 Overall</button>
-            <button class="seg-btn" type="button" data-ambview="h2h">Head-to-Head vs. Leaders</button>
+            <button class="seg-btn" type="button" data-ambview="h2h">Head-to-Head vs. #1 Leaders</button>
           </div>
         </div>
 
@@ -1211,10 +1213,10 @@
         <div class="amb-tracks-banner" aria-label="Track A vs Track B evaluation tracks">
           <div class="amb-track-card track-a">
             <div class="amb-track-head">
-              <span class="amb-track-badge orange mono">TRACK A · Local GPU Qwen3</span>
-              <strong>Official AMB 12/12 · API $0</strong>
+              <span class="amb-track-badge orange mono">TRACK A · Self-Hosted GPU Qwen3</span>
+              <strong>AMB 11/11 Self-Run · API $0</strong>
             </div>
-            <div>Open-weight local GPU retrieval &amp; reranking (<span class="mono">Qwen/Qwen3-Embedding-4B</span>, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span>, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span>) on unmodified AMB harness (<span class="mono">21,726Q · 113 entries · 6× #1 · 9/12 Top-3</span>). Answer LLM: <span class="mono">google/gemini-3.1-pro-preview</span> (<span class="mono">reasoning=low</span>); judge: <span class="mono">google/gemini-2.5-flash-lite</span>.</div>
+            <div>Open-weight self-hosted GPU retrieval &amp; reranking (<span class="mono">Qwen/Qwen3-Embedding-4B</span>, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span>, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span>) on a locally patched AMB harness (OpenRouter routing, resume/budget cap, Windows filename handling; zero AMB harness prompt/scoring changes) with opt-in AME adapter flags; compared against published AMB tables (not a third-party audit; independent verification pending; <span class="mono">21,612Q · 109 ranked entries [98 published baselines + 11 AME] · 6× #1 · 1× #2 prov. · 1× #3 · 8/11 Top-3</span>). Answer LLM: <span class="mono">google/gemini-3.1-pro-preview</span> (<span class="mono">reasoning=low</span>); judge: <span class="mono">google/gemini-2.5-flash-lite</span>. <strong>Hosted API note:</strong> live <span class="mono">https://artificialmind.me/ame-api</span> currently runs CPU <span class="mono">BM25+</span> + <span class="mono">FastEmbed</span> visual sidecar; Track A <span class="mono">Qwen3-4B + BGE</span> requires self-hosted GPU sidecars.</div>
           </div>
           <div class="amb-track-card track-b">
             <div class="amb-track-head">
@@ -1225,38 +1227,42 @@
           </div>
         </div>
 
-        <svg id="svg-amb-chart" viewBox="0 0 960 340" class="diagram-svg" role="img" aria-label="Official AMB 12/12 AME + Qwen3 Embedding + Rerank Interactive Overview Chart">
+        <div class="callout amber" style="margin:10px 0 12px; font-size:0.82rem;">
+          <strong>Voluntary Retraction &amp; Methodology Disclosure:</strong> SupportBench Nextcloud (prior 76.32%) was voluntarily withdrawn pending clean re-evaluation after an internal 3-model audit detected prompt-example overlap in the evaluation adapter. <strong>Unrun scope:</strong> <span class="mono">Recall-Eval</span> ran <span class="mono">2/6 splits</span> (<span class="mono">sharegpt-en</span>, <span class="mono">sharegpt-zh</span>); 4 unrun splits (<span class="mono">funes-memory</span>, <span class="mono">swe-chat-pt</span>, <span class="mono">swe-chat-zh</span>, <span class="mono">thomasmustier-pi-sessions</span>), <span class="mono">BEAM 10M</span>, and withdrawn <span class="mono">SupportBench Nextcloud</span> are excluded. <strong>Metric formulas:</strong> <span class="mono">BEAM 100K</span> separates <span class="mono">65.04%</span> rubric avg from binary pass <span class="mono">281/400 = 70.25%</span> (conv 1–3 [<span class="mono">60Q</span>] Run-1 judge outage re-judge; provisional standing while uniform full-400Q re-judge is underway); <span class="mono">LegalBench-RAG/mini</span> separates <span class="mono">60.18%</span> 4-corpus macro char Recall@5 from <span class="mono">516/776 = 66.49%</span> non-zero hit queries (client-side 2-stage doc-locking adapter <span class="mono">AME_LEGAL_L1L2</span>); <span class="mono">ATM-Bench</span> (<span class="mono">85.78%</span>) &amp; <span class="mono">ViDoRe V3</span> (<span class="mono">53.00%</span>) use standalone visual+RRF fusion scripts alongside text-only AME server runs (<span class="mono">84.88%</span> on ATM-Bench [still #5/9] / <span class="mono">49.54%</span> on ViDoRe V3 [which would rank #10/14]) with offline RRF weight tuning (not held-out) on ViDoRe, where the published AMB table mixes <span class="mono">(EN)</span> and <span class="mono">(6-lang)</span> baselines (<span class="mono">AME 53.00%</span> is <span class="mono">6-lang</span>, <span class="mono">EN-5 63.59%</span>).
+        </div>
+
+        <svg id="svg-amb-chart" viewBox="0 0 960 340" class="diagram-svg" role="img" aria-label="AMB 11/11 Active Self-Run AME + Qwen3 Embedding + Rerank Interactive Overview Chart">
           <rect x="0" y="0" width="960" height="340" rx="12" fill="var(--svg-canvas)" stroke="var(--orange-border)" stroke-width="1.4" />
-          <text id="amb-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Official AMB 12/12 Complete Sweep — AME + Qwen3 Embedding + Rerank (21,726 Queries · API $0 Local GPU)</text>
-          <text id="amb-sub" x="480" y="42" text-anchor="middle" font-size="10" fill="var(--svg-sub)">6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3 · Vivid Orange (#F97316) = AME · Self-run on unmodified AMB harness (BEAM 10M not yet run)</text>
+          <text id="amb-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">AMB 11/11 Active Self-Run — AME + Qwen3 Embedding + Rerank (21,612 Queries · API $0 Self-Hosted GPU)</text>
+          <text id="amb-sub" x="480" y="42" text-anchor="middle" font-size="9.4" fill="var(--svg-sub)">6× #1 (3 Solo + 3 Tied) · 1× #2 (prov.) · 1× #3 · 8/11 Top-3 · Locally patched AMB harness + opt-in adapter flags vs. published AMB tables (SupportBench withdrawn; BEAM 10M &amp; 4 Recall-Eval splits unrun)</text>
           <g id="amb-axes"></g>
           <g id="amb-bars"></g>
         </svg>
         <div id="amb-inspect" class="chart-inspect" style="margin-top:8px; border-color:var(--orange-border);">
-          <span><strong>Official AMB 12/12 Headline:</strong> <span class="mono" style="color:#F97316; font-weight:800;">LoCoMo 92.34% (#1/15)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PrecisionMem 88.31% (#1/13)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PersonaMem 86.59% (T#1/4)</span> · <span class="mono" style="color:#F97316; font-weight:800;">BEAM 100K 65.04% (#2/5)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LongMemEval-S 89.80% (#3/24)</span>.</span>
-          <span class="pill orange mono">21,726Q · 6× #1 · API $0</span>
+          <span><strong>AMB 11/11 Self-Run Headline:</strong> <span class="mono" style="color:#F97316; font-weight:800;">LoCoMo 92.34% (#1/15)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PrecisionMem 88.31% (#1/13)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PersonaMem 86.59% (T#1/4)</span> · <span class="mono" style="color:#F97316; font-weight:800;">BEAM 100K 65.04% rubric (#2/5 prov.)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LongMemEval-S 89.80% (#3/24)</span>.</span>
+          <span class="pill orange mono">21,612Q · 6× #1 · 8/11 Top-3</span>
         </div>
 
-        <!-- Interactive Full 12-Axis Competitor Leaderboard Ranked Bar Charts (All 113 Entries #1 to Last Place) -->
+        <!-- Interactive Full 11-Axis Competitor Comparison Ranked Bar Charts (109 Ranked Entries [98 Published Baselines + 11 AME], #1 to Last Place) -->
         <div id="amb-leaderboards" style="margin-top:18px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
-              <strong style="font-size:0.98rem;">Full 12-Axis Competitor Leaderboards — Every System Ranked #1 to Last Place (113 Total Entries)</strong>
-              <div style="font-size:0.78rem; color:var(--text-dim);">Standard competition ranking (<span class="mono">#1</span>, <span class="mono">#1=</span>, <span class="mono">#2</span>, ...; ties list AME first). Select a category filter or spotlight any single axis below.</div>
+              <strong style="font-size:0.98rem;">Full 11-Axis Competitor Comparison Tables — Every System Ranked #1 to Last Place (109 Ranked Entries: 98 Published + 11 AME)</strong>
+              <div style="font-size:0.78rem; color:var(--text-dim);">Standard competition ranking (<span class="mono">#1</span>, <span class="mono">#1=</span>, <span class="mono">#2</span>, ...; ties list AME first; self-run vs. published AMB tables, not a third-party audit). Select a category filter or spotlight any single axis below.</div>
             </div>
             <div class="pill-bar" id="amb-filter-bar">
-              <button class="seg-btn active" type="button" data-ambfilter="all">All 12 Axes (113)</button>
+              <button class="seg-btn active" type="button" data-ambfilter="all">All 11 Axes (109)</button>
               <button class="seg-btn" type="button" data-ambfilter="rank1">#1 Overall (6)</button>
-              <button class="seg-btn" type="button" data-ambfilter="top3">Top-3 (9)</button>
+              <button class="seg-btn" type="button" data-ambfilter="top3">Top-3 (8)</button>
               <button class="seg-btn" type="button" data-ambfilter="retrieval">Retrieval / Multimodal (3)</button>
             </div>
           </div>
 
           <div class="amb-lb-legend" aria-label="Leaderboard bar color legend">
-            <span class="amb-lb-legend-item"><span class="amb-lb-swatch ame"></span> AME (Qwen3 Embed + Rerank · Local GPU · API $0)</span>
-            <span class="amb-lb-legend-item"><span class="amb-lb-swatch amb"></span> AMB Official Competitor Runs (Hindsight, Cognee, etc.)</span>
+            <span class="amb-lb-legend-item"><span class="amb-lb-swatch ame"></span> AME (Qwen3 Embed + Rerank · Self-Hosted GPU · API $0)</span>
+            <span class="amb-lb-legend-item"><span class="amb-lb-swatch amb"></span> AMB Published Competitor Runs (Hindsight, Cognee, etc.)</span>
             <span class="amb-lb-legend-item"><span class="amb-lb-swatch ext"></span> External Leaderboard / Paper Baselines</span>
-            <span class="mono" id="amb-lb-count" style="margin-left:auto; font-weight:700; color:var(--orange-text);">Showing 12 axes · 113 entries</span>
+            <span class="mono" id="amb-lb-count" style="margin-left:auto; font-weight:700; color:var(--orange-text);">Showing 11 axes · 109 ranked entries</span>
           </div>
 
           <div class="amb-axis-tabs" id="amb-axis-tabs" role="tablist" aria-label="Single-axis leaderboard spotlight selector"></div>
@@ -1264,20 +1270,20 @@
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:14px 0 8px;">
-          <strong style="font-size:0.95rem;">Summary Matrix — 12/12 Official AMB Benchmarks with Leader / Above &amp; Below AME</strong>
+          <strong style="font-size:0.95rem;">Summary Matrix — 11/11 Active AMB Benchmarks with Leader / Above &amp; Below AME</strong>
           <span class="pill orange mono">Click any benchmark name to spotlight its full chart</span>
         </div>
         <div class="table-wrap" style="border-color:var(--orange-border);">
           <table class="data-table">
             <thead>
               <tr>
-                <th>#</th><th>Official AMB Benchmark</th><th>Split</th><th>Queries</th><th>Metric</th><th>AME + Qwen3 + Rerank</th><th>Exact Rank</th><th>Leader / Above &amp; Below AME</th><th>Breakdown &amp; Latency</th>
+                <th>#</th><th>AMB Benchmark</th><th>Split</th><th>Queries</th><th>Metric</th><th>AME + Qwen3 + Rerank</th><th>Self-Run Standing</th><th>Leader / Above &amp; Below AME</th><th>Breakdown &amp; Methodology</th>
               </tr>
             </thead>
             <tbody id="amb-matrix-tbody"></tbody>
           </table>
         </div>
-        <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stack &amp; Transparent Disclosures:</strong> Retrieval uses sovereign open-weight local GPU models at <span class="mono">API $0</span> (<span class="mono">Qwen/Qwen3-Embedding-4B</span> text, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span> visual, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span> reranker); conversational answer &amp; judge LLMs follow the unmodified official AMB spec (<span class="mono">google/gemini-3.1-pro-preview</span> <span class="mono">reasoning=low</span> &amp; <span class="mono">google/gemini-2.5-flash-lite</span>). Self-run on the unmodified official AMB harness (not yet third-party audited); <span class="mono">BEAM 10M</span> has not yet been run; <strong>0 paid B2B contracts today</strong>. Full #1-to-last Markdown tables: <a href="./benchmarks.md"><code>docs/benchmarks.md</code></a>.</p>
+        <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stack &amp; Transparent Disclosures:</strong> Retrieval uses sovereign open-weight self-hosted GPU models at <span class="mono">API $0</span> (<span class="mono">Qwen/Qwen3-Embedding-4B</span> text, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span> visual, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span> reranker); hosted <span class="mono">https://artificialmind.me/ame-api</span> currently runs CPU <span class="mono">BM25+</span> + <span class="mono">FastEmbed</span> visual sidecar without GPU sidecars. Answer &amp; judge LLMs follow the published AMB spec (<span class="mono">google/gemini-3.1-pro-preview</span> <span class="mono">reasoning=low</span> &amp; <span class="mono">google/gemini-2.5-flash-lite</span>). Self-run on locally patched AMB harness (OpenRouter routing, resume/budget cap, Windows filename handling; zero AMB harness prompt/scoring changes) with opt-in AME adapter flags; compared against published AMB tables (not a third-party audit; independent verification pending). SupportBench Nextcloud (prior 76.32%) was voluntarily withdrawn pending clean re-evaluation after an internal 3-model audit detected prompt-example overlap in the evaluation adapter; <span class="mono">BEAM 10M</span> and 4 <span class="mono">Recall-Eval</span> splits (<span class="mono">funes-memory</span>, <span class="mono">swe-chat-pt</span>, <span class="mono">swe-chat-zh</span>, <span class="mono">thomasmustier-pi-sessions</span>) are not yet run; <strong>0 paid B2B contracts today</strong>. Full #1-to-last Markdown tables: <a href="./benchmarks.md"><code>docs/benchmarks.md</code></a>.</p>
       </div>
 
       <!-- NEW: Standard Agent & Coding Candidate Benchmarks — Sovereign Local Qwen3-4B + BGE (API $0, 2026-12-30) vs. Prior Commercial OpenAI + Cohere (2026-12-17) -->
@@ -2075,7 +2081,7 @@ npm run bench:scorecard -- \
     <div>
       <strong>Artificial Mind Engine (AME)</strong> · MIT interface and sealed kernel · <code>v4.8.0</code> (<code>OpenAPI 1.3.0</code>; 5-model frontier suite measured on <code>v4.5.0</code>, 16-run SLM/MoE ledger measured on <code>v4.8.0</code>).
       <p><strong>Paper 1:</strong> <cite>Decoupling Stateful Cognition from Stateless Foundation Models: Long-Horizon Memory, Causal Behavioral Control, and Sub-Cent Unit Economics</cite> — Shin-young Rhee, Jae-young Kim, Ki-won Yoo. <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/AME_alphaXiv_Technical_Report_EN.pdf">36-page EN Technical Report</a> · <a href="https://doi.org/10.5281/zenodo.25449770">v4.5.3 (10.5281/zenodo.25449770)</a> · <a href="https://doi.org/10.5281/zenodo.24652170">Concept DOI 10.5281/zenodo.24652170</a>.</p>
-      <p><strong>Paper 2 (Follow-up, v4.8):</strong> <cite>Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8</cite> — <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf">PDF (EN, 18p)</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md">EN Markdown</a> · <a href="../paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz">arXiv Bundle</a> · <a href="https://doi.org/10.5281/zenodo.24991140">Concept DOI 10.5281/zenodo.24991140</a> · <a href="https://doi.org/10.5281/zenodo.25449880">Deposit v4.8.1 (10.5281/zenodo.25449880)</a> · <a href="https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models">alphaXiv Preprint</a>.</p>
+      <p><strong>Paper 2 (Follow-up, v4.8):</strong> <cite>Turning Commodity Edge and Active-3B MoE Models into Persistent Cognitive Agents: Zero-Overhead Wrapper Recovery, Deterministic Precomputation, and Hybrid Escalation in AME v4.8</cite> — <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.pdf" target="_blank" rel="noopener">PDF (EN, 18p)</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md" target="_blank" rel="noopener">EN Markdown</a> · <a href="https://github.com/bearrhee/artificial-mind-engine/blob/main/paper/followup-v48-slm/AME_v48_SLM_arXiv_Submission_EN.tar.gz" target="_blank" rel="noopener">arXiv Bundle</a> · <a href="https://doi.org/10.5281/zenodo.24991140">Concept DOI 10.5281/zenodo.24991140</a> · <a href="https://doi.org/10.5281/zenodo.25449880">Deposit v4.8.1 (10.5281/zenodo.25449880)</a> · <a href="https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models">alphaXiv Preprint</a>.</p>
     </div>
     <div>
       <strong>Website:</strong> <a href="https://artificialmind.me" target="_blank" rel="noopener">artificialmind.me</a>
@@ -3827,7 +3833,7 @@ npm run bench:scorecard -- \
       renderV48Chart("tier");
       renderV48Matrix("all");
 
-      /* 8. Official AMB (agentmemorybenchmark.ai) 12/12 Complete Sweep + Full 113-Entry Competitor Leaderboards */
+      /* 8. AMB (agentmemorybenchmark.ai) 11/11 Active Self-Run + Full 109-Entry Competitor Comparison Tables */
       const AMB_AXES = [
         {
                 "id": 1,
@@ -4178,7 +4184,7 @@ npm run bench:scorecard -- \
                 "key": "recall_eval_en",
                 "name": "Recall-Eval ShareGPT-EN",
                 "short": "Recall-EN",
-                "split": "sharegpt-en",
+                "split": "sharegpt-en (2/6 splits)",
                 "queries": "100",
                 "metric": "Found@8",
                 "maxX": 100.0,
@@ -4192,7 +4198,7 @@ npm run bench:scorecard -- \
                 "leader": "AME (Qwen3 Embed + Rerank) (100.00%)",
                 "above": "—",
                 "below": "hindsight-knowledge (100.00%)",
-                "note": "100/100 · Hit@5 100%, Hit@1 74%, MRR 0.865 · 2,273.0 ms",
+                "note": "100/100 · Hit@5 100%, Hit@1 74%, MRR 0.865 · 2,273.0 ms · 2/6 Recall-Eval splits run (4 unrun: funes-memory, swe-chat-pt, swe-chat-zh, thomasmustier-pi-sessions)",
                 "entries": [
                         {
                                 "rank": "#1=",
@@ -4236,7 +4242,7 @@ npm run bench:scorecard -- \
                 "key": "recall_eval_zh",
                 "name": "Recall-Eval ShareGPT-ZH",
                 "short": "Recall-ZH",
-                "split": "sharegpt-zh",
+                "split": "sharegpt-zh (2/6 splits)",
                 "queries": "100",
                 "metric": "Found@8",
                 "maxX": 100.0,
@@ -4250,7 +4256,7 @@ npm run bench:scorecard -- \
                 "leader": "AME (Qwen3 Embed + Rerank) (100.00%)",
                 "above": "—",
                 "below": "hindsight-knowledge (100.00%)",
-                "note": "100/100 · Hit@5 100%, Hit@1 84%, MRR 0.9183 · 3,166.7 ms",
+                "note": "100/100 · Hit@5 100%, Hit@1 84%, MRR 0.9183 · 3,166.7 ms · 2/6 Recall-Eval splits run (4 unrun: funes-memory, swe-chat-pt, swe-chat-zh, thomasmustier-pi-sessions)",
                 "entries": [
                         {
                                 "rank": "#1=",
@@ -4291,75 +4297,24 @@ npm run bench:scorecard -- \
         },
         {
                 "id": 7,
-                "key": "supportbench",
-                "name": "SupportBench Nextcloud",
-                "short": "SupportBench",
-                "split": "nextcloud",
-                "queries": "114",
-                "metric": "Accuracy",
-                "maxX": 100.0,
-                "ameScore": 76.32,
-                "ameRank": 2,
-                "ameTied": false,
-                "total": 4,
-                "rankLabel": "#2 / 4",
-                "tier": "top3",
-                "isTop3": true,
-                "leader": "hindsight-support-linked (85.09%)",
-                "above": "hindsight-support-linked (85.09%)",
-                "below": "hindsight-support-memory (74.56%)",
-                "note": "87/114 · exception 88.9%, docs-only 88.5%, conflict 76.9%, needs-both 46.2%, trap 23.7%",
-                "entries": [
-                        {
-                                "rank": "#1",
-                                "rankNum": 1,
-                                "name": "hindsight-support-linked",
-                                "score": 85.09,
-                                "kind": "amb"
-                        },
-                        {
-                                "rank": "#2",
-                                "rankNum": 2,
-                                "name": "AME (Qwen3 Embed + Rerank)",
-                                "score": 76.32,
-                                "kind": "ame"
-                        },
-                        {
-                                "rank": "#3",
-                                "rankNum": 3,
-                                "name": "hindsight-support-memory",
-                                "score": 74.56,
-                                "kind": "amb"
-                        },
-                        {
-                                "rank": "#4",
-                                "rankNum": 4,
-                                "name": "hindsight-support-knowledge",
-                                "score": 71.05,
-                                "kind": "amb"
-                        }
-                ]
-        },
-        {
-                "id": 8,
                 "key": "beam_100k",
                 "name": "BEAM 100K",
                 "short": "BEAM 100K",
                 "split": "100k",
                 "queries": "400",
-                "metric": "Accuracy",
+                "metric": "Rubric Avg",
                 "maxX": 100.0,
                 "ameScore": 65.04,
                 "ameRank": 2,
                 "ameTied": false,
                 "total": 5,
-                "rankLabel": "Solo #2 / 5",
+                "rankLabel": "Solo #2 / 5 (prov.)",
                 "tier": "top3",
                 "isTop3": true,
                 "leader": "hindsight (73.37%)",
                 "above": "hindsight (73.37%)",
                 "below": "Honcho (63.00%)",
-                "note": "281/400 · 2,125.2 ms, 18,740 ctx tok · pref 90.00%, info-ext 84.69%, KU 73.75%, contradiction 71.25%",
+                "note": "65.04% rubric avg (binary pass 281/400 = 70.25%) · conv 1–3 (60Q) Run-1 judge outage re-judge (provisional standing while uniform full-400Q re-judge is underway; per-source rubric vs. binary comparability unconfirmed) · 2,125.2 ms, 18,740 ctx tok · pref 90.00%, info-ext 84.69%, KU 73.75%, contradiction 71.25%",
                 "entries": [
                         {
                                 "rank": "#1",
@@ -4399,7 +4354,7 @@ npm run bench:scorecard -- \
                 ]
         },
         {
-                "id": 9,
+                "id": 8,
                 "key": "longmemeval_s",
                 "name": "LongMemEval-S",
                 "short": "LongMemEval",
@@ -4590,7 +4545,7 @@ npm run bench:scorecard -- \
                 ]
         },
         {
-                "id": 10,
+                "id": 9,
                 "key": "atm_bench",
                 "name": "ATM-Bench Retrieval",
                 "short": "ATM-Bench",
@@ -4608,7 +4563,7 @@ npm run bench:scorecard -- \
                 "leader": "hindsight-knowledge (93.06%)",
                 "above": "Graphon V1 (89.97%)",
                 "below": "Memexa (79.09%)",
-                "note": "R@100 94.98% · nDCG@10 74.30% · 4,292 raw media (Qwen3-VL-2B) + text RRF",
+                "note": "R@100 94.98% · nDCG@10 74.30% · standalone visual+RRF fusion script (4,292 raw media, Qwen3-VL-2B) alongside text-only AME server run (84.88%, also #5/9)",
                 "entries": [
                         {
                                 "rank": "#1",
@@ -4676,13 +4631,13 @@ npm run bench:scorecard -- \
                 ]
         },
         {
-                "id": 11,
+                "id": 10,
                 "key": "legalbench_rag",
                 "name": "LegalBench-RAG/mini",
                 "short": "LegalBench",
                 "split": "mini",
                 "queries": "776",
-                "metric": "Recall@5",
+                "metric": "4-Corpus Macro Char R@5",
                 "maxX": 100.0,
                 "ameScore": 60.18,
                 "ameRank": 5,
@@ -4694,7 +4649,7 @@ npm run bench:scorecard -- \
                 "leader": "hindsight-knowledge (with filename) (94.97%)",
                 "above": "Voyage context-3 (63.70%)",
                 "below": "Cohere Embed v5 + Rerank v5 Pro (49.40%)",
-                "note": "516 hits · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%, ContractNLI 29.84% (P@5 4.14%)",
+                "note": "60.18% 4-corpus macro char Recall@5 (516/776 = 66.49% non-zero hit queries) · client-side 2-stage doc-locking adapter (AME_LEGAL_L1L2) · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%, ContractNLI 29.84% (P@5 4.14%)",
                 "entries": [
                         {
                                 "rank": "#1",
@@ -4776,7 +4731,7 @@ npm run bench:scorecard -- \
                 ]
         },
         {
-                "id": 12,
+                "id": 11,
                 "key": "vidore_v3",
                 "name": "ViDoRe V3 (8/8)",
                 "short": "ViDoRe V3",
@@ -4788,13 +4743,13 @@ npm run bench:scorecard -- \
                 "ameRank": 7,
                 "ameTied": false,
                 "total": 14,
-                "rankLabel": "#7 / 14",
+                "rankLabel": "#7 / 14 (mixed)",
                 "tier": "retrieval",
                 "isTop3": false,
                 "leader": "Mixedbread + reranker (EN) (69.91%)",
                 "above": "Cohere Embed 4 (EN) (56.63%)",
                 "below": "OpenAI text-embed-3-large (EN) (51.23%)",
-                "note": "EN-5 63.59% · 6 languages · Qwen3-4B + Qwen3-VL-2B + Post-Fusion Rerank",
+                "note": "EN-5 63.59% · 6 languages · standalone visual+RRF fusion script (Qwen3-4B + Qwen3-VL-2B + Post-Fusion Rerank) with offline RRF weight tuning (not held-out); text-only AME server run (49.54%) would rank #10/14; published AMB table mixes (EN) and (6-lang) baselines (#4/9 among 6-lang entries)",
                 "entries": [
                         {
                                 "rank": "#1",
@@ -4903,7 +4858,7 @@ npm run bench:scorecard -- \
         { label: "PrecisionMem (77Q)", sub: "Solo #1 / 13", ame: 88.31, comp: 85.71, compName: "hindsight-cloud 85.71%" },
         { label: "LifeBench (2,003Q)", sub: "Solo #1 / 4 (+8.24%p)", ame: 79.78, comp: 71.54, compName: "hindsight 71.54%" },
         { label: "PersonaMem (589Q)", sub: "Tied #1 / 4", ame: 86.59, comp: 86.59, compName: "hindsight 86.59%" },
-        { label: "BEAM 100K (400Q)", sub: "Solo #2 / 5 (> Honcho)", ame: 65.04, comp: 63.00, compName: "Honcho 63.00%" }
+        { label: "BEAM 100K (400Q)", sub: "Provisional #2 / 5 (rubric)", ame: 65.04, comp: 73.37, compName: "hindsight 73.37% (#1)" }
       ];
 
       function escAmbHtml(str) {
@@ -4928,7 +4883,7 @@ npm run bench:scorecard -- \
       }
 
       function renderAmbChart(viewKey) {
-        const key = viewKey || "all12";
+        const key = viewKey || "all11";
         const titleEl = document.getElementById("amb-title");
         const subEl = document.getElementById("amb-sub");
         const axesEl = document.getElementById("amb-axes");
@@ -4949,9 +4904,9 @@ npm run bench:scorecard -- \
 
         let bHtml = "";
         if (key === "h2h") {
-          titleEl.textContent = "Official AMB Head-to-Head — AME (#F97316) vs. Top Published Competitors";
-          subEl.textContent = "AME + Qwen3 Embedding + Rerank (API $0 Local GPU) beats hindsight on LoCoMo (+0.33%p) & LifeBench (+8.24%p), hindsight-cloud on PrecisionMem (+2.60%p), Honcho on BEAM 100K (+2.04%p)";
-          inspectEl.innerHTML = "<span><strong>Head-to-Head Highlights:</strong> <span class='mono' style='color:#F97316; font-weight:800;'>LifeBench 79.78% vs hindsight 71.54% (+8.24%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LoCoMo 92.34% vs 92.01%</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PrecisionMem 88.31% vs 85.71%</span> · <span class='mono' style='color:#F97316; font-weight:800;'>BEAM 100K 65.04% vs Honcho 63.00%</span>.</span><span class='pill orange mono'>Vivid Orange = AME</span>";
+          titleEl.textContent = "AMB Head-to-Head Self-Run — AME (#F97316) vs. #1 Published AMB Leaders";
+          subEl.textContent = "Self-run on locally patched AMB harness (zero AMB harness prompt/scoring changes) + opt-in adapter flags vs. #1 published AMB baselines (3 wins, 1 tie, 1 deficit on BEAM 100K)";
+          inspectEl.innerHTML = "<span><strong>Head-to-Head vs. #1 Published Leaders:</strong> <span class='mono' style='color:#F97316; font-weight:800;'>LifeBench 79.78% vs 71.54% (+8.24%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LoCoMo 92.34% vs 92.01% (+0.33%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PrecisionMem 88.31% vs 85.71% (+2.60%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PersonaMem 86.59% tie</span> · <span class='mono' style='color:#F97316; font-weight:800;'>BEAM 100K 65.04% rubric vs #1 hindsight 73.37% (-8.33%p; &gt; Honcho 63.00%)</span>.</span><span class='pill orange mono'>Vivid Orange = AME</span>";
           const slot = plotW / AMB_H2H_GROUPS.length;
           const bw = 46;
           const gap = 10;
@@ -4973,12 +4928,12 @@ npm run bench:scorecard -- \
         } else {
           const items = key === "rank1" ? AMB_AXES.filter(function (a) { return a.tier === "rank1"; }) : AMB_AXES;
           titleEl.textContent = key === "rank1"
-            ? "Official AMB 6× #1 Overall Benchmarks (3 Solo #1 + 3 Tied #1 · AME #F97316)"
-            : "Official AMB 12/12 Complete Sweep — AME + Qwen3 Embedding + Rerank (21,726 Queries · API $0 Local GPU)";
+            ? "AMB 6× #1 Overall Benchmarks (3 Solo #1 + 3 Tied #1 · AME #F97316 · Self-Run)"
+            : "AMB 11/11 Active Self-Run — AME + Qwen3 Embedding + Rerank (21,612 Queries · API $0 Self-Hosted GPU)";
           subEl.textContent = key === "rank1"
-            ? "Solo #1: LoCoMo 92.34%, PrecisionMemBench 88.31%, LifeBench 79.78% | Tied #1: PersonaMem 32k 86.59%, Recall-Eval EN & ZH 100.00%"
-            : "6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3 · Vivid Orange (#F97316) = AME · Self-run on unmodified AMB harness (BEAM 10M not yet run)";
-          inspectEl.innerHTML = "<span><strong>Official AMB 12/12 Headline:</strong> <span class='mono' style='color:#F97316; font-weight:800;'>LoCoMo 92.34% (#1/15)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PrecisionMem 88.31% (#1/13)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PersonaMem 86.59% (T#1/4)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>BEAM 100K 65.04% (#2/5)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LongMemEval-S 89.80% (#3/24)</span>.</span><span class='pill orange mono'>21,726Q · 6× #1 · API $0</span>";
+            ? "Solo #1: LoCoMo 92.34%, PrecisionMemBench 88.31%, LifeBench 79.78% | Tied #1: PersonaMem 32k 86.59%, Recall-Eval (2/6 splits) EN & ZH 100.00%"
+            : "6× #1 (3 Solo + 3 Tied) · 1× #2 (prov.) · 1× #3 · 8/11 Top-3 · Locally patched AMB harness + opt-in adapter flags vs. published AMB tables (SupportBench withdrawn; BEAM 10M & 4 Recall-Eval splits unrun)";
+          inspectEl.innerHTML = "<span><strong>AMB 11/11 Self-Run Headline:</strong> <span class='mono' style='color:#F97316; font-weight:800;'>LoCoMo 92.34% (#1/15)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PrecisionMem 88.31% (#1/13)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PersonaMem 86.59% (T#1/4)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>BEAM 100K 65.04% rubric (#2/5 prov.)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LongMemEval-S 89.80% (#3/24)</span>.</span><span class='pill orange mono'>21,612Q · 6× #1 · 8/11 Top-3</span>";
           const slot = plotW / items.length;
           const bw = Math.min(72, slot * 0.62);
           items.forEach(function (a, idx) {
@@ -5018,7 +4973,7 @@ npm run bench:scorecard -- \
           const valTxt = isAme
             ? e.score.toFixed(2) + "% (" + (a.ameTied ? "Tied " : "") + "#" + a.ameRank + "/" + a.total + ")"
             : e.score.toFixed(2) + "%";
-          const roleTitle = isAme ? "AME (Local GPU · API $0)" : (isAmb ? "AMB Official Run" : "External / Paper Baseline");
+          const roleTitle = isAme ? "AME (Self-Hosted GPU · API $0)" : (isAmb ? "AMB Published Run" : "External / Paper Baseline");
           return '<div class="' + rowCls + '" title="' + escAmbHtml(e.rank + " " + e.name + " — " + e.score.toFixed(2) + "% [" + roleTitle + "]") + '">' +
             '<span class="' + rkCls + '">' + escAmbHtml(e.rank) + '</span>' +
             '<span class="' + sysCls + '">' + escAmbHtml(e.name) + '</span>' +
@@ -5132,7 +5087,7 @@ npm run bench:scorecard -- \
       document.querySelectorAll("#amb-filter-bar .seg-btn").forEach(function (btn) {
         btn.addEventListener("click", function () { renderAmbMatrix(btn.getAttribute("data-ambfilter")); });
       });
-      renderAmbChart("all12");
+      renderAmbChart("all11");
       renderAmbMatrix("all");
       if (typeof globalThis !== "undefined") {
         globalThis.AMB_AXES = AMB_AXES;

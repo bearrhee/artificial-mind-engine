@@ -2,60 +2,67 @@
 
 > **Principle: Independently verify long-horizon memory recall (Track A), emotional intelligence & anti-sycophancy (Track B), cognitive/causal governance (Track C), cross-model live generalization (Track D), and 1M-turn scale & KV-cache unit economics (Track E); strictly isolate simulation targets (Tier 5) from live API measurements (Tier 1); and transparently disclose every remaining miss.**
 
-These are self-run measurements, not an audited third-party leaderboard submission. The live kernel is `v4.9.0` (`OpenAPI 1.3.0`); the **12/12 Official AMB (`agentmemorybenchmark.ai`) Complete Sweep (`2026-12-29`, `21,726` queries, `AME + Qwen3 Embedding + Rerank`, local GPU `API $0`)**, **Standard Agent & Coding Candidate Qwen3-4B + BGE Re-Measurement (`2026-12-30`, `API $0` vs. `2026-12-17` OpenAI + Cohere)**, **6-Domain × 4-Frontier Hybrid Cross-Matrix (`v7`, 2026-12-23)**, post-migration **18-model 1:1 matched ledger** (`AME v4.8 post-migration release`, `3,078` QAs/arm), and 16-run SLM/Hybrid MoE ablation supplement the `v4.5.0` five-model suite and `Paper 1` (`DOI 10.5281/zenodo.24652170`) via [Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) (Concept DOI [`10.5281/zenodo.24991140`](https://doi.org/10.5281/zenodo.24991140), `v4.8.1` [`10.5281/zenodo.25449880`](https://doi.org/10.5281/zenodo.25449880), [alphaXiv `2612.ame-persistent-cognitive-agents-edge-models`](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)).
+These are self-run measurements, not an audited third-party leaderboard submission. The live hosted API (`https://artificialmind.me/ame-api`, kernel `v4.9.0`, `OpenAPI 1.3.0`) currently runs CPU `BM25+` + `FastEmbed` visual sidecar (no GPU sidecars), whereas Track A `Qwen3-4B + BGE` (`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3`) requires self-hosted GPU sidecars. The **11/11 Active AMB (`agentmemorybenchmark.ai`) Self-Run (`2026-12-29`, `21,612` queries, `AME + Qwen3 Embedding + Rerank`, self-hosted local GPU `API $0`)**, **Standard Agent & Coding Candidate Qwen3-4B + BGE Re-Measurement (`2026-12-30`, `API $0` vs. `2026-12-17` OpenAI + Cohere)**, **6-Domain × 4-Frontier Hybrid Cross-Matrix (`v7`, 2026-12-23)**, post-migration **18-model 1:1 matched ledger** (`AME v4.8 post-migration release`, `3,078` QAs/arm), and 16-run SLM/Hybrid MoE ablation supplement the `v4.5.0` five-model suite and `Paper 1` (`DOI 10.5281/zenodo.24652170`) via [Follow-up Paper 2](../paper/followup-v48-slm/AME_v48_SLM_Followup_Paper_EN.md) (Concept DOI [`10.5281/zenodo.24991140`](https://doi.org/10.5281/zenodo.24991140), `v4.8.1` [`10.5281/zenodo.25449880`](https://doi.org/10.5281/zenodo.25449880), [alphaXiv `2612.ame-persistent-cognitive-agents-edge-models`](https://www.alphaxiv.org/abs/2612.ame-persistent-cognitive-agents-edge-models)).
 
-## 0A. Official AMB (`agentmemorybenchmark.ai`) 12/12 Complete Sweep (`21,726` Queries · `AME + Qwen3 Embedding + Rerank` · Local GPU `API $0`)
+## 0A. AMB (`agentmemorybenchmark.ai`) 11/11 Active Self-Run (`21,612` Queries · `AME + Qwen3 Embedding + Rerank` · Self-Hosted GPU `API $0`)
 
-We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemorybenchmark.ai`) benchmarks (`21,726` total queries)** on the unmodified official AMB harness using **sovereign local GPU open-weight retrieval & reranking (`API $0`)**:
-- **Text Embedding:** `Qwen/Qwen3-Embedding-4B` (local GPU, `API $0`)
-- **Visual / Multimodal Embedding:** `Qwen/Qwen3-VL-Embedding-2B` (local GPU, `API $0`; `4,292` raw media items on `ATM-Bench` + 8-split document pages on `ViDoRe V3`)
+We evaluated AME across **11/11 active Agent Memory Benchmark (`agentmemorybenchmark.ai`) benchmarks (`21,612` total queries)** — **self-run on a locally patched AMB harness (OpenRouter routing, resume/budget cap, Windows filename handling; zero AMB harness prompt/scoring changes) with opt-in AME adapter flags; compared against published AMB tables (not a third-party audit; independent verification pending)** — using **sovereign self-hosted local GPU open-weight retrieval & reranking (`API $0`)**:
+- **Text Embedding:** `Qwen/Qwen3-Embedding-4B` (self-hosted local GPU, `API $0`)
+- **Visual / Multimodal Embedding:** `Qwen/Qwen3-VL-Embedding-2B` (self-hosted local GPU, `API $0`; `4,292` raw media items on `ATM-Bench` + 8-split document pages on `ViDoRe V3`)
 - **Reranker:** `BAAI/bge-reranker-v2-m3` (and `Qwen/Qwen3-Reranker-0.6B` on `ATM-Bench` text)
-- **Conversational Answer & Judge LLMs (Official AMB Spec):** `google/gemini-3.1-pro-preview` (`reasoning=low`) and `google/gemini-2.5-flash-lite`
+- **Conversational Answer & Judge LLMs (Published AMB Spec):** `google/gemini-3.1-pro-preview` (`reasoning=low`) and `google/gemini-2.5-flash-lite`
+- **Hosted API vs. Track A GPU Clarity:** Hosted `https://artificialmind.me/ame-api` currently runs CPU `BM25+` + `FastEmbed` visual sidecar, whereas Track A `Qwen3-4B + BGE` requires self-hosted GPU sidecars.
 
-> **Transparent Disclosures:** Self-run on the unmodified official AMB harness (not yet third-party audited). **`BEAM 10M`** has not yet been run. **`0` paid/signed B2B contracts today.** All numbers below reflect the latest `AME + Qwen3 Embedding + Rerank` complete 12/12 sweep (`2026-12-29`).
+> **Transparent Disclosures (Retraction, Harness, Formulas & Unrun Scope):**
+> - **Voluntary Retraction:** SupportBench Nextcloud (prior 76.32%) was voluntarily withdrawn pending clean re-evaluation after an internal 3-model audit detected prompt-example overlap in the evaluation adapter.
+> - **Harness vs. Adapter Boundary & Standing:** Upstream AMB harness prompts and scoring code were unchanged (local harness patches were limited to OpenRouter routing, resume/budget cap, and Windows filename handling); opt-in AME adapter flags and standalone multimodal scripts used on retained benchmarks are disclosed per benchmark below. All standings compare our self-runs against published AMB tables (not a third-party audit; independent verification pending).
+> - **Metric Formula & Methodology Transparency:**
+>   - **BEAM 100K (`400Q`):** **`65.04%` rubric avg** is reported separately from **binary pass `281/400 = 70.25%`**; includes conv 1–3 (`60Q`) Run-1 judge outage re-judge (**provisional standing while uniform full-400Q re-judge is underway**).
+>   - **LegalBench-RAG/mini (`776Q`):** **`60.18%` 4-corpus macro char Recall@5** (`(78.21 + 76.39 + 56.26 + 29.84)/4`) is reported separately from **`516/776 = 66.49%` non-zero hit queries**; uses a **client-side 2-stage doc-locking adapter (`AME_LEGAL_L1L2`)**.
+>   - **ATM-Bench (`85.78%` R@10) & ViDoRe V3 (`53.00%` nDCG@10):** Produced by **standalone visual+RRF fusion scripts alongside text-only AME server runs (`84.88%` on ATM-Bench [still `#5/9`] / `49.54%` on ViDoRe V3 [which would rank `#10/14`])**, with **offline RRF weight tuning (not held-out) on ViDoRe**. The published AMB ViDoRe V3 table also mixes `(EN)`-only and `(6-lang)` baselines (`AME 53.00%` is `6-lang` across 8 splits; `EN-5 63.59%`).
+>   - **Recall-Eval (`2/6 splits`) & Unrun Benchmarks:** `Recall-Eval` evaluated **`2/6 splits` (`sharegpt-en`, `sharegpt-zh`)**; the 4 unrun splits (**`funes-memory`**, **`swe-chat-pt`**, **`swe-chat-zh`**, **`thomasmustier-pi-sessions`**), **`BEAM 10M`**, and withdrawn **`SupportBench Nextcloud`** are excluded from active totals. **`0` paid/signed B2B contracts today.**
 
 #### Two Separate Evaluation Tracks (Track A vs. Track B)
 
 | Track | Scope & Hardware | Key Verified Measurements |
 | :--- | :--- | :--- |
-| **Track A — Official AMB 12/12 (`API $0` Retrieval)** | Local GPU open-weight `Qwen/Qwen3-Embedding-4B` + `Qwen/Qwen3-VL-Embedding-2B` + `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`; unmodified AMB harness (`google/gemini-3.1-pro-preview` `reasoning=low` answer, `google/gemini-2.5-flash-lite` judge) | **`21,726` queries · `6× #1` (3 Solo #1 + 3 Tied #1) · `9/12 Top-3`** across `113` total ranked systems (`LoCoMo 92.34% #1/15`, `PrecisionMemBench 88.31% #1/13`, `LifeBench 79.78% #1/4`, `BEAM 100K 65.04% #2/5`, `LongMemEval-S 89.80% #3/24`) |
+| **Track A — AMB 11/11 Self-Run (`API $0` Retrieval)** | Self-hosted local GPU open-weight `Qwen/Qwen3-Embedding-4B` + `Qwen/Qwen3-VL-Embedding-2B` + `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B` (not active on hosted `https://artificialmind.me/ame-api`, which runs CPU `BM25+` + `FastEmbed` visual sidecar); locally patched AMB harness (zero AMB harness prompt/scoring changes) with opt-in AME adapter flags (`google/gemini-3.1-pro-preview` `reasoning=low` answer, `google/gemini-2.5-flash-lite` judge) | **`21,612` queries · `6× #1` (3 Solo #1 + 3 Tied #1) · `1× #2` (provisional) · `1× #3` · `8/11 Top-3`** across `109` ranked entries (`98` published baselines + `11` AME) vs. published AMB tables (`LoCoMo 92.34% #1/15`, `PrecisionMemBench 88.31% #1/13`, `LifeBench 79.78% #1/4`, `BEAM 100K 65.04% rubric avg #2/5 provisional`, `LongMemEval-S 89.80% #3/24`) |
 | **Track B — CPU-Only Kernel `v4.8`** | Zero-GPU stateful cognitive OS kernel (`prepare p50 7.51 ms` / `settle 4.49 ms`, `108.86 MB` 18-row median RSS [`109.53 MB` 17-model same-harness], `2.04%` CPU) | **18-LLM post-migration sweep** (`3,078` QAs/arm: `+4.12%p` All-8 / `+6.16%p` Core-5, `0` errors, `0` D4 leaks) · **10K-turn scale** (`0.0%` delete residue, `0` cross-tenant leaks) · **Egress & Action Gate `15/15`** (`0 B` external egress, `15` structured D4 responses clean, `actionRiskGate` + `POST /egress-check`) |
 
-### Complete 12/12 Official AMB Scorecard (`6× #1 Overall [3 Solo #1 + 3 Tied #1] · 9/12 Top-3 · 21,726 Queries · 113 Ranked Entries`)
+### Active 11/11 AMB Self-Run Scorecard (`6× #1 Overall [3 Solo #1 + 3 Tied #1] · 1× #2 [provisional] · 1× #3 · 8/11 Top-3 · 21,612 Queries · 109 Ranked Entries [98 Published Baselines + 11 AME]`)
 
-| # | Official AMB Benchmark | Split | Queries | Primary Metric | **AME + Qwen3 + Rerank** | Exact Rank | Leader / Competitors Above & Below AME | Latency / Context & Breakdown |
+| # | AMB Benchmark | Split | Queries | Primary Metric | **AME + Qwen3 + Rerank** | Self-Run Standing (vs. Published AMB) | Leader / Competitors Above & Below AME | Latency / Context & Methodology Breakdown |
 | :-: | :--- | :--- | ---: | :--- | :---: | :---: | :--- | :--- |
 | 1 | **LoCoMo** | `locomo10` | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **Solo #1 / 15** | **Leader: AME** · Below: `hindsight` (`92.01%`), `MemMachine v0.2` (`91.69%`) | `569.1 ms`, `18,559` ctx tok · open-domain `95.01%` (`799/841`), single-hop `93.26%` (`263/282`), temporal `89.41%` (`287/321`), multi-hop `76.04%` (`73/96`) |
 | 2 | **PrecisionMemBench** | `single-turn` | `77` | Accuracy | **`88.31%`** (`68/77`) | **Solo #1 / 13** | **Leader: AME** · Below: `hindsight-cloud` (`85.71%`), `open-knowledge-format` (`46.75%`) | `1,161.7 ms` avg retrieve |
 | 3 | **LifeBench** | `en` | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **Solo #1 / 4** | **Leader: AME** · Below: `hindsight` (`71.54%`, `+8.24%p`), `hybrid-search` (`60.96%`), `MemOS` (`55.22%`) | `1,946.2 ms`, `19,959` ctx tok · unanswerable `90.00%`, info-extraction `86.91%`, temporal-updating `83.92%`, multi-hop `74.71%`, nondeclarative `61.57%` |
 | 4 | **PersonaMem 32k** | `32k` | `589` | Accuracy | **`86.59%`** (`510/589`) | **Tied #1 / 4** | **Tied Leader:** `hindsight` (`86.59%`) · Below: `hybrid-search` (`84.38%`), `cognee` (`81.83%`) | `1,219.6 ms`, `12,840` ctx tok · pref-aligned rec `96.36%`, update reasons `94.95%`, generalizing `94.74%`, pref evolution `85.61%`, shared facts `83.72%`, user facts `82.35%`, new ideas `73.12%` |
-| 5 | **Recall-Eval ShareGPT-EN** | `sharegpt-en` | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) | Hit@5 `100%`, Hit@1 `74%`, MRR `0.865`, `2,273.0 ms` |
-| 6 | **Recall-Eval ShareGPT-ZH** | `sharegpt-zh` | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) | Hit@5 `100%`, Hit@1 `84%`, MRR `0.9183`, `3,166.7 ms` |
-| 7 | **SupportBench Nextcloud** | `nextcloud` | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | **Leader/Above:** `hindsight-support-linked` (`85.09%`) · Below: `hindsight-support-memory` (`74.56%`) | Exception `88.9%`, docs-only `88.5%`, conflict `76.9%`, needs-both `46.2%`, trap rate `23.7%` |
-| 8 | **BEAM 100K** | `100k` | `400` | Accuracy | **`65.04%`** (`281/400`) | **Solo #2 / 5** | **Leader/Above:** `hindsight` (`73.37%`) · Below: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) | `2,125.2 ms`, `18,740` ctx tok · preference `90.00%`, info-extraction `84.69%`, knowledge-update `73.75%`, contradiction `71.25%`, temporal `68.75%`, multi-session `60.30%`, instruction `58.75%`, abstention `52.50%`, ordering `49.63%`, summarization `40.76%` |
-| 9 | **LongMemEval-S** | `s` | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **Leader:** `hindsight` (`94.60%`) · Above: `Honcho` (`90.40%`) · Below: `SmartSearch` (`88.40%`) | Macro avg **`87.18%`**, `955.1 ms`, `14,822` ctx tok · single-session-assistant `100.00%` (`56/56`), knowledge-update `97.44%` (`76/78`), single-session-user `97.14%` (`68/70`), temporal `87.97%` (`117/133`), multi-session `87.22%` (`116/133`), preference `53.33%` (`16/30`) |
-| 10 | **ATM-Bench Retrieval** | `atm-bench` | `1,013` | Recall@10 | **`85.78%`** | **#5 / 9** | **Leader:** `hindsight-knowledge` (`93.06%`) · Above: `Graphon V1` (`89.97%`) · Below: `Memexa` (`79.09%`) | `R@100 94.98%`, `nDCG@10 74.30%` · `4,292` raw media encoded (`Qwen3-VL-Embedding-2B`) + text RRF |
-| 11 | **LegalBench-RAG/mini** | `mini` | `776` | Recall@5 | **`60.18%`** (`516` hits) | **Solo #5 / 11** | **Leader:** `hindsight-knowledge (with filename)` (`94.97%`) · Above: `Voyage context-3` (`63.70%`) · Below: `Cohere Embed v5 + Rerank v5 Pro` (`49.40%`) | CUAD `78.21%`, PrivacyQA `76.39%`, MAUD `56.26%`, ContractNLI `29.84%` (`P@5 4.14%`) |
-| 12 | **ViDoRe V3 (8/8)** | `8-split avg` | `14,514` | nDCG@10 | **`53.00%`** | **#7 / 14** | **Leader:** `Mixedbread + reranker (EN)` (`69.91%`) · Above: `Cohere Embed 4 (EN)` (`56.63%`) · Below: `OpenAI text-embed-3-large (EN)` (`51.23%`) | `EN-5 63.59%` across 6 languages (`Qwen3-4B + Qwen3-VL-2B + Rerank`) |
-| — | **Total (12/12 Complete)** | **All 12** | **`21,726`** | **Official AMB** | **6× #1 · 9/12 Top-3** | **Local GPU `API $0`** | **113 total ranked entries across 12 axes** (full tables below) | **3 Solo #1 (`LoCoMo`, `PrecisionMemBench`, `LifeBench`) + 3 Tied #1 (`PersonaMem 32k`, `Recall-Eval EN/ZH`)** |
+| 5 | **Recall-Eval ShareGPT-EN** | `sharegpt-en` (`2/6 splits`) | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) | Hit@5 `100%`, Hit@1 `74%`, MRR `0.865`, `2,273.0 ms` · *4 other Recall-Eval splits unrun* |
+| 6 | **Recall-Eval ShareGPT-ZH** | `sharegpt-zh` (`2/6 splits`) | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) | Hit@5 `100%`, Hit@1 `84%`, MRR `0.9183`, `3,166.7 ms` · *4 other Recall-Eval splits unrun* |
+| 7 | **BEAM 100K** | `100k` | `400` | Rubric Avg | **`65.04%`** *(binary pass `281/400 = 70.25%`)* | **Solo #2 / 5 (provisional)** | **Leader/Above:** `hindsight` (`73.37%`) · Below: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) | `2,125.2 ms`, `18,740` ctx tok · preference `90.00%`, info-extraction `84.69%`, knowledge-update `73.75%`, contradiction `71.25%`, temporal `68.75%`, multi-session `60.30%`, instruction `58.75%`, abstention `52.50%`, ordering `49.63%`, summarization `40.76%` · *conv 1–3 (`60Q`) Run-1 judge outage re-judge (uniform full-400Q re-judge underway)* |
+| 8 | **LongMemEval-S** | `s` | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **Leader:** `hindsight` (`94.60%`) · Above: `Honcho` (`90.40%`) · Below: `SmartSearch` (`88.40%`) | Macro avg **`87.18%`**, `955.1 ms`, `14,822` ctx tok · single-session-assistant `100.00%` (`56/56`), knowledge-update `97.44%` (`76/78`), single-session-user `97.14%` (`68/70`), temporal `87.97%` (`117/133`), multi-session `87.22%` (`116/133`), preference `53.33%` (`16/30`) |
+| 9 | **ATM-Bench Retrieval** | `atm-bench` | `1,013` | Recall@10 | **`85.78%`** | **#5 / 9** | **Leader:** `hindsight-knowledge` (`93.06%`) · Above: `Graphon V1` (`89.97%`) · Below: `Memexa` (`79.09%`) | `R@100 94.98%`, `nDCG@10 74.30%` · *standalone visual+RRF fusion script (`4,292` raw media encoded via `Qwen3-VL-Embedding-2B`) alongside text-only AME server run (`84.88%`, also #5/9)* |
+| 10 | **LegalBench-RAG/mini** | `mini` | `776` | 4-Corpus Macro Char R@5 | **`60.18%`** *(`516/776 = 66.49%` non-zero hits)* | **Solo #5 / 11** | **Leader:** `hindsight-knowledge (with filename)` (`94.97%`) · Above: `Voyage context-3` (`63.70%`) · Below: `Cohere Embed v5 + Rerank v5 Pro` (`49.40%`) | *Client-side 2-stage doc-locking adapter (`AME_LEGAL_L1L2`)* · CUAD `78.21%`, PrivacyQA `76.39%`, MAUD `56.26%`, ContractNLI `29.84%` (`P@5 4.14%`) |
+| 11 | **ViDoRe V3 (8/8)** | `8-split avg` | `14,514` | nDCG@10 | **`53.00%`** | **#7 / 14** *(mixed EN/6-lang)* | **Leader:** `Mixedbread + reranker (EN)` (`69.91%`) · Above: `Cohere Embed 4 (EN)` (`56.63%`) · Below: `OpenAI text-embed-3-large (EN)` (`51.23%`) | `EN-5 63.59%` across 6 languages · *standalone visual+RRF fusion script (`Qwen3-4B + Qwen3-VL-2B + Rerank`) with offline RRF weight tuning (not held-out); text-only AME server run (`49.54%`) would rank #10/14* |
+| — | **Total (11/11 Active)** | **All 11** | **`21,612`** | **AMB Self-Run** | **6× #1 · 1× #2 (prov.) · 1× #3 · 8/11 Top-3** | **Self-Hosted GPU `$0`** | **109 ranked entries (`98` published baselines + `11` AME) across 11 active axes** (full tables below) | **3 Solo #1 (`LoCoMo`, `PrecisionMemBench`, `LifeBench`) + 3 Tied #1 (`PersonaMem 32k`, `Recall-Eval EN/ZH`)** · *SupportBench withdrawn; BEAM 10M & 4 Recall-Eval splits unrun* |
 
-### Complete Per-Axis Official AMB Competitor Leaderboards (All 12 Axes · 113 Entries, #1 to Last Place)
+### Complete Per-Axis Competitor Comparison Tables (11 Active Axes · 109 Ranked Entries [98 Published Baselines + 11 AME], #1 to Last Place)
 
-> All 12 rosters below match the official `agentmemorybenchmark.ai` / source leaderboard baselines and our latest `AME + Qwen3 Embedding + Rerank` run (`2026-12-29`, local GPU open-weight `API $0`). Standard competition ranking (`#1`, `#1=`, `#2`, ...); ties list AME first for visual clarity. `AME` rows are verified self-runs on the unmodified AMB harness (`BEAM 10M` not yet run).
+> All 11 rosters below compare our self-run `AME + Qwen3 Embedding + Rerank` results (`2026-12-29`, self-hosted local GPU open-weight `API $0`) against published `agentmemorybenchmark.ai` / source leaderboard baselines. Standard competition ranking (`#1`, `#1=`, `#2`, ...); ties list AME first for visual clarity. `AME` rows are self-run on a locally patched AMB harness (OpenRouter routing, resume/budget cap, Windows filename handling; zero AMB harness prompt/scoring changes) with opt-in AME adapter flags (not a third-party audit; independent verification pending). SupportBench Nextcloud (prior 76.32%) was voluntarily withdrawn pending clean re-evaluation after an internal 3-model audit detected prompt-example overlap in the evaluation adapter; `BEAM 10M` and 4 `Recall-Eval` splits (`funes-memory`, `swe-chat-pt`, `swe-chat-zh`, `thomasmustier-pi-sessions`) are not yet run.
 
 #### 1. LoCoMo (`locomo10` · `1,540` Queries · Accuracy · AME **Solo #1 / 15** · 15 Systems)
 
 | Rank | System | Source | Accuracy | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`92.34%`** | **—** |
-| #2 | hindsight | AMB Official | `92.01%` | `-0.33%p` |
+| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`92.34%`** | **—** |
+| #2 | hindsight | AMB Published | `92.01%` | `-0.33%p` |
 | #3 | MemMachine v0.2 (gpt-4.1-mini) | External / Paper | `91.69%` | `-0.65%p` |
 | #4 | Honcho | External / Paper | `89.90%` | `-2.44%p` |
 | #5 | MemMachine v0.2 (gpt-4o-mini) | External / Paper | `88.12%` | `-4.22%p` |
 | #6 | MemMachine | External / Paper | `84.87%` | `-7.47%p` |
-| #7 | cognee | AMB Official | `80.26%` | `-12.08%p` |
+| #7 | cognee | AMB Published | `80.26%` | `-12.08%p` |
 | #8 | Mem0 (gpt-4.1-mini) | External / Paper | `80.00%` | `-12.34%p` |
-| #9 | hybrid-search | AMB Official | `79.09%` | `-13.25%p` |
+| #9 | hybrid-search | AMB Published | `79.09%` | `-13.25%p` |
 | #10 | Memobase | External / Paper | `75.78%` | `-16.56%p` |
 | #11 | Zep | External / Paper | `75.14%` | `-17.20%p` |
 | #12 | Letta | External / Paper | `74.00%` | `-18.34%p` |
@@ -69,8 +76,8 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 
 | Rank | System | Source | Accuracy | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`88.31%`** | **—** |
-| #2 | hindsight-cloud | AMB Official | `85.71%` | `-2.60%p` |
+| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`88.31%`** | **—** |
+| #2 | hindsight-cloud | AMB Published | `85.71%` | `-2.60%p` |
 | #3 | open-knowledge-format | External / Paper | `46.75%` | `-41.56%p` |
 | #4 | gbrain | External / Paper | `44.16%` | `-44.15%p` |
 | #5= | supermemory | External / Paper | `27.27%` | `-61.04%p` |
@@ -89,9 +96,9 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 
 | Rank | System | Source | Accuracy | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`79.78%`** | **—** |
-| #2 | hindsight | AMB Official | `71.54%` | `-8.24%p` |
-| #3 | hybrid-search | AMB Official | `60.96%` | `-18.82%p` |
+| **#1** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`79.78%`** | **—** |
+| #2 | hindsight | AMB Published | `71.54%` | `-8.24%p` |
+| #3 | hybrid-search | AMB Published | `60.96%` | `-18.82%p` |
 | #4 | MemOS | External / Paper | `55.22%` | `-24.56%p` |
 
 *AME Breakdown:* 1,598/2,003 · 1,946.2 ms, 19,959 ctx tok · unanswerable 90.00%, info-ext 86.91%, temporal 83.92%, multi-hop 74.71%
@@ -100,67 +107,56 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 
 | Rank | System | Source | Accuracy | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`86.59%`** | **—** |
-| #1= | hindsight | AMB Official | `86.59%` | `0.00%p` |
-| #3 | hybrid-search | AMB Official | `84.38%` | `-2.21%p` |
-| #4 | cognee | AMB Official | `81.83%` | `-4.76%p` |
+| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`86.59%`** | **—** |
+| #1= | hindsight | AMB Published | `86.59%` | `0.00%p` |
+| #3 | hybrid-search | AMB Published | `84.38%` | `-2.21%p` |
+| #4 | cognee | AMB Published | `81.83%` | `-4.76%p` |
 
 *AME Breakdown:* 510/589 · 1,219.6 ms, 12,840 ctx tok · pref-rec 96.36%, update reasons 94.95%, generalizing 94.74%
 
-#### 5. Recall-Eval ShareGPT-EN (`sharegpt-en` · `100` Queries · Found@8 · AME **Tied #1 / 5** · 5 Systems)
+#### 5. Recall-Eval ShareGPT-EN (`sharegpt-en` · `2/6 splits` · `100` Queries · Found@8 · AME **Tied #1 / 5** · 5 Systems)
 
 | Rank | System | Source | Found@8 | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`100.00%`** | **—** |
-| #1= | hindsight-knowledge | AMB Official | `100.00%` | `0.00%p` |
+| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`100.00%`** | **—** |
+| #1= | hindsight-knowledge | AMB Published | `100.00%` | `0.00%p` |
 | #3 | funes 1.14.0 | External / Paper | `99.00%` | `-1.00%p` |
 | #4 | BM25 + bge-reranker-v2-m3 | External / Paper | `96.00%` | `-4.00%p` |
 | #5 | BM25 | External / Paper | `94.00%` | `-6.00%p` |
 
-*AME Breakdown:* 100/100 · Hit@5 100%, Hit@1 74%, MRR 0.865 · 2,273.0 ms
+*AME Breakdown:* 100/100 · Hit@5 100%, Hit@1 74%, MRR 0.865 · 2,273.0 ms · *Scope: 2/6 Recall-Eval splits evaluated (`sharegpt-en`, `sharegpt-zh`); 4 unrun splits (`funes-memory`, `swe-chat-pt`, `swe-chat-zh`, `thomasmustier-pi-sessions`).*
 
-#### 6. Recall-Eval ShareGPT-ZH (`sharegpt-zh` · `100` Queries · Found@8 · AME **Tied #1 / 5** · 5 Systems)
+#### 6. Recall-Eval ShareGPT-ZH (`sharegpt-zh` · `2/6 splits` · `100` Queries · Found@8 · AME **Tied #1 / 5** · 5 Systems)
 
 | Rank | System | Source | Found@8 | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`100.00%`** | **—** |
-| #1= | hindsight-knowledge | AMB Official | `100.00%` | `0.00%p` |
+| **#1=** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`100.00%`** | **—** |
+| #1= | hindsight-knowledge | AMB Published | `100.00%` | `0.00%p` |
 | #3 | funes 1.14.0 | External / Paper | `98.00%` | `-2.00%p` |
 | #4 | BM25 + bge-reranker-v2-m3 | External / Paper | `96.00%` | `-4.00%p` |
 | #5 | BM25 | External / Paper | `85.00%` | `-15.00%p` |
 
-*AME Breakdown:* 100/100 · Hit@5 100%, Hit@1 84%, MRR 0.9183 · 3,166.7 ms
+*AME Breakdown:* 100/100 · Hit@5 100%, Hit@1 84%, MRR 0.9183 · 3,166.7 ms · *Scope: 2/6 Recall-Eval splits evaluated (`sharegpt-en`, `sharegpt-zh`); 4 unrun splits (`funes-memory`, `swe-chat-pt`, `swe-chat-zh`, `thomasmustier-pi-sessions`).*
 
-#### 7. SupportBench Nextcloud (`nextcloud` · `114` Queries · Accuracy · AME **#2 / 4** · 4 Systems)
+#### 7. BEAM 100K (`100k` · `400` Queries · Reported Score [AME: Rubric Avg] · AME **Solo #2 / 5 [provisional]** · 5 Systems)
 
-| Rank | System | Source | Accuracy | Delta vs. AME |
+| Rank | System | Source | Reported Score | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| #1 | hindsight-support-linked | AMB Official | `85.09%` | `+8.77%p` |
-| **#2** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`76.32%`** | **—** |
-| #3 | hindsight-support-memory | AMB Official | `74.56%` | `-1.76%p` |
-| #4 | hindsight-support-knowledge | AMB Official | `71.05%` | `-5.27%p` |
-
-*AME Breakdown:* 87/114 · exception 88.9%, docs-only 88.5%, conflict 76.9%, needs-both 46.2%, trap 23.7%
-
-#### 8. BEAM 100K (`100k` · `400` Queries · Accuracy · AME **Solo #2 / 5** · 5 Systems)
-
-| Rank | System | Source | Accuracy | Delta vs. AME |
-| :---: | :--- | :--- | ---: | ---: |
-| #1 | hindsight | AMB Official | `73.37%` | `+8.33%p` |
-| **#2** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`65.04%`** | **—** |
+| #1 | hindsight | AMB Published | `73.37%` | `+8.33%p` |
+| **#2 (prov.)** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`65.04%`** | **—** |
 | #3 | Honcho | External / Paper | `63.00%` | `-2.04%p` |
 | #4 | LIGHT (Llama-4-Maverick) | External / Paper | `35.80%` | `-29.24%p` |
 | #5 | RAG (Llama-4-Maverick) | External / Paper | `32.30%` | `-32.74%p` |
 
-*AME Breakdown:* 281/400 · 2,125.2 ms, 18,740 ctx tok · pref 90.00%, info-ext 84.69%, KU 73.75%, contradiction 71.25%
+*AME Breakdown:* **`65.04%` rubric avg (binary pass `281/400 = 70.25%`)** · 2,125.2 ms, 18,740 ctx tok · pref 90.00%, info-ext 84.69%, KU 73.75%, contradiction 71.25% · *Methodology & Comparability Note: conv 1–3 (`60Q`) underwent Run-1 judge outage re-judge (provisional standing while uniform full-400Q re-judge is underway); competitor figures (`hindsight`, `Honcho`, `LIGHT`, `RAG`) are copied verbatim from published AMB / paper tables and per-source rubric vs. binary comparability is not independently confirmed.*
 
-#### 9. LongMemEval-S (`s` · `500` Queries · Accuracy · AME **#3 / 24** · 24 Systems)
+#### 8. LongMemEval-S (`s` · `500` Queries · Accuracy · AME **#3 / 24** · 24 Systems)
 
 | Rank | System | Source | Accuracy | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| #1 | hindsight | AMB Official | `94.60%` | `+4.80%p` |
+| #1 | hindsight | AMB Published | `94.60%` | `+4.80%p` |
 | #2 | Honcho | External / Paper | `90.40%` | `+0.60%p` |
-| **#3** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`89.80%`** | **—** |
+| **#3** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`89.80%`** | **—** |
 | #4 | SmartSearch | External / Paper | `88.40%` | `-1.40%p` |
 | #5 | Memora | External / Paper | `87.40%` | `-2.40%p` |
 | #6 | Supermemory (Gemini-3) | External / Paper | `85.20%` | `-4.60%p` |
@@ -171,7 +167,7 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 | #11 | CoM (Chain-of-Memory) | External / Paper | `76.40%` | `-13.40%p` |
 | #12 | HyMem | External / Paper | `75.00%` | `-14.80%p` |
 | #13 | Nemori | External / Paper | `74.60%` | `-15.20%p` |
-| #14 | hybrid-search | AMB Official | `74.00%` | `-15.80%p` |
+| #14 | hybrid-search | AMB Published | `74.00%` | `-15.80%p` |
 | #15 | LiCoMemory | External / Paper | `73.80%` | `-16.00%p` |
 | #16 | MemOS | External / Paper | `73.07%` | `-16.73%p` |
 | #17 | ENGRAM | External / Paper | `71.40%` | `-18.40%p` |
@@ -185,31 +181,31 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 
 *AME Breakdown:* 449/500 · macro avg 87.18%, 955.1 ms, 14,822 ctx tok · assistant 100%, KU 97.44%, user 97.14%, temporal 87.97%
 
-#### 10. ATM-Bench Retrieval (`atm-bench` · `1,013` Queries · Recall@10 · AME **#5 / 9** · 9 Systems)
+#### 9. ATM-Bench Retrieval (`atm-bench` · `1,013` Queries · Recall@10 · AME **#5 / 9** · 9 Systems)
 
 | Rank | System | Source | Recall@10 | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| #1 | hindsight-knowledge | AMB Official | `93.06%` | `+7.28%p` |
+| #1 | hindsight-knowledge | AMB Published | `93.06%` | `+7.28%p` |
 | #2 | Memexa v2 | External / Paper | `92.32%` | `+6.54%p` |
 | #3 | RE-call | External / Paper | `90.10%` | `+4.32%p` |
 | #4 | Graphon V1 | External / Paper | `89.97%` | `+4.19%p` |
-| **#5** | **AME (Qwen3-4B + VL-2B + Rerank)** | **AME (Local GPU · API $0)** | **`85.78%`** | **—** |
+| **#5** | **AME (Qwen3-4B + VL-2B + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`85.78%`** | **—** |
 | #6 | Memexa | External / Paper | `79.09%` | `-6.69%p` |
 | #7 | MediaFind | External / Paper | `77.85%` | `-7.93%p` |
 | #8 | MemPalace | External / Paper | `76.40%` | `-9.38%p` |
 | #9 | ATM-RAG (paper baseline) | External / Paper | `68.70%` | `-17.08%p` |
 
-*AME Breakdown:* R@100 94.98% · nDCG@10 74.30% · 4,292 raw media (Qwen3-VL-2B) + text RRF
+*AME Breakdown:* R@100 94.98% · nDCG@10 74.30% · *Methodology note: standalone visual+RRF fusion script (`4,292` raw media encoded via `Qwen3-VL-Embedding-2B`) alongside text-only AME server run (`84.88%` R@10, which also places `#5 / 9`).*
 
-#### 11. LegalBench-RAG/mini (`mini` · `776` Queries · Recall@5 · AME **Solo #5 / 11** · 11 Systems)
+#### 10. LegalBench-RAG/mini (`mini` · `776` Queries · 4-Corpus Macro Char Recall@5 · AME **Solo #5 / 11** · 11 Systems)
 
 | Rank | System | Source | Recall@5 | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
-| #1 | hindsight-knowledge (with filename) | AMB Official | `94.97%` | `+34.79%p` |
-| #2 | hindsight-knowledge (no filename) | AMB Official | `87.22%` | `+27.04%p` |
+| #1 | hindsight-knowledge (with filename) | AMB Published | `94.97%` | `+34.79%p` |
+| #2 | hindsight-knowledge (no filename) | AMB Published | `87.22%` | `+27.04%p` |
 | #3 | Conare | External / Paper | `85.40%` | `+25.22%p` |
 | #4 | Voyage context-3 | External / Paper | `63.70%` | `+3.52%p` |
-| **#5** | **AME (Qwen3 Embed + Rerank)** | **AME (Local GPU · API $0)** | **`60.18%`** | **—** |
+| **#5** | **AME (Qwen3 Embed + Rerank)** | **AME (Self-Hosted GPU · API $0)** | **`60.18%`** | **—** |
 | #6 | Cohere Embed v5 + Rerank v5 Pro | External / Paper | `49.40%` | `-10.78%p` |
 | #7 | OpenAI file search | External / Paper | `47.80%` | `-12.38%p` |
 | #8 | NVIDIA Nemotron 3.5 Embed 8B | External / Paper | `44.50%` | `-15.68%p` |
@@ -217,19 +213,19 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 | #10 | ZeroEntropy zembed-1 | External / Paper | `41.60%` | `-18.58%p` |
 | #11 | Jina Embeddings v5 Text Small | External / Paper | `39.90%` | `-20.28%p` |
 
-*AME Breakdown:* 516 hits · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%, ContractNLI 29.84% (P@5 4.14%)
+*AME Breakdown:* **`60.18%` 4-corpus macro char Recall@5 (`516/776 = 66.49%` non-zero hit queries)** · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%, ContractNLI 29.84% (P@5 4.14%) · *Methodology note: uses client-side 2-stage doc-locking adapter (`AME_LEGAL_L1L2`).*
 
-#### 12. ViDoRe V3 (8/8) (`8-split avg` · `14,514` Queries · nDCG@10 · AME **#7 / 14** · 14 Systems)
+#### 11. ViDoRe V3 (8/8) (`8-split avg` · `14,514` Queries · nDCG@10 · AME **#7 / 14** *(mixed EN/6-lang published AMB table)* · 14 Systems)
 
 | Rank | System | Source | nDCG@10 | Delta vs. AME |
 | :---: | :--- | :--- | ---: | ---: |
 | #1 | Mixedbread + reranker (EN) | External / Paper | `69.91%` | `+16.91%p` |
-| #2 | hindsight-knowledge (6-lang) | AMB Official | `66.23%` | `+13.23%p` |
+| #2 | hindsight-knowledge (6-lang) | AMB Published | `66.23%` | `+13.23%p` |
 | #3 | Mixedbread (6-lang) | External / Paper | `60.14%` | `+7.14%p` |
 | #4 | Voyage 4 Large (6-lang) | External / Paper | `58.75%` | `+5.75%p` |
 | #5 | Gemini Embedding 2 (EN) | External / Paper | `58.70%` | `+5.70%p` |
 | #6 | Cohere Embed 4 (EN) | External / Paper | `56.63%` | `+3.63%p` |
-| **#7** | **AME (Qwen3-4B + VL-2B + Rerank)** | **AME (Local GPU · API $0)** | **`53.00%`** | **—** |
+| **#7** | **AME (Qwen3-4B + VL-2B + Rerank · 6-lang)** | **AME (Self-Hosted GPU · API $0)** | **`53.00%`** | **—** |
 | #8 | OpenAI text-embed-3-large (EN) | External / Paper | `51.23%` | `-1.77%p` |
 | #9 | Qwen3-Embedding-8B (6-lang) | External / Paper | `51.08%` | `-1.92%p` |
 | #10 | Jina-v4 (6-lang) | External / Paper | `50.48%` | `-2.52%p` |
@@ -238,7 +234,13 @@ We evaluated AME across all **12/12 official Agent Memory Benchmark (`agentmemor
 | #13 | BGE-M3 (6-lang) | External / Paper | `41.45%` | `-11.55%p` |
 | #14 | BM25S (6-lang) | External / Paper | `19.09%` | `-33.91%p` |
 
-*AME Breakdown:* EN-5 63.59% · 6 languages · Qwen3-4B + Qwen3-VL-2B + Post-Fusion Rerank
+*AME Breakdown:* EN-5 63.59% · 6 languages · *Methodology & Comparability Note: `53.00%` (`#7/14`) uses a standalone visual+RRF fusion script (`Qwen3-4B + Qwen3-VL-2B + Post-Fusion Rerank`) with offline RRF weight tuning (not held-out), whereas the text-only AME server run (`49.54%` nDCG@10) would rank **`#10 / 14`** (below OpenAI `51.23%`, Qwen3-8B `51.08%`, and Jina-v4 `50.48%`). Note also that the published AMB ViDoRe V3 table mixes `(EN)`-only and `(6-lang)` baselines; among `(6-lang)` entries alone (`9` systems), AME's `53.00%` (`6-lang`, 8-split avg) stands `#4 / 9` behind `hindsight-knowledge` (`66.23%`), `Mixedbread` (`60.14%`), and `Voyage 4 Large` (`58.75%`), while `(EN)`-only rows are labeled reference values.*
+
+#### Withdrawn & Unrun AMB Benchmarks (Excluded from Active Totals)
+
+- **SupportBench Nextcloud (Withdrawn):** SupportBench Nextcloud (prior 76.32%) was voluntarily withdrawn pending clean re-evaluation after an internal 3-model audit detected prompt-example overlap in the evaluation adapter.
+- **Recall-Eval Unrun Splits (4 of 6):** Only `sharegpt-en` and `sharegpt-zh` (`2/6 splits`) have been run; `funes-memory`, `swe-chat-pt`, `swe-chat-zh`, and `thomasmustier-pi-sessions` are not yet run.
+- **BEAM 10M:** Not yet run.
 
 ---
 
@@ -315,7 +317,7 @@ To verify that hybrid gains generalize beyond any single model pair, we crossed 
 | :--- | :--- |
 | **What AME Is For** | Proprietary **Stateful Cognitive Control OS Kernel** (`Mode A` Dual-Router / `Mode B` zero-key `prepare`+`settle` Sealed Cognitive Kernel) that sits above any swappable LLM (`DeepSeek`, `Gemma 4`, `Solar Mini 4.5`, `Qwen4 MoE`, `GPT-5.4`, `Claude`, `Gemini`, `vLLM/Ollama`) to deliver persistent Episodic Memory, causal affect, metacognitive abstention, 5-Tier SLM adaptation, and prefix KV-cache economics. |
 | **How it differs** | Alongside recall, we test how responses change under a controlled intervention, after idle time, under adaptive overhead reduction, selective 2-Tier Hybrid MoE escalation, and after memory revocation. We measure input tokens, latency and provider-reported cache usage separately. |
-| **NEW — Official AMB 12/12 Complete Sweep (`2026-12-29`, `21,726` Queries · Local GPU `API $0`)** | **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3** (`AME + Qwen3 Embedding + Rerank`, self-run on unmodified AMB harness; `BEAM 10M` not yet run; `0` paid B2B contracts today): **`LoCoMo` `92.34%`** (Solo #1/15, beats `hindsight 92.01%`), **`PrecisionMemBench` `88.31%`** (Solo #1/13, beats `hindsight-cloud 85.71%`), **`LifeBench` `79.78%`** (Solo #1/4, `+8.24%p` vs `hindsight 71.54%`), **`PersonaMem 32k` `86.59%`** (Tied #1/4), **`Recall-Eval EN/ZH` `100.00%`** each (Tied #1/5), **`SupportBench` `76.32%`** (#2/4), **`BEAM 100K` `65.04%`** (Solo #2/5, beats `Honcho 63.00%`), **`LongMemEval-S` `89.80%`** (macro `87.18%`, #3/24), **`ATM-Bench` `85.78%` R@10** (`R@100 94.98%`, #5/9), **`LegalBench-RAG/mini` `60.18%` R@5** (Solo #5/11), **`ViDoRe V3 (8/8)` `53.00%` nDCG@10** (`EN-5 63.59%`, #7/14). |
+| **NEW — AMB 11/11 Active Self-Run (`2026-12-29`, `21,612` Queries · Self-Hosted GPU `API $0`)** | **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 1× #2 (provisional) · 1× #3 · 8/11 Top-3** (`AME + Qwen3 Embedding + Rerank`; self-run on locally patched AMB harness [zero AMB harness prompt/scoring changes] with opt-in AME adapter flags; compared vs. published AMB tables [not a third-party audit; independent verification pending]; hosted `https://artificialmind.me/ame-api` currently runs CPU `BM25+` + `FastEmbed` visual sidecar without GPU sidecars; SupportBench Nextcloud [prior 76.32%] voluntarily withdrawn pending clean re-evaluation after internal 3-model audit detected prompt-example overlap in the evaluation adapter; `Recall-Eval` ran `2/6 splits` [`sharegpt-en`, `sharegpt-zh`]; 4 unrun splits [`funes-memory`, `swe-chat-pt`, `swe-chat-zh`, `thomasmustier-pi-sessions`] and `BEAM 10M` unrun; `0` paid B2B contracts today): **`LoCoMo` `92.34%`** (Solo #1/15, beats `hindsight 92.01%`), **`PrecisionMemBench` `88.31%`** (Solo #1/13, beats `hindsight-cloud 85.71%`), **`LifeBench` `79.78%`** (Solo #1/4, `+8.24%p` vs `hindsight 71.54%`), **`PersonaMem 32k` `86.59%`** (Tied #1/4), **`Recall-Eval` (`2/6 splits`: `sharegpt-en`/`zh`) `100.00%`** each (Tied #1/5), **`BEAM 100K` `65.04%` rubric avg** (binary pass `281/400 = 70.25%`, Solo #2/5 provisional, beats `Honcho 63.00%`; conv 1–3 [`60Q`] Run-1 judge outage re-judge, uniform full-400Q re-judge underway), **`LongMemEval-S` `89.80%`** (macro `87.18%`, #3/24), **`ATM-Bench` `85.78%` R@10** (`R@100 94.98%`, #5/9; standalone visual+RRF fusion script alongside text-only AME server run `84.88%`, also #5/9), **`LegalBench-RAG/mini` `60.18%` 4-corpus macro char R@5** (`516/776 = 66.49%` non-zero hits, Solo #5/11; client-side 2-stage doc-locking adapter `AME_LEGAL_L1L2`), **`ViDoRe V3 (8/8)` `53.00%` nDCG@10** (`EN-5 63.59%`, #7/14 vs. mixed EN/6-lang published AMB table; standalone visual+RRF fusion script with offline RRF weight tuning [not held-out], whereas text-only AME server run `49.54%` would rank #10/14). |
 | **NEW — Standard Agent & Coding Re-Measurement (`2026-12-30`, Local `Qwen3-4B + BGE` `API $0` vs. `2026-12-17` OpenAI + Cohere)** | **Jumped / matched at `API $0`:** `MemoryAgentBench` **`61.25% → 66.25%`** (`+5.00pp` vs. prior ON, `+25.00pp` vs. `41.25%` OFF; **`LRU 75% → 95%`** [`DeepSeek 100%`], **`CR 20% → 35%`**, `mh_6k 20% → 30%`) · `AML Textual` **`20% → 60%`** exact parity (`+40.00pp`) · `AML Coding` **`R@5/R@10 100%`** · **`0` D4 leaks · `0` errors**. **Stronger on paid `cohere/rerank-4-fast` / Stage 2A:** `AR 90%` vs. `75%` · `Stage 2A Frozen 30` `65%` / `CR 45%` (`sh_6k 70%`) vs. `56.67%` / `35%` (`sh_6k 40%`) · `Coding Noise Rej 68.0%` / `MRR 0.825` vs. `52.0%` / `0.7933`. |
 | **Post-Migration 18-Model 1:1 Matched Ledger (`AME v4.8 post-migration release`, `18` Models × `171` QAs = `3,078` QAs/Arm)** | **18-Model Bare vs. AME**: Mean All-8 climbs `70.42% → 74.54%` (**`+4.12%p`**, `15/18` positive) and Core-5 climbs `69.26% → 75.42%` (**`+6.16%p`**, `17/18` positive) across 4 countries (`KR`, `US`, `FR`, `CN`) and 3 tiers (`Lightweight 8` `+4.45%p`, `Small-Medium 6` `+5.47%p`, `Large Frontier 4` `+1.45%p`). **~80% Frontier Cost Savings**: `GPT-5.4` drops `$8.44 → $1.44` (**`-82.92%`**, `86.22%` All-8) and `Qwen4-Max` drops `$5.08 → $1.05` (**`-79.33%`**, `90.90%` All-8), while **`Solar-4.5-Mini` (`KR`)** hits **`83.45%`** (`+8.56%p`) at **`$0.0058`** and **`Qwen4-35B-A3B` (`CN`)** hits **`86.63%`** (`+11.97%p`) at **`$0.0631`**. **Kernel Telemetry**: **`7.51 ms` prepare / `4.49 ms` settle p50**, **`108.86 MB` 18-row median RSS** (`121.44 MB` max), **`113.08 MB` Private Mem**, **`2.04%` median CPU load** (`109.53 MB` RSS / `113.65 MB` Private / `2.05%` CPU across the 17 same-harness models excluding `Gemma-4-E2B-it`'s separate 111-turn edge calibration), **`0` runtime errors**, **`0` D4 leaks**, `96` non-error model-side empty replies across `7` models. Preserves `v4.8` wrapper-collapse elimination (`Bare 60.86% → v4.6.1 58.25% → v4.7 65.52% → v4.8 64.69%`, `O5 70.29%` `+24.25%p`, `O2 Temporal 65.45%` `+34.45%p`, `-19.5%` O1 tokens, and lightweight edge adaptation). |
 | **Production Dual-Router Headlines (self-run; not a ranking)** | **`79.81%`** Full LoCoMo (`n=1,986`; `77.21%` Cat 1–4) · **`80.20%`** Full `LongMemEval_S` (`n=500`; `80.36%` unblocked) · **`83.33%`** `LME-30` (`25/30` vs. `22/30` for the full-context baseline) · **`85.86%`** `Confirm-304` (development subset, 2 of 10 conversations; full-context baseline `87.17%`; `75.66%` **`Gemma 4 26B`** standalone `0%` esc.) · self-run **`EQ-Bench 3` `77.77` / `77.59`** (GPT-4o judge; no rank claim) · **`EQ-Bench v2` `78.69`** · **`97.9%`** Mode A `D1` · **`85.98%`** kernel-reported prefix reuse (sealed-API smoke run, 99 responses) · **`FEP 100%/0%`** (deterministic format detector) · **`HOT`** Mode A accuracy `95.83%`, F1 `96.55%`, `FAR 0.00%` (separate EN Mode B baseline: F1 `100%`) · **`D3 0/30`** observed · **`D4 0 / 35,723`** across three arms · **`1M-Turn EN` simulation `0.9179`** (`0` LLM calls; `1.0000` safety sub-score, 0 LLM calls). |

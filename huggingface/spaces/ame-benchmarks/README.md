@@ -48,6 +48,20 @@ Interactive results for **AME Official AMB (`agentmemorybenchmark.ai`) 12/12 Com
 
 See bundled [`benchmarks.md`](./benchmarks.md) for all 12 complete #1-to-last ranked competitor tables (`113` entries) and [`index.html#amb-12bench`](./index.html#amb-12bench) for interactive ranked bar charts.
 
+## Standard Agent & Coding Candidate Re-Measurement (`2026-12-30` · Local `Qwen3-4B + BGE` `API $0` vs. `2026-12-17` OpenAI + Cohere)
+
+Re-measured under matched protocols comparing the prior commercial stack (`2026-12-17`: AME `v4.8.0` + `text-embedding-3-small` + paid `cohere/rerank-4-fast` / Stage 2A) against sovereign local GPU open-weight retrieval (`2026-12-30`: AME `v4.9.0` + `Qwen/Qwen3-Embedding-4B` [2560d] + `BAAI/bge-reranker-v2-m3`, `API $0`, fail-closed):
+
+| Suite | Metric | Baseline / OFF | Prior Commercial (`2026-12-17`) | **Local `Qwen3-4B + BGE` (`API $0`)** | Delta |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **MemoryAgentBench** (`n=40/model` × 2) | Overall Judge / Det | `41.25%` | `61.25%` / `61.25%` | **`66.25%`** / **`66.25%`** (`DS 72.5%`, `Solar 60%`) | **`+5.00pp`** (`+25.00pp` vs OFF) |
+| MemoryAgentBench Pillars | `LRU` / `CR` / `TTL` / `AR` | `65% / 10% / 60% / 30%` | `75% / 20% / 60% / 90%` | **`95%` (`DS 100%`) / `35%` / `60%` / `75%`** | `+20pp` LRU · `+15pp` CR · `-15pp` AR |
+| **Frozen 30 (Stage 2A slice)** (`n=60`) | Overall (`CR`: `sh_6k` / `mh_6k`) | `35%` / `33.33%` | **`65%`** St2A (`CR 45%`: `sh 70%` / `mh 20%`) | **`56.67%`** (`CR 35.0%`: `sh 40.0%` / **`mh 30.0%`**) | `-8.33pp` vs St2A (`+10pp` `mh_6k`) |
+| **AML Coding (`SWEContextBench n=20`)** | `R@5` / `R@10` · `MRR` · Noise Rej | `95%/100%` · `0.8925` · `39.5%` | `100%/100%` · **`0.825`** · **`68.0%`** | **`100%/100%`** · `0.7933` · `52.0%` (`99.5%` Narr Rej) | Parity R@5/10 · `-0.0317` MRR · `-16pp` Noise |
+| **AML Textual (`n=40`)** | `OFF → ON` Acc | `20%` (`8/40`) | `20% → 60%` (`+40.00pp`) | **`20% → 60%`** (`LME_S 66.67%`, `LoCoMo 60%`, `PM 50%`) | `+0.00pp` *(exact parity at `$0`)* |
+
+- **Honest Trade-Off Summary:** **Improved / matched at `API $0`:** `MemoryAgentBench 61.25% → 66.25%` (`+5.00pp` vs. prior ON, `+25.00pp` vs. `41.25%` OFF; `LRU 75% → 95%` [`DeepSeek 100%`], `CR 20% → 35%`, `mh_6k 20% → 30%`), `AML Textual 20% → 60%` exact parity, `AML Coding R@5/R@10 100%`, **`0` D4 leaks**, **`0` errors**, `0` raw credential leaks (`35` redacted hits). **Remained stronger on paid `cohere/rerank-4-fast` / Stage 2A:** `MemoryAgentBench AR` (`90%` vs. `75%`), `Stage 2A Frozen 30` (`65%` / `CR 45%` [`sh_6k 70%`] vs. `56.67%` / `35.0%` [`sh_6k 40.0%`]), and `AML Coding` Distractor Noise Rejection (`68.0%` / `MRR 0.825` vs. `52.0%` / `0.7933`).
+
 ## Self-run benchmark results (Paper 1 & Paper 2)
 
 - **AME v4.8 Follow-Up (Paper 2, 16 Configurations × 674 Items Across 8 Suites):**

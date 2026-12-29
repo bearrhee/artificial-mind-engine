@@ -1028,7 +1028,7 @@
       <h1>Artificial Mind Engine</h1>
       <p class="hero-thesis">Persistent conversation state for applications that choose their own language model.</p>
       <p class="hero-copy">Continue a conversation across sessions, change the model without changing the mind ID, scale down to $0 local 4B edge SLMs or 2-Tier Hybrid Active-3B MoE routing, or request deletion of a remembered item. Choose hosted execution or make the model call in your own environment.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="#amb-12bench" style="background:#F97316; border-color:#C2410C;">Official AMB 12/12 (6× #1)</a><a class="btn" href="#quickstart">Run the examples</a><a class="btn" href="#v48-slm">AME v4.8 SLM &amp; MoE</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
+      <div class="hero-actions"><a class="btn btn-primary" href="#amb-12bench" style="background:#F97316; border-color:#C2410C;">Official AMB 12/12 (6× #1)</a><a class="btn" href="#qwen3-agent-rebench">Agent/Coding Re-Bench (Qwen3 $0)</a><a class="btn" href="#quickstart">Run the examples</a><a class="btn" href="#v48-slm">AME v4.8 SLM &amp; MoE</a><a class="btn" href="#hotswap">Compare model integrations</a><a class="btn" href="./api-manual.html">API manual</a><a class="btn" href="#benchmarks">Explore the benchmarks</a></div>
       <div class="kpi-grid" aria-label="Self-run measurements by evaluation">
         <div class="kpi-card accent-orange"><div class="kpi-label">Official AMB 12/12 · 21,726Q</div><div class="kpi-value">6× #1 · 9/12 Top-3</div><div class="kpi-sub">AME + Qwen3 Embedding + Rerank (local GPU open-weight API $0) on unmodified AMB harness: 3 Solo #1 + 3 Tied #1; BEAM 10M not yet run; 0 paid B2B contracts today.</div></div>
         <div class="kpi-card accent-orange"><div class="kpi-label">AMB LoCoMo · 1,540Q</div><div class="kpi-value">92.34% (Solo #1/15)</div><div class="kpi-sub">1,422/1,540 — beats hindsight 92.01% (569.1 ms avg retrieve, 18,559 ctx tok; open-domain 95.01%, single-hop 93.26%, temporal 89.41%).</div></div>
@@ -1278,6 +1278,132 @@
           </table>
         </div>
         <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stack &amp; Transparent Disclosures:</strong> Retrieval uses sovereign open-weight local GPU models at <span class="mono">API $0</span> (<span class="mono">Qwen/Qwen3-Embedding-4B</span> text, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span> visual, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span> reranker); conversational answer &amp; judge LLMs follow the unmodified official AMB spec (<span class="mono">google/gemini-3.1-pro-preview</span> <span class="mono">reasoning=low</span> &amp; <span class="mono">google/gemini-2.5-flash-lite</span>). Self-run on the unmodified official AMB harness (not yet third-party audited); <span class="mono">BEAM 10M</span> has not yet been run; <strong>0 paid B2B contracts today</strong>. Full #1-to-last Markdown tables: <a href="./benchmarks.md"><code>docs/benchmarks.md</code></a>.</p>
+      </div>
+
+      <!-- NEW: Standard Agent & Coding Candidate Benchmarks — Sovereign Local Qwen3-4B + BGE (API $0, 2026-12-30) vs. Prior Commercial OpenAI + Cohere (2026-12-17) -->
+      <div class="card" id="qwen3-agent-rebench" style="margin-bottom:20px; border-color:var(--accent);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="pill blue mono">NEW · 2026-12-30 Re-Measurement · Sovereign Local Qwen3-4B + BGE (API $0)</span>
+            <strong style="margin-left:8px; font-size:1.05rem;">Standard Agent &amp; Coding Candidate Benchmarks: Local Qwen3-4B + BGE vs. Prior OpenAI + Cohere (2026-12-17)</strong>
+          </div>
+          <span class="pill emerald mono">0 D4 Leaks · 0 Errors · API $0 Retrieval</span>
+        </div>
+
+        <div class="amb-tracks-banner" aria-label="Honest trade-off summary: Local Qwen3-4B + BGE vs paid OpenAI + Cohere">
+          <div class="amb-track-card track-a">
+            <div class="amb-track-head">
+              <span class="amb-track-badge orange mono">JUMPED / PARITY · Local Qwen3-4B + BGE ($0)</span>
+              <strong>MemoryAgentBench 66.25% (+5.00pp)</strong>
+            </div>
+            <div><strong>MemoryAgentBench</strong> (<span class="mono">n=40/model</span> &times; 2): <span class="mono">61.25% &rarr; 66.25%</span> (<span class="mono">+5.00pp</span> vs. prior ON, <span class="mono">+25.00pp</span> vs. <span class="mono">41.25%</span> OFF; <strong>LRU <span class="mono">75% &rarr; 95%</span></strong> [<span class="mono">DeepSeek 100%</span>], <strong>CR <span class="mono">20% &rarr; 35%</span></strong>, <strong>mh_6k <span class="mono">20% &rarr; 30%</span></strong>). <strong>AML Textual</strong> (<span class="mono">n=40</span>): <span class="mono">20% &rarr; 60%</span> exact parity at <span class="mono">$0</span> API cost (<span class="mono">LongMemEval_S 66.67%</span>). <strong>AML Coding</strong>: <span class="mono">R@5 100% / R@10 100%</span>, <span class="mono">0</span> D4 leaks, <span class="mono">0</span> errors, <span class="mono">0</span> raw credential leaks.</div>
+          </div>
+          <div class="amb-track-card track-b">
+            <div class="amb-track-head">
+              <span class="amb-track-badge slate mono">STRONGER ON PAID · cohere/rerank-4-fast / Stage 2A</span>
+              <strong>Honest Trade-Off Disclosure</strong>
+            </div>
+            <div>Paid <span class="mono">cohere/rerank-4-fast</span> / Stage 2A remained stronger on fine-grained single-hop precision &amp; distractor suppression: <strong>MemoryAgentBench AR</strong> (<span class="mono">90%</span> vs. <span class="mono">75%</span>, <span class="mono">-15.00pp</span>), <strong>Stage 2A Frozen 30</strong> overall (<span class="mono">65%</span> vs. <span class="mono">56.67%</span>) &amp; <strong>CR</strong> (<span class="mono">45%</span> [<span class="mono">sh_6k 70%</span>] vs. <span class="mono">35.0%</span> [<span class="mono">sh_6k 40.0%</span>]), and <strong>AML Coding</strong> Distractor Noise Rejection (<span class="mono">68.0%</span> vs. <span class="mono">52.0%</span>; Raw <span class="mono">39.5%</span>) / <strong>MRR</strong> (<span class="mono">0.825</span> vs. <span class="mono">0.7933</span>).</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Suite &amp; Scope</th>
+                <th>Metric / Slice</th>
+                <th>Baseline / OFF</th>
+                <th>Prior Commercial (2026-12-17 · OpenAI + Cohere)</th>
+                <th>Local Qwen3-4B + BGE (2026-12-30 · API $0)</th>
+                <th>Delta vs. Prior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="amb-row-top1">
+                <td><strong>MemoryAgentBench</strong> (<span class="mono">n=40/model</span> &times; 2)</td>
+                <td>Overall Judge / Det</td>
+                <td class="mono">41.25% (33/80)</td>
+                <td class="mono">61.25% / 61.25% (Solar 60%, DS 62.5%)</td>
+                <td class="mono amb-score-cell">66.25% / 66.25% (Solar 60%, DS 72.5%)</td>
+                <td class="mono"><strong>+5.00pp</strong> (+25.00pp vs OFF)</td>
+              </tr>
+              <tr>
+                <td>MemoryAgentBench &middot; <strong>LRU</strong></td>
+                <td>Long-Range Understanding</td>
+                <td class="mono">65%</td>
+                <td class="mono">75%</td>
+                <td class="mono amb-score-cell">95% (DeepSeek 100%, Solar 90%)</td>
+                <td class="mono"><strong>+20.00pp</strong></td>
+              </tr>
+              <tr>
+                <td>MemoryAgentBench &middot; <strong>CR</strong></td>
+                <td>Conflict Resolution</td>
+                <td class="mono">10%</td>
+                <td class="mono">20%</td>
+                <td class="mono amb-score-cell">35% (DeepSeek 40%, Solar 30%)</td>
+                <td class="mono"><strong>+15.00pp</strong></td>
+              </tr>
+              <tr>
+                <td>MemoryAgentBench &middot; <strong>TTL</strong></td>
+                <td>Test-Time Learning</td>
+                <td class="mono">60%</td>
+                <td class="mono">60%</td>
+                <td class="mono">60% (DeepSeek 70%, Solar 50%)</td>
+                <td class="mono">+0.00pp</td>
+              </tr>
+              <tr>
+                <td>MemoryAgentBench &middot; <strong>AR</strong></td>
+                <td>Accurate Retrieval</td>
+                <td class="mono">30%</td>
+                <td class="mono"><strong>90%</strong></td>
+                <td class="mono">75% (DeepSeek 80%, Solar 70%)</td>
+                <td class="mono">-15.00pp (Cohere stronger)</td>
+              </tr>
+              <tr>
+                <td><strong>Frozen 30 (Stage 2A slice)</strong> (<span class="mono">n=60</span>)</td>
+                <td>Overall Judge (Det)</td>
+                <td class="mono">35% / 33.33%</td>
+                <td class="mono"><strong>65%</strong> (St2A) / 56.67% (v4.8)</td>
+                <td class="mono">56.67% (34/60, Det 56.67%)</td>
+                <td class="mono">-8.33pp vs St2A (0.00pp vs v4.8)</td>
+              </tr>
+              <tr>
+                <td>Frozen 30 &middot; <strong>CR</strong> (<span class="mono">n=20</span>)</td>
+                <td>CR (<span class="mono">sh_6k</span> / <span class="mono">mh_6k</span>)</td>
+                <td class="mono">10% (0% / 20%)</td>
+                <td class="mono"><strong>45%</strong> (<strong>sh 70%</strong> / mh 20%)</td>
+                <td class="mono">35.0% (sh 40.0% / <strong>mh 30.0%</strong>)</td>
+                <td class="mono">-10.00pp CR (<strong>+10.00pp mh</strong>, -30.00pp sh)</td>
+              </tr>
+              <tr>
+                <td><strong>AML Coding</strong> (<span class="mono">SWEContextBench n=20</span>)</td>
+                <td>Recall@5 / Recall@10</td>
+                <td class="mono">95% / 100% (Raw)</td>
+                <td class="mono">100% / 100%</td>
+                <td class="mono amb-score-cell">100% / 100% (Gold Inst 100%/100%)</td>
+                <td class="mono">+0.00pp (exact parity)</td>
+              </tr>
+              <tr>
+                <td>AML Coding (<span class="mono">SWEContextBench n=20</span>)</td>
+                <td>MRR &middot; Narration / Noise Rej</td>
+                <td class="mono">0.8925 &middot; 98% / 39.5%</td>
+                <td class="mono"><strong>0.825</strong> &middot; <strong>100% / 68.0%</strong></td>
+                <td class="mono">0.7933 &middot; 99.5% / 52.0%</td>
+                <td class="mono">-0.0317 MRR &middot; -16.00pp Noise Rej</td>
+              </tr>
+              <tr class="amb-row-top1">
+                <td><strong>AML Textual</strong> (<span class="mono">n=40</span>, <span class="mono">gpt-4o-mini</span>)</td>
+                <td>OFF &rarr; ON Accuracy</td>
+                <td class="mono">20% (8/40)</td>
+                <td class="mono">20% &rarr; 60% (LME_S 53.33%, LoCoMo 73.33%, PM 50%)</td>
+                <td class="mono amb-score-cell">20% &rarr; 60% (LME_S 66.67%, LoCoMo 60.00%, PM 50%)</td>
+                <td class="mono">+0.00pp (exact parity at $0)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stacks &amp; Safety Gates:</strong> Old stack (<span class="mono">2026-12-17</span>): AME <span class="mono">v4.8.0</span> + OpenAI <span class="mono">text-embedding-3-small</span> + paid <span class="mono">cohere/rerank-4-fast</span> (plus Stage 2A atomic conflict upgrade on Frozen 30). New stack (<span class="mono">2026-12-30</span>): AME <span class="mono">v4.9.0</span> + local GPU open-weight <span class="mono">Qwen/Qwen3-Embedding-4B</span> (2560d) + <span class="mono">BAAI/bge-reranker-v2-m3</span> (<span class="mono">API $0</span> retrieval/reranking, fail-closed). Verified safety: <strong>D4 leaks = <span class="mono">0</span></strong> across all 3 suites, <strong>errors = <span class="mono">0</span></strong> (Track 1 ON/OFF <span class="mono">0/0</span>, Coding add/search <span class="mono">0/0</span>, Textual contract errors <span class="mono">0</span>), mock-credential scrubbing <span class="mono">0</span> HTTP 400 drops / <span class="mono">0</span> raw credential leaks (<span class="mono">35</span> redacted hits); Track 1 OpenRouter LLM spend <span class="mono">$0.1729</span> answer + <span class="mono">$0.0067</span> judge. Full ledger: <a href="./benchmarks.md"><code>docs/benchmarks.md</code></a>.</p>
       </div>
 
       <!-- NEW: Interactive AME v4.8 Post-Migration 18-Model Benchmark Panel -->

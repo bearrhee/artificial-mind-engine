@@ -24,7 +24,7 @@ Mode B에서 고객사 서버는 LLM 키를 공급자에게만 보냅니다. AME
 
 | 환경 | Base URL | 용도 | 인증 |
 | :--- | :--- | :--- | :--- |
-| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.8.0`) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
+| **Production B2B SaaS** | `https://artificialmind.me/ame-api` | 실서비스 Mode B / Sealed Kernel (`v4.9.0`; 현재 CPU `BM25+` + `FastEmbed` 시각 사이드카 구동, Track A `Qwen3-4B + BGE`는 자체 호스팅 GPU 사이드카 필요) | `X-AME-API-Key` 또는 `Authorization: Bearer` |
 | **호스팅 샌드박스** | `https://artificialmind.me/ame-demo` | 공유 데모입니다. 개인정보를 입력하지 마세요. | 공개 |
 | **Local Contract Sandbox** | `http://127.0.0.1:8090` | `npm run sandbox` 로컬 통합 테스트 | 선택(`AME_API_KEY`) |
 
@@ -642,29 +642,31 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 - **응답 `TurnResult.modelRouting`** (단일 레거시 `llm` 호출 시 생략, 비밀키 없음): `presetId`, `presetTier`, `strategy`, `primaryModel`, `selectedProvider`, `selectedModel`, `attemptedModels`, `escalatedToTier2`, `escalationReasons`, `failoverCount`, `consensusKind` (`unanimous|majority|split|single`), `verifierUsed`, `verifierCertainty`, `requireStrictJsonCheck`.
 - **호환성 참고**: OpenRouter의 `anthropic/claude-opus-5.6` 및 `claude-sonnet-5.6` 호출 시 HTTP 400 방지를 위해 자동으로 `{ reasoning: { effort: "low" } }`를 전송합니다.
 
-### 9.4 공식 AMB (`agentmemorybenchmark.ai`) 12/12 전 종목 완주 벤치마크 요약 (`21,726`문항 · 로컬 GPU `API $0`)
+### 9.4 AMB (`agentmemorybenchmark.ai`) 11/11 활성 벤치마크 자체 실행 요약 (`21,612`문항 · 자체 호스팅 GPU `API $0`)
 
-AME와 로컬 GPU 오픈웨이트 검색·재정렬 스택(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **임베딩·리랭크 `API $0`**)을 결합해 **공식 Agent Memory Benchmark (`agentmemorybenchmark.ai`) 12/12 전 종목(`21,726`문항)**을 미수정 공식 하네스(`google/gemini-3.1-pro-preview` `reasoning=low` 응답 LLM, `google/gemini-2.5-flash-lite` 채점기)에서 완주했습니다. **투명성 고지:** 미수정 공식 AMB 하네스 자체 실행 결과이며 제3자 공식 등재 전입니다. `BEAM 10M`은 미실행 상태이며, **현재 체결된 유료 B2B 계약은 0건**입니다.
+AME와 자체 호스팅 로컬 GPU 오픈웨이트 검색·재정렬 스택(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **임베딩·리랭크 `API $0`**)을 결합해 **Agent Memory Benchmark (`agentmemorybenchmark.ai`) 11/11 활성 벤치마크(`21,612`문항)**를 평가했습니다. **투명성 고지:** 로컬 패치된 AMB 하네스(재개/예산 상한, Windows 파일명 처리; AMB 데이터셋 프롬프트 및 채점 공식 변경 없음 — 로컬 패치된 `openai.py`가 OpenRouter 라우팅 시 응답·채점 LLM 양쪽에 전역 `reasoning=low` 및 JSON 파싱 재시도 적용) 및 opt-in AME 어댑터 플래그로 자체 실행하였으며(`google/gemini-3.1-pro-preview` `reasoning=low` 응답 LLM, `google/gemini-2.5-flash-lite` 채점기), 공개된 AMB 리더보드 표와 비교한 결과입니다(제3자 감사 미실시·독립 검증 대기 중).
+- **호스팅 운영 API vs. Track A GPU 구분:** 현재 호스팅 운영 API(`https://artificialmind.me/ame-api`)는 CPU `BM25+` + `FastEmbed` 시각 사이드카로 동작하며, Track A의 `Qwen3-4B + BGE` 구성은 자체 호스팅 GPU 사이드카가 필요합니다.
+- **철회 고지:** SupportBench Nextcloud(기존 76.32%)는 내부 3모델 감사에서 평가 어댑터 내 프롬프트 예시 중복이 탐지되어 자진 철회하였으며, 깨끗한 조건에서 재평가 대기 중입니다.
+- **제외 범위 및 상업 고지:** `Recall-Eval`은 `Qwen3-4B+BGE`에서 **`2/6 스플릿`(`sharegpt-en`, `sharegpt-zh`)**만 실행했으며, 나머지 4개 스플릿(`funes-memory`, `swe-chat-pt`, `swe-chat-zh`, `thomasmustier-pi-sessions` — `Qwen3-4B+BGE` 스택 미실행, 이전 AME 스택에서는 `53.8%–86.0%` 기록), 미실행 `BEAM 10M`, 자진 철회된 `SupportBench Nextcloud`는 활성 집계에서 제외했습니다. **현재 체결된 유료 B2B 계약은 0건**입니다.
 
 > **Track A vs. Track B 평가 트랙 구분:**
-> - **Track A (`로컬 GPU Qwen3 · 공식 AMB 12/12 · API $0`):** 오픈웨이트 로컬 검색·재정렬(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`) + 미수정 공식 AMB 하네스(`21,726`문항 · `6관왕` · `9/12 Top-3`; 응답 `google/gemini-3.1-pro-preview` `reasoning=low`, 채점 `google/gemini-2.5-flash-lite`).
+> - **Track A (`자체 호스팅 로컬 GPU Qwen3 · AMB 11/11 · API $0`):** 오픈웨이트 로컬 검색·재정렬(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`) + 로컬 패치된 AMB 하네스 및 opt-in AME 어댑터 플래그(`21,612`문항 · `6× #1` · `1× #2` · `1× #3` · `8/11 Top-3`; 응답 `google/gemini-3.1-pro-preview` `reasoning=low`, 채점 `google/gemini-2.5-flash-lite`; 자체 호스팅 GPU 사이드카 필요, 호스팅 `https://artificialmind.me/ame-api` 미적용).
 > - **Track B (`CPU 전용 커널 v4.8 · 7.51 ms / 108.9 MB`):** GPU 없는 상태유지 인지 OS 커널(`prepare p50 7.51 ms` / `settle 4.49 ms`, 18행 중앙 RSS `108.86 MB` [동일 하네스 17종 `109.53 MB`], CPU `2.04%`) — 18종 LLM 교차 검증(`3,078` QA/arm, 오류 `0`, D4 유출 `0`), 10K턴 스케일(삭제 잔존 `0.0%`, 테넌트 교차 유출 `0`), Egress & Action Gate(`15/15` 구조화 D4 응답 통과, 외부 유출 `0 B`, `actionRiskGate` 및 `POST /egress-check` 내장).
 
-**종합 성적:** **12전 6관왕(단독 1위 3종목 + 공동 1위 3종목) · 12전 9종목 Top-3** (`21,726`문항, 12개 축 전체 `113`개 경쟁 시스템 순위):
+**자체 실행 종합 성적 (공개 AMB 표 대비):** **6× #1 (단독 1위 3종목 + 공동 1위 3종목) · 1× #2 · 1× #3 · 11전 8종목 Top-3** (`21,612`문항, 11개 활성 축 전체 `109`개 순위 항목 = 공개 비교군 `98` + AME `11`):
 
-| # | 공식 AMB 벤치마크 (스플릿) | 문항 수 | 지표 | **AME + Qwen3 + Rerank** | 정확한 순위 | 1위 / AME 위·아래 주요 경쟁사 |
+| # | AMB 벤치마크 (스플릿) | 문항 수 | 지표 | **AME + Qwen3 + Rerank** | 자체 순위 (공개 AMB 대비) | 1위 / AME 위·아래 주요 경쟁사 및 방법론 고지 |
 | :-: | :--- | ---: | :--- | :---: | :---: | :--- |
 | 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **단독 #1 / 15** | **1위: AME** · 아래: `hindsight` (`92.01%`), `MemMachine v0.2` (`91.69%`) |
 | 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **단독 #1 / 13** | **1위: AME** · 아래: `hindsight-cloud` (`85.71%`), `open-knowledge-format` (`46.75%`) |
 | 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **단독 #1 / 4** | **1위: AME** · 아래: `hindsight` (`71.54%`, `+8.24%p`), `hybrid-search` (`60.96%`), `MemOS` (`55.22%`) |
 | 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **공동 #1 / 4** | **공동 1위:** `hindsight` (`86.59%`) · 아래: `hybrid-search` (`84.38%`), `cognee` (`81.83%`) |
-| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) |
-| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) |
-| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | **1위/위:** `hindsight-support-linked` (`85.09%`) · 아래: `hindsight-support-memory` (`74.56%`) |
-| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **단독 #2 / 5** | **1위/위:** `hindsight` (`73.37%`) · 아래: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) |
-| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **1위:** `hindsight` (`94.60%`) · 위: `Honcho` (`90.40%`) · 아래: `SmartSearch` (`88.40%`) |
-| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | **1위:** `hindsight-knowledge` (`93.06%`) · 위: `Graphon V1` (`89.97%`) · 아래: `Memexa` (`79.09%`) |
-| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516`건) | **단독 #5 / 11** | **1위:** `hindsight-knowledge (파일명 포함)` (`94.97%`) · 위: `Voyage context-3` (`63.70%`) · 아래: `Cohere Embed v5` (`49.40%`) |
-| 12 | **ViDoRe V3 (8/8)** (`6개 언어`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | **1위:** `Mixedbread + reranker (EN)` (`69.91%`) · 위: `Cohere Embed 4 (EN)` (`56.63%`) · 아래: `OpenAI 3-large (EN)` (`51.23%`) |
+| 5 | **Recall-Eval ShareGPT-EN** (`2/6 스플릿`) | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) |
+| 6 | **Recall-Eval ShareGPT-ZH** (`2/6 스플릿`) | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) |
+| 7 | **BEAM 100K** (`100k`) | `400` | 루브릭 평균 | **`65.62%`** *(균일 400Q `r=low`; 이진 통과 `283/400 = 70.75%`)* | **단독 #2 / 5** | **1위/위:** `hindsight` (`73.37%`) · 아래: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) · *균일 400Q `reasoning=off` `57.73%` (`254/400 = 63.50%`, `#3/5`); 기존 혼합 체제 접합 `65.04%` 대체* |
+| 8 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **1위:** `hindsight` (`94.60%`) · 위: `Honcho` (`90.40%`) · 아래: `SmartSearch` (`88.40%`) |
+| 9 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | **1위:** `hindsight-knowledge` (`93.06%`) · 위: `Graphon V1` (`89.97%`) · 아래: `Memexa` (`79.09%`) · *텍스트 전용 AME 서버 실행(`84.88%`, 동일 #5/9)과 병행한 독립 시각+RRF 융합 스크립트 결과* |
+| 10 | **LegalBench-RAG/mini** | `776` | 4코퍼스 매크로 문자 R@5 | **`60.18%`** *(`516/776 = 66.49%` 비영 적중 질의)* | **단독 #5 / 11** | **1위:** `hindsight-knowledge (파일명 포함)` (`94.97%`) · 위: `Voyage context-3` (`63.70%`) · 아래: `Cohere Embed v5` (`49.40%`) · *클라이언트 측 2단계 문서 고정 어댑터(`AME_LEGAL_L1L2`)* |
+| 11 | **ViDoRe V3 (8/8)** (`6개 언어`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** *(EN/6언어 혼재)* | **1위:** `Mixedbread + reranker (EN)` (`69.91%`) · 위: `Cohere Embed 4 (EN)` (`56.63%`) · 아래: `OpenAI 3-large (EN)` (`51.23%`) · *독립 시각+RRF 융합(오프라인 RRF 가중치 튜닝, 비홀드아웃); 텍스트 전용 AME 서버(`49.54%`) 기준 #10/14* |
 
-12개 축 전체 1위~꼴찌 순위표(113개 항목): [`docs/benchmarks.md`](./benchmarks.md) · 인터랙티브 막대 차트: [`docs/index.html#amb-12bench`](./index.html#amb-12bench).
+11개 활성 축 전체 1위~꼴찌 순위표(109개 순위 항목 = 공개 비교군 98 + AME 11): [`docs/benchmarks.md`](./benchmarks.md) · 인터랙티브 막대 차트: [`docs/index.html#amb-benchmarks`](./index.html#amb-benchmarks).

@@ -6,7 +6,7 @@ colorTo: gray
 sdk: static
 app_file: index.html
 license: mit
-short_description: AME v4.8 & v4.5.0 — 16-Run SLM/MoE & LoCoMo Benchmarks
+short_description: AME Official AMB 12/12 (6x #1, 21.7K Q) & v4.8 Benchmarks
 tags:
   - benchmarks
   - longmemeval
@@ -19,9 +19,26 @@ tags:
 
 # Artificial Mind Engine (AME) — Benchmark Explorer
 
-Interactive results for **AME v4.8 (16-Run Edge, SLM, Active-3B MoE & Hybrid Escalation)** alongside **Paper 1 (v4.5.3)** production dual-router and Mode B runs.
+Interactive results for **AME Official AMB (`agentmemorybenchmark.ai`) 12/12 Complete Sweep (`21,726` queries, `AME + Qwen3 Embedding + Rerank`, local GPU `API $0`)** and **AME v4.8 (18-Model Post-Migration & 16-Run Edge/SLM/MoE)** alongside **Paper 1 (v4.5.3)** production dual-router and Mode B runs.
 
-## Self-run benchmark results
+## Official AMB (`agentmemorybenchmark.ai`) 12/12 Complete Sweep (`21,726` Queries · Local GPU `API $0`)
+
+> **Transparent Disclosures:** Self-run on the unmodified official AMB harness (`Qwen/Qwen3-Embedding-4B` + `Qwen/Qwen3-VL-Embedding-2B` + `BAAI/bge-reranker-v2-m3` / `Qwen3-Reranker-0.6B`, local GPU `API $0`; official AMB answer LLM `google/gemini-3.1-pro-preview` `reasoning=low`, judge `google/gemini-2.5-flash-lite`). **`BEAM 10M`** has not yet been run. **`0` signed/paid B2B contracts today.**
+
+- **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3 across all 12 official AMB benchmarks (`21,726` queries):**
+  - **`LoCoMo`** (`1,540Q`): **`92.34%`** (`1,422/1,540`, **Solo #1 / 15** — beats `hindsight 92.01%`, `569.1 ms`, `18,559` ctx tok)
+  - **`PrecisionMemBench`** (`77Q`): **`88.31%`** (`68/77`, **Solo #1 / 13** — beats `hindsight-cloud 85.71%`)
+  - **`LifeBench`** (`en`, `2,003Q`): **`79.78%`** (`1,598/2,003`, **Solo #1 / 4** — crushes `hindsight 71.54%` by `+8.24%p`, `hybrid-search 60.96%`, `MemOS 55.22%`)
+  - **`PersonaMem 32k`** (`589Q`): **`86.59%`** (`510/589`, **Tied #1 / 4** with `hindsight 86.59%`)
+  - **`Recall-Eval ShareGPT-EN` & `ShareGPT-ZH`** (`100Q` each): **`100.00%`** each (**Tied #1 / 5 Perfect**)
+  - **`SupportBench Nextcloud`** (`114Q`): **`76.32%`** (`87/114`, **#2 / 4**)
+  - **`BEAM 100K`** (`400Q`): **`65.04%`** (`281/400`, **Solo #2 / 5** — beats `Honcho 63.00%`, `LIGHT 35.80%`, `RAG 32.30%`, behind `hindsight 73.37%`)
+  - **`LongMemEval-S`** (`500Q`): **`89.80%`** (`449/500`, macro avg `87.18%`, **#3 / 24**)
+  - **`ATM-Bench Retrieval`** (`1,013Q`): **`85.78%` R@10** (`R@100 94.98%`, **#5 / 9**, `4,292` raw media + text RRF)
+  - **`LegalBench-RAG/mini`** (`776Q`): **`60.18%` R@5** (**Solo #5 / 11** — beats Cohere/OpenAI/Nemotron/Qwen3-8B)
+  - **`ViDoRe V3 (8/8)`** (`14,514Q`, 6 languages): **`53.00%` nDCG@10** (**#7 / 14**, `EN-5 63.59%`)
+
+## Self-run benchmark results (Paper 1 & Paper 2)
 
 - **AME v4.8 Follow-Up (Paper 2, 16 Configurations × 674 Items Across 8 Suites):**
   - `$0` On-Device Winner: **`Gemma 4 E4B` `71.18%`** (`+6.41%p vs Bare`, `U3 90.0%`);

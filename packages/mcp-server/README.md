@@ -87,8 +87,9 @@ Or from GitHub (`"args": ["-y", "github:bearrhee/artificial-mind-engine"]`).
 
 ## Benchmarks & Scope
 
-> All figures below are **self-reported on own harness, not a ranking**, and governance checks are **D3/D4 self-tests, not compliance certifications**. **Mode B API is live; 0 signed B2B contracts today.**
+> All figures below are **self-run on the unmodified official AMB (`agentmemorybenchmark.ai`) harness or our own harness (not a third-party audit)**, and governance checks are **D3/D4 self-tests, not compliance certifications**. **`BEAM 10M` is not yet run. Mode B API is live; 0 signed B2B contracts today.**
 
+- **Official AMB (`agentmemorybenchmark.ai`) 12/12 Complete Sweep (`21,726` queries · `AME + Qwen3 Embedding + Rerank` · local GPU open-weight `API $0`)**: **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3** — `LoCoMo` **`92.34%`** (`1,422/1,540`, Solo #1/15, beats `hindsight 92.01%`), `PrecisionMemBench` **`88.31%`** (`68/77`, Solo #1/13), `LifeBench` (`en`, `2,003Q`) **`79.78%`** (`1,598/2,003`, Solo #1/4, `+8.24%p` over `hindsight 71.54%`), `PersonaMem 32k` **`86.59%`** (Tied #1/4), `Recall-Eval ShareGPT-EN/ZH` **`100.00%`** each (Tied #1/5), `SupportBench Nextcloud` **`76.32%`** (#2/4), `BEAM 100K` **`65.04%`** (`281/400`, Solo #2/5, beats `Honcho 63.00%`), `LongMemEval-S` **`89.80%`** (`449/500`, macro `87.18%`, #3/24), `ATM-Bench Retrieval` **`85.78%` R@10** (`R@100 94.98%`, #5/9, `4,292` raw media), `LegalBench-RAG/mini` **`60.18%` R@5** (Solo #5/11), and `ViDoRe V3 (8/8)` **`53.00%` nDCG@10** (`14,514Q`, #7/14, `EN-5 63.59%`).
 - **Production Dual-Router (`Mode A`, self-run harness)**: `79.81%` on LoCoMo (`n=1,986`; Cat 1-4 `77.21%`) at `$0.0092`/answered question; `80.20%` on LongMemEval_S (`n=500`) at `$0.0381`/answered question.
 - **Sealed Kernel Mode B (`v4.5.0`, separate configuration)**: `68.58%` (Claude Sonnet 5.5) and `68.23%` (DeepSeek V4.1 Flash, `$0.60` run spend, `689 ms` p50, `-49.9%` mean tokens) on LoCoMo `n=1,986`.
 - **Self-Tests (Not Compliance Certifications)**: `D3` designated canary purge `0/30` (Mode A) and `0/12` (Mode B connector revocation); `D4` request string scan `0/12,109` (AME arm).

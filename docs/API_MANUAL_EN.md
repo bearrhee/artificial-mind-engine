@@ -644,21 +644,25 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 Evaluated across all **12/12 official Agent Memory Benchmark (`agentmemorybenchmark.ai`) benchmarks (`21,726` total queries)** pairing AME with sovereign open-weight local GPU embeddings & reranking (`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **`API $0`**) under the unmodified official AMB harness (`google/gemini-3.1-pro-preview` `reasoning=low` answer LLM, `google/gemini-2.5-flash-lite` judge). **Disclosures:** Self-run on unmodified AMB harness (not yet third-party audited); `BEAM 10M` not yet run; **`0` paid B2B contracts today**.
 
-**Headline Standing:** **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3** across `21,726` queries:
+> **Track A vs. Track B Separation:**
+> - **Track A (`Local GPU Qwen3 · Official AMB 12/12 · API $0`):** Sovereign open-weight retrieval & reranking (`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`) on the unmodified official AMB harness (`21,726` queries · `6× #1` · `9/12 Top-3`; official answer LLM `google/gemini-3.1-pro-preview` `reasoning=low`, judge `google/gemini-2.5-flash-lite`).
+> - **Track B (`CPU-Only Kernel v4.8 · 7.51 ms / 108.9 MB`):** Zero-GPU stateful cognitive OS kernel (`p50 7.51 ms` prepare / `4.49 ms` settle, `108.86 MB` 18-row median RSS [`109.53 MB` 17-model same-harness], `2.04%` CPU) validated on the 18-LLM post-migration sweep (`3,078` QAs/arm, `0` errors, `0` D4 leaks), 10K-turn scale (`0.0%` delete residue, `0` cross-tenant leaks), and Egress & Action Gate (`15/15` structured D4 responses clean, `0 B` external egress, `actionRiskGate` & `POST /egress-check` hooks).
 
-| # | Official AMB Benchmark (Split) | Queries | Metric | **AME + Qwen3 + Rerank** | AMB Standing | Key Comparison |
+**Headline Standing:** **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3** across `21,726` queries (`113` total ranked systems across all 12 axes):
+
+| # | Official AMB Benchmark (Split) | Queries | Metric | **AME + Qwen3 + Rerank** | Exact Rank | Leader / Competitors Above & Below AME |
 | :-: | :--- | ---: | :--- | :---: | :---: | :--- |
-| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **Solo #1 / 15** | Beats `hindsight 92.01%` (`569.1 ms`, `18,559` ctx tok) |
-| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **Solo #1 / 13** | Beats `hindsight-cloud 85.71%` |
-| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **Solo #1 / 4** | Crushes `hindsight 71.54%` (`+8.24%p`), `hybrid-search 60.96%`, `MemOS 55.22%` |
-| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **Tied #1 / 4** | Tied #1 with `hindsight 86.59%` |
-| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | Perfect Found@8 (Hit@5 `100%`, MRR `0.865`) |
-| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | Perfect Found@8 (Hit@5 `100%`, MRR `0.9183`) |
-| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | Exception `88.9%`, docs-only `88.5%`, conflict `76.9%` |
-| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **Solo #2 / 5** | Beats `Honcho 63.00%`, `LIGHT 35.80%`, `RAG 32.30%` (behind `hindsight 73.37%`) |
-| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | Macro avg `87.18%` (`955.1 ms`, `14,822` ctx tok) |
-| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | `4,292` raw media + text RRF |
-| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516` hits) | **Solo #5 / 11** | Beats Cohere/OpenAI/Nemotron/Qwen3-8B |
-| 12 | **ViDoRe V3 (8/8)** (`6 langs`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | Multimodal 8-split document retrieval (`Qwen3-4B + Qwen3-VL-2B + Rerank`) |
+| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **Solo #1 / 15** | **Leader: AME** · Below: `hindsight` (`92.01%`), `MemMachine v0.2` (`91.69%`) |
+| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **Solo #1 / 13** | **Leader: AME** · Below: `hindsight-cloud` (`85.71%`), `open-knowledge-format` (`46.75%`) |
+| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **Solo #1 / 4** | **Leader: AME** · Below: `hindsight` (`71.54%`, `+8.24%p`), `hybrid-search` (`60.96%`), `MemOS` (`55.22%`) |
+| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **Tied #1 / 4** | **Tied Leader:** `hindsight` (`86.59%`) · Below: `hybrid-search` (`84.38%`), `cognee` (`81.83%`) |
+| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) |
+| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | **Tied Leader:** `hindsight-knowledge` (`100.00%`) · Below: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) |
+| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | **Leader/Above:** `hindsight-support-linked` (`85.09%`) · Below: `hindsight-support-memory` (`74.56%`) |
+| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **Solo #2 / 5** | **Leader/Above:** `hindsight` (`73.37%`) · Below: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) |
+| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **Leader:** `hindsight` (`94.60%`) · Above: `Honcho` (`90.40%`) · Below: `SmartSearch` (`88.40%`) |
+| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | **Leader:** `hindsight-knowledge` (`93.06%`) · Above: `Graphon V1` (`89.97%`) · Below: `Memexa` (`79.09%`) |
+| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516` hits) | **Solo #5 / 11** | **Leader:** `hindsight-knowledge (w/ filename)` (`94.97%`) · Above: `Voyage context-3` (`63.70%`) · Below: `Cohere Embed v5` (`49.40%`) |
+| 12 | **ViDoRe V3 (8/8)** (`6 langs`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | **Leader:** `Mixedbread + reranker (EN)` (`69.91%`) · Above: `Cohere Embed 4 (EN)` (`56.63%`) · Below: `OpenAI 3-large (EN)` (`51.23%`) |
 
-Full per-category ledger: [`docs/benchmarks.md`](./benchmarks.md).
+Full #1-to-last ranked competitor tables (113 entries across all 12 axes): [`docs/benchmarks.md`](./benchmarks.md) · Interactive ranked bar charts: [`docs/index.html#amb-12bench`](./index.html#amb-12bench).

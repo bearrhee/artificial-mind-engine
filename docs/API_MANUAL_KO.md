@@ -646,21 +646,25 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 AME와 로컬 GPU 오픈웨이트 검색·재정렬 스택(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **임베딩·리랭크 `API $0`**)을 결합해 **공식 Agent Memory Benchmark (`agentmemorybenchmark.ai`) 12/12 전 종목(`21,726`문항)**을 미수정 공식 하네스(`google/gemini-3.1-pro-preview` `reasoning=low` 응답 LLM, `google/gemini-2.5-flash-lite` 채점기)에서 완주했습니다. **투명성 고지:** 미수정 공식 AMB 하네스 자체 실행 결과이며 제3자 공식 등재 전입니다. `BEAM 10M`은 미실행 상태이며, **현재 체결된 유료 B2B 계약은 0건**입니다.
 
-**종합 성적:** **12전 6관왕(단독 1위 3종목 + 공동 1위 3종목) · 12전 9종목 Top-3** (`21,726`문항):
+> **Track A vs. Track B 평가 트랙 구분:**
+> - **Track A (`로컬 GPU Qwen3 · 공식 AMB 12/12 · API $0`):** 오픈웨이트 로컬 검색·재정렬(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`) + 미수정 공식 AMB 하네스(`21,726`문항 · `6관왕` · `9/12 Top-3`; 응답 `google/gemini-3.1-pro-preview` `reasoning=low`, 채점 `google/gemini-2.5-flash-lite`).
+> - **Track B (`CPU 전용 커널 v4.8 · 7.51 ms / 108.9 MB`):** GPU 없는 상태유지 인지 OS 커널(`prepare p50 7.51 ms` / `settle 4.49 ms`, 18행 중앙 RSS `108.86 MB` [동일 하네스 17종 `109.53 MB`], CPU `2.04%`) — 18종 LLM 교차 검증(`3,078` QA/arm, 오류 `0`, D4 유출 `0`), 10K턴 스케일(삭제 잔존 `0.0%`, 테넌트 교차 유출 `0`), Egress & Action Gate(`15/15` 구조화 D4 응답 통과, 외부 유출 `0 B`, `actionRiskGate` 및 `POST /egress-check` 내장).
 
-| # | 공식 AMB 벤치마크 (스플릿) | 문항 수 | 지표 | **AME + Qwen3 + Rerank** | AMB 순위 | 주요 비교 결과 |
+**종합 성적:** **12전 6관왕(단독 1위 3종목 + 공동 1위 3종목) · 12전 9종목 Top-3** (`21,726`문항, 12개 축 전체 `113`개 경쟁 시스템 순위):
+
+| # | 공식 AMB 벤치마크 (스플릿) | 문항 수 | 지표 | **AME + Qwen3 + Rerank** | 정확한 순위 | 1위 / AME 위·아래 주요 경쟁사 |
 | :-: | :--- | ---: | :--- | :---: | :---: | :--- |
-| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **단독 #1 / 15** | `hindsight 92.01%` 추월 (`569.1 ms`, 평균 `18,559` ctx tok) |
-| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **단독 #1 / 13** | `hindsight-cloud 85.71%` 추월 |
-| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **단독 #1 / 4** | `hindsight 71.54%` 대비 **`+8.24%p`** 압도 (`hybrid-search 60.96%`, `MemOS 55.22%`) |
-| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **공동 #1 / 4** | `hindsight 86.59%`와 공동 1위 |
-| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | 만점 (Hit@5 `100%`, MRR `0.865`) |
-| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | 만점 (Hit@5 `100%`, MRR `0.9183`) |
-| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | Exception `88.9%`, docs-only `88.5%`, conflict `76.9%` |
-| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **단독 #2 / 5** | `Honcho 63.00%`, `LIGHT 35.80%`, `RAG 32.30%` 추월 (`hindsight 73.37%` 차순위) |
-| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | 매크로 평균 `87.18%` (`955.1 ms`, `14,822` ctx tok) |
-| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | 원시 미디어 `4,292`건 + 텍스트 RRF 결합 |
-| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516`건) | **단독 #5 / 11** | Cohere·OpenAI·Nemotron·Qwen3-8B 상회 |
-| 12 | **ViDoRe V3 (8/8)** (`6개 언어`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | 8개 스플릿 멀티모달 문서 검색 (`Qwen3-4B + Qwen3-VL-2B + Rerank`) |
+| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **단독 #1 / 15** | **1위: AME** · 아래: `hindsight` (`92.01%`), `MemMachine v0.2` (`91.69%`) |
+| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **단독 #1 / 13** | **1위: AME** · 아래: `hindsight-cloud` (`85.71%`), `open-knowledge-format` (`46.75%`) |
+| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **단독 #1 / 4** | **1위: AME** · 아래: `hindsight` (`71.54%`, `+8.24%p`), `hybrid-search` (`60.96%`), `MemOS` (`55.22%`) |
+| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **공동 #1 / 4** | **공동 1위:** `hindsight` (`86.59%`) · 아래: `hybrid-search` (`84.38%`), `cognee` (`81.83%`) |
+| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`99.00%`), `BM25+rerank` (`96.00%`) |
+| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | **공동 1위:** `hindsight-knowledge` (`100.00%`) · 아래: `funes 1.14.0` (`98.00%`), `BM25+rerank` (`96.00%`) |
+| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | **1위/위:** `hindsight-support-linked` (`85.09%`) · 아래: `hindsight-support-memory` (`74.56%`) |
+| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **단독 #2 / 5** | **1위/위:** `hindsight` (`73.37%`) · 아래: `Honcho` (`63.00%`), `LIGHT` (`35.80%`), `RAG` (`32.30%`) |
+| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | **1위:** `hindsight` (`94.60%`) · 위: `Honcho` (`90.40%`) · 아래: `SmartSearch` (`88.40%`) |
+| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | **1위:** `hindsight-knowledge` (`93.06%`) · 위: `Graphon V1` (`89.97%`) · 아래: `Memexa` (`79.09%`) |
+| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516`건) | **단독 #5 / 11** | **1위:** `hindsight-knowledge (파일명 포함)` (`94.97%`) · 위: `Voyage context-3` (`63.70%`) · 아래: `Cohere Embed v5` (`49.40%`) |
+| 12 | **ViDoRe V3 (8/8)** (`6개 언어`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | **1위:** `Mixedbread + reranker (EN)` (`69.91%`) · 위: `Cohere Embed 4 (EN)` (`56.63%`) · 아래: `OpenAI 3-large (EN)` (`51.23%`) |
 
-세부 카테고리별 전체 원장: [`docs/benchmarks.md`](./benchmarks.md).
+12개 축 전체 1위~꼴찌 순위표(113개 항목): [`docs/benchmarks.md`](./benchmarks.md) · 인터랙티브 막대 차트: [`docs/index.html#amb-12bench`](./index.html#amb-12bench).

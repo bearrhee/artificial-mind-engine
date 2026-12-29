@@ -468,6 +468,61 @@
     .amb-row-top1 { background: var(--orange-soft); }
     .amb-score-cell { color: var(--orange); font-weight: 800; }
     .amb-rank-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:800; border:1px solid var(--orange-border); background:var(--orange-soft); color:var(--orange-text); }
+    /* Official AMB 12-Axis Full Competitor Ranked Bar Charts (Vivid Orange ONLY for AME; Cool Slate for Competitors) */
+    .amb-tracks-banner { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; margin: 10px 0 14px; }
+    @media (max-width: 820px) { .amb-tracks-banner { grid-template-columns: 1fr; } }
+    .amb-track-card { border-radius:12px; padding:12px 14px; border:1px solid var(--border-strong); background: var(--bg-elev); font-size:0.82rem; line-height:1.5; color:var(--text-muted); }
+    .amb-track-card strong { color:var(--text); }
+    .amb-track-card.track-a { border-color:#C2410C; background:var(--orange-soft); }
+    .amb-track-card.track-b { border-color:#475569; background:linear-gradient(160deg, rgba(71,85,105,0.12), var(--bg-card)); }
+    .amb-track-head { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
+    .amb-track-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:800; letter-spacing:0.01em; }
+    .amb-track-badge.orange { background:#F97316; color:#FFFFFF; border:1px solid #C2410C; }
+    .amb-track-badge.slate { background:#475569; color:#FFFFFF; border:1px solid #334155; }
+    .amb-lb-legend { display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:0.78rem; color:var(--text-muted); margin:10px 0 8px; padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-elev); }
+    .amb-lb-legend-item { display:inline-flex; align-items:center; gap:6px; font-weight:600; }
+    .amb-lb-swatch { width:14px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+    .amb-lb-swatch.ame { background:#F97316; border:1.5px solid #C2410C; }
+    .amb-lb-swatch.amb { background:#475569; border:1px solid #334155; }
+    .amb-lb-swatch.ext { background:#94A3B8; border:1px solid #64748B; }
+    .amb-axis-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
+    .amb-axis-tab { padding:5px 10px; border-radius:999px; border:1px solid var(--border-strong); background:var(--bg-elev); color:var(--text-muted); font-size:0.74rem; font-weight:700; cursor:pointer; transition:all 0.12s ease; }
+    .amb-axis-tab:hover { border-color:#C2410C; color:var(--text); }
+    .amb-axis-tab.active { background:#F97316; border-color:#C2410C; color:#FFFFFF; }
+    .amb-lb-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:14px; margin-bottom:18px; }
+    .amb-lb-grid.single-mode { grid-template-columns: 1fr; }
+    @media (max-width: 980px) { .amb-lb-grid { grid-template-columns: 1fr; } }
+    .amb-axis-card { border:1px solid var(--border-strong); border-radius:12px; background:var(--bg-card); padding:14px; display:flex; flex-direction:column; gap:8px; }
+    .amb-axis-card.is-rank1 { border-color:#C2410C; }
+    .amb-axis-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    .amb-axis-title { font-size:0.94rem; font-weight:800; color:var(--text); }
+    .amb-axis-meta { font-size:0.74rem; color:var(--text-dim); margin-top:2px; }
+    .amb-bar-list { display:flex; flex-direction:column; gap:4px; }
+    .amb-bar-row { display:grid; grid-template-columns: 44px minmax(120px, 1.15fr) minmax(84px, 1.5fr) auto; align-items:center; gap:8px; padding:3px 6px; border-radius:7px; font-size:0.77rem; }
+    .amb-lb-grid.single-mode .amb-bar-row { grid-template-columns: 50px minmax(200px, 1.1fr) minmax(180px, 2.2fr) auto; font-size:0.83rem; padding:4px 8px; }
+    @media (max-width: 640px) { .amb-bar-row, .amb-lb-grid.single-mode .amb-bar-row { grid-template-columns: 38px minmax(92px, 1fr) minmax(56px, 0.95fr) auto; gap:5px; font-size:0.72rem; } }
+    .amb-bar-row.is-ame { background:#FFF7ED; border:1px solid #C2410C; padding:4px 6px; }
+    html[data-theme="dark"] .amb-bar-row.is-ame { background:rgba(249, 115, 22, 0.16); border-color:#C2410C; }
+    .amb-rk { display:inline-flex; justify-content:center; align-items:center; padding:1px 5px; border-radius:6px; font-size:0.69rem; font-weight:800; background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; }
+    html[data-theme="dark"] .amb-rk { background:#1e293b; color:#cbd5e1; border-color:#334155; }
+    .amb-rk.is-top1-comp { background:#334155; color:#FFFFFF; border-color:#1E293B; }
+    .amb-rk.is-ame { background:#F97316; color:#FFFFFF; border-color:#C2410C; }
+    .amb-sys { color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .amb-sys.is-ame { color:#C2410C; font-weight:800; }
+    html[data-theme="dark"] .amb-sys.is-ame { color:#FB923C; }
+    .amb-bar-track { position:relative; height:14px; border-radius:5px; background:rgba(148,163,184,0.18); overflow:hidden; }
+    .amb-lb-grid.single-mode .amb-bar-track { height:18px; }
+    .amb-bar-fill { height:100%; border-radius:4px; transition:width 0.22s ease; }
+    .amb-bar-fill.is-ame { background:#F97316; border:1.5px solid #C2410C; box-sizing:border-box; }
+    .amb-bar-fill.is-amb { background:#475569; border:1px solid #334155; box-sizing:border-box; }
+    .amb-bar-fill.is-ext { background:#94A3B8; border:1px solid #64748B; box-sizing:border-box; }
+    .amb-val { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--text-muted); font-weight:600; text-align:right; }
+    .amb-val.is-ame { color:#C2410C; font-weight:800; }
+    html[data-theme="dark"] .amb-val.is-ame { color:#FB923C; }
+    .amb-axis-foot { font-size:0.73rem; color:var(--text-dim); border-top:1px dashed var(--border); padding-top:6px; line-height:1.45; }
+    .amb-axis-scale { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-dim); margin-top:2px; padding-left:1px; }
+    .amb-jump-btn { background:none; border:none; padding:0; font:inherit; color:var(--text); font-weight:700; cursor:pointer; text-align:left; text-decoration:underline; text-decoration-color:rgba(249,115,22,0.55); text-underline-offset:2px; }
+    .amb-jump-btn:hover { color:#F97316; }
 
     /* Cards & Grids */
     .card {
@@ -1140,9 +1195,9 @@
 
       <!-- NEW: Official AMB (agentmemorybenchmark.ai) 12/12 Complete Sweep Panel (Vivid Orange #F97316 AME Accent) -->
       <div class="card" id="amb-12bench" style="margin-bottom:20px; border-color:var(--orange-border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <span class="pill orange mono">NEW · Official AMB (agentmemorybenchmark.ai) 12/12 Complete · 21,726Q</span>
+            <span class="pill orange mono">NEW · Official AMB (agentmemorybenchmark.ai) 12/12 Complete · 21,726Q · 113 Entries</span>
             <strong style="margin-left:8px; font-size:1.05rem;">AME + Qwen3 Embedding + Rerank (Local GPU Open-Weight API $0 · 6× #1 · 9/12 Top-3)</strong>
           </div>
           <div class="pill-bar" id="amb-mode-bar">
@@ -1151,7 +1206,26 @@
             <button class="seg-btn" type="button" data-ambview="h2h">Head-to-Head vs. Leaders</button>
           </div>
         </div>
-        <svg id="svg-amb-chart" viewBox="0 0 960 340" class="diagram-svg" role="img" aria-label="Official AMB 12/12 AME + Qwen3 Embedding + Rerank Interactive Chart">
+
+        <!-- Track A vs Track B Distinction Banner -->
+        <div class="amb-tracks-banner" aria-label="Track A vs Track B evaluation tracks">
+          <div class="amb-track-card track-a">
+            <div class="amb-track-head">
+              <span class="amb-track-badge orange mono">TRACK A · Local GPU Qwen3</span>
+              <strong>Official AMB 12/12 · API $0</strong>
+            </div>
+            <div>Open-weight local GPU retrieval &amp; reranking (<span class="mono">Qwen/Qwen3-Embedding-4B</span>, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span>, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span>) on unmodified AMB harness (<span class="mono">21,726Q · 113 entries · 6× #1 · 9/12 Top-3</span>). Answer LLM: <span class="mono">google/gemini-3.1-pro-preview</span> (<span class="mono">reasoning=low</span>); judge: <span class="mono">google/gemini-2.5-flash-lite</span>.</div>
+          </div>
+          <div class="amb-track-card track-b">
+            <div class="amb-track-head">
+              <span class="amb-track-badge slate mono">TRACK B · CPU-Only Kernel v4.8</span>
+              <strong>7.51 ms / 108.9 MB · Zero GPU</strong>
+            </div>
+            <div>Stateful cognitive OS kernel (<span class="mono">p50 7.51 ms</span> prepare / <span class="mono">4.49 ms</span> settle, <span class="mono">108.86 MB</span> 18-row median RSS [<span class="mono">109.53 MB</span> 17m], <span class="mono">2.04%</span> CPU) validated on the <strong>18-LLM</strong> sweep (<span class="mono">3,078</span> QAs/arm, <span class="mono">0</span> errors, <span class="mono">0</span> D4 leaks), <strong>10K-turn</strong> scale (<span class="mono">0.0%</span> delete residue, <span class="mono">0</span> cross-tenant leaks), and <strong>Egress &amp; Action Gate 15/15</strong> (<span class="mono">0 B</span> external egress, <span class="mono">actionRiskGate</span> &amp; <span class="mono">/egress-check</span>).</div>
+          </div>
+        </div>
+
+        <svg id="svg-amb-chart" viewBox="0 0 960 340" class="diagram-svg" role="img" aria-label="Official AMB 12/12 AME + Qwen3 Embedding + Rerank Interactive Overview Chart">
           <rect x="0" y="0" width="960" height="340" rx="12" fill="var(--svg-canvas)" stroke="var(--orange-border)" stroke-width="1.4" />
           <text id="amb-title" x="480" y="24" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--svg-text)">Official AMB 12/12 Complete Sweep — AME + Qwen3 Embedding + Rerank (21,726 Queries · API $0 Local GPU)</text>
           <text id="amb-sub" x="480" y="42" text-anchor="middle" font-size="10" fill="var(--svg-sub)">6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3 · Vivid Orange (#F97316) = AME · Self-run on unmodified AMB harness (BEAM 10M not yet run)</text>
@@ -1162,26 +1236,48 @@
           <span><strong>Official AMB 12/12 Headline:</strong> <span class="mono" style="color:#F97316; font-weight:800;">LoCoMo 92.34% (#1/15)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PrecisionMem 88.31% (#1/13)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class="mono" style="color:#F97316; font-weight:800;">PersonaMem 86.59% (T#1/4)</span> · <span class="mono" style="color:#F97316; font-weight:800;">BEAM 100K 65.04% (#2/5)</span> · <span class="mono" style="color:#F97316; font-weight:800;">LongMemEval-S 89.80% (#3/24)</span>.</span>
           <span class="pill orange mono">21,726Q · 6× #1 · API $0</span>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:14px 0 8px;">
-          <strong style="font-size:0.95rem;">Complete 12/12 Official AMB Leaderboard Matrix (<code>agentmemorybenchmark.ai</code>)</strong>
-          <div class="pill-bar" id="amb-filter-bar">
-            <button class="seg-btn active" type="button" data-ambfilter="all">All (12 · 21,726Q)</button>
-            <button class="seg-btn" type="button" data-ambfilter="rank1">#1 Overall (6)</button>
-            <button class="seg-btn" type="button" data-ambfilter="top3">Top-3 (9)</button>
-            <button class="seg-btn" type="button" data-ambfilter="retrieval">Retrieval &amp; Multimodal (3)</button>
+
+        <!-- Interactive Full 12-Axis Competitor Leaderboard Ranked Bar Charts (All 113 Entries #1 to Last Place) -->
+        <div id="amb-leaderboards" style="margin-top:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:0.98rem;">Full 12-Axis Competitor Leaderboards — Every System Ranked #1 to Last Place (113 Total Entries)</strong>
+              <div style="font-size:0.78rem; color:var(--text-dim);">Standard competition ranking (<span class="mono">#1</span>, <span class="mono">#1=</span>, <span class="mono">#2</span>, ...; ties list AME first). Select a category filter or spotlight any single axis below.</div>
+            </div>
+            <div class="pill-bar" id="amb-filter-bar">
+              <button class="seg-btn active" type="button" data-ambfilter="all">All 12 Axes (113)</button>
+              <button class="seg-btn" type="button" data-ambfilter="rank1">#1 Overall (6)</button>
+              <button class="seg-btn" type="button" data-ambfilter="top3">Top-3 (9)</button>
+              <button class="seg-btn" type="button" data-ambfilter="retrieval">Retrieval / Multimodal (3)</button>
+            </div>
           </div>
+
+          <div class="amb-lb-legend" aria-label="Leaderboard bar color legend">
+            <span class="amb-lb-legend-item"><span class="amb-lb-swatch ame"></span> AME (Qwen3 Embed + Rerank · Local GPU · API $0)</span>
+            <span class="amb-lb-legend-item"><span class="amb-lb-swatch amb"></span> AMB Official Competitor Runs (Hindsight, Cognee, etc.)</span>
+            <span class="amb-lb-legend-item"><span class="amb-lb-swatch ext"></span> External Leaderboard / Paper Baselines</span>
+            <span class="mono" id="amb-lb-count" style="margin-left:auto; font-weight:700; color:var(--orange-text);">Showing 12 axes · 113 entries</span>
+          </div>
+
+          <div class="amb-axis-tabs" id="amb-axis-tabs" role="tablist" aria-label="Single-axis leaderboard spotlight selector"></div>
+          <div class="amb-lb-grid" id="amb-lb-grid"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:14px 0 8px;">
+          <strong style="font-size:0.95rem;">Summary Matrix — 12/12 Official AMB Benchmarks with Leader / Above &amp; Below AME</strong>
+          <span class="pill orange mono">Click any benchmark name to spotlight its full chart</span>
         </div>
         <div class="table-wrap" style="border-color:var(--orange-border);">
           <table class="data-table">
             <thead>
               <tr>
-                <th>#</th><th>Official AMB Benchmark</th><th>Split</th><th>Queries</th><th>Metric</th><th>AME + Qwen3 + Rerank</th><th>AMB Standing</th><th>Key Comparison &amp; Breakdown</th>
+                <th>#</th><th>Official AMB Benchmark</th><th>Split</th><th>Queries</th><th>Metric</th><th>AME + Qwen3 + Rerank</th><th>Exact Rank</th><th>Leader / Above &amp; Below AME</th><th>Breakdown &amp; Latency</th>
               </tr>
             </thead>
             <tbody id="amb-matrix-tbody"></tbody>
           </table>
         </div>
-        <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stack &amp; Transparent Disclosures:</strong> Retrieval uses sovereign open-weight local GPU models at <span class="mono">API $0</span> (<span class="mono">Qwen/Qwen3-Embedding-4B</span> text, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span> visual, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span> reranker); conversational answer &amp; judge LLMs follow the unmodified official AMB spec (<span class="mono">google/gemini-3.1-pro-preview</span> <span class="mono">reasoning=low</span> &amp; <span class="mono">google/gemini-2.5-flash-lite</span>). Self-run on the unmodified official AMB harness (not yet third-party audited); <span class="mono">BEAM 10M</span> has not yet been run; <strong>0 paid B2B contracts today</strong>.</p>
+        <p class="sec-desc" style="font-size:0.82rem; margin-top:10px; max-width:none;"><strong>Stack &amp; Transparent Disclosures:</strong> Retrieval uses sovereign open-weight local GPU models at <span class="mono">API $0</span> (<span class="mono">Qwen/Qwen3-Embedding-4B</span> text, <span class="mono">Qwen/Qwen3-VL-Embedding-2B</span> visual, <span class="mono">BAAI/bge-reranker-v2-m3</span> / <span class="mono">Qwen/Qwen3-Reranker-0.6B</span> reranker); conversational answer &amp; judge LLMs follow the unmodified official AMB spec (<span class="mono">google/gemini-3.1-pro-preview</span> <span class="mono">reasoning=low</span> &amp; <span class="mono">google/gemini-2.5-flash-lite</span>). Self-run on the unmodified official AMB harness (not yet third-party audited); <span class="mono">BEAM 10M</span> has not yet been run; <strong>0 paid B2B contracts today</strong>. Full #1-to-last Markdown tables: <a href="./benchmarks.md"><code>docs/benchmarks.md</code></a>.</p>
       </div>
 
       <!-- NEW: Interactive AME v4.8 Post-Migration 18-Model Benchmark Panel -->
@@ -3605,21 +3701,1076 @@ npm run bench:scorecard -- \
       renderV48Chart("tier");
       renderV48Matrix("all");
 
-      /* 8. Official AMB (agentmemorybenchmark.ai) 12/12 Complete Sweep — Vivid Orange (#F97316) AME Accent */
-      const AMB_ROWS = [
-        { id: 1, short: "LoCoMo", name: "LoCoMo", split: "locomo10", queries: "1,540", metric: "Accuracy", score: 92.34, scoreTxt: "92.34% (1,422/1,540)", rank: "Solo #1 / 15", tier: "rank1", isTop3: true, note: "Beats hindsight 92.01% · 569.1 ms avg retrieve, 18,559 ctx tok · open-domain 95.01%, single-hop 93.26%, temporal 89.41%, multi-hop 76.04%" },
-        { id: 2, short: "PrecisionMem", name: "PrecisionMemBench", split: "single-turn", queries: "77", metric: "Accuracy", score: 88.31, scoreTxt: "88.31% (68/77)", rank: "Solo #1 / 13", tier: "rank1", isTop3: true, note: "Beats hindsight-cloud 85.71% · 1,161.7 ms avg retrieve" },
-        { id: 3, short: "LifeBench", name: "LifeBench", split: "en", queries: "2,003", metric: "Accuracy", score: 79.78, scoreTxt: "79.78% (1,598/2,003)", rank: "Solo #1 / 4", tier: "rank1", isTop3: true, note: "Crushes hindsight 71.54% by +8.24%p (hybrid-search 60.96%, MemOS 55.22%) · unanswerable 90.00%, info-ext 86.91%, temporal 83.92%" },
-        { id: 4, short: "PersonaMem", name: "PersonaMem 32k", split: "32k", queries: "589", metric: "Accuracy", score: 86.59, scoreTxt: "86.59% (510/589)", rank: "Tied #1 / 4", tier: "rank1", isTop3: true, note: "Tied #1 with hindsight 86.59% · 1,219.6 ms, 12,840 ctx tok · pref-rec 96.36%, update reasons 94.95%" },
-        { id: 5, short: "Recall-EN", name: "Recall-Eval ShareGPT-EN", split: "sharegpt-en", queries: "100", metric: "Found@8", score: 100.00, scoreTxt: "100.00% (100/100)", rank: "Tied #1 / 5", tier: "rank1", isTop3: true, note: "Perfect Found@8 · Hit@5 100%, Hit@1 74%, MRR 0.865" },
-        { id: 6, short: "Recall-ZH", name: "Recall-Eval ShareGPT-ZH", split: "sharegpt-zh", queries: "100", metric: "Found@8", score: 100.00, scoreTxt: "100.00% (100/100)", rank: "Tied #1 / 5", tier: "rank1", isTop3: true, note: "Perfect Found@8 · Hit@5 100%, Hit@1 84%, MRR 0.9183" },
-        { id: 7, short: "SupportBench", name: "SupportBench Nextcloud", split: "nextcloud", queries: "114", metric: "Accuracy", score: 76.32, scoreTxt: "76.32% (87/114)", rank: "#2 / 4", tier: "top3", isTop3: true, note: "Exception 88.9%, docs-only 88.5%, conflict 76.9%, needs-both 46.2%, trap rate 23.7%" },
-        { id: 8, short: "BEAM 100K", name: "BEAM 100K", split: "100k", queries: "400", metric: "Accuracy", score: 65.04, scoreTxt: "65.04% (281/400)", rank: "Solo #2 / 5", tier: "top3", isTop3: true, note: "Beats Honcho 63.00%, LIGHT 35.80%, RAG 32.30% (behind hindsight 73.37%) · pref 90.00%, info-ext 84.69%" },
-        { id: 9, short: "LongMemEval", name: "LongMemEval-S", split: "s", queries: "500", metric: "Accuracy", score: 89.80, scoreTxt: "89.80% (449/500)", rank: "#3 / 24", tier: "top3", isTop3: true, note: "Macro avg 87.18%, 955.1 ms, 14,822 ctx tok · assistant 100.00%, KU 97.44%, user 97.14%" },
-        { id: 10, short: "ATM-Bench", name: "ATM-Bench Retrieval", split: "atm-bench", queries: "1,013", metric: "Recall@10", score: 85.78, scoreTxt: "85.78% (R@100 94.98%)", rank: "#5 / 9", tier: "retrieval", isTop3: false, note: "nDCG@10 74.30% · 4,292 raw media (Qwen3-VL-Embedding-2B) + text RRF" },
-        { id: 11, short: "LegalBench", name: "LegalBench-RAG/mini", split: "mini", queries: "776", metric: "Recall@5", score: 60.18, scoreTxt: "60.18% (516 hits)", rank: "Solo #5 / 11", tier: "retrieval", isTop3: false, note: "Beats Cohere, OpenAI, Nemotron & Qwen3-8B · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%" },
-        { id: 12, short: "ViDoRe V3", name: "ViDoRe V3 (8/8)", split: "8-split avg", queries: "14,514", metric: "nDCG@10", score: 53.00, scoreTxt: "53.00% (EN-5 63.59%)", rank: "#7 / 14", tier: "retrieval", isTop3: false, note: "6 languages · full 8-split multimodal document retrieval (Qwen3-4B + Qwen3-VL-2B + Rerank)" }
-      ];
+      /* 8. Official AMB (agentmemorybenchmark.ai) 12/12 Complete Sweep + Full 113-Entry Competitor Leaderboards */
+      const AMB_AXES = [
+        {
+                "id": 1,
+                "key": "locomo",
+                "name": "LoCoMo",
+                "short": "LoCoMo",
+                "split": "locomo10",
+                "queries": "1,540",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 92.34,
+                "ameRank": 1,
+                "ameTied": false,
+                "total": 15,
+                "rankLabel": "Solo #1 / 15",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (92.34%)",
+                "above": "—",
+                "below": "hindsight (92.01%)",
+                "note": "1,422/1,540 · 569.1 ms, 18,559 ctx tok · open-domain 95.01%, single-hop 93.26%, temporal 89.41%, multi-hop 76.04%",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 92.34,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "hindsight",
+                                "score": 92.01,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "MemMachine v0.2 (gpt-4.1-mini)",
+                                "score": 91.69,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "Honcho",
+                                "score": 89.9,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "MemMachine v0.2 (gpt-4o-mini)",
+                                "score": 88.12,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#6",
+                                "rankNum": 6,
+                                "name": "MemMachine",
+                                "score": 84.87,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7",
+                                "rankNum": 7,
+                                "name": "cognee",
+                                "score": 80.26,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#8",
+                                "rankNum": 8,
+                                "name": "Mem0 (gpt-4.1-mini)",
+                                "score": 80.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9",
+                                "rankNum": 9,
+                                "name": "hybrid-search",
+                                "score": 79.09,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#10",
+                                "rankNum": 10,
+                                "name": "Memobase",
+                                "score": 75.78,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#11",
+                                "rankNum": 11,
+                                "name": "Zep",
+                                "score": 75.14,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#12",
+                                "rankNum": 12,
+                                "name": "Letta",
+                                "score": 74.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#13",
+                                "rankNum": 13,
+                                "name": "Mem0 (default)",
+                                "score": 66.88,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#14",
+                                "rankNum": 14,
+                                "name": "LangMem",
+                                "score": 58.1,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#15",
+                                "rankNum": 15,
+                                "name": "OpenAI memory",
+                                "score": 52.9,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 2,
+                "key": "precisionmembench",
+                "name": "PrecisionMemBench",
+                "short": "PrecisionMem",
+                "split": "single-turn",
+                "queries": "77",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 88.31,
+                "ameRank": 1,
+                "ameTied": false,
+                "total": 13,
+                "rankLabel": "Solo #1 / 13",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (88.31%)",
+                "above": "—",
+                "below": "hindsight-cloud (85.71%)",
+                "note": "68/77 · 1,161.7 ms avg retrieve",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 88.31,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "hindsight-cloud",
+                                "score": 85.71,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "open-knowledge-format",
+                                "score": 46.75,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "gbrain",
+                                "score": 44.16,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5=",
+                                "rankNum": 5,
+                                "name": "supermemory",
+                                "score": 27.27,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5=",
+                                "rankNum": 5,
+                                "name": "yourmemory",
+                                "score": 27.27,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7=",
+                                "rankNum": 7,
+                                "name": "cognee",
+                                "score": 14.29,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7=",
+                                "rankNum": 7,
+                                "name": "vector",
+                                "score": 14.29,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9=",
+                                "rankNum": 9,
+                                "name": "mem0",
+                                "score": 11.69,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9=",
+                                "rankNum": 9,
+                                "name": "zep",
+                                "score": 11.69,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9=",
+                                "rankNum": 9,
+                                "name": "a-mem",
+                                "score": 11.69,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9=",
+                                "rankNum": 9,
+                                "name": "atomicmemory",
+                                "score": 11.69,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#13",
+                                "rankNum": 13,
+                                "name": "agentmemory",
+                                "score": 9.09,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 3,
+                "key": "lifebench",
+                "name": "LifeBench",
+                "short": "LifeBench",
+                "split": "en",
+                "queries": "2,003",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 79.78,
+                "ameRank": 1,
+                "ameTied": false,
+                "total": 4,
+                "rankLabel": "Solo #1 / 4",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (79.78%)",
+                "above": "—",
+                "below": "hindsight (71.54%)",
+                "note": "1,598/2,003 · 1,946.2 ms, 19,959 ctx tok · unanswerable 90.00%, info-ext 86.91%, temporal 83.92%, multi-hop 74.71%",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 79.78,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "hindsight",
+                                "score": 71.54,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "hybrid-search",
+                                "score": 60.96,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "MemOS",
+                                "score": 55.22,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 4,
+                "key": "personamem_32k",
+                "name": "PersonaMem 32k",
+                "short": "PersonaMem",
+                "split": "32k",
+                "queries": "589",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 86.59,
+                "ameRank": 1,
+                "ameTied": true,
+                "total": 4,
+                "rankLabel": "Tied #1 / 4",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (86.59%)",
+                "above": "—",
+                "below": "hindsight (86.59%)",
+                "note": "510/589 · 1,219.6 ms, 12,840 ctx tok · pref-rec 96.36%, update reasons 94.95%, generalizing 94.74%",
+                "entries": [
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 86.59,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "hindsight",
+                                "score": 86.59,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "hybrid-search",
+                                "score": 84.38,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "cognee",
+                                "score": 81.83,
+                                "kind": "amb"
+                        }
+                ]
+        },
+        {
+                "id": 5,
+                "key": "recall_eval_en",
+                "name": "Recall-Eval ShareGPT-EN",
+                "short": "Recall-EN",
+                "split": "sharegpt-en",
+                "queries": "100",
+                "metric": "Found@8",
+                "maxX": 100.0,
+                "ameScore": 100.0,
+                "ameRank": 1,
+                "ameTied": true,
+                "total": 5,
+                "rankLabel": "Tied #1 / 5",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (100.00%)",
+                "above": "—",
+                "below": "hindsight-knowledge (100.00%)",
+                "note": "100/100 · Hit@5 100%, Hit@1 74%, MRR 0.865 · 2,273.0 ms",
+                "entries": [
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 100.0,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "hindsight-knowledge",
+                                "score": 100.0,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "funes 1.14.0",
+                                "score": 99.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "BM25 + bge-reranker-v2-m3",
+                                "score": 96.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "BM25",
+                                "score": 94.0,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 6,
+                "key": "recall_eval_zh",
+                "name": "Recall-Eval ShareGPT-ZH",
+                "short": "Recall-ZH",
+                "split": "sharegpt-zh",
+                "queries": "100",
+                "metric": "Found@8",
+                "maxX": 100.0,
+                "ameScore": 100.0,
+                "ameRank": 1,
+                "ameTied": true,
+                "total": 5,
+                "rankLabel": "Tied #1 / 5",
+                "tier": "rank1",
+                "isTop3": true,
+                "leader": "AME (Qwen3 Embed + Rerank) (100.00%)",
+                "above": "—",
+                "below": "hindsight-knowledge (100.00%)",
+                "note": "100/100 · Hit@5 100%, Hit@1 84%, MRR 0.9183 · 3,166.7 ms",
+                "entries": [
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 100.0,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#1=",
+                                "rankNum": 1,
+                                "name": "hindsight-knowledge",
+                                "score": 100.0,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "funes 1.14.0",
+                                "score": 98.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "BM25 + bge-reranker-v2-m3",
+                                "score": 96.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "BM25",
+                                "score": 85.0,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 7,
+                "key": "supportbench",
+                "name": "SupportBench Nextcloud",
+                "short": "SupportBench",
+                "split": "nextcloud",
+                "queries": "114",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 76.32,
+                "ameRank": 2,
+                "ameTied": false,
+                "total": 4,
+                "rankLabel": "#2 / 4",
+                "tier": "top3",
+                "isTop3": true,
+                "leader": "hindsight-support-linked (85.09%)",
+                "above": "hindsight-support-linked (85.09%)",
+                "below": "hindsight-support-memory (74.56%)",
+                "note": "87/114 · exception 88.9%, docs-only 88.5%, conflict 76.9%, needs-both 46.2%, trap 23.7%",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "hindsight-support-linked",
+                                "score": 85.09,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 76.32,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "hindsight-support-memory",
+                                "score": 74.56,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "hindsight-support-knowledge",
+                                "score": 71.05,
+                                "kind": "amb"
+                        }
+                ]
+        },
+        {
+                "id": 8,
+                "key": "beam_100k",
+                "name": "BEAM 100K",
+                "short": "BEAM 100K",
+                "split": "100k",
+                "queries": "400",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 65.04,
+                "ameRank": 2,
+                "ameTied": false,
+                "total": 5,
+                "rankLabel": "Solo #2 / 5",
+                "tier": "top3",
+                "isTop3": true,
+                "leader": "hindsight (73.37%)",
+                "above": "hindsight (73.37%)",
+                "below": "Honcho (63.00%)",
+                "note": "281/400 · 2,125.2 ms, 18,740 ctx tok · pref 90.00%, info-ext 84.69%, KU 73.75%, contradiction 71.25%",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "hindsight",
+                                "score": 73.37,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 65.04,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "Honcho",
+                                "score": 63.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "LIGHT (Llama-4-Maverick)",
+                                "score": 35.8,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "RAG (Llama-4-Maverick)",
+                                "score": 32.3,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 9,
+                "key": "longmemeval_s",
+                "name": "LongMemEval-S",
+                "short": "LongMemEval",
+                "split": "s",
+                "queries": "500",
+                "metric": "Accuracy",
+                "maxX": 100.0,
+                "ameScore": 89.8,
+                "ameRank": 3,
+                "ameTied": false,
+                "total": 24,
+                "rankLabel": "#3 / 24",
+                "tier": "top3",
+                "isTop3": true,
+                "leader": "hindsight (94.60%)",
+                "above": "Honcho (90.40%)",
+                "below": "SmartSearch (88.40%)",
+                "note": "449/500 · macro avg 87.18%, 955.1 ms, 14,822 ctx tok · assistant 100%, KU 97.44%, user 97.14%, temporal 87.97%",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "hindsight",
+                                "score": 94.6,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "Honcho",
+                                "score": 90.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 89.8,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "SmartSearch",
+                                "score": 88.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "Memora",
+                                "score": 87.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#6",
+                                "rankNum": 6,
+                                "name": "Supermemory (Gemini-3)",
+                                "score": 85.2,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7",
+                                "rankNum": 7,
+                                "name": "EMem-G",
+                                "score": 84.9,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#8",
+                                "rankNum": 8,
+                                "name": "EverMemOS",
+                                "score": 83.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9",
+                                "rankNum": 9,
+                                "name": "Supermemory",
+                                "score": 81.6,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#10",
+                                "rankNum": 10,
+                                "name": "TiMem",
+                                "score": 78.96,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#11",
+                                "rankNum": 11,
+                                "name": "CoM (Chain-of-Memory)",
+                                "score": 76.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#12",
+                                "rankNum": 12,
+                                "name": "HyMem",
+                                "score": 75.0,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#13",
+                                "rankNum": 13,
+                                "name": "Nemori",
+                                "score": 74.6,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#14",
+                                "rankNum": 14,
+                                "name": "hybrid-search",
+                                "score": 74.0,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#15",
+                                "rankNum": 15,
+                                "name": "LiCoMemory",
+                                "score": 73.8,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#16",
+                                "rankNum": 16,
+                                "name": "MemOS",
+                                "score": 73.07,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#17",
+                                "rankNum": 17,
+                                "name": "ENGRAM",
+                                "score": 71.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#18",
+                                "rankNum": 18,
+                                "name": "Zep",
+                                "score": 71.2,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#19",
+                                "rankNum": 19,
+                                "name": "Mem0",
+                                "score": 67.56,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#20",
+                                "rankNum": 20,
+                                "name": "A-MEM",
+                                "score": 63.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#21",
+                                "rankNum": 21,
+                                "name": "MemoryOS",
+                                "score": 61.2,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#22",
+                                "rankNum": 22,
+                                "name": "Full-context (GPT-4o)",
+                                "score": 60.2,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#23",
+                                "rankNum": 23,
+                                "name": "Full-context (GPT-4o-mini)",
+                                "score": 55.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#24",
+                                "rankNum": 24,
+                                "name": "MemoryBank",
+                                "score": 22.88,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 10,
+                "key": "atm_bench",
+                "name": "ATM-Bench Retrieval",
+                "short": "ATM-Bench",
+                "split": "atm-bench",
+                "queries": "1,013",
+                "metric": "Recall@10",
+                "maxX": 100.0,
+                "ameScore": 85.78,
+                "ameRank": 5,
+                "ameTied": false,
+                "total": 9,
+                "rankLabel": "#5 / 9",
+                "tier": "retrieval",
+                "isTop3": false,
+                "leader": "hindsight-knowledge (93.06%)",
+                "above": "Graphon V1 (89.97%)",
+                "below": "Memexa (79.09%)",
+                "note": "R@100 94.98% · nDCG@10 74.30% · 4,292 raw media (Qwen3-VL-2B) + text RRF",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "hindsight-knowledge",
+                                "score": 93.06,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "Memexa v2",
+                                "score": 92.32,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "RE-call",
+                                "score": 90.1,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "Graphon V1",
+                                "score": 89.97,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "AME (Qwen3-4B + VL-2B + Rerank)",
+                                "score": 85.78,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#6",
+                                "rankNum": 6,
+                                "name": "Memexa",
+                                "score": 79.09,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7",
+                                "rankNum": 7,
+                                "name": "MediaFind",
+                                "score": 77.85,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#8",
+                                "rankNum": 8,
+                                "name": "MemPalace",
+                                "score": 76.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9",
+                                "rankNum": 9,
+                                "name": "ATM-RAG (paper baseline)",
+                                "score": 68.7,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 11,
+                "key": "legalbench_rag",
+                "name": "LegalBench-RAG/mini",
+                "short": "LegalBench",
+                "split": "mini",
+                "queries": "776",
+                "metric": "Recall@5",
+                "maxX": 100.0,
+                "ameScore": 60.18,
+                "ameRank": 5,
+                "ameTied": false,
+                "total": 11,
+                "rankLabel": "Solo #5 / 11",
+                "tier": "retrieval",
+                "isTop3": false,
+                "leader": "hindsight-knowledge (with filename) (94.97%)",
+                "above": "Voyage context-3 (63.70%)",
+                "below": "Cohere Embed v5 + Rerank v5 Pro (49.40%)",
+                "note": "516 hits · CUAD 78.21%, PrivacyQA 76.39%, MAUD 56.26%, ContractNLI 29.84% (P@5 4.14%)",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "hindsight-knowledge (with filename)",
+                                "score": 94.97,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "hindsight-knowledge (no filename)",
+                                "score": 87.22,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "Conare",
+                                "score": 85.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "Voyage context-3",
+                                "score": 63.7,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "AME (Qwen3 Embed + Rerank)",
+                                "score": 60.18,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#6",
+                                "rankNum": 6,
+                                "name": "Cohere Embed v5 + Rerank v5 Pro",
+                                "score": 49.4,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7",
+                                "rankNum": 7,
+                                "name": "OpenAI file search",
+                                "score": 47.8,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#8",
+                                "rankNum": 8,
+                                "name": "NVIDIA Nemotron 3.5 Embed 8B",
+                                "score": 44.5,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9",
+                                "rankNum": 9,
+                                "name": "Qwen3 Embedding 8B",
+                                "score": 42.5,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#10",
+                                "rankNum": 10,
+                                "name": "ZeroEntropy zembed-1",
+                                "score": 41.6,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#11",
+                                "rankNum": 11,
+                                "name": "Jina Embeddings v5 Text Small",
+                                "score": 39.9,
+                                "kind": "ext"
+                        }
+                ]
+        },
+        {
+                "id": 12,
+                "key": "vidore_v3",
+                "name": "ViDoRe V3 (8/8)",
+                "short": "ViDoRe V3",
+                "split": "8-split avg",
+                "queries": "14,514",
+                "metric": "nDCG@10",
+                "maxX": 80.0,
+                "ameScore": 53.0,
+                "ameRank": 7,
+                "ameTied": false,
+                "total": 14,
+                "rankLabel": "#7 / 14",
+                "tier": "retrieval",
+                "isTop3": false,
+                "leader": "Mixedbread + reranker (EN) (69.91%)",
+                "above": "Cohere Embed 4 (EN) (56.63%)",
+                "below": "OpenAI text-embed-3-large (EN) (51.23%)",
+                "note": "EN-5 63.59% · 6 languages · Qwen3-4B + Qwen3-VL-2B + Post-Fusion Rerank",
+                "entries": [
+                        {
+                                "rank": "#1",
+                                "rankNum": 1,
+                                "name": "Mixedbread + reranker (EN)",
+                                "score": 69.91,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#2",
+                                "rankNum": 2,
+                                "name": "hindsight-knowledge (6-lang)",
+                                "score": 66.23,
+                                "kind": "amb"
+                        },
+                        {
+                                "rank": "#3",
+                                "rankNum": 3,
+                                "name": "Mixedbread (6-lang)",
+                                "score": 60.14,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#4",
+                                "rankNum": 4,
+                                "name": "Voyage 4 Large (6-lang)",
+                                "score": 58.75,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#5",
+                                "rankNum": 5,
+                                "name": "Gemini Embedding 2 (EN)",
+                                "score": 58.7,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#6",
+                                "rankNum": 6,
+                                "name": "Cohere Embed 4 (EN)",
+                                "score": 56.63,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#7",
+                                "rankNum": 7,
+                                "name": "AME (Qwen3-4B + VL-2B + Rerank)",
+                                "score": 53.0,
+                                "kind": "ame"
+                        },
+                        {
+                                "rank": "#8",
+                                "rankNum": 8,
+                                "name": "OpenAI text-embed-3-large (EN)",
+                                "score": 51.23,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#9",
+                                "rankNum": 9,
+                                "name": "Qwen3-Embedding-8B (6-lang)",
+                                "score": 51.08,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#10",
+                                "rankNum": 10,
+                                "name": "Jina-v4 (6-lang)",
+                                "score": 50.48,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#11",
+                                "rankNum": 11,
+                                "name": "LFM2-350M (6-lang)",
+                                "score": 44.23,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#12",
+                                "rankNum": 12,
+                                "name": "Qwen3-Embedding-0.6B (6-lang)",
+                                "score": 43.68,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#13",
+                                "rankNum": 13,
+                                "name": "BGE-M3 (6-lang)",
+                                "score": 41.45,
+                                "kind": "ext"
+                        },
+                        {
+                                "rank": "#14",
+                                "rankNum": 14,
+                                "name": "BM25S (6-lang)",
+                                "score": 19.09,
+                                "kind": "ext"
+                        }
+                ]
+        }
+];
 
       const AMB_H2H_GROUPS = [
         { label: "LoCoMo (1,540Q)", sub: "Solo #1 / 15", ame: 92.34, comp: 92.01, compName: "hindsight 92.01%" },
@@ -3628,6 +4779,27 @@ npm run bench:scorecard -- \
         { label: "PersonaMem (589Q)", sub: "Tied #1 / 4", ame: 86.59, comp: 86.59, compName: "hindsight 86.59%" },
         { label: "BEAM 100K (400Q)", sub: "Solo #2 / 5 (> Honcho)", ame: 65.04, comp: 63.00, compName: "Honcho 63.00%" }
       ];
+
+      function escAmbHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let currentAmbFilter = "all";
+      let currentAmbSpotlight = null;
+
+      function getFilteredAmbAxes(filterKey) {
+        return AMB_AXES.filter(function (a) {
+          if (filterKey === "rank1") return a.tier === "rank1";
+          if (filterKey === "top3") return a.isTop3;
+          if (filterKey === "retrieval") return a.tier === "retrieval";
+          return true;
+        });
+      }
 
       function renderAmbChart(viewKey) {
         const key = viewKey || "all12";
@@ -3665,15 +4837,15 @@ npm run bench:scorecard -- \
             const y1 = padT + plotH - h1;
             const h2 = (grp.ame / 100) * plotH;
             const y2 = padT + plotH - h2;
-            bHtml += '<rect x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw + '" height="' + h1.toFixed(1) + '" rx="5" fill="#64748b" />';
+            bHtml += '<rect x="' + x1.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw + '" height="' + h1.toFixed(1) + '" rx="5" fill="#475569" stroke="#334155" stroke-width="1" />';
             bHtml += '<text x="' + (x1 + bw / 2).toFixed(1) + '" y="' + (y1 - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--svg-sub)">' + grp.comp.toFixed(2) + '%</text>';
             bHtml += '<rect x="' + x2.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw + '" height="' + h2.toFixed(1) + '" rx="5" fill="#F97316" stroke="#C2410C" stroke-width="1.8" />';
             bHtml += '<text x="' + (x2 + bw / 2).toFixed(1) + '" y="' + (y2 - 5).toFixed(1) + '" text-anchor="middle" font-size="10.2" font-weight="800" fill="#F97316">' + grp.ame.toFixed(2) + '%</text>';
-            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-text)">' + grp.label + '</text>';
-            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 33) + '" text-anchor="middle" font-size="8.8" fill="var(--svg-sub)">vs ' + grp.compName + '</text>';
+            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--svg-text)">' + escAmbHtml(grp.label) + '</text>';
+            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 33) + '" text-anchor="middle" font-size="8.8" fill="var(--svg-sub)">vs ' + escAmbHtml(grp.compName) + '</text>';
           });
         } else {
-          const items = key === "rank1" ? AMB_ROWS.filter(function (r) { return r.tier === "rank1"; }) : AMB_ROWS;
+          const items = key === "rank1" ? AMB_AXES.filter(function (a) { return a.tier === "rank1"; }) : AMB_AXES;
           titleEl.textContent = key === "rank1"
             ? "Official AMB 6× #1 Overall Benchmarks (3 Solo #1 + 3 Tied #1 · AME #F97316)"
             : "Official AMB 12/12 Complete Sweep — AME + Qwen3 Embedding + Rerank (21,726 Queries · API $0 Local GPU)";
@@ -3683,16 +4855,16 @@ npm run bench:scorecard -- \
           inspectEl.innerHTML = "<span><strong>Official AMB 12/12 Headline:</strong> <span class='mono' style='color:#F97316; font-weight:800;'>LoCoMo 92.34% (#1/15)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PrecisionMem 88.31% (#1/13)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LifeBench 79.78% (#1/4, +8.24%p)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>PersonaMem 86.59% (T#1/4)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>BEAM 100K 65.04% (#2/5)</span> · <span class='mono' style='color:#F97316; font-weight:800;'>LongMemEval-S 89.80% (#3/24)</span>.</span><span class='pill orange mono'>21,726Q · 6× #1 · API $0</span>";
           const slot = plotW / items.length;
           const bw = Math.min(72, slot * 0.62);
-          items.forEach(function (r, idx) {
+          items.forEach(function (a, idx) {
             const x = padL + idx * slot + (slot - bw) / 2;
             const cx = x + bw / 2;
-            const h = (r.score / 100) * plotH;
+            const h = (a.ameScore / 100) * plotH;
             const y = padT + plotH - h;
-            const fill = r.tier === "rank1" ? "#F97316" : (r.isTop3 ? "#FB923C" : "#EA580C");
+            const fill = a.tier === "rank1" ? "#F97316" : (a.isTop3 ? "#FB923C" : "#EA580C");
             bHtml += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + fill + '" stroke="#C2410C" stroke-width="1.5" />';
-            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '9.2' : '10.6') + '" font-weight="800" fill="var(--svg-text)">' + r.score.toFixed(2) + '%</text>';
-            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 17) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '8.8' : '10.4') + '" font-weight="700" fill="var(--svg-text)">' + r.short + '</text>';
-            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 31) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '8.0' : '9.2') + '" font-weight="700" fill="#F97316">' + r.rank + '</text>';
+            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '9.2' : '10.6') + '" font-weight="800" fill="var(--svg-text)">' + a.ameScore.toFixed(2) + '%</text>';
+            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 17) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '8.8' : '10.4') + '" font-weight="700" fill="var(--svg-text)">' + escAmbHtml(a.short) + '</text>';
+            bHtml += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 31) + '" text-anchor="middle" font-size="' + (items.length > 8 ? '8.0' : '9.2') + '" font-weight="700" fill="#F97316">' + escAmbHtml(a.rankLabel) + '</text>';
           });
         }
         barsEl.innerHTML = bHtml;
@@ -3705,35 +4877,127 @@ npm run bench:scorecard -- \
         });
       }
 
+      function renderAmbAxisCard(a) {
+        const cardCls = a.tier === "rank1" ? "amb-axis-card is-rank1" : "amb-axis-card";
+        const maxX = a.maxX || 100;
+        const rowsHtml = a.entries.map(function (e) {
+          const isAme = e.kind === "ame";
+          const isAmb = e.kind === "amb";
+          const widthPct = Math.max(0, Math.min(100, (e.score / maxX) * 100));
+          const rkCls = isAme ? "amb-rk mono is-ame" : (e.rankNum === 1 ? "amb-rk mono is-top1-comp" : "amb-rk mono");
+          const rowCls = isAme ? "amb-bar-row is-ame" : "amb-bar-row";
+          const sysCls = isAme ? "amb-sys is-ame" : "amb-sys";
+          const fillCls = isAme ? "amb-bar-fill is-ame" : (isAmb ? "amb-bar-fill is-amb" : "amb-bar-fill is-ext");
+          const valCls = isAme ? "amb-val mono is-ame" : "amb-val mono";
+          const valTxt = isAme
+            ? e.score.toFixed(2) + "% (" + (a.ameTied ? "Tied " : "") + "#" + a.ameRank + "/" + a.total + ")"
+            : e.score.toFixed(2) + "%";
+          const roleTitle = isAme ? "AME (Local GPU · API $0)" : (isAmb ? "AMB Official Run" : "External / Paper Baseline");
+          return '<div class="' + rowCls + '" title="' + escAmbHtml(e.rank + " " + e.name + " — " + e.score.toFixed(2) + "% [" + roleTitle + "]") + '">' +
+            '<span class="' + rkCls + '">' + escAmbHtml(e.rank) + '</span>' +
+            '<span class="' + sysCls + '">' + escAmbHtml(e.name) + '</span>' +
+            '<div class="amb-bar-track"><div class="' + fillCls + '" style="width:' + widthPct.toFixed(2) + '%;"></div></div>' +
+            '<span class="' + valCls + '">' + escAmbHtml(valTxt) + '</span>' +
+          '</div>';
+        }).join("");
+
+        return '<article class="' + cardCls + '" id="amb-axis-' + escAmbHtml(a.key) + '">' +
+          '<div class="amb-axis-head">' +
+            '<div>' +
+              '<div class="amb-axis-title">' + a.id + '. ' + escAmbHtml(a.name) + '</div>' +
+              '<div class="amb-axis-meta mono">split: ' + escAmbHtml(a.split) + ' · ' + escAmbHtml(a.queries) + 'Q · ' + escAmbHtml(a.metric) + ' (0–' + maxX + '%) · ' + a.total + ' systems</div>' +
+            '</div>' +
+            '<span class="amb-rank-pill mono">' + escAmbHtml(a.rankLabel) + '</span>' +
+          '</div>' +
+          '<div class="amb-bar-list">' + rowsHtml + '</div>' +
+          '<div class="amb-axis-scale mono"><span>0%</span><span>' + (maxX / 2) + '%</span><span>' + maxX + '% scale</span></div>' +
+          '<div class="amb-axis-foot"><strong>AME Breakdown:</strong> ' + escAmbHtml(a.note) + '</div>' +
+        '</article>';
+      }
+
+      function renderAmbLeaderboards(filterKey, spotlightKey) {
+        if (filterKey !== undefined) currentAmbFilter = filterKey || "all";
+        if (spotlightKey !== undefined) currentAmbSpotlight = spotlightKey || null;
+
+        const tabsEl = document.getElementById("amb-axis-tabs");
+        const gridEl = document.getElementById("amb-lb-grid");
+        const countEl = document.getElementById("amb-lb-count");
+        if (!gridEl) return;
+
+        const filtered = getFilteredAmbAxes(currentAmbFilter);
+        const visible = currentAmbSpotlight
+          ? AMB_AXES.filter(function (a) { return a.key === currentAmbSpotlight; })
+          : filtered;
+
+        const shownEntries = visible.reduce(function (acc, a) { return acc + a.entries.length; }, 0);
+        if (countEl) {
+          countEl.textContent = "Showing " + visible.length + (visible.length === 1 ? " axis" : " axes") + " · " + shownEntries + " entries";
+        }
+
+        if (tabsEl) {
+          let tHtml = '<button type="button" class="amb-axis-tab' + (!currentAmbSpotlight ? ' active' : '') + '" data-ambspot="">Grid View (' + filtered.length + ' axes)</button>';
+          filtered.forEach(function (a) {
+            const active = currentAmbSpotlight === a.key;
+            tHtml += '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" class="amb-axis-tab' + (active ? ' active' : '') + '" data-ambspot="' + escAmbHtml(a.key) + '">' +
+              a.id + '. ' + escAmbHtml(a.short) + ' · ' + escAmbHtml(a.rankLabel) + ' (' + a.total + ')</button>';
+          });
+          tabsEl.innerHTML = tHtml;
+          tabsEl.querySelectorAll(".amb-axis-tab").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const sk = btn.getAttribute("data-ambspot");
+              renderAmbLeaderboards(currentAmbFilter, sk ? sk : null);
+            });
+          });
+        }
+
+        gridEl.classList.toggle("single-mode", Boolean(currentAmbSpotlight));
+        gridEl.innerHTML = visible.map(renderAmbAxisCard).join("");
+      }
+
       function renderAmbMatrix(filterKey) {
         const tbody = document.getElementById("amb-matrix-tbody");
-        if (!tbody) return;
-        const rows = AMB_ROWS.filter(function (r) {
-          if (filterKey === "rank1") return r.tier === "rank1";
-          if (filterKey === "top3") return r.isTop3;
-          if (filterKey === "retrieval") return r.tier === "retrieval";
-          return true;
-        });
-        tbody.innerHTML = rows.map(function (r) {
-          const rowCls = r.tier === "rank1" ? " class='amb-row-top1'" : "";
-          return "<tr" + rowCls + ">" +
-            "<td class='mono'>" + r.id + "</td>" +
-            "<td><strong>" + r.name + "</strong></td>" +
-            "<td class='mono'>" + r.split + "</td>" +
-            "<td class='mono'>" + r.queries + "</td>" +
-            "<td class='mono'>" + r.metric + "</td>" +
-            "<td class='mono amb-score-cell'>" + r.scoreTxt + "</td>" +
-            "<td><span class='amb-rank-pill mono'>" + r.rank + "</span></td>" +
-            "<td>" + r.note + "</td>" +
-          "</tr>";
-        }).join("");
+        const fk = filterKey || "all";
+        const rows = getFilteredAmbAxes(fk);
+        if (tbody) {
+          tbody.innerHTML = rows.map(function (a) {
+            const rowCls = a.tier === "rank1" ? " class='amb-row-top1'" : "";
+            const cmpHtml = a.ameRank === 1 && !a.ameTied
+              ? "<strong>Leader: AME</strong> · Below: " + escAmbHtml(a.below)
+              : (a.ameRank === 1 && a.ameTied
+                ? "<strong>Tied Leader:</strong> " + escAmbHtml(a.below)
+                : "<strong>Leader:</strong> " + escAmbHtml(a.leader) + (a.above !== "—" && a.above !== a.leader ? " · Above: " + escAmbHtml(a.above) : "") + " · Below: " + escAmbHtml(a.below));
+            return "<tr" + rowCls + ">" +
+              "<td class='mono'>" + a.id + "</td>" +
+              "<td><button type='button' class='amb-jump-btn' data-ambjump='" + escAmbHtml(a.key) + "'>" + escAmbHtml(a.name) + "</button></td>" +
+              "<td class='mono'>" + escAmbHtml(a.split) + "</td>" +
+              "<td class='mono'>" + escAmbHtml(a.queries) + "</td>" +
+              "<td class='mono'>" + escAmbHtml(a.metric) + "</td>" +
+              "<td class='mono amb-score-cell'>" + a.ameScore.toFixed(2) + "%</td>" +
+              "<td><span class='amb-rank-pill mono'>" + escAmbHtml(a.rankLabel) + "</span></td>" +
+              "<td>" + cmpHtml + "</td>" +
+              "<td>" + escAmbHtml(a.note) + "</td>" +
+            "</tr>";
+          }).join("");
+
+          tbody.querySelectorAll(".amb-jump-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const sk = btn.getAttribute("data-ambjump");
+              renderAmbLeaderboards("all", sk);
+              const target = document.getElementById("amb-leaderboards");
+              if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          });
+        }
+
         document.querySelectorAll("#amb-filter-bar .seg-btn").forEach(function (btn) {
-          const active = btn.getAttribute("data-ambfilter") === filterKey;
+          const active = btn.getAttribute("data-ambfilter") === fk;
           btn.classList.toggle("active", active);
           btn.style.background = active ? "#F97316" : "";
           btn.style.borderColor = active ? "#C2410C" : "";
           btn.style.color = active ? "#ffffff" : "";
         });
+
+        renderAmbLeaderboards(fk, null);
       }
 
       document.querySelectorAll("#amb-mode-bar .seg-btn").forEach(function (btn) {
@@ -3745,8 +5009,10 @@ npm run bench:scorecard -- \
       renderAmbChart("all12");
       renderAmbMatrix("all");
       if (typeof globalThis !== "undefined") {
+        globalThis.AMB_AXES = AMB_AXES;
         globalThis.renderAmbChart = renderAmbChart;
         globalThis.renderAmbMatrix = renderAmbMatrix;
+        globalThis.renderAmbLeaderboards = renderAmbLeaderboards;
       }
     })();
   </script>

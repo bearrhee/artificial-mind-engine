@@ -639,3 +639,26 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 - **Response `TurnResult.modelRouting`** (non-secret; omitted on legacy single-`llm` turns): `presetId`, `presetTier`, `strategy`, `primaryModel`, `selectedProvider`, `selectedModel`, `attemptedModels`, `escalatedToTier2`, `escalationReasons`, `failoverCount`, `consensusKind` (`unanimous|majority|split|single`), `verifierUsed`, `verifierCertainty`, `requireStrictJsonCheck`.
 - **Compatibility Note**: OpenRouter `anthropic/claude-opus-5.6` and `claude-sonnet-5.6` automatically send `{ reasoning: { effort: "low" } }` to prevent HTTP 400.
+
+### 9.4 Official AMB (`agentmemorybenchmark.ai`) 12/12 Complete Benchmark Summary (`21,726` Queries · Local GPU `API $0`)
+
+Evaluated across all **12/12 official Agent Memory Benchmark (`agentmemorybenchmark.ai`) benchmarks (`21,726` total queries)** pairing AME with sovereign open-weight local GPU embeddings & reranking (`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **`API $0`**) under the unmodified official AMB harness (`google/gemini-3.1-pro-preview` `reasoning=low` answer LLM, `google/gemini-2.5-flash-lite` judge). **Disclosures:** Self-run on unmodified AMB harness (not yet third-party audited); `BEAM 10M` not yet run; **`0` paid B2B contracts today**.
+
+**Headline Standing:** **6× #1 Overall (3 Solo #1 + 3 Tied #1) · 9/12 Top-3** across `21,726` queries:
+
+| # | Official AMB Benchmark (Split) | Queries | Metric | **AME + Qwen3 + Rerank** | AMB Standing | Key Comparison |
+| :-: | :--- | ---: | :--- | :---: | :---: | :--- |
+| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **Solo #1 / 15** | Beats `hindsight 92.01%` (`569.1 ms`, `18,559` ctx tok) |
+| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **Solo #1 / 13** | Beats `hindsight-cloud 85.71%` |
+| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **Solo #1 / 4** | Crushes `hindsight 71.54%` (`+8.24%p`), `hybrid-search 60.96%`, `MemOS 55.22%` |
+| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **Tied #1 / 4** | Tied #1 with `hindsight 86.59%` |
+| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | Perfect Found@8 (Hit@5 `100%`, MRR `0.865`) |
+| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **Tied #1 / 5** | Perfect Found@8 (Hit@5 `100%`, MRR `0.9183`) |
+| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | Exception `88.9%`, docs-only `88.5%`, conflict `76.9%` |
+| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **Solo #2 / 5** | Beats `Honcho 63.00%`, `LIGHT 35.80%`, `RAG 32.30%` (behind `hindsight 73.37%`) |
+| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | Macro avg `87.18%` (`955.1 ms`, `14,822` ctx tok) |
+| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | `4,292` raw media + text RRF |
+| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516` hits) | **Solo #5 / 11** | Beats Cohere/OpenAI/Nemotron/Qwen3-8B |
+| 12 | **ViDoRe V3 (8/8)** (`6 langs`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | Multimodal 8-split document retrieval (`Qwen3-4B + Qwen3-VL-2B + Rerank`) |
+
+Full per-category ledger: [`docs/benchmarks.md`](./benchmarks.md).

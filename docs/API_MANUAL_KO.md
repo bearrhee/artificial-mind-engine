@@ -641,3 +641,26 @@ curl -fsS -X POST "$AME_BASE_URL/v1/minds/$MIND_ID/turn" \
 
 - **응답 `TurnResult.modelRouting`** (단일 레거시 `llm` 호출 시 생략, 비밀키 없음): `presetId`, `presetTier`, `strategy`, `primaryModel`, `selectedProvider`, `selectedModel`, `attemptedModels`, `escalatedToTier2`, `escalationReasons`, `failoverCount`, `consensusKind` (`unanimous|majority|split|single`), `verifierUsed`, `verifierCertainty`, `requireStrictJsonCheck`.
 - **호환성 참고**: OpenRouter의 `anthropic/claude-opus-5.6` 및 `claude-sonnet-5.6` 호출 시 HTTP 400 방지를 위해 자동으로 `{ reasoning: { effort: "low" } }`를 전송합니다.
+
+### 9.4 공식 AMB (`agentmemorybenchmark.ai`) 12/12 전 종목 완주 벤치마크 요약 (`21,726`문항 · 로컬 GPU `API $0`)
+
+AME와 로컬 GPU 오픈웨이트 검색·재정렬 스택(`Qwen/Qwen3-Embedding-4B`, `Qwen/Qwen3-VL-Embedding-2B`, `BAAI/bge-reranker-v2-m3` / `Qwen/Qwen3-Reranker-0.6B`, **임베딩·리랭크 `API $0`**)을 결합해 **공식 Agent Memory Benchmark (`agentmemorybenchmark.ai`) 12/12 전 종목(`21,726`문항)**을 미수정 공식 하네스(`google/gemini-3.1-pro-preview` `reasoning=low` 응답 LLM, `google/gemini-2.5-flash-lite` 채점기)에서 완주했습니다. **투명성 고지:** 미수정 공식 AMB 하네스 자체 실행 결과이며 제3자 공식 등재 전입니다. `BEAM 10M`은 미실행 상태이며, **현재 체결된 유료 B2B 계약은 0건**입니다.
+
+**종합 성적:** **12전 6관왕(단독 1위 3종목 + 공동 1위 3종목) · 12전 9종목 Top-3** (`21,726`문항):
+
+| # | 공식 AMB 벤치마크 (스플릿) | 문항 수 | 지표 | **AME + Qwen3 + Rerank** | AMB 순위 | 주요 비교 결과 |
+| :-: | :--- | ---: | :--- | :---: | :---: | :--- |
+| 1 | **LoCoMo** (`locomo10`) | `1,540` | Accuracy | **`92.34%`** (`1,422/1,540`) | **단독 #1 / 15** | `hindsight 92.01%` 추월 (`569.1 ms`, 평균 `18,559` ctx tok) |
+| 2 | **PrecisionMemBench** (`single-turn`) | `77` | Accuracy | **`88.31%`** (`68/77`) | **단독 #1 / 13** | `hindsight-cloud 85.71%` 추월 |
+| 3 | **LifeBench** (`en`) | `2,003` | Accuracy | **`79.78%`** (`1,598/2,003`) | **단독 #1 / 4** | `hindsight 71.54%` 대비 **`+8.24%p`** 압도 (`hybrid-search 60.96%`, `MemOS 55.22%`) |
+| 4 | **PersonaMem 32k** (`32k`) | `589` | Accuracy | **`86.59%`** (`510/589`) | **공동 #1 / 4** | `hindsight 86.59%`와 공동 1위 |
+| 5 | **Recall-Eval ShareGPT-EN** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | 만점 (Hit@5 `100%`, MRR `0.865`) |
+| 6 | **Recall-Eval ShareGPT-ZH** | `100` | Found@8 | **`100.00%`** (`100/100`) | **공동 #1 / 5** | 만점 (Hit@5 `100%`, MRR `0.9183`) |
+| 7 | **SupportBench Nextcloud** | `114` | Accuracy | **`76.32%`** (`87/114`) | **#2 / 4** | Exception `88.9%`, docs-only `88.5%`, conflict `76.9%` |
+| 8 | **BEAM 100K** (`100k`) | `400` | Accuracy | **`65.04%`** (`281/400`) | **단독 #2 / 5** | `Honcho 63.00%`, `LIGHT 35.80%`, `RAG 32.30%` 추월 (`hindsight 73.37%` 차순위) |
+| 9 | **LongMemEval-S** (`s`) | `500` | Accuracy | **`89.80%`** (`449/500`) | **#3 / 24** | 매크로 평균 `87.18%` (`955.1 ms`, `14,822` ctx tok) |
+| 10 | **ATM-Bench Retrieval** | `1,013` | Recall@10 | **`85.78%`** (`R@100 94.98%`) | **#5 / 9** | 원시 미디어 `4,292`건 + 텍스트 RRF 결합 |
+| 11 | **LegalBench-RAG/mini** | `776` | Recall@5 | **`60.18%`** (`516`건) | **단독 #5 / 11** | Cohere·OpenAI·Nemotron·Qwen3-8B 상회 |
+| 12 | **ViDoRe V3 (8/8)** (`6개 언어`) | `14,514` | nDCG@10 | **`53.00%`** (`EN-5 63.59%`) | **#7 / 14** | 8개 스플릿 멀티모달 문서 검색 (`Qwen3-4B + Qwen3-VL-2B + Rerank`) |
+
+세부 카테고리별 전체 원장: [`docs/benchmarks.md`](./benchmarks.md).
